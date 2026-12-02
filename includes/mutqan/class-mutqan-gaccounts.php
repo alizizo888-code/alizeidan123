@@ -39,6 +39,9 @@ final class Mutqan_GAccounts {
             register_rest_route(Mutqan_Rest::NS, '/gaccounts-sync', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => function ($req) use ($fail) {
                 try { return new WP_REST_Response(['data' => self::sync((string) $req->get_body(), (string) $req->get_header('x-mutqan-signature'))], 200); } catch (Throwable $e) { return $fail($e); }
             }]);
+            register_rest_route(Mutqan_Rest::NS, '/gsignin', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => function ($req) use ($fail) {
+                try { Mutqan_Auth::reset_memo(); return new WP_REST_Response(['data' => self::signin($req->get_json_params() ?: [], Mutqan_Auth::principal($req))], 200); } catch (Throwable $e) { return $fail($e); }
+            }]);
             register_rest_route(Mutqan_Rest::NS, '/gaccounts-oauth', ['methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => [__CLASS__, 'callback']]);
         });
     }
@@ -67,11 +70,11 @@ final class Mutqan_GAccounts {
 
     /** What the owner may see: never the token. */
     public static function view($a) {
-        return ['id' => $a['id'], 'email' => $a['email'], 'label' => $a['label'], 'scopes' => $a['scopes'], 'missing' => array_values(array_diff(['blogger', 'gsc'], (array) $a['scopes'])), 'optional' => array_values(array_diff(['analytics', 'gmail'], (array) $a['scopes'])), 'status' => $a['status'], 'error' => $a['error'], 'sites' => $a['sites'],
+        return ['id' => $a['id'], 'email' => $a['email'], 'label' => $a['label'], 'scopes' => $a['scopes'], 'owner' => (string) ($a['owner'] ?? ''), 'missing' => array_values(array_diff(['blogger', 'gsc'], (array) $a['scopes'])), 'optional' => array_values(array_diff(['analytics', 'gmail'], (array) $a['scopes'])), 'status' => $a['status'], 'error' => $a['error'], 'sites' => $a['sites'],
             'note' => $a['note'], 'connectedAt' => $a['connectedAt'], 'checkedAt' => $a['checkedAt'], 'via' => $a['via'], 'hasToken' => $a['rt'] !== ''];
     }
     private static function norm($a) {
-        return array_merge(['id' => '', 'email' => '', 'label' => '', 'scopes' => self::DEFAULT, 'rt' => '', 'status' => 'new', 'error' => '', 'sites' => [], 'note' => '', 'connectedAt' => '', 'checkedAt' => '', 'via' => ''], (array) $a);
+        return array_merge(['id' => '', 'email' => '', 'label' => '', 'scopes' => self::DEFAULT, 'rt' => '', 'status' => 'new', 'error' => '', 'sites' => [], 'note' => '', 'connectedAt' => '', 'checkedAt' => '', 'via' => '', 'owner' => ''], (array) $a);
     }
     private static function scopes($keys) {
         $k = array_values(array_intersect((array) $keys, array_keys(self::SCOPES)));
@@ -217,11 +220,15 @@ final class Mutqan_GAccounts {
         delete_transient('mq_gacc_state_' . $state);
         if ($req->get_param('error')) { return self::html('اتلغى الربط من صفحة جوجل.'); }
         $c = Mutqan_Blogger::cfg();
+        if (($st['purpose'] ?? '') === 'login') { return self::login_callback($req, $c); }
         $res = wp_remote_post('https://oauth2.googleapis.com/token', ['timeout' => 20, 'body' => ['code' => (string) $req->get_param('code'), 'client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'redirect_uri' => self::redirect_uri(), 'grant_type' => 'authorization_code']]);
         $d = json_decode(wp_remote_retrieve_body($res), true);
         if (empty($d['refresh_token'])) { return self::html('جوجل ما رجّعش مفتاح دائم: ' . ($d['error_description'] ?? $d['error'] ?? 'خطأ غير معروف')); }
         $email = self::email_of((string) ($d['access_token'] ?? ''));
         $list = self::upsert(array_map([__CLASS__, 'norm'], self::all()), $email, (string) $st['label'], (string) $d['refresh_token'], (array) $st['scopes'], 'consent');
+        if (!empty($st['uid']) && $email !== '') {   // a team member lending his Gmail to the publishing pool
+            foreach ($list as $i => $a) { if (strtolower($a['email']) === $email) { $list[$i]['owner'] = (string) $st['uid']; $list[$i]['via'] = 'staff'; if ($list[$i]['label'] === '') { $list[$i]['label'] = (string) ($st['label'] ?? ''); } } }
+        }
         self::put($list);
         return self::html('تم ربط الحساب ' . ($email ?: '') . ' ✅', true);
     }
@@ -266,10 +273,95 @@ final class Mutqan_GAccounts {
     }
     private static function html($msg, $back = false) {
         header('Content-Type: text/html; charset=utf-8');
-        $go = 'https://desk.oxygen11.com/#/staff/google-accounts';
+        $go = 'https://desk.oxygen11.com/desk.html#/staff/google-accounts';
         echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">' . ($back ? '<meta http-equiv="refresh" content="2;url=' . esc_attr($go) . '">' : '')
             . '<body dir="rtl" style="font-family:sans-serif;padding:24px;font-size:18px">' . esc_html($msg) . ($back ? '<p><a href="' . esc_attr($go) . '">الرجوع لصفحة الحسابات</a></p>' : '') . '</body>';
         exit;
+    }
+
+    /* ---------------------------------------------------------------- team sign-in with Google (owner approves the Gmail first) */
+
+    const SIGNIN = 'mutqan_gsignin';
+    private static function si() { $v = get_option(self::SIGNIN, []); $v = is_array($v) ? $v : []; return ['allowed' => (array) ($v['allowed'] ?? []), 'pending' => (array) ($v['pending'] ?? [])]; }
+    private static function si_put($v) { update_option(self::SIGNIN, $v, false); }
+    private static function lower($e) { return strtolower(trim((string) $e)); }
+
+    /** Where does this Gmail stand: approved for a team user, or still waiting for the owner. Pure and testable. */
+    public static function signin_resolve($email) {
+        $email = self::lower($email); $v = self::si();
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) { return ['state' => 'bad']; }
+        if (!empty($v['allowed'][$email]['uid'])) { return ['state' => 'ok', 'uid' => (string) $v['allowed'][$email]['uid']]; }
+        $v['pending'][$email] = ['at' => gmdate('c')];
+        if (count($v['pending']) > 50) { $v['pending'] = array_slice($v['pending'], -50, null, true); }
+        self::si_put($v);
+        return ['state' => 'pending'];
+    }
+    private static function login_url() {
+        $c = Mutqan_Blogger::cfg();
+        if ($c['client_id'] === '' || $c['client_secret'] === '') { throw new Mutqan_Error('no_client', 'ربط جوجل لسه ما اتجهزش على الموقع.', 409); }
+        $state = bin2hex(random_bytes(16));
+        set_transient('mq_gacc_state_' . $state, ['purpose' => 'login'], 900);
+        return 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query(['client_id' => $c['client_id'], 'redirect_uri' => self::redirect_uri(), 'response_type' => 'code', 'scope' => 'openid email', 'prompt' => 'select_account', 'state' => $state]);
+    }
+    private static function login_callback($req, $c) {
+        $go = 'https://desk.oxygen11.com/desk.html#/staff?gsi=';
+        if ($req->get_param('error')) { header('Location: ' . $go . 'cancel'); exit; }
+        $res = wp_remote_post('https://oauth2.googleapis.com/token', ['timeout' => 20, 'body' => ['code' => (string) $req->get_param('code'), 'client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'redirect_uri' => self::redirect_uri(), 'grant_type' => 'authorization_code']]);
+        $d = json_decode(wp_remote_retrieve_body($res), true);
+        $email = self::email_of((string) ($d['access_token'] ?? ''));
+        $r = self::signin_resolve($email);
+        if ($r['state'] !== 'ok') { header('Location: ' . $go . ($r['state'] === 'pending' ? 'pending&e=' . rawurlencode($email) : 'bad')); exit; }
+        $code = bin2hex(random_bytes(20));
+        set_transient('mq_gsi_code_' . $code, $r['uid'], 120);   // one use, two minutes
+        header('Location: ' . $go . 'ok&c=' . $code); exit;
+    }
+
+    /** One entry for the sign-in API. Public: begin, exchange. Signed-in team member: contribute, mine. Owner: list, allow, revoke. */
+    public static function signin($in, $p) {
+        $op = (string) ($in['op'] ?? '');
+        if ($op === 'begin') { Mutqan_Limiter::hit('gsignin_begin', 30, 600); return ['url' => self::login_url()]; }
+        if ($op === 'exchange') {
+            Mutqan_Limiter::hit('gsignin_ex', 20, 600);
+            $code = preg_replace('/[^a-f0-9]/', '', (string) ($in['code'] ?? ''));
+            $uid = $code === '' ? false : get_transient('mq_gsi_code_' . $code);
+            if (!$uid) { throw new Mutqan_Error('bad_code', 'انتهت صلاحية الدخول. جرّب تاني.', 401); }
+            delete_transient('mq_gsi_code_' . $code);
+            $u = Mutqan_Auth::user_row((string) $uid);
+            if (!$u || ($u['status'] ?? '') !== 'active' || empty($u['role'])) { throw new Mutqan_Error('disabled', 'هذا الحساب موقوف أو مش ضمن الفريق.', 403); }
+            return Mutqan_Auth::login_as($u);
+        }
+        Mutqan_Auth::require_user($p);
+        if ($op === 'contribute') {   // a team member lends his Gmail to the publishing pool: all four permissions, linked to the server automatically
+            if (empty($p['role'])) { throw new Mutqan_Error('forbidden', 'للفريق فقط.', 403); }
+            return ['url' => self::contribute_url($p)];
+        }
+        if ($op === 'mine') {
+            $mine = array_values(array_filter(array_map([__CLASS__, 'norm'], self::all()), function ($a) use ($p) { return ($a['owner'] ?? '') === $p['id']; }));
+            return ['accounts' => array_map(function ($a) { return ['email' => $a['email'], 'status' => $a['status'], 'sites' => count($a['sites']), 'scopes' => $a['scopes']]; }, $mine)];
+        }
+        Mutqan_Auth::require_owner($p);
+        $v = self::si();
+        if ($op === 'allow') {
+            $email = self::lower($in['email'] ?? ''); $uid = (string) ($in['userId'] ?? '');
+            $u = Mutqan_Auth::user_row($uid);
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !$u || empty($u['role'])) { throw new Mutqan_Error('bad_input', 'اكتب جيميل صحيح واختار عضو من الفريق.', 400); }
+            $v['allowed'][$email] = ['uid' => $uid, 'at' => gmdate('c')]; unset($v['pending'][$email]); self::si_put($v);
+        } elseif ($op === 'revoke') {
+            unset($v['allowed'][self::lower($in['email'] ?? '')]); self::si_put($v);
+        } elseif ($op !== 'list') { throw new Mutqan_Error('bad_op', 'عملية غير معروفة.', 400); }
+        $v = self::si();
+        $team = array_map(function ($m) { return ['id' => $m['id'], 'name' => $m['name'], 'role' => $m['role']]; }, Mutqan_Auth::staff_members());
+        $names = []; foreach ($team as $m) { $names[$m['id']] = $m['name']; }
+        return ['allowed' => array_values(array_map(function ($e, $x) use ($names) { return ['email' => $e, 'userId' => $x['uid'], 'name' => $names[$x['uid']] ?? '—']; }, array_keys($v['allowed']), $v['allowed'])),
+            'pending' => array_keys($v['pending']), 'team' => $team];
+    }
+    private static function contribute_url($p) {
+        $c = Mutqan_Blogger::cfg();
+        if ($c['client_id'] === '' || $c['client_secret'] === '') { throw new Mutqan_Error('no_client', 'ربط جوجل لسه ما اتجهزش على الموقع.', 409); }
+        $state = bin2hex(random_bytes(16));
+        set_transient('mq_gacc_state_' . $state, ['label' => mb_substr((string) ($p['name'] ?? ''), 0, 80), 'scopes' => self::DEFAULT, 'uid' => (string) $p['id']], 1800);
+        return 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query(['client_id' => $c['client_id'], 'redirect_uri' => self::redirect_uri(), 'response_type' => 'code', 'access_type' => 'offline', 'prompt' => 'consent select_account',
+            'scope' => 'openid email ' . implode(' ', array_map(function ($k) { return self::SCOPES[$k]; }, self::DEFAULT)), 'state' => $state]);
     }
 
     /* ---------------------------------------------------------------- the VPS */
