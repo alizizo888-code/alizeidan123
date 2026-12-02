@@ -87,8 +87,20 @@ final class Mutqan_GAccounts {
         if (($p['role'] ?? '') !== 'owner') { throw new Mutqan_Error('forbidden', 'للمالك فقط.', 403); }
         $op = (string) ($in['op'] ?? 'list');
         $list = array_map([__CLASS__, 'norm'], self::all());
-        if ($op === 'begin') { return ['url' => self::auth_url((string) ($in['label'] ?? ''), self::scopes($in['scopes'] ?? null), (string) ($in['hint'] ?? ''))]; }
-        if ($op === 'paste') {
+        if ($op === 'client') {
+            $id = trim((string) ($in['client_id'] ?? '')); $sec = trim((string) ($in['client_secret'] ?? ''));
+            if (!preg_match('/^[\w.-]+\.apps\.googleusercontent\.com$/', $id) || strlen($sec) < 10) { throw new Mutqan_Error('bad_input', 'Client ID أو Client Secret مش مظبوطين.', 400); }
+            $c = Mutqan_Blogger::cfg(); $c['client_id'] = $id; $c['client_secret'] = $sec;
+            update_option(Mutqan_Blogger::OPT, $c, false);
+        } elseif ($op === 'begin') { return ['url' => self::auth_url((string) ($in['label'] ?? ''), self::scopes($in['scopes'] ?? null), (string) ($in['hint'] ?? ''))]; }
+        elseif ($op === 'apply') {
+            foreach ((array) ($in['moves'] ?? []) as $m) {
+                $host = mb_substr(trim((string) ($m['host'] ?? '')), 0, 120); $to = (string) ($m['account'] ?? '');
+                if ($host === '') { continue; }
+                foreach ($list as $i => $a) { $list[$i]['sites'] = array_values(array_diff($a['sites'], [$host])); }
+                foreach ($list as $i => $a) { if ($a['id'] === $to) { $list[$i]['sites'][] = $host; $list[$i]['sites'] = self::sites($list[$i]['sites']); } }
+            }
+        } elseif ($op === 'paste') {
             $rt = trim((string) ($in['token'] ?? ''));
             if (strlen($rt) < 20) { throw new Mutqan_Error('bad_input', 'المفتاح ناقص.', 400); }
             $at = self::refresh($rt);
@@ -112,11 +124,36 @@ final class Mutqan_GAccounts {
                 try { self::refresh(self::dec($a['rt'])); $list = self::mark($list, $a['id'], 'ok', ''); }
                 catch (Throwable $e) { $list = self::mark($list, $a['id'], 'revoked', $e->getMessage()); }
             }
-        } elseif ($op !== 'list') { throw new Mutqan_Error('bad_op', 'عملية غير معروفة.', 400); }
+        } elseif ($op !== 'list' && $op !== 'client' && $op !== 'apply' && $op !== 'begin') { throw new Mutqan_Error('bad_op', 'عملية غير معروفة.', 400); }
         self::put($list);
         $c = Mutqan_Blogger::cfg();
         return ['accounts' => array_map([__CLASS__, 'view'], $list), 'scopes' => array_keys(self::SCOPES), 'redirectUri' => self::redirect_uri(), 'clientReady' => $c['client_id'] !== '' && $c['client_secret'] !== '',
-            'syncSecret' => self::secret(), 'syncUrl' => rest_url('mutqan/v1/gaccounts-sync')];
+            'syncSecret' => self::secret(), 'syncUrl' => rest_url('mutqan/v1/gaccounts-sync'), 'plan' => self::plan($list)];
+    }
+
+    const CAP = 3;   // sites one Gmail carries before the next one is recommended
+    /**
+     * The automatic recommendation: every site not yet on an account, most active first (posts, then live blog before a plain
+     * face), goes to the healthy account carrying the fewest sites (ties: the older account). Nothing is applied by itself —
+     * the owner approves with «اعتماد». When every account is full, it says how many more accounts are needed.
+     */
+    public static function plan($list) {
+        $known = []; foreach ((array) get_option('mutqan_gaccounts_hosts', []) as $h) { if (!empty($h['host'])) { $known[strtolower($h['host'])] = $h; } }
+        if (class_exists('Oxygen_Network')) { foreach (array_keys(Oxygen_Network::registry()) as $id) { $h = strtolower((string) Oxygen_Network::host_of($id)); if ($h !== '' && !isset($known[$h])) { $known[$h] = ['host' => $h, 'posts' => 0, 'active' => false]; } } }
+        $have = []; foreach ($list as $a) { foreach ($a['sites'] as $s) { $have[strtolower($s)] = true; } }
+        $todo = array_values(array_filter($known, function ($h) use ($have) { return empty($have[strtolower($h['host'])]); }));
+        usort($todo, function ($x, $y) { return [(int) !empty($y['active']), (int) ($y['posts'] ?? 0)] <=> [(int) !empty($x['active']), (int) ($x['posts'] ?? 0)]; });
+        $acc = array_values(array_filter($list, function ($a) { return $a['rt'] !== '' && !in_array($a['status'], ['revoked', 'error'], true) && in_array('blogger', $a['scopes'], true); }));
+        $load = []; foreach ($acc as $a) { $load[$a['id']] = count($a['sites']); }
+        $out = []; $left = 0;
+        foreach ($todo as $h) {
+            $best = null;
+            foreach ($acc as $a) { if ($load[$a['id']] < self::CAP && ($best === null || $load[$a['id']] < $load[$best['id']])) { $best = $a; } }
+            if (!$best) { $left++; continue; }
+            $load[$best['id']]++;
+            $out[] = ['host' => $h['host'], 'account' => $best['id'], 'name' => $best['label'] !== '' ? $best['label'] : ($best['email'] ?: $best['id']), 'posts' => (int) ($h['posts'] ?? 0), 'active' => !empty($h['active'])];
+        }
+        return ['suggest' => $out, 'needMore' => $left ? (int) ceil($left / self::CAP) : 0, 'unassigned' => count($todo), 'cap' => self::CAP];
     }
 
     private static function upsert($list, $email, $label, $rt, $scopes, $via) {
@@ -195,6 +232,11 @@ final class Mutqan_GAccounts {
         $b = json_decode($raw, true);
         if (!is_array($b) || abs(time() - (int) ($b['ts'] ?? 0)) > 300) { throw new Mutqan_Error('forbidden', 'الطلب قديم.', 403); }
         $list = array_map([__CLASS__, 'norm'], self::all());
+        if (($b['op'] ?? '') === 'hosts') {
+            $h = []; foreach (array_slice((array) ($b['hosts'] ?? []), 0, 300) as $x) { $x = (array) $x; if (!empty($x['host'])) { $h[] = ['host' => strtolower(mb_substr((string) $x['host'], 0, 120)), 'posts' => (int) ($x['posts'] ?? 0), 'active' => !empty($x['active'])]; } }
+            update_option('mutqan_gaccounts_hosts', $h, false);
+            return ['ok' => true, 'n' => count($h)];
+        }
         if (($b['op'] ?? '') === 'report') {
             $id = (string) ($b['id'] ?? ''); $st = in_array($b['status'] ?? '', ['ok', 'revoked', 'limited', 'error'], true) ? $b['status'] : 'error';
             foreach ($list as $a) {
