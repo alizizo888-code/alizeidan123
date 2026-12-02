@@ -72,6 +72,7 @@ final class Mutqan_Renewals {
             'renewAt' => $date($it['renewAt'] ?? ''), 'expiresAt' => $date($it['expiresAt'] ?? ''), 'limitAt' => $date($it['limitAt'] ?? ''),
             'alerts' => array_values($al) ?: self::DAYS[$g],
             'note' => mb_substr(sanitize_text_field((string) ($it['note'] ?? '')), 0, 160),
+            'url' => preg_match('#^https://[^\s]{4,300}$#', trim((string) ($it['url'] ?? ($old['url'] ?? '')))) ? trim((string) ($it['url'] ?? ($old['url'] ?? ''))) : '',
             'used' => isset($it['used']) && $it['used'] !== '' && $it['used'] !== null ? max(0, (int) $it['used']) : null,
             'total' => isset($it['total']) && $it['total'] !== '' && $it['total'] !== null ? max(1, (int) $it['total']) : ($g === 'github' ? 2000 : null),
         ];
@@ -103,8 +104,13 @@ final class Mutqan_Renewals {
     private static function today() { return (new DateTime('now', new DateTimeZone('Asia/Riyadh')))->setTime(0, 0); }
     private static function left($ymd) { if ($ymd === '') { return null; } try { return (int) self::today()->diff(new DateTime($ymd . ' 00:00', new DateTimeZone('Asia/Riyadh')))->format('%r%a'); } catch (Throwable $e) { return null; } }
 
+    /** Where the owner presses «تجديد»: the provider's own renewal page (the payment itself is always his click there). */
+    const PAY = ['claude' => 'https://claude.ai/settings/billing', 'vps' => 'https://hpanel.hostinger.com/billing/subscriptions', 'hosting' => 'https://hpanel.hostinger.com/billing/subscriptions',
+        'domain' => 'https://hpanel.hostinger.com/billing/subscriptions', 'github' => 'https://github.com/settings/billing/summary'];
+
     private static function view($items) {
         foreach ($items as &$it) {
+            $it['renewUrl'] = ($it['url'] ?? '') !== '' ? $it['url'] : (self::PAY[$it['group']] ?? '');
             $it['leftRenew'] = self::left($it['renewAt']); $it['leftExpire'] = self::left($it['expiresAt']); $it['leftLimit'] = self::left($it['limitAt']);
             $it['pct'] = ($it['used'] !== null && $it['total']) ? (int) round($it['used'] * 100 / $it['total']) : null;
         }
