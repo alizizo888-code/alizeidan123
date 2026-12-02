@@ -24,6 +24,8 @@ final class Mutqan_GAccounts {
     public static function redirect_uri() { return rest_url('mutqan/v1/gaccounts-oauth'); }
 
     public static function boot() {
+        add_action('mutqan_gaccounts_cron', [__CLASS__, 'check_all']);
+        if (function_exists('wp_next_scheduled') && !wp_next_scheduled('mutqan_gaccounts_cron')) { wp_schedule_event(time() + 600, 'twicedaily', 'mutqan_gaccounts_cron'); }
         add_action('rest_api_init', function () {
             $fail = function ($e) {
                 if ($e instanceof Mutqan_Error) { return new WP_REST_Response(['error' => ['code' => $e->slug, 'message' => $e->getMessage()]], $e->status); }
@@ -129,13 +131,15 @@ final class Mutqan_GAccounts {
             $id = (string) ($in['id'] ?? '');
             foreach ($list as $a) { if ($a['id'] === $id && $a['rt'] !== '') { wp_remote_post('https://oauth2.googleapis.com/revoke', ['timeout' => 10, 'body' => ['token' => self::dec($a['rt'])]]); } }
             $list = array_values(array_filter($list, function ($a) use ($id) { return $a['id'] !== $id; }));
+        } elseif ($op === 'checkall') {
+            if (time() - (int) get_option('mutqan_gaccounts_checked', 0) > 300 || !empty($in['force'])) { $list = array_map([__CLASS__, 'norm'], self::check_all()); }
         } elseif ($op === 'check') {
             foreach ($list as $i => $a) {
                 if ($a['id'] !== (string) ($in['id'] ?? '') || $a['rt'] === '') { continue; }
                 try { self::refresh(self::dec($a['rt'])); $list = self::mark($list, $a['id'], 'ok', ''); }
                 catch (Throwable $e) { $list = self::mark($list, $a['id'], 'revoked', $e->getMessage()); }
             }
-        } elseif (!in_array($op, ['list', 'client', 'apply', 'begin', 'cfg', 'aikey', 'aikeydel', 'activate'], true)) { throw new Mutqan_Error('bad_op', 'عملية غير معروفة.', 400); }
+        } elseif (!in_array($op, ['list', 'client', 'apply', 'begin', 'cfg', 'aikey', 'aikeydel', 'activate', 'checkall'], true)) { throw new Mutqan_Error('bad_op', 'عملية غير معروفة.', 400); }
         self::put($list);
         $c = Mutqan_Blogger::cfg();
         return ['accounts' => array_map([__CLASS__, 'view'], $list), 'scopes' => array_keys(self::SCOPES), 'redirectUri' => self::redirect_uri(), 'clientReady' => $c['client_id'] !== '' && $c['client_secret'] !== '',
@@ -228,6 +232,31 @@ final class Mutqan_GAccounts {
         $d = json_decode(wp_remote_retrieve_body($res), true);
         if (empty($d['access_token'])) { throw new Mutqan_Error('bad_token', 'جوجل رفض المفتاح: ' . ($d['error_description'] ?? $d['error'] ?? 'غير معروف'), 422); }
         return (string) $d['access_token'];
+    }
+    /** The scopes Google really granted to this token, as our keys (the list we stored is only what we asked for). */
+    private static function granted($at) {
+        $r = wp_remote_get('https://oauth2.googleapis.com/tokeninfo?access_token=' . rawurlencode($at), ['timeout' => 10]);
+        $d = json_decode(wp_remote_retrieve_body($r), true);
+        if (!is_array($d) || empty($d['scope'])) { return null; }
+        $have = preg_split('/\s+/', (string) $d['scope']); $out = [];
+        foreach (self::SCOPES as $k => $u) { if (in_array($u, $have, true)) { $out[] = $k; } }
+        return $out;
+    }
+    /** Re-test every linked Gmail: token alive, and which permissions it truly has. Runs on page open and every 6 hours. */
+    public static function check_all() {
+        $list = array_map([__CLASS__, 'norm'], self::all());
+        foreach ($list as $i => $a) {
+            if ($a['rt'] === '' || $a['status'] === 'revoked') { continue; }
+            try {
+                $at = self::refresh(self::dec($a['rt']));
+                $g = self::granted($at);
+                if ($g !== null) { $list[$i]['scopes'] = $g; }
+                $list[$i]['status'] = 'ok'; $list[$i]['error'] = ''; $list[$i]['checkedAt'] = gmdate('c');
+            } catch (Throwable $e) { $list[$i]['status'] = 'revoked'; $list[$i]['error'] = mb_substr($e->getMessage(), 0, 160); $list[$i]['checkedAt'] = gmdate('c'); }
+        }
+        self::put($list);
+        update_option('mutqan_gaccounts_checked', time(), false);
+        return $list;
     }
     private static function email_of($at) {
         if ($at === '') { return ''; }
