@@ -18,7 +18,7 @@ final class Mutqan_GAccounts {
     const SECRET = 'mutqan_gaccounts_secret';
     const SCOPES = ['blogger' => 'https://www.googleapis.com/auth/blogger', 'gsc' => 'https://www.googleapis.com/auth/webmasters',
         'analytics' => 'https://www.googleapis.com/auth/analytics.readonly', 'gmail' => 'https://www.googleapis.com/auth/gmail.readonly'];
-    const DEFAULT = ['blogger', 'gsc'];
+    const DEFAULT = ['blogger', 'gsc', 'analytics', 'gmail'];   // every Gmail is asked for all four; WordPress/DNS are per-site, not Google scopes
 
     private static function sys() { return ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user', 'name' => 'النظام']; }
     public static function redirect_uri() { return rest_url('mutqan/v1/gaccounts-oauth'); }
@@ -65,7 +65,7 @@ final class Mutqan_GAccounts {
 
     /** What the owner may see: never the token. */
     public static function view($a) {
-        return ['id' => $a['id'], 'email' => $a['email'], 'label' => $a['label'], 'scopes' => $a['scopes'], 'status' => $a['status'], 'error' => $a['error'], 'sites' => $a['sites'],
+        return ['id' => $a['id'], 'email' => $a['email'], 'label' => $a['label'], 'scopes' => $a['scopes'], 'missing' => array_values(array_diff(array_keys(self::SCOPES), (array) $a['scopes'])), 'status' => $a['status'], 'error' => $a['error'], 'sites' => $a['sites'],
             'note' => $a['note'], 'connectedAt' => $a['connectedAt'], 'checkedAt' => $a['checkedAt'], 'via' => $a['via'], 'hasToken' => $a['rt'] !== ''];
     }
     private static function norm($a) {
@@ -92,8 +92,10 @@ final class Mutqan_GAccounts {
             if (!preg_match('/^[\w.-]+\.apps\.googleusercontent\.com$/', $id) || strlen($sec) < 10) { throw new Mutqan_Error('bad_input', 'Client ID أو Client Secret مش مظبوطين.', 400); }
             $c = Mutqan_Blogger::cfg(); $c['client_id'] = $id; $c['client_secret'] = $sec;
             update_option(Mutqan_Blogger::OPT, $c, false);
+        } elseif ($op === 'activate') {   // «حفظ وتنشيط»: the server pulls now, places the sites and runs a publishing pass at once
+            update_option('mutqan_gaccounts_run', time(), false);
         } elseif ($op === 'cfg') {
-            update_option('mutqan_gaccounts_cfg', ['cap' => (int) ($in['cap'] ?? 3), 'perSite' => (int) ($in['perSite'] ?? 15), 'auto' => !empty($in['auto']), 'rotate' => !empty($in['rotate'])], false);
+            update_option('mutqan_gaccounts_cfg', ['cap' => (int) ($in['cap'] ?? 3), 'perSite' => (int) ($in['perSite'] ?? 15), 'auto' => !empty($in['auto']), 'rotate' => !empty($in['rotate']), 'parallel' => max(1, min(2, (int) ($in['parallel'] ?? 2)))], false);
         } elseif ($op === 'aikey') {
             $prov = (string) ($in['provider'] ?? ''); $key = trim((string) ($in['key'] ?? ''));
             if (!isset(self::AI[$prov]) || strlen($key) < 12 || preg_match('/\s/', $key)) { throw new Mutqan_Error('bad_input', 'اختار المزوّد والصق مفتاح صحيح.', 400); }
@@ -133,20 +135,21 @@ final class Mutqan_GAccounts {
                 try { self::refresh(self::dec($a['rt'])); $list = self::mark($list, $a['id'], 'ok', ''); }
                 catch (Throwable $e) { $list = self::mark($list, $a['id'], 'revoked', $e->getMessage()); }
             }
-        } elseif (!in_array($op, ['list', 'client', 'apply', 'begin', 'cfg', 'aikey', 'aikeydel'], true)) { throw new Mutqan_Error('bad_op', 'عملية غير معروفة.', 400); }
+        } elseif (!in_array($op, ['list', 'client', 'apply', 'begin', 'cfg', 'aikey', 'aikeydel', 'activate'], true)) { throw new Mutqan_Error('bad_op', 'عملية غير معروفة.', 400); }
         self::put($list);
         $c = Mutqan_Blogger::cfg();
         return ['accounts' => array_map([__CLASS__, 'view'], $list), 'scopes' => array_keys(self::SCOPES), 'redirectUri' => self::redirect_uri(), 'clientReady' => $c['client_id'] !== '' && $c['client_secret'] !== '',
             'syncSecret' => self::secret(), 'syncUrl' => rest_url('mutqan/v1/gaccounts-sync'), 'plan' => self::plan($list), 'cfg' => self::cfg(),
-            'ai' => array_map(function ($k) { return ['id' => $k['id'], 'provider' => $k['provider'], 'label' => $k['label'], 'tail' => $k['tail'], 'addedAt' => $k['addedAt']]; }, self::ai_all()), 'aiProviders' => array_keys(self::AI)];
+            'ai' => array_map(function ($k) { return ['id' => $k['id'], 'provider' => $k['provider'], 'label' => $k['label'], 'tail' => $k['tail'], 'addedAt' => $k['addedAt']]; }, self::ai_all()), 'aiProviders' => array_keys(self::AI),
+            'sync' => ['pullAt' => (string) get_option('mutqan_gaccounts_pull', ''), 'run' => (int) get_option('mutqan_gaccounts_run', 0), 'ack' => get_option('mutqan_gaccounts_ack', null)]];
     }
 
     const AI = ['gemini' => 'GEMINI_API_KEY', 'groq' => 'GROQ_API_KEY', 'openrouter' => 'OPENROUTER_API_KEY', 'mistral' => 'MISTRAL_API_KEY'];
     const AIK = 'mutqan_gaccounts_ai';
     /** Distribution settings: sites per Gmail (2–3 …), each site's daily limit, automatic assignment, daily rotation. */
     public static function cfg() {
-        $c = array_merge(['cap' => 3, 'perSite' => 15, 'auto' => false, 'rotate' => true], (array) get_option('mutqan_gaccounts_cfg', []));
-        return ['cap' => max(1, min(8, (int) $c['cap'])), 'perSite' => max(3, min(30, (int) $c['perSite'])), 'auto' => !empty($c['auto']), 'rotate' => !empty($c['rotate'])];
+        $c = array_merge(['cap' => 3, 'perSite' => 15, 'auto' => false, 'rotate' => true, 'parallel' => 2], (array) get_option('mutqan_gaccounts_cfg', []));
+        return ['cap' => max(1, min(8, (int) $c['cap'])), 'perSite' => max(3, min(30, (int) $c['perSite'])), 'auto' => !empty($c['auto']), 'rotate' => !empty($c['rotate']), 'parallel' => max(1, min(2, (int) $c['parallel']))];
     }
     private static function ai_all() { return array_values((array) get_option(self::AIK, [])); }
     /**
@@ -249,6 +252,12 @@ final class Mutqan_GAccounts {
         $b = json_decode($raw, true);
         if (!is_array($b) || abs(time() - (int) ($b['ts'] ?? 0)) > 300) { throw new Mutqan_Error('forbidden', 'الطلب قديم.', 403); }
         $list = array_map([__CLASS__, 'norm'], self::all());
+        if (($b['op'] ?? '') === 'ack') {   // the server's own report after a pass: who worked, who did not, who is new
+            $a = (array) ($b['summary'] ?? []);
+            update_option('mutqan_gaccounts_ack', ['at' => gmdate('c'), 'run' => (int) ($b['run'] ?? 0), 'accounts' => array_slice((array) ($a['accounts'] ?? []), 0, 100), 'newAccounts' => array_slice((array) ($a['newAccounts'] ?? []), 0, 50),
+                'posts' => (int) ($a['posts'] ?? 0), 'skipped' => (int) ($a['skipped'] ?? 0), 'errors' => array_slice(array_map(function ($x) { return mb_substr((string) $x, 0, 120); }, (array) ($a['errors'] ?? [])), 0, 6)], false);
+            return ['ok' => true];
+        }
         if (($b['op'] ?? '') === 'hosts') {
             $h = []; foreach (array_slice((array) ($b['hosts'] ?? []), 0, 300) as $x) { $x = (array) $x; if (!empty($x['host'])) { $h[] = ['host' => strtolower(mb_substr((string) $x['host'], 0, 120)), 'posts' => (int) ($x['posts'] ?? 0), 'active' => !empty($x['active'])]; } }
             update_option('mutqan_gaccounts_hosts', $h, false);
@@ -277,7 +286,9 @@ final class Mutqan_GAccounts {
         }
         $ai = [];
         foreach (self::ai_all() as $k) { $n = self::AI[$k['provider']] ?? ''; $v = self::dec($k['key']); if ($n !== '' && $v !== '') { $ai[$n] = isset($ai[$n]) ? $ai[$n] . ',' . $v : $v; } }
-        return ['client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'accounts' => $out, 'cfg' => $cfg, 'ai' => $ai];
+        update_option('mutqan_gaccounts_pull', gmdate('c'), false);
+        $rev = md5(json_encode([array_map(function ($a) { return [$a['id'], $a['status'], $a['sites']]; }, self::all()), self::cfg(), array_map(function ($k) { return $k['id']; }, self::ai_all())]));
+        return ['client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'accounts' => $out, 'cfg' => $cfg, 'ai' => $ai, 'rev' => $rev, 'run' => (int) get_option('mutqan_gaccounts_run', 0)];
     }
 
     private static function alert($a, $st, $err) {
