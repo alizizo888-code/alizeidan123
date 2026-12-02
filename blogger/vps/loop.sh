@@ -62,7 +62,7 @@ once() {
     [ -f "$DATA/gsc.json" ] || true
     log "not a batch hour ($HR Riyadh) — quiet"; return 0
   fi
-  if [ -n "${GACCOUNTS_URL:-}" ]; then log "$(DATA=$DATA node blogger/api/pool.js pull 2>&1 | tail -1)"; fi
+  if [ -n "${GACCOUNTS_URL:-}" ]; then log "$(DATA=$DATA node blogger/api/pool.js pull 2>&1 | tail -1)"; DATA=$DATA node blogger/api/pool.js hosts >/dev/null 2>&1; fi
   P=$(node blogger/api/pages.js 5 2>&1 | tail -1); log "pages: $P"
   NP=$(printf '%s' "$P" | sed -n 's/.*"pages":\([0-9]*\).*/\1/p'); NP=${NP:-0}
   # a page write refused by Blogger (one blog's quota) must not stop the articles of the other blogs (2026-11-20)

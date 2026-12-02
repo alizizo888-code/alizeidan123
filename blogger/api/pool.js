@@ -27,3 +27,15 @@ function forHost(host) { const h = String(host || '').toLowerCase(); return load
 const client = () => { const p = load(); return { id: p.client_id || process.env.BLOGGER_CLIENT_ID, secret: p.client_secret || process.env.BLOGGER_CLIENT_SECRET } }
 module.exports = { pull, report, forHost, client, all: () => load().accounts, _reset: () => { cache = null } }
 if (require.main === module && process.argv[2] === 'pull') pull().then((n) => console.log('pool: ' + n + ' accounts')).catch((e) => { console.log('pool: not refreshed — ' + e.message) })
+
+/** Tell the desk which blogs exist and how busy they are, so it can recommend the account for each (signed). */
+async function reportHosts() {
+  try {
+    const net = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'network.json'), 'utf8'))
+    let led = {}; try { led = JSON.parse(fs.readFileSync(path.join(process.env.DATA || '/data', 'ledger.json'), 'utf8')) } catch { /* no ledger */ }
+    const hosts = net.filter((b) => b.host).map((b) => ({ host: b.host, posts: Number((led.posts && led.posts[b.id]) || (led[b.id] && led[b.id].posts) || 0), active: !!b.blog_id }))
+    await call({ op: 'hosts', hosts })
+  } catch (e) { console.log('pool hosts not reported:', e.message) }
+}
+module.exports.reportHosts = reportHosts
+if (require.main === module && process.argv[2] === 'hosts') reportHosts()
