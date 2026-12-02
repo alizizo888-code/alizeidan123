@@ -74,6 +74,7 @@ once() {
   [ "$RC" = 0 ] && node blogger/api/daily.js retag 2 > /dev/null 2>&1
   cp "$APP/blogger/state/published.json" "$DATA/published.json"
   node blogger/api/report.js > /dev/null 2>&1 && cp -r "$APP/blogger/state/reports/." "$DATA/reports/" 2>/dev/null
+  node blogger/api/hourly-report.js "$(TZ=Asia/Riyadh date +%F)" > "$DATA/reports/hourly-$(TZ=Asia/Riyadh date +%F).md" 2>/dev/null
   cp "$APP/blogger/state/DASHBOARD.md" "$DATA/" 2>/dev/null
   # once a day (the 03:17 UTC run): Search Console — submit missing / failed sitemaps of every blog and WordPress site
   if [ "$(date -u +%H)" = "04" ] || [ ! -f "$DATA/gsc.json" ]; then
