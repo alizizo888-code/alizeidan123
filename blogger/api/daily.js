@@ -66,15 +66,15 @@ async function publish(nArg) {
   if (!n) { console.log(`today's target reached (${day.n}/${total})`); return save() }
   // per-blog daily cap grows with the target so the load stays spread over all live blogs
   const wsum = live.reduce((s, b) => s + W(b), 0), unit = Math.max(1, Math.ceil(total / wsum))
-  const POOL = require('./pool'), perSite = Number((POOL.cfg() || {}).perSite) || 0
+  const POOL = require('./pool'), perSite = Number((POOL.cfg() || {}).perSite) || 0   // the desk's «حد كل موقع في اليوم»
   const capOf = (b) => perSite ? perSite : Math.max(st.daily_cap_per_blog || 4, unit * W(b))
   // owner order 2026-12-02: at most 2 Gmails work in one run, taken one after another from a rolling cursor; after the last one it wraps to the first
   const owner = (b) => { const a = POOL.forHost(b.host); return a ? a.id : 'env' }
   const open = live.filter((b) => (day.counts[b.id] || 0) < capOf(b)), order = [...new Set(live.slice().sort((x, y) => POOL.rank(x.host) - POOL.rank(y.host)).map(owner))].filter((id) => open.some((b) => owner(b) === id))
-  const maxAcc = Math.max(1, Math.min(2, Number((POOL.cfg() || {}).parallel) || 2)), start = order.length ? (st.acct_cursor || 0) % order.length : 0
+  const maxAcc = Math.max(1, Math.min(2, Number(process.env.ACC_PARALLEL) || Number((POOL.cfg() || {}).parallel) || 2)), start = order.length ? (st.acct_cursor || 0) % order.length : 0
   const turn = order.length > maxAcc ? [...Array(maxAcc)].map((_, k) => order[(start + k) % order.length]) : order
   if (order.length) st.acct_cursor = (start + maxAcc) % order.length
-  const ring = live.filter((b) => turn.includes(owner(b))).sort((x, y) => POOL.rank(x.host) - POOL.rank(y.host)).flatMap((b) => Array(W(b)).fill(b))           // core blogs appear twice in the rotation
+  const ring = live.filter((b) => turn.includes(owner(b))).sort((x, y) => POOL.rank(x.host) - POOL.rank(y.host)).flatMap((b) => Array(W(b)).fill(b))   // the account leading today goes first           // core blogs appear twice in the rotation
   const picks = []
   for (let k = 0, i = day.cursor % ring.length; k < ring.length * 2 && picks.length < n; k++, i++) {
     const b = ring[i % ring.length]
@@ -117,14 +117,25 @@ async function publish(nArg) {
     if (seenTitles.has(tk)) { skipped.push(`${x.id}: title already used in the network (${title.slice(0, 50)})`); continue }
     // one article, one place on the web: compared with every WordPress site and blog of the network (hub memory, Mutqan_Fp)
     const art = String(html).split('شرح المقال').pop()   // the article itself, without the shop front every post opens with
-    const fp = await fpCall('check', { text: art })
+    let fp = await fpCall('check', { text: art })
+    // too close to something already published: the AI writes the explanation from scratch, then it is checked again
+    if (fp && fp.sim >= FP_GATE && AI.available().length) {
+      const cut = html.indexOf('</h2>', html.lastIndexOf('شرح المقال'))
+      const rw = cut > 0 ? await AI.rewrite({ title, kind: x.kind, spec: b.angle_label || b.spec, where: (title.match(/حي .+? (?:بمكة المكرمة|بجدة)/) || [/جدة/.test(title) ? 'جدة' : 'مكة المكرمة'])[0], brand: b.name, angle: b.angle_label, errors }) : null
+      if (rw) {
+        const was = Math.round(fp.sim * 100)
+        const html2 = html.slice(0, cut + 5) + rw.html, art2 = html2.split('شرح المقال').pop()
+        const fp2 = await fpCall('check', { text: art2 })
+        if (!fp2 || fp2.sim < FP_GATE) { html = html2; fp = fp2; ai = { provider: rw.provider + ' (rewrite ' + was + '%)' } }
+      }
+    }
     if (fp && fp.sim >= FP_GATE) { skipped.push(`${x.id}: ${Math.round(fp.sim * 100)}% like ${fp.url} (${title.slice(0, 40)})`); continue }
     try {
       const r = await B.insert(b.blog_id, title, html, String(labels || '').split(/[,،]/).map((s) => s.trim()).filter(Boolean))
       const isOld = x.src.startsWith('old')
       done.push({ brand: x.id, title, url: r.url, kind: x.kind, old: isOld, cooling: !!x.cool, makkah: !!x.mk, words, ai: ai ? ai.provider : null })
       seenTitles.add(tk); (st.titles_all = st.titles_all || []).push(tk)
-      if (r.url) await fpCall('add', { site: x.id, url: String(r.url).replace(/^http:/, 'https:'), key: 'b:' + (r.id || ''), text: art })
+      if (r.url) await fpCall('add', { site: x.id, url: String(r.url).replace(/^http:/, 'https:'), key: 'b:' + (r.id || ''), text: String(html).split('شرح المقال').pop() })
       day.counts[x.id] = (day.counts[x.id] || 0) + 1; day.n++
       if (x.kind === 'ac') day.ac++; else if (x.kind === 'fridge') day.fridge++
       if (isOld) day.old++; else { day.new++; if (x.mk) day.mk++ }
@@ -186,6 +197,52 @@ async function relayout(max) {
   st.log.push({ date: today, time: new Date().toISOString().slice(11, 16) + 'Z', task: 'api-relayout', done, errors }); save(); console.log(JSON.stringify({ updated: n, errors }))
 }
 
+// Repairs what the network review flags on published posts (owner order 2026-11-23), ≤ max writes a run:
+//   • the same headline on two blogs → the later post gets its blog's name in the title;
+//   • a forbidden claim (price, percentage, phone number, licence, years of experience, rating) → that sentence is removed.
+const CLAIM = /ريال|ر\.\s?س(?!\p{L})|(?<![A-Za-z])SAR(?![A-Za-z])|[0-9٠-٩]+(?:[.,٫][0-9٠-٩]+)?\s?(?:%|٪|بالمئة|بالمائة)|(?<![0-9٠-٩])(?:\+?966|00966|0)\s?5[0-9٠-٩](?:[\s-]?[0-9٠-٩]){7}|مرخص|ترخيص|تراخيص|رخص[ةه]|(?:سنوات|سنة|أعوام|عاما?)\s+(?:من\s+)?(?:ال)?خبر[ةه]|[0-9٠-٩]+\s*(?:سنة|سنوات|عاما?|أعوام)\s+(?:من\s+)?(?:ال)?خبر|★|⭐|نجوم/u
+const visible = (h) => String(h).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ')
+function stripClaims(html) {
+  const [front, ...rest] = String(html).split('شرح المقال')   // the shop front (prices of the offers app) stays as built
+  if (!rest.length) return html
+  let art = rest.join('شرح المقال')
+  if (!CLAIM.test(visible(art))) return html
+  art = art.replace(/<(p|li|h[2-6]|td)\b([^>]*)>([\s\S]*?)<\/\1>/g, (m, tag, attr, inner) => {
+    if (!CLAIM.test(visible(inner))) return m
+    if (tag !== 'p' && tag !== 'td') return ''
+    const keep = inner.split(/(?<=[.!؟?…؛])\s+/).filter((x) => !CLAIM.test(visible(x))).join(' ').trim()
+    return visible(keep).trim() ? `<${tag}${attr}>${keep}</${tag}>` : ''
+  }).replace(/<(ul|ol)\b[^>]*>\s*<\/\1>/g, '')
+  return front + 'شرح المقال' + art
+}
+async function fix(max) {
+  let n = 0; const done = [], errors = [], seen = new Map()
+  const all = []
+  for (const b of NET.filter((y) => y.blog_id && hasKey(y))) {
+    try { for (const p of await B.livePosts(b.blog_id)) all.push({ b, p }) } catch (e) { errors.push(b.id + ': ' + e.message) }
+  }
+  all.sort((x, y) => String(x.p.published).localeCompare(String(y.p.published)))   // the oldest keeps its headline
+  for (const { b, p } of all) {
+    if (n >= max) break
+    const tk = normTitle(p.title); const upd = {}
+    if (seen.has(tk) && seen.get(tk) !== b.id) {
+      let t = `${p.title.replace(/\s*\|\s*[^|]+$/, '')} | ${b.name}`
+      if (seen.has(normTitle(t))) t = `${t} — ${p.published.slice(0, 10)}`
+      upd.title = t
+    } else if (!seen.has(tk)) seen.set(tk, b.id)
+    const html = stripClaims(p.content || '')
+    if (html !== p.content) upd.content = html
+    if (!Object.keys(upd).length) continue
+    try {
+      await B.patchPost(b.blog_id, p.id, upd); n++
+      if (upd.title) { seen.set(normTitle(upd.title), b.id); (st.titles_all = st.titles_all || []).push(normTitle(upd.title)) }
+      done.push(`${b.id}: ${upd.title ? 'title → ' + upd.title.slice(0, 60) : ''}${upd.content ? ' claims removed' : ''} (${p.url})`)
+      await sleep(process.env.BLOGGER_DRY ? 0 : 15000)
+    } catch (e) { errors.push(b.id + ': ' + e.message); if (e.status === 403 || e.status === 429) break }
+  }
+  st.log.push({ date: today, time: new Date().toISOString().slice(11, 16) + 'Z', task: 'api-fix', done, errors }); save(); console.log(JSON.stringify({ fixed: n, done, errors }))
+}
+
 const [mode, arg] = process.argv.slice(2)
-;(mode === 'publish' ? publish(+arg || 0) : mode === 'relayout' ? relayout(+arg || 15) : mode === 'retag' ? retag(+arg || 2) : mode === 'status' ? Promise.resolve(status()) : Promise.reject(new Error('usage: daily.js publish|relayout|retag|status [N]')))
+;(mode === 'publish' ? publish(+arg || 0) : mode === 'relayout' ? relayout(+arg || 15) : mode === 'retag' ? retag(+arg || 2) : mode === 'fix' ? fix(+arg || 10) : mode === 'status' ? Promise.resolve(status()) : Promise.reject(new Error('usage: daily.js publish|relayout|retag|fix|status [N]')))
   .catch((e) => { console.error(e.message); process.exit(1) })

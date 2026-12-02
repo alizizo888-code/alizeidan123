@@ -1,17 +1,60 @@
 {
   "_": "Pool of Google accounts that own Blogger blogs (owner order 2026-12-02). NO secrets here — only the NAMES of the environment variables on the VPS / GitHub secrets. Add an account = add an entry + its key in the environment; nothing else changes. Round-robin follows network.json «account».",
   "accounts": [
-    { "id": 1, "email": "alizizo888@gmail.com", "label": "الحساب الأول", "refreshTokenEnv": "BLOGGER_REFRESH_TOKEN", "enabled": true },
-    { "id": 2, "email": "www.altakyif@gmail.com", "label": "الحساب الثاني", "refreshTokenEnv": "BLOGGER_REFRESH_TOKEN_2", "enabled": true }
+    {
+      "id": 1,
+      "email": "alizizo888@gmail.com",
+      "label": "الحساب الأول",
+      "refreshTokenEnv": "BLOGGER_REFRESH_TOKEN",
+      "enabled": true
+    },
+    {
+      "id": 2,
+      "email": "www.altakyif@gmail.com",
+      "label": "الحساب الثاني",
+      "refreshTokenEnv": "BLOGGER_REFRESH_TOKEN_2",
+      "enabled": true
+    }
   ],
-  "clientEnv": { "id": "BLOGGER_CLIENT_ID", "secret": "BLOGGER_CLIENT_SECRET" },
+  "clientEnv": {
+    "id": "BLOGGER_CLIENT_ID",
+    "secret": "BLOGGER_CLIENT_SECRET"
+  },
   "schedule": {
     "tz": "Asia/Riyadh",
-    "batchHours": [1, 4, 7, 10, 13, 16, 19, 22],
+    "batchHours": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
     "gapSeconds": 20,
     "maxWritesPerBatch": 15,
     "reportAt": "23:55",
-    "silentDuringDay": true
+    "silentDuringDay": true,
+    "nightFrom": 22,
+    "nightTo": 6,
+    "note": "22:00-06:00 Riyadh: up to 2 Gmails per hourly run; 06:00-22:00: one Gmail per run, rotating. Owner order 2026-12-03."
   },
   "fallback": "an account without a key or refused by Blogger is skipped for the run and noted in the daily report; the other accounts carry on"
 }

@@ -62,6 +62,8 @@ once() {
     [ -f "$DATA/gsc.json" ] || true
     log "not a batch hour ($HR Riyadh) — quiet"; return 0
   fi
+  # owner order 2026-12-03: night 22:00-06:00 Riyadh = full load, up to 2 Gmails at once; the other 16 hours = one Gmail per run, then the next one
+  if [ "$HR" -ge 22 ] || [ "$HR" -lt 6 ]; then export ACC_PARALLEL=2; log "night window: 2 Gmails"; else export ACC_PARALLEL=1; log "day window: 1 Gmail"; fi
   if [ -n "${GACCOUNTS_URL:-}" ]; then log "$(DATA=$DATA node blogger/api/pool.js pull 2>&1 | tail -1)"; DATA=$DATA node blogger/api/pool.js hosts >/dev/null 2>&1; fi
   P=$(node blogger/api/pages.js 5 2>&1 | tail -1); log "pages: $P"
   NP=$(printf '%s' "$P" | sed -n 's/.*"pages":\([0-9]*\).*/\1/p'); NP=${NP:-0}
