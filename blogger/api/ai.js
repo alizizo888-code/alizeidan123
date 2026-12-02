@@ -8,6 +8,7 @@
 // With no key at all, enrich() returns null and the article is published as built by the generator (nothing breaks).
 // The model only writes 3 extra sections as JSON; the HTML is built here, escaped, and checked:
 // no prices, phone numbers, ratings, licences, years of experience or invented customer stories are accepted.
+try { require('./pool').applyAi() } catch (e) { /* no vault: environment keys only */ }
 const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const DRY = process.env.BLOGGER_DRY === '1'
 const TIMEOUT = 45000

@@ -66,8 +66,9 @@ async function publish(nArg) {
   if (!n) { console.log(`today's target reached (${day.n}/${total})`); return save() }
   // per-blog daily cap grows with the target so the load stays spread over all live blogs
   const wsum = live.reduce((s, b) => s + W(b), 0), unit = Math.max(1, Math.ceil(total / wsum))
-  const capOf = (b) => Math.max(st.daily_cap_per_blog || 4, unit * W(b))
-  const ring = live.flatMap((b) => Array(W(b)).fill(b))           // core blogs appear twice in the rotation
+  const POOL = require('./pool'), perSite = Number((POOL.cfg() || {}).perSite) || 0
+  const capOf = (b) => perSite ? perSite : Math.max(st.daily_cap_per_blog || 4, unit * W(b))
+  const ring = live.slice().sort((x, y) => POOL.rank(x.host) - POOL.rank(y.host)).flatMap((b) => Array(W(b)).fill(b))           // core blogs appear twice in the rotation
   const picks = []
   for (let k = 0, i = day.cursor % ring.length; k < ring.length * 2 && picks.length < n; k++, i++) {
     const b = ring[i % ring.length]

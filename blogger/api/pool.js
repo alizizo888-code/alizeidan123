@@ -25,7 +25,13 @@ async function report(id, status, error) { try { await call({ op: 'report', id, 
 /** the pool account that owns this host (exact match of «sites»), or null */
 function forHost(host) { const h = String(host || '').toLowerCase(); return load().accounts.find((a) => (a.sites || []).some((s) => String(s).toLowerCase() === h)) || null }
 const client = () => { const p = load(); return { id: p.client_id || process.env.BLOGGER_CLIENT_ID, secret: p.client_secret || process.env.BLOGGER_CLIENT_SECRET } }
-module.exports = { pull, report, forHost, client, all: () => load().accounts, _reset: () => { cache = null } }
+/** the desk's distribution settings (sites per Gmail, each site's daily limit) */
+const cfg = () => load().cfg || {}
+/** position of the account that owns this host in today's rotation (the desk lists the leading account first); 99 = none */
+function rank(host) { const a = forHost(host); return a ? load().accounts.indexOf(a) : 99 }
+/** free AI keys kept in the desk vault join the ones from the environment (comma-separated, no duplicates) */
+function applyAi() { const ai = load().ai || {}; for (const k of Object.keys(ai)) process.env[k] = [...new Set([...String(process.env[k] || '').split(','), ...String(ai[k]).split(',')].map((x) => x.trim()).filter(Boolean))].join(',') }
+module.exports = { pull, report, forHost, cfg, rank, applyAi, client, all: () => load().accounts, _reset: () => { cache = null } }
 if (require.main === module && process.argv[2] === 'pull') pull().then((n) => console.log('pool: ' + n + ' accounts')).catch((e) => { console.log('pool: not refreshed — ' + e.message) })
 
 /** Tell the desk which blogs exist and how busy they are, so it can recommend the account for each (signed). */
