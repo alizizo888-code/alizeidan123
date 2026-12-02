@@ -18,7 +18,8 @@ const ALLOW = st.api_blogs || NET.filter((b) => b.blog_id && !(st.pages_pending 
 const hasKey = (b) => B.hasAccount(b.account || 1)
 const live = NET.filter((b) => b.blog_id && ALLOW.includes(b.id) && hasKey(b))
 const now = new Date(Date.now() + 3 * 3600e3), today = now.toISOString().slice(0, 10), hourRiyadh = now.getUTCHours()
-const RUN_HOURS = Array.from({ length: 24 }, (_, h) => h)       // VPS cron runs every hour (owner order 2026-11-17: higher volume)
+// batches every 3 hours, Riyadh time (owner order 2026-12-02): hours come from blogger/accounts.json → schedule.batchHours
+const RUN_HOURS = (() => { try { const h = require('../accounts.json').schedule.batchHours; if (Array.isArray(h) && h.length) return h.map(Number).sort((a, b) => a - b) } catch (e) { /* default below */ } return Array.from({ length: 24 }, (_, h) => h) })()
 // blogs whose own trade IS A/C or cold rooms (or covers them fully) get twice the slots of the other trades (owner order 2026-11-17)
 const CORE_SPECS = ['ac', 'fridge', 'appliances', 'general', 'corporate', 'satellite', 'moving', 'cleaning']
 const W = (b) => (CORE_SPECS.includes(b.spec) ? 2 : 1)

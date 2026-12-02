@@ -55,6 +55,12 @@ once() {
   if [ -z "${BLOGGER_REFRESH_TOKEN:-}" ]; then log "skip: BLOGGER_* not set"; return 0; fi
   local MODE=${1:-publish} P NP RC=0
   if [ "$MODE" = status ]; then node blogger/api/daily.js status; return $?; fi
+  # batches every 3 hours, Riyadh time (owner order 2026-12-02): hours in blogger/accounts.json → schedule.batchHours; other hours stay silent
+  local HR; HR=$(TZ=Asia/Riyadh date +%-H)
+  if ! node -e "const h=require('./blogger/accounts.json').schedule.batchHours;process.exit(h.includes(+process.argv[1])?0:1)" "$HR" 2>/dev/null; then
+    [ -f "$DATA/gsc.json" ] || true
+    log "not a batch hour ($HR Riyadh) — quiet"; return 0
+  fi
   P=$(node blogger/api/pages.js 5 2>&1 | tail -1); log "pages: $P"
   NP=$(printf '%s' "$P" | sed -n 's/.*"pages":\([0-9]*\).*/\1/p'); NP=${NP:-0}
   # a page write refused by Blogger (one blog's quota) must not stop the articles of the other blogs (2026-11-20)
@@ -74,11 +80,29 @@ once() {
   return $RC
 }
 
+# End-of-day report (23:55 Riyadh = 20:55 UTC): one plain-Arabic message to the owner's «reports» line through the hub.
+# Needs MUTQAN_HOOK_URL + MUTQAN_SECRET in the project's environment (the center's «رابط الاستقبال» and «سر n8n»); without them it is only logged.
+daily_report() {
+  while true; do
+    local now t s; now=$(date -u +%s); t=$(date -u -d "today 20:55" +%s); [ "$t" -le "$now" ] && t=$(date -u -d "tomorrow 20:55" +%s)
+    s=$((t - now)); sleep "$s"
+    ( cd "$APP" 2>/dev/null && cp "$DATA/published.json" blogger/state/published.json 2>/dev/null; cp "$DATA/gsc.json" blogger/state/gsc.json 2>/dev/null
+      TXT=$(node blogger/api/daily-report.js 2>&1); log "daily report:"; echo "$TXT"
+      if [ -n "${MUTQAN_HOOK_URL:-}" ] && [ -n "${MUTQAN_SECRET:-}" ]; then
+        BODY=$(node -e "console.log(JSON.stringify({op:'master',text:process.argv[1]}))" "$TXT")
+        SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$MUTQAN_SECRET" | sed 's/^.* //')
+        curl -fsS -m 30 -X POST "$MUTQAN_HOOK_URL" -H 'content-type: application/json' -H "X-Mutqan-Signature: $SIG" -d "$BODY" >/dev/null 2>&1 && log "daily report sent" || log "daily report NOT sent"
+      else log "daily report not sent: MUTQAN_HOOK_URL / MUTQAN_SECRET not set"; fi ) || true
+    sleep 90
+  done
+}
+
 case "${1:-loop}" in
   once) once publish ;;
   status) once status ;;
   loop)
     log "oxygen-blogger started; status check:"; once status || true
+    daily_report &
     while true; do
       m=$(date -u +%-M); s=$(( ((77 - m) % 60) * 60 )); [ "$s" -eq 0 ] && s=3600
       sleep "$s"

@@ -3,6 +3,7 @@
 # Keys are set in the project's environment in hPanel (never in this file):
 #   BLOGGER_CLIENT_ID, BLOGGER_CLIENT_SECRET, BLOGGER_REFRESH_TOKEN   (account that owns the blogs)
 #   GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, MISTRAL_API_KEY  (optional: unique AI sections; several keys «a,b,c»)
+#   BLOGGER_REFRESH_TOKEN_2 (second Google account), MUTQAN_HOOK_URL + MUTQAN_SECRET (the 23:55 report to the owner)
 #   GITHUB_TOKEN                                                     (saves the ledger to GitHub after every run)
 # BLOGGER_REFRESH_TOKEN may hold «account1,account2». The same values are kept as GitHub Actions secrets, the master copy.
 services:
@@ -13,6 +14,9 @@ services:
       - BLOGGER_CLIENT_ID=${BLOGGER_CLIENT_ID}
       - BLOGGER_CLIENT_SECRET=${BLOGGER_CLIENT_SECRET}
       - BLOGGER_REFRESH_TOKEN=${BLOGGER_REFRESH_TOKEN}
+      - BLOGGER_REFRESH_TOKEN_2=${BLOGGER_REFRESH_TOKEN_2:-}
+      - MUTQAN_HOOK_URL=${MUTQAN_HOOK_URL:-}
+      - MUTQAN_SECRET=${MUTQAN_SECRET:-}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - GROQ_API_KEY=${GROQ_API_KEY:-}
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
