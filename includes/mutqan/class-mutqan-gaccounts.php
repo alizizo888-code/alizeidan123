@@ -162,7 +162,7 @@ final class Mutqan_GAccounts {
         $email = self::email_of((string) ($d['access_token'] ?? ''));
         $list = self::upsert(array_map([__CLASS__, 'norm'], self::all()), $email, (string) $st['label'], (string) $d['refresh_token'], (array) $st['scopes'], 'consent');
         self::put($list);
-        return self::html('تم ربط الحساب ' . ($email ?: '') . ' ✅ تقدر تقفل الصفحة.');
+        return self::html('تم ربط الحساب ' . ($email ?: '') . ' ✅', true);
     }
 
     private static function refresh($rt) {
@@ -178,9 +178,11 @@ final class Mutqan_GAccounts {
         $d = $r ? json_decode(wp_remote_retrieve_body($r), true) : null;
         return is_array($d) && !empty($d['email']) ? strtolower((string) $d['email']) : '';
     }
-    private static function html($msg) {
+    private static function html($msg, $back = false) {
         header('Content-Type: text/html; charset=utf-8');
-        echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body dir="rtl" style="font-family:sans-serif;padding:24px;font-size:18px">' . esc_html($msg) . '</body>';
+        $go = 'https://desk.oxygen11.com/#/staff/google-accounts';
+        echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">' . ($back ? '<meta http-equiv="refresh" content="2;url=' . esc_attr($go) . '">' : '')
+            . '<body dir="rtl" style="font-family:sans-serif;padding:24px;font-size:18px">' . esc_html($msg) . ($back ? '<p><a href="' . esc_attr($go) . '">الرجوع لصفحة الحسابات</a></p>' : '') . '</body>';
         exit;
     }
 
