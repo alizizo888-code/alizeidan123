@@ -67,7 +67,7 @@ final class Mutqan_GAccounts {
 
     /** What the owner may see: never the token. */
     public static function view($a) {
-        return ['id' => $a['id'], 'email' => $a['email'], 'label' => $a['label'], 'scopes' => $a['scopes'], 'missing' => array_values(array_diff(array_keys(self::SCOPES), (array) $a['scopes'])), 'status' => $a['status'], 'error' => $a['error'], 'sites' => $a['sites'],
+        return ['id' => $a['id'], 'email' => $a['email'], 'label' => $a['label'], 'scopes' => $a['scopes'], 'missing' => array_values(array_diff(['blogger', 'gsc'], (array) $a['scopes'])), 'optional' => array_values(array_diff(['analytics', 'gmail'], (array) $a['scopes'])), 'status' => $a['status'], 'error' => $a['error'], 'sites' => $a['sites'],
             'note' => $a['note'], 'connectedAt' => $a['connectedAt'], 'checkedAt' => $a['checkedAt'], 'via' => $a['via'], 'hasToken' => $a['rt'] !== ''];
     }
     private static function norm($a) {
