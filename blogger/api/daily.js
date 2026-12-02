@@ -68,7 +68,13 @@ async function publish(nArg) {
   const wsum = live.reduce((s, b) => s + W(b), 0), unit = Math.max(1, Math.ceil(total / wsum))
   const POOL = require('./pool'), perSite = Number((POOL.cfg() || {}).perSite) || 0
   const capOf = (b) => perSite ? perSite : Math.max(st.daily_cap_per_blog || 4, unit * W(b))
-  const ring = live.slice().sort((x, y) => POOL.rank(x.host) - POOL.rank(y.host)).flatMap((b) => Array(W(b)).fill(b))           // core blogs appear twice in the rotation
+  // owner order 2026-12-02: at most 2 Gmails work in one run, taken one after another from a rolling cursor; after the last one it wraps to the first
+  const owner = (b) => { const a = POOL.forHost(b.host); return a ? a.id : 'env' }
+  const open = live.filter((b) => (day.counts[b.id] || 0) < capOf(b)), order = [...new Set(live.slice().sort((x, y) => POOL.rank(x.host) - POOL.rank(y.host)).map(owner))].filter((id) => open.some((b) => owner(b) === id))
+  const maxAcc = Math.max(1, Math.min(2, Number((POOL.cfg() || {}).parallel) || 2)), start = order.length ? (st.acct_cursor || 0) % order.length : 0
+  const turn = order.length > maxAcc ? [...Array(maxAcc)].map((_, k) => order[(start + k) % order.length]) : order
+  if (order.length) st.acct_cursor = (start + maxAcc) % order.length
+  const ring = live.filter((b) => turn.includes(owner(b))).sort((x, y) => POOL.rank(x.host) - POOL.rank(y.host)).flatMap((b) => Array(W(b)).fill(b))           // core blogs appear twice in the rotation
   const picks = []
   for (let k = 0, i = day.cursor % ring.length; k < ring.length * 2 && picks.length < n; k++, i++) {
     const b = ring[i % ring.length]

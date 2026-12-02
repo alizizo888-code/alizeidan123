@@ -31,7 +31,37 @@ const cfg = () => load().cfg || {}
 function rank(host) { const a = forHost(host); return a ? load().accounts.indexOf(a) : 99 }
 /** free AI keys kept in the desk vault join the ones from the environment (comma-separated, no duplicates) */
 function applyAi() { const ai = load().ai || {}; for (const k of Object.keys(ai)) process.env[k] = [...new Set([...String(process.env[k] || '').split(','), ...String(ai[k]).split(',')].map((x) => x.trim()).filter(Boolean))].join(',') }
-module.exports = { pull, report, forHost, cfg, rank, applyAi, client, all: () => load().accounts, _reset: () => { cache = null } }
+/** The server's picture for the desk and the 23:55 report: per account its sites and today's posts, who is new, who is down. */
+function summary(date) {
+  const D = process.env.DATA || '/data', seenF = path.join(D, 'pool-seen.json')
+  let st = {}; try { st = JSON.parse(fs.readFileSync(path.join(D, 'published.json'), 'utf8')) } catch { try { st = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'state', 'published.json'), 'utf8')) } catch { /* none */ } }
+  const net = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'network.json'), 'utf8')) } catch { return [] } })()
+  const hostOf = Object.fromEntries(net.map((b) => [b.id, b.host]))
+  const day = date || new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10)
+  const log = (st.log || []).filter((e) => e.date === day), pubs = log.flatMap((e) => (Array.isArray(e.published) ? e.published : []))
+  const skipped = log.reduce((n, e) => n + (e.skipped || []).length, 0), errors = [...new Set(log.flatMap((e) => e.errors || []).filter((x) => !/^ai /.test(x)))].slice(0, 6)
+  let seen = []; try { seen = JSON.parse(fs.readFileSync(seenF, 'utf8')) } catch { /* first run */ }
+  const accounts = load().accounts.map((a) => {
+    const mine = pubs.filter((p) => { const h = String(hostOf[p.brand] || '').toLowerCase(); return (a.sites || []).some((s) => String(s).toLowerCase() === h) })
+    return { id: a.id, label: a.label || '', email: a.email || '', sites: (a.sites || []).length, today: mine.length, status: (a.sites || []).length ? (mine.length ? 'يعمل' : 'مُسنَد — لم ينشر بعد') : 'بدون مواقع' }
+  })
+  const newAccounts = load().accounts.filter((a) => !seen.includes(a.id)).map((a) => a.id)
+  return { accounts, newAccounts, posts: pubs.length, skipped, errors, _seenF: seenF, _ids: load().accounts.map((a) => a.id) }
+}
+const markSeen = (sum) => { try { fs.writeFileSync(sum._seenF, JSON.stringify(sum._ids)) } catch { /* ignore */ } }
+async function ack(run) { const s = summary(); const { _seenF, _ids, ...clean } = s; await call({ op: 'ack', run: run || 0, summary: clean }); markSeen(s); return s }
+/** Every 5 minutes: did the desk change (new Gmail, settings, a site moved) or press «حفظ وتنشيط»? Prints RUN when a pass is due now. */
+async function watch() {
+  const D = process.env.DATA || '/data', F = path.join(D, 'pool-rev.json')
+  let prev = {}; try { prev = JSON.parse(fs.readFileSync(F, 'utf8')) } catch { /* first */ }
+  const d = await call({ op: 'pull' }); fs.mkdirSync(D, { recursive: true }); fs.writeFileSync(path.join(D, 'pool.json'), JSON.stringify(d), { mode: 0o600 }); cache = d
+  const due = (d.rev && d.rev !== prev.rev) || (Number(d.run) > Number(prev.run || 0))
+  fs.writeFileSync(F, JSON.stringify({ rev: d.rev, run: d.run || 0 }))
+  if (!due) { if (!prev.rev) await ack(0); return 'idle' }
+  await reportHosts(); await ack(d.run || 0)
+  return 'RUN'
+}
+module.exports = { pull, summary, ack, watch, report, forHost, cfg, rank, applyAi, client, all: () => load().accounts, _reset: () => { cache = null } }
 if (require.main === module && process.argv[2] === 'pull') pull().then((n) => console.log('pool: ' + n + ' accounts')).catch((e) => { console.log('pool: not refreshed — ' + e.message) })
 
 /** Tell the desk which blogs exist and how busy they are, so it can recommend the account for each (signed). */
@@ -45,3 +75,5 @@ async function reportHosts() {
 }
 module.exports.reportHosts = reportHosts
 if (require.main === module && process.argv[2] === 'hosts') reportHosts()
+if (require.main === module && process.argv[2] === 'watch') watch().then((r) => console.log(r)).catch((e) => console.log('watch: ' + e.message))
+if (require.main === module && process.argv[2] === 'ack') ack(0).then(() => console.log('acked')).catch((e) => console.log('ack: ' + e.message))

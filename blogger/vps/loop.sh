@@ -58,7 +58,7 @@ once() {
   if [ "$MODE" = status ]; then node blogger/api/daily.js status; return $?; fi
   # batches every 3 hours, Riyadh time (owner order 2026-12-02): hours in blogger/accounts.json → schedule.batchHours; other hours stay silent
   local HR; HR=$(TZ=Asia/Riyadh date +%-H)
-  if ! node -e "const h=require('./blogger/accounts.json').schedule.batchHours;process.exit(h.includes(+process.argv[1])?0:1)" "$HR" 2>/dev/null; then
+  if [ "${FORCE:-0}" != 1 ] && ! node -e "const h=require('./blogger/accounts.json').schedule.batchHours;process.exit(h.includes(+process.argv[1])?0:1)" "$HR" 2>/dev/null; then
     [ -f "$DATA/gsc.json" ] || true
     log "not a batch hour ($HR Riyadh) — quiet"; return 0
   fi
@@ -104,15 +104,26 @@ daily_report() {
   done
 }
 
+# every 5 minutes: did the desk change (new Gmail / «حفظ وتنشيط»)? then pull and run one pass now. One pass at a time (flock); a pass uses at most 2 Gmails.
+watcher() {
+  [ -n "${GACCOUNTS_URL:-}" ] || return 0
+  while true; do
+    sleep 300
+    R=$( (cd "$APP" 2>/dev/null && DATA=$DATA node blogger/api/pool.js watch 2>&1 | tail -1) )
+    if [ "$R" = RUN ]; then log "desk asked for a pass — running now"; ( flock -n 9 || { log "a pass is already running"; exit 0; }; FORCE=1 once publish ) 9>"$DATA/.pass.lock" || true; fi
+  done
+}
+
 case "${1:-loop}" in
   once) once publish ;;
   status) once status ;;
   loop)
     log "oxygen-blogger started; status check:"; once status || true
     daily_report &
+    watcher &
     while true; do
       m=$(date -u +%-M); s=$(( ((77 - m) % 60) * 60 )); [ "$s" -eq 0 ] && s=3600
       sleep "$s"
-      once publish || true
+      ( flock -w 600 9; once publish ) 9>"$DATA/.pass.lock" || true
     done ;;
 esac

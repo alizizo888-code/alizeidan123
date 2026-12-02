@@ -19,6 +19,14 @@ for (const a of ACC) {
   const mine = pubs.filter((p) => (brandAcc[p.brand] || 1) === a.id), blogs = NET.filter((b) => b.blog_id && (b.account || 1) === a.id).length
   L.push(`• ${a.label || 'حساب ' + a.id} (${a.email}): ${mine.length} مقال — ${blogs} مدونة شغالة${blogs === 0 ? ' ⚠️ لسه مفيش مدونات للحساب' : ''}`)
 }
+try {   // Gmails of the desk pool: working / not working, and new ones
+  const sm = require('./pool').summary(today)
+  if (sm.accounts.length) {
+    L.push(`📧 الجيميلات: ${sm.accounts.filter((a) => a.today).length} شغّال من ${sm.accounts.length}`)
+    for (const a of sm.accounts) L.push(`  ${a.today ? '✅' : '⚠️'} ${a.label || a.email} — ${a.sites} موقع، ${a.today} مقال اليوم (${a.status})`)
+    for (const id of sm.newAccounts) { const a = sm.accounts.find((x) => x.id === id); if (a) L.push(`🆕 جيميل جديد اتضاف: ${a.label || a.email} — اتربط بالسيرفر${a.sites ? ' وبدأ النشر على ' + a.sites + ' موقع' : ' وبانتظار توزيع المواقع'}`) }
+  }
+} catch (e) { /* no pool yet */ }
 const perBlog = pubs.reduce((m, p) => ((m[p.brand] = (m[p.brand] || 0) + 1), m), {})
 L.push('بحسب المدونة: ' + (Object.entries(perBlog).map(([k, v]) => `${k} ${v}`).join('، ') || '—'))
 L.push(`النسب: تكييف/تبريد ${pct(cool)} (المطلوب 70%+) · مكة ${pct(mk)} (المطلوب 70%+)`)
