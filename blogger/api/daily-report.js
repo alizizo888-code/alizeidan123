@@ -12,6 +12,7 @@ const cool = pubs.filter((p) => ['ac', 'fridge'].includes(kind(p))).length, mk =
 const pct = (a) => (pubs.length ? Math.round((100 * a) / pubs.length) + '%' : '—')
 const errs = log.flatMap((e) => e.errors || []), real = errs.filter((x) => !/^ai /.test(x)), ai = errs.filter((x) => /^ai /.test(x))
 const day = st.api_day && st.api_day.date === today ? st.api_day : {}
+let idx = ''; try { const g = JSON.parse(fs.readFileSync(path.join(ROOT, 'state', 'gsc-index.json'), 'utf8')).summary; idx = `مفهرس ${g.indexed} من ${g.checked} مفحوص (من ${g.published} منشور) — غير مفهرس ${g.notIndexed}` + (g.notIndexed ? ' [' + Object.entries(g.byState).slice(0, 3).map(([k, v]) => k + ' ' + v).join('، ') + ']' : '') } catch (e) { /* not run yet */ }
 let gsc = ''; try { const g = JSON.parse(fs.readFileSync(path.join(ROOT, 'state', 'gsc.json'), 'utf8')); gsc = JSON.stringify(g.summary || g).slice(0, 220) } catch (e) { /* not run yet */ }
 const L = [`📊 تقرير النشر — ${today}`, `المنشور اليوم: ${pubs.length}${day.target ? ' من ' + day.target : ''}`]
 for (const a of ACC) {
@@ -21,7 +22,8 @@ for (const a of ACC) {
 const perBlog = pubs.reduce((m, p) => ((m[p.brand] = (m[p.brand] || 0) + 1), m), {})
 L.push('بحسب المدونة: ' + (Object.entries(perBlog).map(([k, v]) => `${k} ${v}`).join('، ') || '—'))
 L.push(`النسب: تكييف/تبريد ${pct(cool)} (المطلوب 70%+) · مكة ${pct(mk)} (المطلوب 70%+)`)
-L.push(`الفهرسة: ${gsc || 'لسه ما اتفحصتش اليوم'}`)
+L.push(`الفهرسة: ${idx || 'لسه ما اتفحصتش'}`)
+if (gsc) L.push(`خرائط المواقع: ${gsc}`)
 L.push(real.length ? '⚠️ أخطاء: ' + [...new Set(real)].slice(0, 4).map((x) => x.slice(0, 90)).join(' | ') : '✅ مفيش أخطاء نشر')
 if (ai.length) L.push(`ℹ️ الذكاء الاصطناعي المجاني اتحدد (${ai.length} مرة) — المقالات اتنشرت بدون الأقسام الإضافية`)
 console.log(L.join('\n'))

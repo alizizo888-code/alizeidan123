@@ -40,6 +40,7 @@ sync_github() {
     [ -f "$DATA/DASHBOARD.md" ] && cp "$DATA/DASHBOARD.md" "$D/blogger/state/DASHBOARD.md"
     cp -r "$DATA/reports/." "$D/blogger/state/reports/" 2>/dev/null
     [ -f "$DATA/gsc.json" ] && cp "$DATA/gsc.json" "$D/blogger/state/gsc.json"
+    [ -f "$DATA/gsc-index.json" ] && cp "$DATA/gsc-index.json" "$D/blogger/state/gsc-index.json"
     git -C "$D" add -A blogger/state
     git -C "$D" diff --cached --quiet && { rm -rf "$D"; return 0; }
     git -C "$D" -c user.name="oxygen-blogger (VPS)" -c user.email="noreply@users.noreply.github.com" commit -qm "Blogger ledger from the server" \
@@ -72,8 +73,13 @@ once() {
   node blogger/api/report.js > /dev/null 2>&1 && cp -r "$APP/blogger/state/reports/." "$DATA/reports/" 2>/dev/null
   cp "$APP/blogger/state/DASHBOARD.md" "$DATA/" 2>/dev/null
   # once a day (the 03:17 UTC run): Search Console — submit missing / failed sitemaps of every blog and WordPress site
-  if [ "$(date -u +%H)" = "03" ] || [ ! -f "$DATA/gsc.json" ]; then
+  if [ "$(date -u +%H)" = "04" ] || [ ! -f "$DATA/gsc.json" ]; then
     node blogger/api/gsc.js > "$DATA/gsc.log" 2>&1 && cp blogger/state/gsc.json "$DATA/gsc.json" 2>/dev/null; log "gsc: $(tail -c 300 "$DATA/gsc.log")"
+  fi
+  # once a day too: the real index state of up to 60 published articles (URL Inspection API) → gsc-index.json, used by the 23:55 report
+  if [ "$(date -u +%H)" = "04" ] || [ ! -f "$DATA/gsc-index.json" ]; then
+    [ -f "$DATA/gsc-index.json" ] && cp "$DATA/gsc-index.json" blogger/state/gsc-index.json 2>/dev/null
+    node blogger/api/gsc.js inspect 60 > "$DATA/gsc-inspect.log" 2>&1 && cp blogger/state/gsc-index.json "$DATA/gsc-index.json" 2>/dev/null; log "index check: $(tail -c 300 "$DATA/gsc-inspect.log")"
   fi
   sync_github || true
   log "run done (exit $RC)"
@@ -86,7 +92,7 @@ daily_report() {
   while true; do
     local now t s; now=$(date -u +%s); t=$(date -u -d "today 20:55" +%s); [ "$t" -le "$now" ] && t=$(date -u -d "tomorrow 20:55" +%s)
     s=$((t - now)); sleep "$s"
-    ( cd "$APP" 2>/dev/null && cp "$DATA/published.json" blogger/state/published.json 2>/dev/null; cp "$DATA/gsc.json" blogger/state/gsc.json 2>/dev/null
+    ( cd "$APP" 2>/dev/null && cp "$DATA/published.json" blogger/state/published.json 2>/dev/null; cp "$DATA/gsc.json" blogger/state/gsc.json 2>/dev/null; cp "$DATA/gsc-index.json" blogger/state/gsc-index.json 2>/dev/null
       TXT=$(node blogger/api/daily-report.js 2>&1); log "daily report:"; echo "$TXT"
       if [ -n "${MUTQAN_HOOK_URL:-}" ] && [ -n "${MUTQAN_SECRET:-}" ]; then
         BODY=$(node -e "console.log(JSON.stringify({op:'master',text:process.argv[1]}))" "$TXT")

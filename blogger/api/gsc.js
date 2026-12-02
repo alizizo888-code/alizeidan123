@@ -55,4 +55,43 @@ async function main(mode) {
   console.log(JSON.stringify(rep))
 }
 
-main(process.argv[2]).catch((e) => { console.error(e.message); process.exit(1) })
+/**
+ * Indexing check (owner order 2026-12-02): looks at the published articles' real index state with the URL Inspection API
+ * (quota 2000/day per property — we use at most N a run, default 60), keeps the result in state/gsc-index.json,
+ * and lists what is NOT indexed so the daily report can say it. Anything not indexed gets its blog's sitemap resubmitted
+ * (done by main() above on the next run: a resubmitted sitemap is the supported way to ask Google to look again —
+ * the Indexing API is for jobs / live streams only, so it is not used for blog posts).
+ *   node blogger/api/gsc.js inspect [N]
+ */
+async function inspect(n) {
+  const at = await token(), H = { authorization: 'Bearer ' + at, 'content-type': 'application/json' }
+  const st = JSON.parse(fs.readFileSync(path.join(ROOT, 'state', 'published.json'), 'utf8'))
+  const file = path.join(ROOT, 'state', 'gsc-index.json')
+  const memo = (() => { try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch { return { urls: {} } } })()
+  const urls = [...new Set((st.log || []).flatMap((e) => (Array.isArray(e.published) ? e.published : []).map((p) => String(p.url || '').replace(/^http:/, 'https:'))).filter((u) => /^https:\/\//.test(u)))]
+  // first: never checked; then the ones last seen not indexed (oldest check first); indexed ones are rechecked after 14 days
+  const age = (u) => { const m = memo.urls[u]; return m ? Date.parse(m.checkedAt) : 0 }
+  const due = urls.filter((u) => { const m = memo.urls[u]; return !m || (m.indexed ? Date.now() - age(u) > 14 * 864e5 : Date.now() - age(u) > 12 * 36e5) }).sort((a, b) => age(a) - age(b)).slice(0, n)
+  let ok = 0, fail = []
+  for (const u of due) {
+    try {
+      const r = await fetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', { method: 'POST', headers: H, body: JSON.stringify({ inspectionUrl: u, siteUrl: PROP, languageCode: 'ar' }) })
+      const j = await r.json()
+      if (r.status === 429) { fail.push('quota 429 — stopped'); break }
+      if (!r.ok) { fail.push(u + ' → ' + r.status + ' ' + ((j.error && j.error.message) || '').slice(0, 80)); continue }
+      const x = (j.inspectionResult || {}).indexStatusResult || {}
+      memo.urls[u] = { indexed: x.verdict === 'PASS', verdict: x.verdict || '', state: x.coverageState || '', lastCrawl: x.lastCrawlTime || '', robots: x.robotsTxtState || '', checkedAt: new Date().toISOString() }
+      ok++
+    } catch (e) { fail.push(u + ' → ' + e.message) }
+    await new Promise((r) => setTimeout(r, 700))
+  }
+  const all = Object.values(memo.urls), idx = all.filter((m) => m.indexed).length
+  const bad = Object.entries(memo.urls).filter(([, m]) => !m.indexed)
+  const byState = bad.reduce((o, [, m]) => ((o[m.state || m.verdict || '?'] = (o[m.state || m.verdict || '?'] || 0) + 1), o), {})
+  memo.summary = { date: new Date().toISOString().slice(0, 10), published: urls.length, checked: all.length, indexed: idx, notIndexed: bad.length, byState, inspectedNow: ok, errors: fail.slice(0, 5) }
+  fs.writeFileSync(file, JSON.stringify(memo, null, 1))
+  console.log(JSON.stringify(memo.summary))
+}
+
+if (process.argv[2] === 'inspect') inspect(Math.min(300, Math.max(1, +process.argv[3] || 60))).catch((e) => { console.error(e.message); process.exit(1) })
+else main(process.argv[2]).catch((e) => { console.error(e.message); process.exit(1) })
