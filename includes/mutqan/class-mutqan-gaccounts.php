@@ -1,0 +1,219 @@
+<?php
+if (!defined('ABSPATH')) { exit; }
+
+/**
+ * «حسابات جوجل» (owner, 2026-12-02): the pool of Gmail accounts the server works through on its own — Blogger publishing
+ * and Search Console for every blog/sub-domain — without anybody logging in again.
+ *
+ * A Gmail joins in one of two ways: (1) «ربط جيميل» — the owner (or the account's own holder, from his phone) opens Google's
+ * consent page once and Google sends the code back here; (2) «لصق مفتاح» — a refresh token got elsewhere (OAuth Playground)
+ * is pasted into a write-only field. Either way only a long-lived refresh token is kept, encrypted (AES-256-GCM, key from the
+ * site's salts) in a non-autoloaded option; it is never shown again. The VPS pulls the pool over a signed call
+ * (HMAC-SHA256 of the body with a secret only the owner sees) and reports each account's health back, so one revoked or
+ * throttled account stops by itself and the owner gets a push, while the others carry on.
+ * Uses the Google OAuth client already saved for Blogger (Mutqan_Blogger::cfg()).
+ */
+final class Mutqan_GAccounts {
+    const OPT = 'mutqan_gaccounts';
+    const SECRET = 'mutqan_gaccounts_secret';
+    const SCOPES = ['blogger' => 'https://www.googleapis.com/auth/blogger', 'gsc' => 'https://www.googleapis.com/auth/webmasters',
+        'analytics' => 'https://www.googleapis.com/auth/analytics.readonly', 'gmail' => 'https://www.googleapis.com/auth/gmail.readonly'];
+    const DEFAULT = ['blogger', 'gsc'];
+
+    private static function sys() { return ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user', 'name' => 'النظام']; }
+    public static function redirect_uri() { return rest_url('mutqan/v1/gaccounts-oauth'); }
+
+    public static function boot() {
+        add_action('rest_api_init', function () {
+            $fail = function ($e) {
+                if ($e instanceof Mutqan_Error) { return new WP_REST_Response(['error' => ['code' => $e->slug, 'message' => $e->getMessage()]], $e->status); }
+                error_log('[mutqan gaccounts] ' . $e->getMessage());
+                return new WP_REST_Response(['error' => ['code' => 'server_error', 'message' => 'تعذّر تنفيذ العملية.']], 500);
+            };
+            register_rest_route(Mutqan_Rest::NS, '/gaccounts', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => function ($req) use ($fail) {
+                try { Mutqan_Auth::reset_memo(); return new WP_REST_Response(['data' => self::handle($req->get_json_params() ?: [], Mutqan_Auth::principal($req))], 200); } catch (Throwable $e) { return $fail($e); }
+            }]);
+            // The VPS: pull the pool / report health. Signed; no session.
+            register_rest_route(Mutqan_Rest::NS, '/gaccounts-sync', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => function ($req) use ($fail) {
+                try { return new WP_REST_Response(['data' => self::sync((string) $req->get_body(), (string) $req->get_header('x-mutqan-signature'))], 200); } catch (Throwable $e) { return $fail($e); }
+            }]);
+            register_rest_route(Mutqan_Rest::NS, '/gaccounts-oauth', ['methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => [__CLASS__, 'callback']]);
+        });
+    }
+
+    /* ---------------------------------------------------------------- storage (encrypted) */
+
+    private static function key() { return hash('sha256', wp_salt('auth') . '|gaccounts', true); }
+    public static function enc($plain) {
+        $iv = random_bytes(12); $tag = '';
+        $c = openssl_encrypt((string) $plain, 'aes-256-gcm', self::key(), OPENSSL_RAW_DATA, $iv, $tag);
+        return base64_encode($iv . $tag . $c);
+    }
+    public static function dec($blob) {
+        $r = base64_decode((string) $blob, true);
+        if ($r === false || strlen($r) < 29) { return ''; }
+        $p = openssl_decrypt(substr($r, 28), 'aes-256-gcm', self::key(), OPENSSL_RAW_DATA, substr($r, 0, 12), substr($r, 12, 16));
+        return $p === false ? '' : $p;
+    }
+    private static function all() { return (array) get_option(self::OPT, []); }
+    private static function put($a) { update_option(self::OPT, array_values($a), false); }
+    public static function secret() {
+        $s = (string) get_option(self::SECRET, '');
+        if (strlen($s) < 32) { $s = bin2hex(random_bytes(24)); update_option(self::SECRET, $s, false); }
+        return $s;
+    }
+
+    /** What the owner may see: never the token. */
+    public static function view($a) {
+        return ['id' => $a['id'], 'email' => $a['email'], 'label' => $a['label'], 'scopes' => $a['scopes'], 'status' => $a['status'], 'error' => $a['error'], 'sites' => $a['sites'],
+            'note' => $a['note'], 'connectedAt' => $a['connectedAt'], 'checkedAt' => $a['checkedAt'], 'via' => $a['via'], 'hasToken' => $a['rt'] !== ''];
+    }
+    private static function norm($a) {
+        return array_merge(['id' => '', 'email' => '', 'label' => '', 'scopes' => self::DEFAULT, 'rt' => '', 'status' => 'new', 'error' => '', 'sites' => [], 'note' => '', 'connectedAt' => '', 'checkedAt' => '', 'via' => ''], (array) $a);
+    }
+    private static function scopes($keys) {
+        $k = array_values(array_intersect((array) $keys, array_keys(self::SCOPES)));
+        return $k ?: self::DEFAULT;
+    }
+    private static function sites($v) {
+        $o = [];
+        foreach ((array) $v as $s) { $s = mb_substr(trim((string) $s), 0, 120); if ($s !== '') { $o[] = $s; } }
+        return array_slice(array_values(array_unique($o)), 0, 60);
+    }
+
+    /* ---------------------------------------------------------------- owner operations */
+
+    public static function handle($in, $p) {
+        if (($p['role'] ?? '') !== 'owner') { throw new Mutqan_Error('forbidden', 'للمالك فقط.', 403); }
+        $op = (string) ($in['op'] ?? 'list');
+        $list = array_map([__CLASS__, 'norm'], self::all());
+        if ($op === 'begin') { return ['url' => self::auth_url((string) ($in['label'] ?? ''), self::scopes($in['scopes'] ?? null), (string) ($in['hint'] ?? ''))]; }
+        if ($op === 'paste') {
+            $rt = trim((string) ($in['token'] ?? ''));
+            if (strlen($rt) < 20) { throw new Mutqan_Error('bad_input', 'المفتاح ناقص.', 400); }
+            $at = self::refresh($rt);
+            $email = self::email_of($at);
+            $list = self::upsert($list, $email, (string) ($in['label'] ?? ''), $rt, self::scopes($in['scopes'] ?? null), 'paste');
+        } elseif ($op === 'update') {
+            foreach ($list as $i => $a) {
+                if ($a['id'] !== (string) ($in['id'] ?? '')) { continue; }
+                if (isset($in['label'])) { $list[$i]['label'] = mb_substr(trim((string) $in['label']), 0, 80); }
+                if (isset($in['note'])) { $list[$i]['note'] = mb_substr(trim((string) $in['note']), 0, 300); }
+                if (isset($in['sites'])) { $list[$i]['sites'] = self::sites($in['sites']); }
+                if (!empty($in['resume'])) { $list[$i]['status'] = 'new'; $list[$i]['error'] = ''; }
+            }
+        } elseif ($op === 'remove') {
+            $id = (string) ($in['id'] ?? '');
+            foreach ($list as $a) { if ($a['id'] === $id && $a['rt'] !== '') { wp_remote_post('https://oauth2.googleapis.com/revoke', ['timeout' => 10, 'body' => ['token' => self::dec($a['rt'])]]); } }
+            $list = array_values(array_filter($list, function ($a) use ($id) { return $a['id'] !== $id; }));
+        } elseif ($op === 'check') {
+            foreach ($list as $i => $a) {
+                if ($a['id'] !== (string) ($in['id'] ?? '') || $a['rt'] === '') { continue; }
+                try { self::refresh(self::dec($a['rt'])); $list = self::mark($list, $a['id'], 'ok', ''); }
+                catch (Throwable $e) { $list = self::mark($list, $a['id'], 'revoked', $e->getMessage()); }
+            }
+        } elseif ($op !== 'list') { throw new Mutqan_Error('bad_op', 'عملية غير معروفة.', 400); }
+        self::put($list);
+        $c = Mutqan_Blogger::cfg();
+        return ['accounts' => array_map([__CLASS__, 'view'], $list), 'scopes' => array_keys(self::SCOPES), 'redirectUri' => self::redirect_uri(), 'clientReady' => $c['client_id'] !== '' && $c['client_secret'] !== '',
+            'syncSecret' => self::secret(), 'syncUrl' => rest_url('mutqan/v1/gaccounts-sync')];
+    }
+
+    private static function upsert($list, $email, $label, $rt, $scopes, $via) {
+        $now = gmdate('c');
+        foreach ($list as $i => $a) {
+            if ($email !== '' && strtolower($a['email']) === strtolower($email)) {
+                $list[$i] = array_merge($a, ['rt' => self::enc($rt), 'scopes' => $scopes, 'status' => 'ok', 'error' => '', 'connectedAt' => $now, 'checkedAt' => $now, 'via' => $via] + ($label !== '' ? ['label' => mb_substr($label, 0, 80)] : []));
+                return $list;
+            }
+        }
+        $list[] = self::norm(['id' => 'g' . substr(bin2hex(random_bytes(5)), 0, 8), 'email' => $email, 'label' => mb_substr($label, 0, 80), 'scopes' => $scopes, 'rt' => self::enc($rt), 'status' => 'ok', 'connectedAt' => $now, 'checkedAt' => $now, 'via' => $via]);
+        return $list;
+    }
+    private static function mark($list, $id, $status, $err) {
+        foreach ($list as $i => $a) { if ($a['id'] === $id) { $list[$i]['status'] = $status; $list[$i]['error'] = mb_substr((string) $err, 0, 200); $list[$i]['checkedAt'] = gmdate('c'); } }
+        return $list;
+    }
+
+    /* ---------------------------------------------------------------- Google */
+
+    private static function auth_url($label, $scopes, $hint) {
+        $c = Mutqan_Blogger::cfg();
+        if ($c['client_id'] === '' || $c['client_secret'] === '') { throw new Mutqan_Error('no_client', 'احفظ Client ID و Client Secret بتوع جوجل الأول (إعدادات تطبيق أكسجين).', 409); }
+        $state = bin2hex(random_bytes(12));
+        set_transient('mq_gacc_state_' . $state, ['label' => mb_substr($label, 0, 80), 'scopes' => $scopes], 1800);
+        $q = ['client_id' => $c['client_id'], 'redirect_uri' => self::redirect_uri(), 'response_type' => 'code', 'access_type' => 'offline', 'prompt' => 'consent select_account',
+            'scope' => 'openid email ' . implode(' ', array_map(function ($k) { return self::SCOPES[$k]; }, $scopes)), 'state' => $state];
+        if (filter_var($hint, FILTER_VALIDATE_EMAIL)) { $q['login_hint'] = $hint; }
+        return 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query($q);
+    }
+
+    /** Google sends the account's holder back here (the owner, or the customer on his own phone). */
+    public static function callback($req) {
+        $state = preg_replace('/[^a-f0-9]/', '', (string) $req->get_param('state'));
+        $st = $state === '' ? false : get_transient('mq_gacc_state_' . $state);
+        if (!$st) { return self::html('الرابط ده انتهى أو مش صادر من الموقع. اطلب رابط ربط جديد.'); }
+        delete_transient('mq_gacc_state_' . $state);
+        if ($req->get_param('error')) { return self::html('اتلغى الربط من صفحة جوجل.'); }
+        $c = Mutqan_Blogger::cfg();
+        $res = wp_remote_post('https://oauth2.googleapis.com/token', ['timeout' => 20, 'body' => ['code' => (string) $req->get_param('code'), 'client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'redirect_uri' => self::redirect_uri(), 'grant_type' => 'authorization_code']]);
+        $d = json_decode(wp_remote_retrieve_body($res), true);
+        if (empty($d['refresh_token'])) { return self::html('جوجل ما رجّعش مفتاح دائم: ' . ($d['error_description'] ?? $d['error'] ?? 'خطأ غير معروف')); }
+        $email = self::email_of((string) ($d['access_token'] ?? ''));
+        $list = self::upsert(array_map([__CLASS__, 'norm'], self::all()), $email, (string) $st['label'], (string) $d['refresh_token'], (array) $st['scopes'], 'consent');
+        self::put($list);
+        return self::html('تم ربط الحساب ' . ($email ?: '') . ' ✅ تقدر تقفل الصفحة.');
+    }
+
+    private static function refresh($rt) {
+        $c = Mutqan_Blogger::cfg();
+        $res = wp_remote_post('https://oauth2.googleapis.com/token', ['timeout' => 20, 'body' => ['client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'refresh_token' => $rt, 'grant_type' => 'refresh_token']]);
+        $d = json_decode(wp_remote_retrieve_body($res), true);
+        if (empty($d['access_token'])) { throw new Mutqan_Error('bad_token', 'جوجل رفض المفتاح: ' . ($d['error_description'] ?? $d['error'] ?? 'غير معروف'), 422); }
+        return (string) $d['access_token'];
+    }
+    private static function email_of($at) {
+        if ($at === '') { return ''; }
+        $r = function_exists('wp_remote_get') ? wp_remote_get('https://openidconnect.googleapis.com/v1/userinfo', ['timeout' => 10, 'headers' => ['authorization' => 'Bearer ' . $at]]) : null;
+        $d = $r ? json_decode(wp_remote_retrieve_body($r), true) : null;
+        return is_array($d) && !empty($d['email']) ? strtolower((string) $d['email']) : '';
+    }
+    private static function html($msg) {
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body dir="rtl" style="font-family:sans-serif;padding:24px;font-size:18px">' . esc_html($msg) . '</body>';
+        exit;
+    }
+
+    /* ---------------------------------------------------------------- the VPS */
+
+    /** Signed body {ts, op: pull|report, ...}. pull → the whole pool with live refresh tokens; report → one account's health. */
+    public static function sync($raw, $sig) {
+        Mutqan_Limiter::hit('gaccounts_sync', 120, 3600);
+        if (!is_string($sig) || $sig === '' || !hash_equals(hash_hmac('sha256', $raw, self::secret()), strtolower($sig))) { throw new Mutqan_Error('forbidden', 'توقيع غير صحيح.', 403); }
+        $b = json_decode($raw, true);
+        if (!is_array($b) || abs(time() - (int) ($b['ts'] ?? 0)) > 300) { throw new Mutqan_Error('forbidden', 'الطلب قديم.', 403); }
+        $list = array_map([__CLASS__, 'norm'], self::all());
+        if (($b['op'] ?? '') === 'report') {
+            $id = (string) ($b['id'] ?? ''); $st = in_array($b['status'] ?? '', ['ok', 'revoked', 'limited', 'error'], true) ? $b['status'] : 'error';
+            foreach ($list as $a) {
+                if ($a['id'] !== $id) { continue; }
+                if ($a['status'] !== $st && $st !== 'ok' && $st !== 'limited') { self::alert($a, $st, (string) ($b['error'] ?? '')); }
+                $list = self::mark($list, $id, $st, (string) ($b['error'] ?? ''));
+            }
+            self::put($list);
+            return ['ok' => true];
+        }
+        $c = Mutqan_Blogger::cfg(); $out = [];
+        foreach ($list as $a) {
+            if ($a['rt'] === '' || $a['status'] === 'revoked') { continue; }
+            $out[] = ['id' => $a['id'], 'email' => $a['email'], 'label' => $a['label'], 'scopes' => $a['scopes'], 'sites' => $a['sites'], 'refresh_token' => self::dec($a['rt'])];
+        }
+        return ['client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'accounts' => $out];
+    }
+
+    private static function alert($a, $st, $err) {
+        $name = $a['label'] !== '' ? $a['label'] : ($a['email'] ?: $a['id']);
+        Mutqan_Store::insert('_push', ['target' => ['role' => 'owner'], 'title' => 'حساب جوجل وقف: ' . $name, 'body' => ($st === 'revoked' ? 'الصلاحية اتلغت أو انتهت — اربطه تاني من «حسابات جوجل».' : 'السيرفر بيبلّغ عن خطأ: ' . mb_substr($err, 0, 100)) . ' باقي الحسابات شغالة.',
+            'url' => '#/staff/google-accounts', 'sound' => 'bell', 'priority' => 'high', 'event' => 'gaccount', 'from' => 'system'], null, ['expiresAt' => gmdate('c', time() + 3 * 86400)], self::sys());
+    }
+}
