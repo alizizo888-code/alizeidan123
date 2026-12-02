@@ -92,6 +92,15 @@ final class Mutqan_GAccounts {
             if (!preg_match('/^[\w.-]+\.apps\.googleusercontent\.com$/', $id) || strlen($sec) < 10) { throw new Mutqan_Error('bad_input', 'Client ID أو Client Secret مش مظبوطين.', 400); }
             $c = Mutqan_Blogger::cfg(); $c['client_id'] = $id; $c['client_secret'] = $sec;
             update_option(Mutqan_Blogger::OPT, $c, false);
+        } elseif ($op === 'cfg') {
+            update_option('mutqan_gaccounts_cfg', ['cap' => (int) ($in['cap'] ?? 3), 'perSite' => (int) ($in['perSite'] ?? 15), 'auto' => !empty($in['auto']), 'rotate' => !empty($in['rotate'])], false);
+        } elseif ($op === 'aikey') {
+            $prov = (string) ($in['provider'] ?? ''); $key = trim((string) ($in['key'] ?? ''));
+            if (!isset(self::AI[$prov]) || strlen($key) < 12 || preg_match('/\s/', $key)) { throw new Mutqan_Error('bad_input', 'اختار المزوّد والصق مفتاح صحيح.', 400); }
+            $ks = self::ai_all(); $ks[] = ['id' => 'k' . substr(bin2hex(random_bytes(4)), 0, 7), 'provider' => $prov, 'label' => mb_substr(trim((string) ($in['label'] ?? '')), 0, 60), 'tail' => substr($key, -4), 'key' => self::enc($key), 'addedAt' => gmdate('c')];
+            update_option(self::AIK, $ks, false);
+        } elseif ($op === 'aikeydel') {
+            update_option(self::AIK, array_values(array_filter(self::ai_all(), function ($k) use ($in) { return $k['id'] !== (string) ($in['id'] ?? ''); })), false);
         } elseif ($op === 'begin') { return ['url' => self::auth_url((string) ($in['label'] ?? ''), self::scopes($in['scopes'] ?? null), (string) ($in['hint'] ?? ''))]; }
         elseif ($op === 'apply') {
             foreach ((array) ($in['moves'] ?? []) as $m) {
@@ -124,14 +133,22 @@ final class Mutqan_GAccounts {
                 try { self::refresh(self::dec($a['rt'])); $list = self::mark($list, $a['id'], 'ok', ''); }
                 catch (Throwable $e) { $list = self::mark($list, $a['id'], 'revoked', $e->getMessage()); }
             }
-        } elseif ($op !== 'list' && $op !== 'client' && $op !== 'apply' && $op !== 'begin') { throw new Mutqan_Error('bad_op', 'عملية غير معروفة.', 400); }
+        } elseif (!in_array($op, ['list', 'client', 'apply', 'begin', 'cfg', 'aikey', 'aikeydel'], true)) { throw new Mutqan_Error('bad_op', 'عملية غير معروفة.', 400); }
         self::put($list);
         $c = Mutqan_Blogger::cfg();
         return ['accounts' => array_map([__CLASS__, 'view'], $list), 'scopes' => array_keys(self::SCOPES), 'redirectUri' => self::redirect_uri(), 'clientReady' => $c['client_id'] !== '' && $c['client_secret'] !== '',
-            'syncSecret' => self::secret(), 'syncUrl' => rest_url('mutqan/v1/gaccounts-sync'), 'plan' => self::plan($list)];
+            'syncSecret' => self::secret(), 'syncUrl' => rest_url('mutqan/v1/gaccounts-sync'), 'plan' => self::plan($list), 'cfg' => self::cfg(),
+            'ai' => array_map(function ($k) { return ['id' => $k['id'], 'provider' => $k['provider'], 'label' => $k['label'], 'tail' => $k['tail'], 'addedAt' => $k['addedAt']]; }, self::ai_all()), 'aiProviders' => array_keys(self::AI)];
     }
 
-    const CAP = 3;   // sites one Gmail carries before the next one is recommended
+    const AI = ['gemini' => 'GEMINI_API_KEY', 'groq' => 'GROQ_API_KEY', 'openrouter' => 'OPENROUTER_API_KEY', 'mistral' => 'MISTRAL_API_KEY'];
+    const AIK = 'mutqan_gaccounts_ai';
+    /** Distribution settings: sites per Gmail (2–3 …), each site's daily limit, automatic assignment, daily rotation. */
+    public static function cfg() {
+        $c = array_merge(['cap' => 3, 'perSite' => 15, 'auto' => false, 'rotate' => true], (array) get_option('mutqan_gaccounts_cfg', []));
+        return ['cap' => max(1, min(8, (int) $c['cap'])), 'perSite' => max(3, min(30, (int) $c['perSite'])), 'auto' => !empty($c['auto']), 'rotate' => !empty($c['rotate'])];
+    }
+    private static function ai_all() { return array_values((array) get_option(self::AIK, [])); }
     /**
      * The automatic recommendation: every site not yet on an account, most active first (posts, then live blog before a plain
      * face), goes to the healthy account carrying the fewest sites (ties: the older account). Nothing is applied by itself —
@@ -148,12 +165,12 @@ final class Mutqan_GAccounts {
         $out = []; $left = 0;
         foreach ($todo as $h) {
             $best = null;
-            foreach ($acc as $a) { if ($load[$a['id']] < self::CAP && ($best === null || $load[$a['id']] < $load[$best['id']])) { $best = $a; } }
+            foreach ($acc as $a) { if ($load[$a['id']] < self::cfg()['cap'] && ($best === null || $load[$a['id']] < $load[$best['id']])) { $best = $a; } }
             if (!$best) { $left++; continue; }
             $load[$best['id']]++;
             $out[] = ['host' => $h['host'], 'account' => $best['id'], 'name' => $best['label'] !== '' ? $best['label'] : ($best['email'] ?: $best['id']), 'posts' => (int) ($h['posts'] ?? 0), 'active' => !empty($h['active'])];
         }
-        return ['suggest' => $out, 'needMore' => $left ? (int) ceil($left / self::CAP) : 0, 'unassigned' => count($todo), 'cap' => self::CAP];
+        return ['suggest' => $out, 'needMore' => $left ? (int) ceil($left / self::cfg()['cap']) : 0, 'unassigned' => count($todo), 'cap' => self::cfg()['cap']];
     }
 
     private static function upsert($list, $email, $label, $rt, $scopes, $via) {
@@ -247,12 +264,20 @@ final class Mutqan_GAccounts {
             self::put($list);
             return ['ok' => true];
         }
+        $cfg = self::cfg();
+        if ($cfg['auto']) {   // «تلقائي»: sites without an account are placed by the same recommendation, no approval needed
+            foreach (self::plan($list)['suggest'] as $m) { foreach ($list as $i => $a) { if ($a['id'] === $m['account']) { $list[$i]['sites'][] = $m['host']; } } }
+            self::put($list);
+        }
+        if ($cfg['rotate'] && count($list) > 1) { $r = (int) floor(time() / 86400) % count($list); $list = array_merge(array_slice($list, $r), array_slice($list, 0, $r)); }   // another account leads each day
         $c = Mutqan_Blogger::cfg(); $out = [];
         foreach ($list as $a) {
             if ($a['rt'] === '' || $a['status'] === 'revoked') { continue; }
             $out[] = ['id' => $a['id'], 'email' => $a['email'], 'label' => $a['label'], 'scopes' => $a['scopes'], 'sites' => $a['sites'], 'refresh_token' => self::dec($a['rt'])];
         }
-        return ['client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'accounts' => $out];
+        $ai = [];
+        foreach (self::ai_all() as $k) { $n = self::AI[$k['provider']] ?? ''; $v = self::dec($k['key']); if ($n !== '' && $v !== '') { $ai[$n] = isset($ai[$n]) ? $ai[$n] . ',' . $v : $v; } }
+        return ['client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'accounts' => $out, 'cfg' => $cfg, 'ai' => $ai];
     }
 
     private static function alert($a, $st, $err) {
