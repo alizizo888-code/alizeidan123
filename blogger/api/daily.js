@@ -23,7 +23,8 @@ const RUN_HOURS = (() => { try { const h = require('../accounts.json').schedule.
 // blogs whose own trade IS A/C or cold rooms (or covers them fully) get twice the slots of the other trades (owner order 2026-11-17)
 const CORE_SPECS = ['ac', 'fridge', 'appliances', 'general', 'corporate', 'satellite', 'moving', 'cleaning']
 const W = (b) => (CORE_SPECS.includes(b.spec) ? 2 : 1)
-const PER_RUN_MAX = 15                                          // never more than 15 Blogger writes in one hour (owner rule after the 2026-11-02 block)
+const ACC_N = Math.max(1, Math.min(6, Number(process.env.ACC_PARALLEL) || 1))   // Gmails working in this run; the 15/hour rule now applies PER Gmail
+const PER_RUN_MAX = 15 * ACC_N                                          // never more than 15 Blogger writes in one hour (owner rule after the 2026-11-02 block)
 const save = () => fs.writeFileSync(SF, JSON.stringify(st, null, 1))
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const H2 = 'font-size:20px;font-weight:800;color:#075985;margin:22px 0 10px;padding-right:10px;border-right:5px solid #0ea5e9;border-top:3px dashed #bae6fd;padding-top:16px;margin-top:28px'
@@ -73,7 +74,7 @@ async function publish(nArg) {
   // owner order 2026-12-02: at most 2 Gmails work in one run, taken one after another from a rolling cursor; after the last one it wraps to the first
   const owner = (b) => { const a = POOL.forHost(b.host); return a ? a.id : 'env' }
   const open = live.filter((b) => (day.counts[b.id] || 0) < capOf(b)), order = [...new Set(live.slice().sort((x, y) => POOL.rank(x.host) - POOL.rank(y.host)).map(owner))].filter((id) => open.some((b) => owner(b) === id))
-  const maxAcc = Math.max(1, Math.min(2, Number(process.env.ACC_PARALLEL) || Number((POOL.cfg() || {}).parallel) || 2)), start = order.length ? (st.acct_cursor || 0) % order.length : 0
+  const maxAcc = Math.max(1, Math.min(6, Number(process.env.ACC_PARALLEL) || Number((POOL.cfg() || {}).parallel) || 2)), start = order.length ? (st.acct_cursor || 0) % order.length : 0
   const turn = order.length > maxAcc ? [...Array(maxAcc)].map((_, k) => order[(start + k) % order.length]) : order
   if (order.length) st.acct_cursor = (start + maxAcc) % order.length
   const ring = live.filter((b) => turn.includes(owner(b))).sort((x, y) => POOL.rank(x.host) - POOL.rank(y.host)).flatMap((b) => Array(W(b)).fill(b))   // the account leading today goes first           // core blogs appear twice in the rotation
