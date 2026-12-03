@@ -65,7 +65,14 @@ once() {
     log "not a batch hour ($HR Riyadh) — quiet"; return 0
   fi
   # owner order 2026-12-03: night 22:00-06:00 Riyadh = full load, up to 2 Gmails at once; the other 16 hours = one Gmail per run, then the next one
-  if [ "$HR" -ge 22 ] || [ "$HR" -lt 6 ]; then export ACC_PARALLEL=5; export CHAIN=1; log "night window: 5 Gmails in parallel"; else export ACC_PARALLEL=1; export CHAIN=17; log "day window: 17 Gmails one after another, then from the first"; fi
+  # owner order 2026-12-03: no fixed daily ceiling; Gmails work in WAVES of W (night and day alike). W adapts to the server load:
+  # start 3, +1 when the 1-min load is calm, -1 when it is high, kept between 1 and 3 until the server proves it can take more. Day = all 17 one wave after another, looping.
+  export DAILY_TARGET=${DAILY_TARGET_OVERRIDE:-600}
+  local W=$(cat "$DATA/wave" 2>/dev/null || echo 3); local L NC; NC=$(nproc 2>/dev/null || echo 2); L=$(cut -d' ' -f1 /proc/loadavg 2>/dev/null || echo 0)
+  if awk -v l="$L" -v n="$NC" 'BEGIN{exit !(l > n*0.8)}'; then W=$((W-1)); else W=$((W+1)); fi
+  [ "$W" -lt 1 ] && W=1; [ "$W" -gt 3 ] && W=3; echo "$W" > "$DATA/wave"
+  export ACC_PARALLEL=$W
+  if [ "$HR" -ge 22 ] || [ "$HR" -lt 6 ]; then export CHAIN=1; log "night window: waves of $W Gmails (load $L)"; else export CHAIN=$(( (17 + W - 1) / W )); log "day window: waves of $W Gmails, $CHAIN waves to finish all 17 (load $L)"; fi
   if [ -n "${GACCOUNTS_URL:-}" ]; then log "$(DATA=$DATA node blogger/api/pool.js pull 2>&1 | tail -1)"; DATA=$DATA node blogger/api/pool.js hosts >/dev/null 2>&1; fi
   P=$(node blogger/api/pages.js 5 2>&1 | tail -1); log "pages: $P"
   NP=$(printf '%s' "$P" | sed -n 's/.*"pages":\([0-9]*\).*/\1/p'); NP=${NP:-0}
