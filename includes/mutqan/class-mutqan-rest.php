@@ -967,6 +967,41 @@ final class Mutqan_Rest {
         return is_readable($f) ? $f : '';
     }
 
+    /** Crawlable content of the AC ads page (/ac/): React replaces it on mount, bots read it. */
+    private static function ac_seo() {
+        $b = class_exists('Oxygen_SEO_Engine') ? Oxygen_SEO_Engine::brand() : 'متقن';
+        $app = home_url('/ac/');
+        $svc = [
+            ['غسيل المكيفات', 'غسيل سبليت وشباك وكونسيلد وداكت ومركزي بالأجهزة والمواد المناسبة لكل نوع.'],
+            ['صيانة وفحص المكيفات', 'فحص الأعطال وشحن الفريون وإصلاح التسريب وضعف التبريد وصوت الجهاز.'],
+            ['تركيب وفك ونقل المكيفات', 'تركيب مكيف جديد، فك مكيف، فك ونقل وتركيب، وتأسيس مواسير النحاس.'],
+            ['شراء المكيفات المستعملة', 'مكيفات مستعملة مفحوصة بضمان من المتجر.'],
+            ['بيع مكيفك المستعمل', 'أرسل بيانات مكيفك عبر واتساب وتعرض عليك سعراً.'],
+        ];
+        $faq = [
+            ['كم سعر غسيل المكيف؟', 'يختلف حسب النوع والعدد، وتظهر لك الحاسبة السعر قبل اعتماد الطلب مع خصم على الطلب الأول.'],
+            ['في أي مدن تخدمون؟', 'نخدم مكة المكرمة وجدة.'],
+            ['هل يوجد ضمان؟', 'نعم، ضمان على الخدمة بعد التنفيذ، وتفاصيله تظهر في الطلب.'],
+            ['كيف أطلب؟', 'اختر الخدمة ونوع المكيف، ثم أرسل الطلب، أو تواصل معنا عبر واتساب أو الاتصال.'],
+        ];
+        $o = '<main dir="rtl" style="font-family:system-ui,Tahoma,sans-serif;padding:20px;max-width:900px;margin:0 auto;color:#0f172a"><h1>' . esc_html('صيانة وغسيل وتركيب المكيفات في مكة المكرمة وجدة — ' . $b) . '</h1>';
+        $o .= '<p>' . esc_html('خدمات المكيفات من ' . $b . ': غسيل، صيانة، تركيب، فك ونقل، وشراء وبيع المكيفات المستعملة، لكل الأنواع: سبليت، شباك، كونسيلد، داكت، باكيدج، مركزي، تشيلر.') . '</p><h2>خدمات المكيفات</h2><ul>';
+        foreach ($svc as $x) { $o .= '<li><a href="' . esc_url($app) . '"><strong>' . esc_html($x[0]) . '</strong></a> — ' . esc_html($x[1]) . '</li>'; }
+        $o .= '</ul><h2>أنواع المكيفات</h2><p>سبليت، شباك، كونسيلد، داكت، باكيدج، مركزي، دولابي، تشيلر، وغرف التبريد والتجميد.</p><h2>مناطق الخدمة</h2><p>مكة المكرمة وجدة.</p>';
+        $posts = get_posts(['numberposts' => 10, 'post_status' => 'publish', 's' => 'مكيف']);
+        if ($posts) { $o .= '<h2>مقالات عن المكيفات</h2><ul>'; foreach ($posts as $p) { $o .= '<li><a href="' . esc_url(get_permalink($p)) . '">' . esc_html(get_the_title($p)) . '</a></li>'; } $o .= '</ul>'; }
+        $o .= '<h2>أسئلة شائعة</h2>';
+        foreach ($faq as $f) { $o .= '<h3>' . esc_html($f[0]) . '</h3><p>' . esc_html($f[1]) . '</p>'; }
+        $o .= '</main>';
+        $ld = [
+            ['@context' => 'https://schema.org', '@type' => 'Service', 'name' => 'خدمات المكيفات — غسيل وصيانة وتركيب', 'serviceType' => 'AC cleaning, repair and installation', 'provider' => ['@type' => 'LocalBusiness', 'name' => $b, 'url' => home_url('/')], 'areaServed' => ['مكة المكرمة', 'جدة'], 'url' => $app],
+            ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(function ($f) { return ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]]; }, $faq)],
+        ];
+        $j = '';
+        foreach ($ld as $x) { $j .= '<script type="application/ld+json">' . wp_json_encode($x, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>'; }
+        return ['html' => $o, 'ld' => $j];
+    }
+
     public static function serve_app() {
         if (empty($_SERVER['REQUEST_URI']) || (defined('WP_CLI') && WP_CLI) || (defined('DOING_CRON') && DOING_CRON) || (defined('DOING_AJAX') && DOING_AJAX)) { return; }
         $path = isset($_SERVER['REQUEST_URI']) ? (string) wp_parse_url(wp_unslash($_SERVER['REQUEST_URI']), PHP_URL_PATH) : '';
@@ -984,9 +1019,15 @@ final class Mutqan_Rest {
             // Only a clean front-page visit (tracking params allowed) opens the app; any other query (rest_route, cron, preview, search…) is left to WordPress.
             foreach (array_keys($_GET) as $k) { if (!preg_match('/^(utm_[a-z_]+|fbclid|gclid|ref|source|v|pwa)$/i', (string) $k)) { return; } }
             if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'HEAD') { return; }
+        } elseif ($rel === '/ac' || $rel === '/ac/') {
+            // Paid-ads landing for AC services (own crawlable URL, so Google reports / indexes it apart from the rest of the site). Only a clean GET (tracking params allowed).
+            if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'HEAD') { return; }
+            foreach (array_keys($_GET) as $k) { if (!preg_match('/^(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|ref|source|v|pwa)$/i', (string) $k)) { return; } }
+            if ($rel === '/ac') { wp_safe_redirect(home_url('/ac/') . (isset($_SERVER['QUERY_STRING']) && $_SERVER['QUERY_STRING'] !== '' ? '?' . $_SERVER['QUERY_STRING'] : '')); exit; }
         } elseif ($rel === '/app/ops/') { wp_safe_redirect(home_url('/app/ops')); exit; }
         elseif ($rel !== '/app' && $rel !== '/app/' && $rel !== '/app/index.html' && $rel !== '/app/ops') { return; }
         $is_ops = ($rel === '/app/ops');
+        $is_ac = ($rel === '/ac/');
         if ($rel === '/app') { wp_safe_redirect(home_url('/app/') . (isset($_SERVER['QUERY_STRING']) && $_SERVER['QUERY_STRING'] !== '' ? '?' . $_SERVER['QUERY_STRING'] : '')); exit; }
         $file = self::app_dir() . 'index.html';
         nocache_headers();
@@ -1042,8 +1083,17 @@ final class Mutqan_Rest {
         if ($is_root && class_exists('Oxygen_Home_Page')) {
             try { $seo = Oxygen_Home_Page::seo_block(); $html = str_replace('<div id="root"></div>', '<div id="root">' . $seo['html'] . '</div>', $html); $inject .= $seo['ld']; } catch (Throwable $e) { /* optional */ }
         }
+        if ($is_ac) {
+            $acx = self::ac_seo();
+            $html = str_replace('<div id="root"></div>', '<div id="root">' . $acx['html'] . '</div>', $html);
+            $inject .= '<link rel="canonical" href="' . esc_url(home_url('/ac/')) . '"><script>if(!location.hash||location.hash==="#/"||location.hash==="#")location.replace(location.pathname+location.search+"#/ac");</script>' . $acx['ld'];
+        }
         if ($is_ops) { $html = str_replace($app_path . 'manifest.webmanifest', $app_path . 'ops.webmanifest', $html); }
         if ($nb) { $html = self::brand_html($html, $nb); }
+        if ($is_ac) {
+            $acb = $nb ? $nb['name'] : 'متقن';
+            $html = preg_replace('#<title>.*?</title>#su', '<title>' . esc_html('صيانة وغسيل وتركيب مكيفات في مكة وجدة — ' . $acb) . '</title><meta name="description" content="' . esc_attr('غسيل وصيانة وتركيب وفك ونقل المكيفات (سبليت، شباك، كونسيلد، داكت، مركزي) في مكة المكرمة وجدة مع ضمان وفنيين معتمدين. اطلب الآن واعرف السعر قبل التنفيذ.') . '">', $html, 1);
+        }
         $html = preg_replace('/<head>/i', '<head>' . $inject, $html, 1);
         $html = preg_replace('#</head>#i', self::boot_guard() . '</head>', $html, 1);
         echo $html;
