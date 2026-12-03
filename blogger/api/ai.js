@@ -69,7 +69,7 @@ const PROVIDERS = [
   // Needs CLAUDE_CODE_OAUTH_TOKEN (made once with `claude setup-token` on a machine where Claude Code is logged in) and the `claude` CLI on the server.
   { name: 'claude-code', key: 'CLAUDE_CODE_OAUTH_TOKEN', ask: (prompt, key) => new Promise((ok, no) => {
     const cp = require('child_process')
-    const c = cp.spawn('claude', ['-p', '--model', process.env.CLAUDE_CODE_MODEL || 'haiku', '--output-format', 'text'], { env: { ...process.env, CLAUDE_CODE_OAUTH_TOKEN: key }, stdio: ['pipe', 'pipe', 'pipe'] })
+    const c = cp.spawn('claude', ['-p', '--model', process.env.CLAUDE_CODE_MODEL || 'claude-haiku-5-5', '--output-format', 'text'], { env: { ...process.env, CLAUDE_CODE_OAUTH_TOKEN: key }, stdio: ['pipe', 'pipe', 'pipe'] })
     let out = '', err = ''; const t = setTimeout(() => { c.kill(); no(new Error('claude-code timeout')) }, +(process.env.AI_TIMEOUT || TIMEOUT * 2))
     c.stdout.on('data', (d) => { out += d }); c.stderr.on('data', (d) => { err += d })
     c.on('error', (x) => { clearTimeout(t); no(new Error('claude-code ' + x.message)) })
