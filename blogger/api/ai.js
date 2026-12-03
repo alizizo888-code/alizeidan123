@@ -65,6 +65,17 @@ const PROVIDERS = [
   { name: 'openrouter', key: 'OPENROUTER_API_KEY', ask: (prompt, key) => openaiLike('https://openrouter.ai/api/v1/chat/completions', key, process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free', prompt) },
   // 4th free source (2026-11-20): Mistral's free «Experiment» plan — only used when MISTRAL_API_KEY exists.
   { name: 'mistral', key: 'MISTRAL_API_KEY', ask: (prompt, key) => openaiLike('https://api.mistral.ai/v1/chat/completions', key, process.env.MISTRAL_MODEL || 'mistral-small-latest', prompt) },
+  // owner order 2026-12-03: the owner's own Claude subscription through Claude Code (headless `claude -p`), no API key.
+  // Needs CLAUDE_CODE_OAUTH_TOKEN (made once with `claude setup-token` on a machine where Claude Code is logged in) and the `claude` CLI on the server.
+  { name: 'claude-code', key: 'CLAUDE_CODE_OAUTH_TOKEN', ask: (prompt, key) => new Promise((ok, no) => {
+    const cp = require('child_process')
+    const c = cp.spawn('claude', ['-p', '--model', process.env.CLAUDE_CODE_MODEL || 'haiku', '--output-format', 'text'], { env: { ...process.env, CLAUDE_CODE_OAUTH_TOKEN: key }, stdio: ['pipe', 'pipe', 'pipe'] })
+    let out = '', err = ''; const t = setTimeout(() => { c.kill(); no(new Error('claude-code timeout')) }, +(process.env.AI_TIMEOUT || TIMEOUT * 2))
+    c.stdout.on('data', (d) => { out += d }); c.stderr.on('data', (d) => { err += d })
+    c.on('error', (x) => { clearTimeout(t); no(new Error('claude-code ' + x.message)) })
+    c.on('close', (code) => { clearTimeout(t); code === 0 && out.trim() ? ok(out) : no(new Error(('claude-code exit ' + code + ' ' + err).slice(0, 160))) })
+    c.stdin.end(prompt)
+  }) },
   // last resort (owner order 2026-11-23): when every free model is capped or down, Claude's cheapest model writes the 3 sections,
   // so publishing does not stop at a free limit. Only used when ANTHROPIC_API_KEY exists (paid per use; Haiku is the low-cost tier).
   { name: 'claude', key: 'ANTHROPIC_API_KEY', fallbacks: ['claude-3-5-haiku-latest'], async ask(prompt, key, m) {
@@ -94,7 +105,7 @@ async function openaiLike(url, key, model, prompt, strict = true) {
 
 // several free keys per provider (owner order 2026-11-20): KEY=a,b,c — each Google / Groq account has its own free quota
 const keysOf = (p) => String(process.env[p.key] || '').split(',').map((k) => k.trim()).filter(Boolean)
-const available = () => PROVIDERS.filter((p) => keysOf(p).length)
+const available = () => PROVIDERS.filter((p) => keysOf(p).length).sort((a, b) => (b.name === 'claude-code') - (a.name === 'claude-code'))   // the owner's subscription goes first when its token exists
 const disabled = new Set()   // «provider|key|model» that hit its free quota (429/403) is skipped for the rest of the run
 
 const BAD = /ريال|ر\.س|\bSAR\b|\d{3,}|[٠-٩]{3,}|\d+ ?%|نجوم|مرخص|ترخيص|رخصة|سنة خبرة|سنوات خبرة|عاماً من الخبرة|عميلنا|أحد عملائنا|اتصل بنا على/

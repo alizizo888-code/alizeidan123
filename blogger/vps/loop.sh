@@ -12,6 +12,8 @@ APP=/app; DATA=/data
 # so the server can be cancelled at any moment and GitHub Actions (blogger-api.yml) or a new server carries on from there.
 STATE_REPO=${STATE_REPO:-alizizo888-code/alizeidan123}; STATE_BRANCH=${STATE_BRANCH:-blogger-state}
 mkdir -p "$DATA/reports"
+# owner order 2026-12-03: his Claude subscription writes the articles (headless Claude Code, token CLAUDE_CODE_OAUTH_TOKEN)
+if [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] && ! command -v claude >/dev/null 2>&1; then npm i -g @anthropic-ai/claude-code >/dev/null 2>&1 && echo "claude-code installed" || echo "claude-code install failed"; fi
 log() { echo "[$(date -u '+%F %T')Z] $*"; }
 
 pull() {
