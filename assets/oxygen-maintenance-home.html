@@ -3934,5 +3934,6 @@ button[onclick*="openSequentialArticlePage"] { display:none !important; }
   </script>
 </section>
 
+<script>/* WhatsApp = the app only (owner order 2026-12-03): never WhatsApp Web / wa.me / api.whatsapp.com */(function(){document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a||e.defaultPrevented||e.button!==0)return;var u;try{u=new URL(a.href)}catch(x){return}var w=u.hostname==="wa.me"||/(^|\.)whatsapp\.com$/.test(u.hostname)&&/\/send/.test(u.pathname);if(!w)return;var ph=u.hostname==="wa.me"?u.pathname.replace(/\D/g,""):(u.searchParams.get("phone")||"").replace(/\D/g,"");e.preventDefault();location.href="whatsapp://send?"+(ph?"phone="+ph+"&":"")+"text="+encodeURIComponent(u.searchParams.get("text")||"")},true)})();</script>
 </body>
 </html>

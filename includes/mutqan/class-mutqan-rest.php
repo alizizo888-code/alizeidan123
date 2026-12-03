@@ -12,6 +12,7 @@ final class Mutqan_Rest {
         add_action('init', ['Mutqan_Store', 'maybe_install'], 1);
         add_action('init', [__CLASS__, 'heal_static_app'], 1);
         add_action('init', [__CLASS__, 'serve_app'], 2);
+        add_action('wp_footer', [__CLASS__, 'wa_app_only'], 99);
         add_action('rest_api_init', [__CLASS__, 'routes']);
         // Cross-origin use (the static Oxygen front on oxygen11.com talks to this API). Token auth, no cookies -> safe to allow the brand origins.
         add_action('rest_api_init', function () {
@@ -1025,6 +1026,11 @@ final class Mutqan_Rest {
         $j = '';
         foreach ($ld as $x) { $j .= '<script type="application/ld+json">' . wp_json_encode($x, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>'; }
         return ['html' => $o, 'ld' => $j];
+    }
+
+    /** Owner order 2026-12-03 (absolute): a WhatsApp link on any page of the site opens the WhatsApp APP (whatsapp://send), never WhatsApp Web / wa.me / api.whatsapp.com. No web fallback. */
+    public static function wa_app_only() {
+        echo '<script>(function(){document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a||e.defaultPrevented||e.button!==0)return;var u;try{u=new URL(a.href)}catch(x){return}var w=u.hostname==="wa.me"||/(^|\.)whatsapp\.com$/.test(u.hostname)&&/\/send/.test(u.pathname);if(!w)return;var ph=u.hostname==="wa.me"?u.pathname.replace(/\D/g,""):(u.searchParams.get("phone")||"").replace(/\D/g,"");e.preventDefault();location.href="whatsapp://send?"+(ph?"phone="+ph+"&":"")+"text="+encodeURIComponent(u.searchParams.get("text")||"")},true)})();</script>';
     }
 
     public static function serve_app() {
