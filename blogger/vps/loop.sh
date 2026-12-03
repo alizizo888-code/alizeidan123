@@ -10,7 +10,7 @@ BR=${CODE_BRANCH:-blogger-vps}
 APP=/app; DATA=/data
 # GitHub keeps the data (owner order 2026-11-20): after every run the ledger, dashboard and reports go to the private repo,
 # so the server can be cancelled at any moment and GitHub Actions (blogger-api.yml) or a new server carries on from there.
-STATE_REPO=${STATE_REPO:-alizizo888-code/mutaqin-oxygen-app}; STATE_BRANCH=${STATE_BRANCH:-mutqan}
+STATE_REPO=${STATE_REPO:-alizizo888-code/mutaqin-oxygen-app}; STATE_BRANCH=${STATE_BRANCH:-blogger-state}
 mkdir -p "$DATA/reports"
 log() { echo "[$(date -u '+%F %T')Z] $*"; }
 
