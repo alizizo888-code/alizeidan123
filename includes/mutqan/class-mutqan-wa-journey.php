@@ -318,11 +318,13 @@ final class Mutqan_WA_Journey {
 
     const WB_REASONS = [
         'price' => ['1', '١', 'سعر', 'السعر', 'غالي', 'غاليه', 'مكلف', 'فلوس', 'الفلوس'],
-        'time' => ['2', '٢', 'موعد', 'الموعد', 'الوقت', 'مش فاضي', 'مسافر', 'مشغول', 'وقت تاني', 'بعدين', 'تأجيل', 'تاجيل', 'اجل', 'أجل'],
-        'late' => ['3', '٣', 'اتاخر', 'اتأخر', 'تاخير', 'تأخير', 'متاخر', 'محدش رد', 'ما حد رد', 'ماحد رد', 'محدش جه', 'ما جا', 'مجاش', 'بطيء'],
-        'other_co' => ['4', '٤', 'حد تاني', 'شركه تانيه', 'شركة تانية', 'غيركم', 'لقيت', 'اتصلح', 'اشتغل', 'مش محتاج', 'ما احتاج', 'خلاص', 'استغنيت'],
+        'time' => ['2', '٢', 'موعد', 'الموعد', 'تأجيل', 'تاجيل', 'اجل', 'أجل'],
+        'method' => ['3', '٣', 'اسلوب', 'أسلوب', 'طريقه الشغل', 'طريقة الشغل', 'الفني', 'فني', 'الخدمه', 'الخدمة', 'مش مقتنع', 'مش واثق', 'تقني', 'فنيه'],
+        'later' => ['4', '٤', 'مشغول', 'مش فاضي', 'مسافر', 'وقت تاني', 'بعدين', 'هعاود', 'هطلب تاني', 'هرجع'],
+        'late' => ['اتاخر', 'اتأخر', 'تاخير', 'تأخير', 'متاخر', 'محدش رد', 'ما حد رد', 'ماحد رد', 'محدش جه', 'ما جا', 'مجاش', 'بطيء'],
+        'other_co' => ['حد تاني', 'شركه تانيه', 'شركة تانية', 'غيركم', 'لقيت', 'اتصلح', 'اشتغل', 'مش محتاج', 'ما احتاج', 'استغنيت'],
     ];
-    const WB_LABEL = ['price' => 'السعر', 'time' => 'الموعد مش مناسب', 'late' => 'التأخير / محدش رد', 'other_co' => 'لقى بديل / مش محتاج', 'other' => 'سبب تاني'];
+    const WB_LABEL = ['price' => 'السعر غالي', 'time' => 'الموعد مش مناسب', 'method' => 'الأسلوب الفني / الخدمة', 'later' => 'مشغول — هيعاود الطلب وقت تاني', 'late' => 'التأخير / محدش رد', 'other_co' => 'لقى بديل / مش محتاج', 'other' => 'سبب تاني'];
     const BACK = ['رجعه', 'رجّعه', 'رجعو', 'ارجعه', 'رجع الطلب', 'ارجع الطلب', 'كمل', 'كمّل', 'كملوا', 'موافق', 'تمام', 'ماشي', 'اوكي', 'ok', 'نعم', 'ايوه', 'ابغاه', 'ابغى', 'عايزه', 'خلاص رجعه'];
 
     public static function winback_offer_pct() {
@@ -335,7 +337,7 @@ final class Mutqan_WA_Journey {
     public static function winback_start($doc) {
         $name = trim((string) ($doc['clientName'] ?? ''));
         $L = ['أهلًا' . ($name !== '' ? ' ' . $name : '') . ' 🌷', 'لاحظنا إنك لغيت طلبك رقم *' . self::num($doc) . '*' . (($s = self::summary($doc)) ? ' (' . preg_replace('/^🛠 الخدمة: /u', '', $s[0]) . ')' : '') . '.', 'يهمنا نعرف السبب عشان نخدمك أحسن — اختار رقم:',
-            '1️⃣ السعر', '2️⃣ الموعد مش مناسب', '3️⃣ اتأخرنا عليك / محدش رد', '4️⃣ لقيت بديل أو مش محتاج', '5️⃣ سبب تاني (اكتبه)', '', 'ولو غيرت رأيك اكتب *رجّعه* ✅ ونكمّل بنفس البيانات من غير ما تعيد أي حاجة.'];
+            '1️⃣ السعر غالي', '2️⃣ الموعد مش مناسب', '3️⃣ الأسلوب الفني / طريقة الشغل', '4️⃣ مشغول وهعاود الطلب في وقت تاني', '5️⃣ سبب تاني (اكتبه)', '', 'ولو غيرت رأيك اكتب *رجّعه* ✅ ونكمّل بنفس البيانات من غير ما تعيد أي حاجة.'];
         self::tell_customer($doc, implode("\n", $L));
         self::put($doc['clientPhone'], $doc['id'], 'winback');
         self::step($doc, 'wa_winback', 'اتسأل العميل عن سبب الإلغاء وعرضنا نرجّع الطلب');
@@ -411,6 +413,13 @@ final class Mutqan_WA_Journey {
             case 'late':
                 $reply = "حقك علينا 🙏 آسفين على التأخير.\nلو رجّعنا الطلب هيكون *بأولوية* مع أقرب فني متاح، وهتتابع مكانه من هنا لحظة بلحظة.\nاكتب *رجّعه* ✅";
                 break;
+            case 'method':
+                $reply = "حقك علينا 🙏 ملاحظتك مهمة جدًا ووصلت للمسؤول.\nاكتبلنا باختصار إيه اللي ما عجبكش في الأسلوب الفني، ولو حابب نرجّع الطلب بفني تاني اكتب *رجّعه* ✅";
+                break;
+            case 'later':
+                $reply = "ولا يهمك 🌷 طلبك محفوظ، ولما تفضى ابعتلنا هنا كلمة واحدة ونرتب لك كل حاجة بنفس البيانات.\nولو عايز نكلمك في وقت معين اكتبه (مثال: الأسبوع الجاي).";
+                self::put($phone, $o['id'], 'winback_time');
+                break;
             case 'other_co':
                 $reply = "تمام، يسعدنا إن مشكلتك اتحلت 🌷\nلو احتجت أي خدمة بعد كده ابعتلنا هنا كلمة واحدة ونرتب لك كل حاجة بسرعة.";
                 break;
@@ -419,7 +428,7 @@ final class Mutqan_WA_Journey {
         }
         Mutqan_Store::update('orders', $o['id'], ['winback' => $wb, 'cancelReason' => self::WB_LABEL[$reason] . ($wb['text'] !== '' ? ' — ' . $wb['text'] : '')], self::sys());
         self::step($o, 'wa_cancel_reason', 'سبب الإلغاء: ' . self::WB_LABEL[$reason]);
-        self::tell_room('❓ *سبب إلغاء طلب #' . self::num($o) . '*: ' . self::WB_LABEL[$reason] . ($wb['text'] !== '' ? "\n💬 «" . $wb['text'] . '»' : '') . ($reason === 'price' && !empty($wb['offerPct']) ? "\n🎯 عرضت عليه خصم " . $wb['offerPct'] . '%' : ($reason === 'time' ? "\n🎯 بسأله عن موعد جديد" : ($reason === 'late' ? "\n🎯 عرضت عليه أولوية وأقرب فني" : ''))) . "\n\nتكلّمه بنفسك: *رد " . self::num($o) . ' نص الرسالة*', 'jr-wbr-' . $o['id'] . '-' . $reason, $o);
+        self::tell_room('❓ *سبب إلغاء طلب #' . self::num($o) . '*: ' . self::WB_LABEL[$reason] . ($wb['text'] !== '' ? "\n💬 «" . $wb['text'] . '»' : '') . ($reason === 'price' && !empty($wb['offerPct']) ? "\n🎯 عرضت عليه خصم " . $wb['offerPct'] . '%' : ($reason === 'time' ? "\n🎯 بسأله عن موعد جديد" : ($reason === 'method' ? "\n🎯 مطلوب تواصل بشري: اعتراض على الأسلوب الفني" : ($reason === 'later' ? "\n🎯 مشغول حاليًا — هيعاود الطلب" :  ($reason === 'late' ? "\n🎯 عرضت عليه أولوية وأقرب فني" : ''))))) . "\n\nتكلّمه بنفسك: *رد " . self::num($o) . ' نص الرسالة*', 'jr-wbr-' . $o['id'] . '-' . $reason, $o);
         if ($reason === 'other_co') { self::drop($phone); }
         return $reply;
     }
@@ -483,6 +492,8 @@ final class Mutqan_WA_Journey {
                 case 'cancelled':
                     $byCustomer = is_array($p) && class_exists('Mutqan_Policy') && !Mutqan_Policy::is_staff($p);
                     // The customer asked first (on WhatsApp or in the app) and the room confirmed: it is still his cancellation — ask him why.
+                    // The app writes who cancelled in the history: «client» = the customer pressed cancel, even when the account he used is a staff one (owner testing his own order).
+                    if (!$byCustomer) { foreach (array_reverse((array) ($doc['statusHistory'] ?? [])) as $h) { if (is_array($h) && ($h['status'] ?? '') === 'cancelled') { $byCustomer = (($h['by'] ?? '') === 'client'); break; } } }
                     if (!$byCustomer && !empty($doc['cancelRequest']['at']) && time() - (strtotime((string) $doc['cancelRequest']['at']) ?: 0) < 2 * 86400) { $byCustomer = true; }
                     if (!empty($doc['technicianId']) && in_array($was, ['assigned', 'accepted', 'en_route', 'nearby', 'arrived', 'in_progress'], true) && class_exists('Mutqan_OrderBot')) {
                         Mutqan_OrderBot::tell_tech($doc, '❌ طلب #' . $n . ' اتلغى' . (in_array($was, ['en_route', 'nearby'], true) ? ' — ارجع، مش محتاج تكمّل الطريق' : '') . '. شكرًا ليك 🙏');

@@ -323,7 +323,22 @@ final class Mutqan_Rest {
         $b = (string) ($d['brand'] ?? '');
         $host = ($b !== '' && class_exists('Oxygen_Network') && Oxygen_Network::valid($b)) ? (string) Oxygen_Network::host_of($b) : (string) wp_parse_url(home_url('/'), PHP_URL_HOST);
         $door = ['mutqan_ai' => 'المساعد الذكي', 'whatsapp' => 'واتساب', 'whatsapp_manual' => 'واتساب (يدوي)', 'site' => 'زر الطلب في الموقع'][(string) ($d['source'] ?? '')] ?? 'الموقع / التطبيق';
-        return self::order_brand_name($d) . ($host !== '' ? ' (' . $host . ')' : '') . ' — عن طريق ' . $door;
+        return self::order_brand_name($d) . ($host !== '' ? ' (' . $host . ')' : '') . ' — عن طريق ' . $door . ' — ' . self::source_kind_text($d);
+    }
+
+    /** «جاي عن طريق مين»: one plain answer (same rules as sourceKind in the app's lib/origin.js). */
+    public static function source_kind_text($d) {
+        $o = (array) ($d['origin'] ?? []); $ch = (string) ($o['channel'] ?? ''); $src = (string) ($d['source'] ?? '');
+        $social = ['tiktok' => 'تيك توك', 'facebook' => 'فيسبوك', 'instagram' => 'إنستجرام', 'snapchat' => 'سناب شات', 'x' => 'إكس', 'youtube' => 'يوتيوب'];
+        if ($src === 'whatsapp_manual' || ($o['page'] ?? '') === 'manual') { return '👤 إدخال يدوي من الفريق'; }
+        if (!empty($o['refTech']) || !empty($d['referredByTech'])) { return '🧰 جاي عن طريق فني'; }
+        if ($ch === 'google_ads' || !empty($o['gclid']) || !empty($o['land'])) { return '📣 جاي من إعلان ممول' . (($o['land'] ?? '') === 'cold' ? ' (حملة التبريد)' : (($o['land'] ?? '') === 'ac' ? ' (حملة التكييف)' : '')); }
+        if ($src === 'mutqan_ai') { return '🤖 جاي من المساعد الذكي'; }
+        if (isset($social[$ch])) { return '📱 جاي من ' . $social[$ch]; }
+        if ($ch === 'google' || $ch === 'bing') { return '🔎 جاي من بحث جوجل (مجاني)'; }
+        if ($ch === 'whatsapp' || $src === 'whatsapp') { return '💬 جاي من واتساب'; }
+        if ($ch === 'blogger' || $ch === 'network') { return '📰 جاي من موقع/مدونة في الشبكة'; }
+        return '🌐 دخل الموقع/التطبيق مباشرة';
     }
 
     /** «بكرة العصر», «الخميس بعد المغرب»: the day it means, written out, next to his own words. */
