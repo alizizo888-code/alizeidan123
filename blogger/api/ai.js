@@ -4,7 +4,7 @@
 //   2. Groq               GROQ_API_KEY        (model: GROQ_MODEL, else the best one from the live list)
 //   3. OpenRouter         OPENROUTER_API_KEY  (model: OPENROUTER_MODEL, default meta-llama/llama-3.3-70b-instruct:free)
 //   4. Mistral            MISTRAL_API_KEY     (model: MISTRAL_MODEL, default mistral-small-latest)
-//   5. Claude (paid, cheap) ANTHROPIC_API_KEY (model: ANTHROPIC_MODEL, default claude-haiku-4-5) — only when all free ones fail
+//   5. Claude (paid, cheap) ANTHROPIC_API_KEY (model: ANTHROPIC_MODEL, default claude-haiku-5-5) — only when all free ones fail
 // Every *_API_KEY may hold several keys separated by commas (two Groq accounts = twice the daily tokens).
 // With no key at all, enrich() returns null and the article is published as built by the generator (nothing breaks).
 // The model only writes 3 extra sections as JSON; the HTML is built here, escaped, and checked:
@@ -71,7 +71,7 @@ const PROVIDERS = [
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST', signal: AbortSignal.timeout(+(process.env.AI_TIMEOUT || TIMEOUT * 2)),
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: m || process.env.ANTHROPIC_MODEL || 'claude-haiku-4-5', max_tokens: +(process.env.AI_MAX_TOKENS || 2500), temperature: 0.8, messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model: m || process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5', max_tokens: +(process.env.AI_MAX_TOKENS || 2500), temperature: 0.8, messages: [{ role: 'user', content: prompt }] }),
     })
     const j = await r.json().catch(() => ({}))
     if (!r.ok) throw new Error(`anthropic ${r.status} ${(j.error && j.error.message) || ''}`.slice(0, 160))
