@@ -51,6 +51,8 @@ final class Mutqan_Ops {
         if ($op === 'fleet') { return Mutqan_Route::fleet(); }
         // «التوأم الرقمي»: the real visitors on the sites right now + today's count by source (owner, 2026-11-28).
         if ($op === 'presence') { return class_exists('Mutqan_Presence') ? Mutqan_Presence::now() : ['visitors' => [], 'today' => []]; }
+        // paid-ad pages: visitors report, ad spend, Google tag ids (owner, 2026-12-03)
+        if (strpos($op, 'adv_') === 0) { return Mutqan_AdVisits::op($op, $in, $p); }
         // invoices: plain and tax (owner, 2026-11-22)
         if (strpos($op, 'invoice_') === 0) { return Mutqan_Invoice::op($op, $in, $p); }
         // quotations, their wordings, the AI writer and the document reader (owner, 2026-11-22)
