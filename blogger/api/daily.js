@@ -45,6 +45,8 @@ function target() {
   if (!R.v2) Object.assign(R, { v2: '2026-11-17', start: today, base: 120, step: 30, max: 300, new_share: 0.9, last_block: null, after_block: null })
   const from = R.last_block || R.start, base = R.last_block ? R.after_block : R.base
   const clean = Math.max(0, Math.floor((Date.parse(today) - Date.parse(from)) / 864e5))
+  const fixed = Number(process.env.DAILY_TARGET)   // owner order 2026-12-03: a fixed daily target set from the server's environment beats the ramp
+  if (fixed > 0) return { total: Math.min(R.max, fixed), R }
   return { total: Math.min(R.max, base + R.step * Math.floor(clean / R.every_days)), R }
 }
 
