@@ -1036,6 +1036,13 @@ final class Mutqan_Rest {
         if (preg_match('#^/app/(sw\.js|manifest\.webmanifest|ops\.webmanifest|icon-192\.png|icon-512\.png|icon-maskable-512\.png|apple-touch-icon\.png|icon\.svg)$#', $rel, $m)) { self::serve_pwa_file($m[1]); }
         if (preg_match('#^/pay/([A-Za-z0-9]{8})/?$#', $rel, $pm) && (!isset($_SERVER['REQUEST_METHOD']) || in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true))) { Mutqan_Shop::pay_page($pm[1]); }
         if (preg_match('#^/v/([A-Za-z0-9-]{8,16})/?$#', $rel, $vm) && (!isset($_SERVER['REQUEST_METHOD']) || in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true))) { Mutqan_Shop::seal_page(strtoupper(substr($vm[1], 0, 8)) . substr($vm[1], 8)); }
+        // Sitemap of the two paid-ads landing pages (real URLs Google can index apart from the app); submitted to Search Console by blogger/api/gsc.js.
+        if ($rel === '/ads-sitemap.xml' && (!isset($_SERVER['REQUEST_METHOD']) || in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true))) {
+            $d = gmdate('Y-m-d'); $x = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+            foreach (['/ac/' => '0.9', '/cold/' => '0.9'] as $u => $pr) { $x .= '<url><loc>' . esc_url(home_url($u)) . '</loc><lastmod>' . $d . '</lastmod><changefreq>weekly</changefreq><priority>' . $pr . '</priority></url>'; }
+            if (!headers_sent()) { status_header(200); header('Content-Type: application/xml; charset=UTF-8'); header('Cache-Control: public, max-age=3600'); }
+            echo $x . '</urlset>'; exit;
+        }
         $is_root = ($rel === '' || $rel === '/');
         if ($is_root) {
             // Domain front page opens the app (owner can switch it off in the Mutqan settings; ?site=wp bypasses it).
