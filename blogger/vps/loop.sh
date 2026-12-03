@@ -33,7 +33,7 @@ sync_github() {
   local D=/tmp/ledger i
   for i in 1 2 3; do
     rm -rf "$D"
-    git clone -q --depth 1 --filter=blob:none --sparse -b "$STATE_BRANCH" "https://x-access-token:${GITHUB_TOKEN}@github.com/${STATE_REPO}.git" "$D" 2>/dev/null || { sleep 5; continue; }
+    git clone -q --depth 1 --filter=blob:none --sparse -b "$STATE_BRANCH" "https://x-access-token:${GITHUB_TOKEN}@github.com/${STATE_REPO}.git" "$D" 2>"$DATA/gh-err.txt" || { sleep 5; continue; }
     git -C "$D" sparse-checkout set blogger/state >/dev/null 2>&1
     mkdir -p "$D/blogger/state/reports"
     cp "$DATA/published.json" "$D/blogger/state/published.json"
@@ -44,10 +44,10 @@ sync_github() {
     git -C "$D" add -A blogger/state
     git -C "$D" diff --cached --quiet && { rm -rf "$D"; return 0; }
     git -C "$D" -c user.name="oxygen-blogger (VPS)" -c user.email="noreply@users.noreply.github.com" commit -qm "Blogger ledger from the server" \
-      && git -C "$D" push -q origin "HEAD:$STATE_BRANCH" 2>/dev/null && { log "ledger saved to GitHub"; rm -rf "$D"; return 0; }
+      && git -C "$D" push -q origin "HEAD:$STATE_BRANCH" 2>>"$DATA/gh-err.txt" && { log "ledger saved to GitHub"; rm -rf "$D"; return 0; }
     sleep 10
   done
-  log "ledger NOT saved to GitHub (push failed 3 times)"; return 1
+  log "ledger NOT saved to GitHub (push failed 3 times): $(tail -c 200 "$DATA/gh-err.txt" 2>/dev/null | tr "\n" " " | sed "s/${GITHUB_TOKEN}/***/g")"; return 1
 }
 
 once() {

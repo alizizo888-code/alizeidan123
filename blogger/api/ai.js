@@ -137,4 +137,9 @@ function insert(html, extra) {
   return i > 0 ? html.slice(0, i) + extra + html.slice(i) : html + extra
 }
 
-module.exports = { enrich, insert, available: () => available().map((p) => p.name) }
+// same call as enrich, but told the first draft was too close to something already published: new angle, new examples
+async function rewrite(ctx) {
+  return enrich({ ...ctx, angle: ((ctx.angle || '') + ' — اكتب الشرح بزاوية وأمثلة وأعطال وأرقام مختلفة تماماً عن أي مقال سابق، بصياغة جديدة كلياً').trim() })
+}
+
+module.exports = { enrich, rewrite, insert, available: () => available().map((p) => p.name) }
