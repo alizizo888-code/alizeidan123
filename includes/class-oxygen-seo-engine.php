@@ -19,6 +19,8 @@ class Oxygen_SEO_Engine {
     private static function data($name) {
         if (!isset(self::$cache[$name])) {
             self::$cache[$name] = include __DIR__ . '/seo/data-' . $name . '.php';
+            // Sector services of the ad pages (/cold/ /ac/): their own article batch (see plan()); never part of the generic service × city × district loops.
+            if ($name === 'services') { self::$cache[$name] = array_merge(self::$cache[$name], include __DIR__ . '/seo/data-ads.php'); }
             // Satellite sites also write about cold / freezer rooms (their A/C-and-cold focus); the core sites' plan is untouched.
             if ($name === 'services' && class_exists('Oxygen_Network') && Oxygen_Network::is_satellite()) { self::$cache[$name] = array_merge(self::$cache[$name], include __DIR__ . '/seo/data-net-services.php'); }
         }
@@ -160,7 +162,8 @@ class Oxygen_SEO_Engine {
     public static function plan() {
         if (isset(self::$cache['plan'])) { return self::$cache['plan']; }
         if (class_exists('Oxygen_Network') && class_exists('Oxygen_Network_SEO') && Oxygen_Network::is_satellite()) { return self::$cache['plan'] = Oxygen_Network_SEO::plan(); }
-        $svc = self::data('services');
+        $all_svc = self::data('services');
+        $svc = array_filter($all_svc, function ($x) { return empty($x['ads']); });
         $topics = self::data('topics');
         $variants = [
             ['city' => 'مكة المكرمة', 'title' => 'أفضل شركة {n} في مكة المكرمة | خبراء مهندسون مختصون', 'kw' => '{n} في مكة', 'slug' => 'makkah'],
@@ -228,14 +231,32 @@ class Oxygen_SEO_Engine {
                     'dom' => $sv['spec'] ?? 'general', 'idx' => $idx++];
             }
         }
+        // Ad-page batch: each sector × city × five angles; every article's order button points at /cold/ or /ac/ (tagged as an article visit).
+        foreach ($all_svc as $sid => $sv) {
+            if (empty($sv['ads'])) { continue; }
+            foreach ($variants as $v) {
+                foreach ($alts as $ai => $alt) {
+                    $c = $v['city'];
+                    $plan[] = ['key' => 'oxy-' . $sid . '-' . $v['slug'] . '-' . $alt['slug'], 'track' => 'commercial', 'kind' => 'ads', 'ads' => $sv['ads'], 'sid' => $sid, 'city' => $c, 'alt' => $ai + 1,
+                        'title' => str_replace(['{n}', '{c}'], [$sv['n'], $c], $alt['t']) . ' | ' . self::brand(), 'kw' => str_replace(['{n}', '{c}'], [$sv['n'], $c], $alt['k']),
+                        'dom' => $sv['spec'], 'idx' => $idx++];
+                }
+            }
+        }
         return self::$cache['plan'] = self::cooling_first($plan);
+    }
+    /** Where an ad-batch article sends its reader: the matching ad page on the Mutqan site, tagged as an article visit (no utm_campaign, so it is never mistaken for a paid click). */
+    public static function ads_url($item) {
+        return 'https://mutqan.oxygen11.com/' . (($item['ads'] ?? '') === 'cold' ? 'cold' : 'ac') . '/?utm_source=article&utm_medium=wp&utm_content=' . rawurlencode((string) ($item['key'] ?? ''));
     }
     /** Owner order 2026-11-19: A/C and cold / freezer rooms are the top priority. The publisher takes the first unpublished
      *  item of the plan, so A/C + cold items move to the front (stable: their own order is kept); other trades follow. */
     public static function cooling_first(array $plan) {
         $hot = []; $rest = [];
-        foreach ($plan as $it) { if (in_array($it['dom'] ?? '', ['ac', 'fridge'], true)) { $hot[] = $it; } else { $rest[] = $it; } }
-        return array_merge($hot, $rest);
+        $ads = [];
+        foreach ($plan as $it) { if (!empty($it['ads'])) { $ads[] = $it; } elseif (in_array($it['dom'] ?? '', ['ac', 'fridge'], true)) { $hot[] = $it; } else { $rest[] = $it; } }
+        if (count($ads) > 1) { $k = (self::salt() * 37) % count($ads); if ($k) { $ads = array_merge(array_slice($ads, $k), array_slice($ads, 0, $k)); } }   // each site starts its batch at a different place
+        return array_merge($ads, $hot, $rest);
     }
     private static function domain($dom) {
         $d = self::data('domains');
@@ -290,7 +311,7 @@ class Oxygen_SEO_Engine {
         $angles = self::data('angles');
         $a = $angles[self::angle_index($item['idx'], $rev)];
         $dm = self::domain($item['dom']);
-        $app = $ctx['app'] ?? '#';
+        $app = !empty($item['ads']) ? self::ads_url($item) : ($ctx['app'] ?? '#');
         $wa = $ctx['wa'] ?? '';
         $img = $ctx['img'] ?? '';
         $html = '';
@@ -938,7 +959,7 @@ class Oxygen_SEO_Engine {
         self::tag_post($id, $item, $b);
         $cat = self::term($item['track'] === 'commercial' ? 'خدمات ' . self::brand() . '' : 'أدلة وإرشادات');
         if ($cat) { wp_set_post_categories($id, [$cat]); }
-        self::log($kind === 'seo' ? 'new_seo' : ($kind === 'district' ? 'new_dist' : 'new'), $id, $item['title'], ['track' => $item['track'], 'st' => get_post_status($id), 'rev' => 0, 'kind' => $kind]);
+        self::log($kind === 'seo' ? 'new_seo' : ($kind === 'district' ? 'new_dist' : ($kind === 'ads' ? 'new_ads' : 'new')), $id, $item['title'], ['track' => $item['track'], 'st' => get_post_status($id), 'rev' => 0, 'kind' => $kind]);
         if ($g && class_exists('Oxygen_Uniq')) { Oxygen_Uniq::after($id, $g); }
         if (get_post_status($id) === 'publish') { self::indexnow([get_permalink($id), home_url('/oxygen-seo-archive/')]); }
         return $id;
@@ -1070,6 +1091,7 @@ class Oxygen_SEO_Engine {
             ['new', (int) $s['new_per_day'], function () { return self::create_next(null, 'base'); }],
             ['new_seo', (int) $s['seo_per_day'], function () { return self::create_next(null, 'seo'); }],
             ['new_dist', (int) $s['district_per_day'], function () { return self::create_next(null, 'district'); }],
+            ['new_ads', (int) ($s['ads_per_day'] ?? 20), function () { return self::create_next(null, 'ads'); }],   // the ad-page batch (cold rooms / A/C sectors) — each article points at /cold/ or /ac/
             ['refresh_rand', (int) $s['random_per_day'], function () { return self::refresh_random(); }],
             ['refresh', (int) $s['refresh_per_day'], function () { return self::refresh_next(); }],
         ];
@@ -1262,7 +1284,7 @@ class Oxygen_SEO_Engine {
             echo '</tr>';
         }
         echo '</tbody></table><h2>سجل العمليات</h2><table class="widefat striped"><thead><tr><th>التاريخ</th><th>اليوم</th><th>الساعة</th><th>العملية</th><th>العنوان</th><th>الرابط</th></tr></thead><tbody>';
-        $names = ['new' => 'مقال جديد', 'refresh' => 'تحديث', 'publish' => 'نشر مسودة', 'new_seo' => 'مقال بنفس الخدمة وSEO مختلف', 'new_dist' => 'مقال لحي في مكة', 'refresh_rand' => 'تحديث عشوائي'];
+        $names = ['new' => 'مقال جديد', 'refresh' => 'تحديث', 'publish' => 'نشر مسودة', 'new_seo' => 'مقال بنفس الخدمة وSEO مختلف', 'new_dist' => 'مقال لحي في مكة', 'new_ads' => 'مقال قطاع للإعلانات', 'refresh_rand' => 'تحديث عشوائي'];
         foreach (array_slice($log, 0, 200) as $r) {
             $ts = (int) ($r['ts'] ?? 0);
             echo '<tr><td>' . esc_html(wp_date('Y-m-d', $ts)) . '</td><td>' . esc_html($days[(int) wp_date('w', $ts)]) . '</td><td>' . esc_html(wp_date('H:i', $ts)) . '</td><td>' . esc_html(($names[$r['a']] ?? $r['a']) . (isset($r['rev']) && $r['a'] === 'refresh' ? ' #' . $r['rev'] . ' — ' . ($r['angle'] ?? '') : '')) . '</td><td>' . esc_html($r['t'] ?? '') . '</td><td>' . (!empty($r['l']) ? '<a target="_blank" href="' . esc_url($r['l']) . '">فتح</a>' : '') . '</td></tr>';

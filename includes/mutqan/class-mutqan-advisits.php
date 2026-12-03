@@ -71,6 +71,7 @@ final class Mutqan_AdVisits {
         $ref = strtolower((string) $ref);
         $host = (string) wp_parse_url($ref, PHP_URL_HOST);
         if (!empty($p['gclid']) || !empty($p['gbraid']) || !empty($p['wbraid']) || (strtolower((string) ($p['utm_source'] ?? '')) === 'google' && preg_match('/cpc|ppc|paid/i', (string) ($p['utm_medium'] ?? '')))) { return 'ad'; }
+        if (strtolower((string) ($p['utm_source'] ?? '')) === 'article') { $m = strtolower((string) ($p['utm_medium'] ?? '')); return $m === 'blogger' ? 'blogger' : ($m === 'wp' ? 'wordpress' : 'article'); }
         if (!empty($p['utm_source'])) { return 'campaign'; }
         if ($ref === '') { return 'direct'; }
         if (preg_match('#(blogspot\.|blogger\.|//blog(-[a-z]+)?\.oxygen11\.com)#', $ref)) { return 'blogger'; }
