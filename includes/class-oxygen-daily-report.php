@@ -19,7 +19,7 @@ class Oxygen_Daily_Report {
     const KEEP_DAYS = 21;
 
     public static $labels = [
-        'new' => 'مقال جديد', 'new_seo' => 'جديد — SEO مختلف', 'new_dist' => 'جديد — حي مختلف',
+        'new' => 'مقال جديد', 'new_seo' => 'جديد — SEO مختلف', 'new_dist' => 'جديد — حي مختلف', 'new_ads' => 'جديد — قطاع إعلانات',
         'refresh_rand' => 'تحديث عشوائي', 'refresh' => 'تحديث مجدول', 'publish' => 'نشر مسودة',
     ];
     /** check key => [weight, label shown when it fails] (weights sum to 100) */
