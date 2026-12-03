@@ -65,13 +65,17 @@ once() {
     log "not a batch hour ($HR Riyadh) — quiet"; return 0
   fi
   # owner order 2026-12-03: night 22:00-06:00 Riyadh = full load, up to 2 Gmails at once; the other 16 hours = one Gmail per run, then the next one
-  if [ "$HR" -ge 22 ] || [ "$HR" -lt 6 ]; then export ACC_PARALLEL=4; log "night window: 4 Gmails"; else export ACC_PARALLEL=1; log "day window: 1 Gmail"; fi
+  if [ "$HR" -ge 22 ] || [ "$HR" -lt 6 ]; then export ACC_PARALLEL=5; export CHAIN=1; log "night window: 5 Gmails in parallel"; else export ACC_PARALLEL=1; export CHAIN=5; log "day window: 5 Gmails one after another"; fi
   if [ -n "${GACCOUNTS_URL:-}" ]; then log "$(DATA=$DATA node blogger/api/pool.js pull 2>&1 | tail -1)"; DATA=$DATA node blogger/api/pool.js hosts >/dev/null 2>&1; fi
   P=$(node blogger/api/pages.js 5 2>&1 | tail -1); log "pages: $P"
   NP=$(printf '%s' "$P" | sed -n 's/.*"pages":\([0-9]*\).*/\1/p'); NP=${NP:-0}
   # a page write refused by Blogger (one blog's quota) must not stop the articles of the other blogs (2026-11-20)
   if printf '%s' "$P" | grep -q '"blocked":true'; then log "pages blocked by Blogger this hour — articles go on"; fi
-  MAX_WRITES=$((15 * ACC_PARALLEL - NP)) node blogger/api/daily.js publish; RC=$?
+  # owner order 2026-12-03: night = ACC_PARALLEL Gmails together; day = the same number one AFTER another (each finishes its articles, then hands over to the next)
+  RC=0; for c in $(seq 1 "$CHAIN"); do
+    MAX_WRITES=$((15 * ACC_PARALLEL - NP)) node blogger/api/daily.js publish || RC=$?
+    NP=0   # pages are written once per hour, only the first Gmail pays for them
+  done
   # 2 old posts an hour get «&src=<title>» on their app links (the order then names the article it came from)
   [ "$RC" = 0 ] && node blogger/api/daily.js retag 2 > /dev/null 2>&1
   cp "$APP/blogger/state/published.json" "$DATA/published.json"
