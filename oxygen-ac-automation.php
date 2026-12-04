@@ -23,6 +23,7 @@ require_once plugin_dir_path(__FILE__) . 'includes/class-oxygen-network-report.p
 require_once plugin_dir_path(__FILE__) . 'includes/class-oxygen-article-boost.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-oxygen-fail-safe.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-oxygen-home-page.php';
+require_once plugin_dir_path(__FILE__) . 'includes/class-oxygen-numbers-page.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-oxygen-daily-report.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-oxygen-visuals.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-oxygen-partner-articles.php';

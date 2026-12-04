@@ -129,6 +129,22 @@ final class Mutqan_Lines {
         return ['wa' => $a['phone'], 'phone' => $a['local'], 'wa2' => $b ? $b['phone'] : '', 'label' => $a['label']];
     }
 
+    /**
+     * Every number we want a visitor — and Google — to see, newest job first. Used by the public «أرقامنا» page:
+     * Google approves a call asset once it finds that number written on the site, so the page prints them all.
+     * Returns [['wa' => 9665…, 'local' => 05…, 'label' => …], …].
+     */
+    public static function public_list() {
+        $out = [];
+        foreach (self::all() as $r) {
+            // Every working line, whatever job it carries: the owner wants them all approved first, and the jobs
+            // handed out afterwards. Only a reserve number (his own test phone) and a mistyped one stay off the page.
+            if ($r['role'] === 'reserve' || $r['status'] === 'invalid' || $r['status'] === 'paused' || self::norm($r['phone']) === '') { continue; }
+            $out[] = ['wa' => $r['phone'], 'local' => $r['local'], 'label' => $r['label'] ?: 'خدمة العملاء'];
+        }
+        return $out;
+    }
+
     /** What the AI is told. Customers hear only that these are the company's lines; staff get every job. */
     public static function facts($audience = 'customer') {
         $L = [];
