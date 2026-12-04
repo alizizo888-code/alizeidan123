@@ -249,7 +249,6 @@
    5
   ],
   "qimma": [
-   3,
    4,
    5
   ],
@@ -22786,18 +22785,1518 @@
     "amaan: تركيب قفل ذكي لغرف التبريد في حي الرصيفة"
    ],
    "errors": []
+  },
+  {
+   "date": "2026-12-04",
+   "time": "09:59Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [
+    {
+     "brand": "motakhases",
+     "title": "تبحث عن أفضل معلم تركيب مكيفات في حي التيسير بمكة المكرمة؟",
+     "url": "https://blog-motakhases.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1967,
+     "ai": "claude-code (rewrite 38%)"
+    },
+    {
+     "brand": "muhandis",
+     "title": "فني كهرباء لكمبروسر غرف التبريد في حي المسفلة بمكة المكرمة — زيارة في نفس اليوم",
+     "url": "https://blog-muhandis.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2032,
+     "ai": "gemini (rewrite 39%)"
+    },
+    {
+     "brand": "aqsa",
+     "title": "فني سباكة لتصريف مياه المكيفات في حي الحمراء بمكة المكرمة | معاينة قبل التنفيذ",
+     "url": "https://blog-aqsa.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2041,
+     "ai": "claude-code (rewrite 50%)"
+    },
+    {
+     "brand": "raad",
+     "title": "تبحث عن مكافحة الحشرات خلف المكيفات والدكت في حي السلامة بجدة؟",
+     "url": "https://blog-raad.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 1997,
+     "ai": "claude-code (rewrite 39%)"
+    },
+    {
+     "brand": "mutamakkin",
+     "title": "تبحث عن شركة تنظيف خزانات وصيانة مبردات المياه في حي المعابدة بمكة المكرمة؟",
+     "url": "https://blog-mutamakkin.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1788,
+     "ai": "claude-code (rewrite 47%)"
+    },
+    {
+     "brand": "khabeer",
+     "title": "معلم صيانة مكيفات منزلية في حي الخالدية بمكة المكرمة | خبرة في مناخ المنطقة",
+     "url": "https://blog-khabeer.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2059,
+     "ai": "claude-code (rewrite 39%)"
+    },
+    {
+     "brand": "homeservice",
+     "title": "معلم صيانة مطاعم وثلاجات عرض في حي الحمراء بمكة المكرمة",
+     "url": "https://blog-homeservice.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1918,
+     "ai": "claude-code (rewrite 44%)"
+    },
+    {
+     "brand": "ibtikar",
+     "title": "أفضل معلم تنظيف مكيفات حي النوارية بمكة المكرمة — معاينة وتشخيص قبل السعر",
+     "url": "https://blog-ibtikar.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1971,
+     "ai": "claude-code (rewrite 53%)"
+    },
+    {
+     "brand": "mutamad",
+     "title": "فني صيانة عامة وتصليح مكيفات في حي العتيبية بمكة المكرمة",
+     "url": "https://blog-mutamad.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2022,
+     "ai": "claude-code (rewrite 44%)"
+    },
+    {
+     "brand": "nukhba",
+     "title": "متى تحتاج شركة حساسات حرارة ومراقبة لغرف المكيفات في حي الياقوت بجدة؟ دليل الطلب السريع",
+     "url": "https://blog-nukhba.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 1847,
+     "ai": "claude-code (rewrite 42%)"
+    },
+    {
+     "brand": "riyada",
+     "title": "متى تحتاج شركة طاقة شمسية لثلاجات المحلات في حي الهنداوية بمكة المكرمة؟ دليل الطلب السريع",
+     "url": "https://blog-riyada.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1910,
+     "ai": "claude-code (rewrite 42%)"
+    },
+    {
+     "brand": "baraa",
+     "title": "معلم دهان بعد تركيب المكيفات في حي بطحاء قريش بمكة المكرمة: زيارة سريعة",
+     "url": "https://blog-baraa.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2013,
+     "ai": "claude-code (rewrite 45%)"
+    },
+    {
+     "brand": "safwa",
+     "title": "متى تحتاج شركة تنظيف وتعقيم بعد غسيل المكيفات في حي السلامة بجدة؟ دليل الطلب السريع",
+     "url": "https://blog-safwa.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 1985,
+     "ai": "claude-code (rewrite 55%)"
+    }
+   ],
+   "mix": {
+    "n": 13,
+    "ac": 9,
+    "fridge": 4,
+    "makkah": 10
+   },
+   "skipped": [
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)",
+    "misriya: title already used in the network (معلم صيانة مطاعم وثلاجات عرض مكة المكرمة — معاينة )"
+   ],
+   "blocked": false,
+   "errors": [
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre",
+    "ai-rewrite gemini: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.",
+    "ai-rewrite gemini gemini-3.7-flash: The operation was aborted due to timeout",
+    "ai claude-code#1: claude-code timeout",
+    "ai groq#1 openai/gpt-oss-20b: fetch failed"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "10:40Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [
+    {
+     "brand": "safwa",
+     "title": "تبحث عن أفضل شركة تنظيف غرف التبريد في حي الراشدية بمكة المكرمة؟",
+     "url": "https://blog-safwa.oxygen11.com/2026/12/blog-post_95.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1842,
+     "ai": "claude-code (rewrite 47%)"
+    },
+    {
+     "brand": "tamayuz",
+     "title": "متى تحتاج فني عزل أسطح لخفض الحرارة وحمل التكييف في حي المحمدية بجدة؟ دليل الطلب السريع",
+     "url": "https://blog-tamayuz.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 2011,
+     "ai": "claude-code (rewrite 44%)"
+    },
+    {
+     "brand": "nasmat",
+     "title": "معلم تركيب مبردات مياه وثلاجات في حي الخمرة بجدة: زيارة سريعة",
+     "url": "https://blog-nasmat.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 1926,
+     "ai": "claude-code (rewrite 55%)"
+    },
+    {
+     "brand": "wahat",
+     "title": "شركة نقل أثاث مع فك وتركيب المكيفات حي النزهة بجدة — معاينة وتشخيص قبل السعر",
+     "url": "https://blog-wahat.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 2005,
+     "ai": "gemini (rewrite 44%)"
+    },
+    {
+     "brand": "amaan",
+     "title": "متى تحتاج تركيب قفل ذكي لغرف التبريد في حي الواسط بمكة المكرمة؟ دليل الطلب السريع",
+     "url": "https://blog-amaan.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1939,
+     "ai": "gemini (rewrite 36%)"
+    },
+    {
+     "brand": "jawda",
+     "title": "تبحث عن مهندس مقاولات لتجهيز تمديدات المكيفات في حي المحمدية بجدة؟",
+     "url": "https://blog-jawda.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 2004,
+     "ai": "claude-code (rewrite 48%)"
+    },
+    {
+     "brand": "nasim",
+     "title": "أسرع فني صيانة غرف التجميد حي الروضة بمكة المكرمة — معاينة وتشخيص قبل السعر",
+     "url": "https://blog-nasim.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1941,
+     "ai": "claude-code (rewrite 50%)"
+    },
+    {
+     "brand": "qimma",
+     "title": "ميزانية التبريد: دليل القمة للتبريد للتسعير الشفاف",
+     "url": "https://blog-qimma.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "fridge",
+     "old": true,
+     "cooling": true,
+     "makkah": false,
+     "words": 1297,
+     "ai": "claude-code (rewrite 44%)"
+    },
+    {
+     "brand": "baroda",
+     "title": "تبحث عن احجز فني صيانة ثلاجات عرض في حي الشرفية بمكة المكرمة؟",
+     "url": "https://blog-baroda.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1760,
+     "ai": "claude-code (rewrite 50%)"
+    },
+    {
+     "brand": "taqa",
+     "title": "فني كهرباء لخطوط المكيفات والقواطع مكة المكرمة — معاينة وتشخيص قبل السعر",
+     "url": "https://blog-taqa.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2063,
+     "ai": "claude-code (rewrite 50%)"
+    },
+    {
+     "brand": "oxygen",
+     "title": "فريق غسيل تكييف حي الحمراء بمكة المكرمة — معاينة وتشخيص قبل السعر",
+     "url": "https://blog.oxygen11.com/2026/12/blog-post_274.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1929,
+     "ai": "claude-code"
+    },
+    {
+     "brand": "mutqan",
+     "title": "متى تحتاج صيانة ثلاجات المطاعم في مكة المكرمة؟ دليل الطلب السريع",
+     "url": "https://blog-mutqan.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1713,
+     "ai": "claude-code (rewrite 50%)"
+    },
+    {
+     "brand": "motakhases",
+     "title": "صيانة مكيفات في حي الشرائع بمكة المكرمة | فريق بخبرة في مناخ المنطقة",
+     "url": "https://blog-motakhases.oxygen11.com/2026/12/blog-post_297.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2030,
+     "ai": "claude-code (rewrite 47%)"
+    },
+    {
+     "brand": "muhandis",
+     "title": "مهندس كهرباء للوحات تحكم غرف التجميد في مكة المكرمة | اتصل واحجز",
+     "url": "https://blog-muhandis.oxygen11.com/2026/12/blog-post_808.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1864,
+     "ai": "claude-code (rewrite 45%)"
+    }
+   ],
+   "mix": {
+    "n": 14,
+    "ac": 6,
+    "fridge": 8,
+    "makkah": 9
+   },
+   "skipped": [
+    "kafaa: 47% like https://blog-homeservice.oxygen11.com/2026/11/blog-post_508.html (عقود صيانة تكييف للشركات والمنشآت في حي )"
+   ],
+   "blocked": false,
+   "errors": [
+    "ai-rewrite gemini: The operation was aborted due to timeout",
+    "ai-rewrite gemini gemini-3.7-flash: The operation was aborted due to timeout",
+    "ai-rewrite gemini: The operation was aborted due to timeout",
+    "ai-rewrite gemini gemini-3.7-flash: The operation was aborted due to timeout",
+    "ai-rewrite gemini: The operation was aborted due to timeout",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "11:14Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [
+    {
+     "brand": "aqsa",
+     "title": "تبحث عن مهندس سباكة لتمديد مياه التكييف المركزي في حي الششة بمكة المكرمة؟",
+     "url": "https://blog-aqsa.oxygen11.com/2026/12/blog-post_460.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2077,
+     "ai": "claude-code (rewrite 38%)"
+    },
+    {
+     "brand": "mutamakkin",
+     "title": "شركة تنظيف خزانات وصيانة مبردات المياه في حي الشاطئ بجدة — زيارة في نفس اليوم",
+     "url": "https://blog-mutamakkin.oxygen11.com/2026/12/blog-post_219.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 1826,
+     "ai": "claude-code (rewrite 42%)"
+    },
+    {
+     "brand": "khabeer",
+     "title": "فني أجهزة منزلية وصيانة مكيفات الشباك في حي أبحر الجنوبية بجدة: زيارة سريعة",
+     "url": "https://blog-khabeer.oxygen11.com/2026/12/blog-post_577.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 1966,
+     "ai": "claude-code (rewrite 50%)"
+    },
+    {
+     "brand": "homeservice",
+     "title": "معلم صيانة منازل ومكيفات في حي المعابدة بمكة المكرمة: زيارة سريعة",
+     "url": "https://blog-homeservice.oxygen11.com/2026/12/blog-post_297.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2070,
+     "ai": "claude-code (rewrite 36%)"
+    },
+    {
+     "brand": "ibtikar",
+     "title": "شركة صيانة غرف التبريد في حي الهنداوية بمكة المكرمة: زيارة سريعة",
+     "url": "https://blog-ibtikar.oxygen11.com/2026/12/blog-post_487.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1769,
+     "ai": "claude-code (rewrite 55%)"
+    },
+    {
+     "brand": "mutamad",
+     "title": "مهندس صيانة منشآت وتكييف في حي الخمرة بجدة: زيارة سريعة",
+     "url": "https://blog-mutamad.oxygen11.com/2026/12/blog-post_570.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 1924,
+     "ai": "claude-code (rewrite 39%)"
+    },
+    {
+     "brand": "riyada",
+     "title": "متى تحتاج مهندس طاقة شمسية لتقليل فاتورة التكييف في جدة؟ دليل الطلب السريع",
+     "url": "https://blog-riyada.oxygen11.com/2026/12/blog-post_868.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 2010,
+     "ai": "claude-code (rewrite 39%)"
+    },
+    {
+     "brand": "baraa",
+     "title": "معلم دهان بعد تركيب المكيفات في حي العتيبية بمكة المكرمة | خبرة في مناخ المنطقة",
+     "url": "https://blog-baraa.oxygen11.com/2026/12/blog-post_611.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2017,
+     "ai": "claude-code (rewrite 42%)"
+    },
+    {
+     "brand": "safwa",
+     "title": "متى تحتاج شركة تنظيف وتعقيم بعد غسيل المكيفات في حي الشوقية بمكة المكرمة؟ دليل الطلب السريع",
+     "url": "https://blog-safwa.oxygen11.com/2026/12/blog-post_496.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2015,
+     "ai": "claude-code (rewrite 42%)"
+    },
+    {
+     "brand": "tamayuz",
+     "title": "شركة عزل حراري لتخفيف حمل المكيفات في مكة المكرمة | خبرة في مناخ المنطقة",
+     "url": "https://blog-tamayuz.oxygen11.com/2026/12/blog-post_624.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2063,
+     "ai": "claude-code (rewrite 42%)"
+    },
+    {
+     "brand": "nasmat",
+     "title": "تبحث عن معلم تركيب مبردات مياه وثلاجات في حي الحمدانية بجدة؟",
+     "url": "https://blog-nasmat.oxygen11.com/2026/12/blog-post_987.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 1751,
+     "ai": "gemini (rewrite 50%)"
+    },
+    {
+     "brand": "wahat",
+     "title": "شركة نقل أثاث مع فك وتركيب المكيفات في مكة المكرمة | اتصل واحجز",
+     "url": "https://blog-wahat.oxygen11.com/2026/12/blog-post_429.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2122,
+     "ai": "claude-code (rewrite 42%)"
+    }
+   ],
+   "mix": {
+    "n": 12,
+    "ac": 9,
+    "fridge": 3,
+    "makkah": 7
+   },
+   "skipped": [
+    "raad: 45% like https://blog-raad.oxygen11.com/2026/11/blog-post_107.html (فني مكافحة صراصير فتحات المكيفات جدة — م)",
+    "misriya: title already used in the network (متى تحتاج مهندس صيانة منشآت وتكييف في مكة المكرمة؟)",
+    "nukhba: 58% like https://blog-baroda.oxygen11.com/2026/11/blog-post.html (شركة كاميرات لمراقبة غرف التبريد والمستو)"
+   ],
+   "blocked": false,
+   "errors": [
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.6-flash: The operation was aborted due to timeout",
+    "ai-rewrite gemini gemini-3.5-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.",
+    "ai-rewrite gemini gemini-3.6-flash: The operation was aborted due to timeout"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "11:39Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [
+    {
+     "brand": "wahat",
+     "title": "معلم فك وتركيب مكيفات عند النقل حي النخيل بجدة — معاينة وتشخيص قبل السعر",
+     "url": "https://blog-wahat.oxygen11.com/2026/12/blog-post_525.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 2071,
+     "ai": "claude-code (rewrite 36%)"
+    },
+    {
+     "brand": "amaan",
+     "title": "تبحث عن تركيب قفل ذكي لغرف التبريد في حي الخمرة بجدة؟",
+     "url": "https://blog-amaan.oxygen11.com/2026/12/blog-post_501.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 1822,
+     "ai": "claude-code"
+    },
+    {
+     "brand": "kafaa",
+     "title": "عقود صيانة تكييف للشركات والمنشآت في حي التيسير بمكة المكرمة: زيارة سريعة",
+     "url": "https://blog-kafaa.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2130,
+     "ai": "claude-code (rewrite 39%)"
+    },
+    {
+     "brand": "jawda",
+     "title": "أفضل شركة مقاولات للتبريد والتجميد في حي الهنداوية بمكة المكرمة: زيارة سريعة",
+     "url": "https://blog-jawda.oxygen11.com/2026/12/blog-post_325.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1878,
+     "ai": "claude-code (rewrite 39%)"
+    },
+    {
+     "brand": "nasim",
+     "title": "رقم أفضل شركة صيانة تكييف مركزي حي الروضة بمكة المكرمة — معاينة وتشخيص قبل السعر",
+     "url": "https://blog-nasim.oxygen11.com/2026/12/blog-post_460.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1988,
+     "ai": "claude-code (rewrite 50%)"
+    },
+    {
+     "brand": "qimma",
+     "title": "متى تحتاج تركيب سبليت في حي الرصيفة بمكة المكرمة؟ دليل الطلب السريع",
+     "url": "https://blog-qimma.oxygen11.com/2026/12/blog-post_624.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2123,
+     "ai": "claude-code (rewrite 44%)"
+    },
+    {
+     "brand": "baroda",
+     "title": "متى تحتاج صيانة ثلاجات المطاعم في حي الششة بمكة المكرمة؟ دليل الطلب السريع",
+     "url": "https://blog-baroda.oxygen11.com/2026/12/blog-post_966.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1748,
+     "ai": "claude-code (rewrite 50%)"
+    },
+    {
+     "brand": "taqa",
+     "title": "فني كهرباء لخطوط المكيفات والقواطع في حي الشرفية بجدة",
+     "url": "https://blog-taqa.oxygen11.com/2026/12/blog-post_777.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 2005,
+     "ai": "claude-code (rewrite 31%)"
+    },
+    {
+     "brand": "oxygen",
+     "title": "صيانة غرف التبريد والتجميد في مكة المكرمة | أفضل فني بخبرة في مناخ المنطقة",
+     "url": "https://blog.oxygen11.com/2026/12/blog-post_740.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1861,
+     "ai": "claude-code (rewrite 48%)"
+    },
+    {
+     "brand": "motakhases",
+     "title": "متى تحتاج تصليح مكيفات في مكة المكرمة؟ دليل الطلب السريع",
+     "url": "https://blog-motakhases.oxygen11.com/2026/12/blog-post_315.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1910,
+     "ai": "gemini (rewrite 39%)"
+    },
+    {
+     "brand": "muhandis",
+     "title": "فني كهرباء لكمبروسر غرف التبريد في حي المسفلة بمكة المكرمة | معاينة قبل التنفيذ",
+     "url": "https://blog-muhandis.oxygen11.com/2026/12/blog-post_825.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1827,
+     "ai": "claude-code (rewrite 52%)"
+    },
+    {
+     "brand": "aqsa",
+     "title": "فني سباكة لتصريف مياه المكيفات في حي العزيزية بمكة المكرمة | خبرة في مناخ المنطقة",
+     "url": "https://blog-aqsa.oxygen11.com/2026/12/blog-post_151.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2046,
+     "ai": "claude-code (rewrite 39%)"
+    },
+    {
+     "brand": "raad",
+     "title": "أفضل شركة تعقيم لمخازن التبريد في حي العوالي بمكة المكرمة",
+     "url": "https://blog-raad.oxygen11.com/2026/12/blog-post_269.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2038,
+     "ai": "claude-code (rewrite 45%)"
+    },
+    {
+     "brand": "mutamakkin",
+     "title": "شركة تنظيف خزانات وصيانة مبردات المياه في حي الصفا بجدة | خبرة في مناخ المنطقة",
+     "url": "https://blog-mutamakkin.oxygen11.com/2026/12/blog-post_613.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 1852,
+     "ai": "claude-code (rewrite 55%)"
+    }
+   ],
+   "mix": {
+    "n": 14,
+    "ac": 7,
+    "fridge": 7,
+    "makkah": 10
+   },
+   "skipped": [
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)"
+   ],
+   "blocked": false,
+   "errors": [
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "12:02Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [
+    {
+     "brand": "khabeer",
+     "title": "تبحث عن معلم صيانة مكيفات منزلية في حي الياقوت بجدة؟",
+     "url": "https://blog-khabeer.oxygen11.com/2026/12/blog-post_433.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 1890,
+     "ai": "claude-code (rewrite 48%)"
+    },
+    {
+     "brand": "homeservice",
+     "title": "فني صيانة عامة وتصليح مكيفات في حي الروضة بجدة | خبرة في مناخ المنطقة",
+     "url": "https://blog-homeservice.oxygen11.com/2026/12/blog-post_800.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 2025,
+     "ai": "claude-code (rewrite 38%)"
+    },
+    {
+     "brand": "ibtikar",
+     "title": "أرقام فنيين اصلاح تكيفات في حي التيسير بمكة المكرمة: زيارة سريعة",
+     "url": "https://blog-ibtikar.oxygen11.com/2026/12/blog-post_585.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1923,
+     "ai": "claude-code (rewrite 53%)"
+    },
+    {
+     "brand": "mutamad",
+     "title": "تبحث عن مهندس صيانة منشآت وتكييف في حي الحمدانية بجدة؟",
+     "url": "https://blog-mutamad.oxygen11.com/2026/12/blog-post_172.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 2075,
+     "ai": "claude-code (rewrite 48%)"
+    },
+    {
+     "brand": "nukhba",
+     "title": "فني كاميرات لمراقبة وحدات التكييف على الأسطح في حي الزاهر بمكة المكرمة — اطلب الآن",
+     "url": "https://blog-nukhba.oxygen11.com/2026/12/blog-post_68.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2342,
+     "ai": "claude-code (rewrite 44%)"
+    },
+    {
+     "brand": "riyada",
+     "title": "مهندس طاقة شمسية لتقليل فاتورة التكييف في حي ولي العهد بمكة المكرمة | خبرة في مناخ المنطقة",
+     "url": "https://blog-riyada.oxygen11.com/2026/12/blog-post_196.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2046,
+     "ai": "claude-code (rewrite 55%)"
+    },
+    {
+     "brand": "baraa",
+     "title": "متى تحتاج معلم دهان بعد تركيب المكيفات في حي الواسط بمكة المكرمة؟ دليل الطلب السريع",
+     "url": "https://blog-baraa.oxygen11.com/2026/12/blog-post_394.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1957,
+     "ai": "claude-code (rewrite 47%)"
+    },
+    {
+     "brand": "safwa",
+     "title": "شركة تنظيف وتعقيم بعد غسيل المكيفات في مكة المكرمة — زيارة في نفس اليوم",
+     "url": "https://blog-safwa.oxygen11.com/2026/12/blog-post_543.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2109,
+     "ai": "claude-code (rewrite 41%)"
+    },
+    {
+     "brand": "tamayuz",
+     "title": "أفضل شركة بانلات عزل لغرف التبريد والتجميد حي الخالدية بمكة المكرمة — معاينة وتشخيص قبل السعر",
+     "url": "https://blog-tamayuz.oxygen11.com/2026/12/blog-post_381.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1841,
+     "ai": "claude-code (rewrite 47%)"
+    },
+    {
+     "brand": "nasmat",
+     "title": "أفضل فني تركيبات منزلية ومكيفات في حي أبحر الجنوبية بجدة: زيارة سريعة",
+     "url": "https://blog-nasmat.oxygen11.com/2026/12/blog-post_429.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 2097,
+     "ai": "claude-code"
+    },
+    {
+     "brand": "wahat",
+     "title": "شركة نقل أثاث مع فك وتركيب المكيفات في حي جرول بمكة المكرمة: زيارة سريعة",
+     "url": "https://blog-wahat.oxygen11.com/2026/12/blog-post_177.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2200,
+     "ai": "claude-code"
+    },
+    {
+     "brand": "amaan",
+     "title": "تبحث عن تركيب قفل ذكي لغرف التبريد في حي الفيصلية بمكة المكرمة؟",
+     "url": "https://blog-amaan.oxygen11.com/2026/12/blog-post_340.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1892,
+     "ai": "claude-code (rewrite 44%)"
+    },
+    {
+     "brand": "kafaa",
+     "title": "عقود صيانة تكييف للشركات والمنشآت في حي الخالدية بجدة: زيارة سريعة",
+     "url": "https://blog-kafaa.oxygen11.com/2026/12/blog-post_207.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 2086,
+     "ai": "claude-code (rewrite 34%)"
+    },
+    {
+     "brand": "jawda",
+     "title": "أفضل شركة مقاولات للتبريد والتجميد في حي العوالي بمكة المكرمة | خبرة في مناخ المنطقة",
+     "url": "https://blog-jawda.oxygen11.com/2026/12/blog-post_268.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1877,
+     "ai": "claude-code (rewrite 47%)"
+    }
+   ],
+   "mix": {
+    "n": 14,
+    "ac": 11,
+    "fridge": 3,
+    "makkah": 9
+   },
+   "skipped": [
+    "misriya: title already used in the network (معلم صيانة مطاعم وثلاجات عرض مكة المكرمة — معاينة )"
+   ],
+   "blocked": false,
+   "errors": []
+  },
+  {
+   "date": "2026-12-04",
+   "time": "12:29Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [
+    {
+     "brand": "nasim",
+     "title": "أفضل شركة صيانة ثلاجات عرض في حي بطحاء قريش بمكة المكرمة: زيارة سريعة",
+     "url": "https://blog-nasim.oxygen11.com/2026/12/blog-post_832.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1870,
+     "ai": "claude-code"
+    },
+    {
+     "brand": "baroda",
+     "title": "صيانة مكيفات في مكة المكرمة | فني بخبرة في مناخ المنطقة",
+     "url": "https://blog-baroda.oxygen11.com/2026/12/blog-post_288.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2057,
+     "ai": "claude-code (rewrite 53%)"
+    },
+    {
+     "brand": "taqa",
+     "title": "مهندس كهرباء للوحات تحكم غرف التجميد في حي النوارية بمكة المكرمة | اتصل واحجز",
+     "url": "https://blog-taqa.oxygen11.com/2026/12/blog-post_403.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1746,
+     "ai": "claude-code (rewrite 59%)"
+    },
+    {
+     "brand": "oxygen",
+     "title": "رقم أفضل شركة تصليح مكيفات في مكة المكرمة: زيارة سريعة",
+     "url": "https://blog.oxygen11.com/2026/12/blog-post_754.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1967,
+     "ai": "claude-code (rewrite 50%)"
+    },
+    {
+     "brand": "mutqan",
+     "title": "شركة تصليح ثلاجات في حي الشوقية بمكة المكرمة: زيارة سريعة",
+     "url": "https://blog-mutqan.oxygen11.com/2026/12/blog-post_201.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1736,
+     "ai": "claude-code (rewrite 36%)"
+    },
+    {
+     "brand": "motakhases",
+     "title": "مهندس غسيل تكييف حي كدي بمكة المكرمة — معاينة وتشخيص قبل السعر",
+     "url": "https://blog-motakhases.oxygen11.com/2026/12/blog-post_831.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2025,
+     "ai": "claude-code (rewrite 33%)"
+    },
+    {
+     "brand": "muhandis",
+     "title": "أفضل كهربائي لتأسيس نقطة مكيف في حي المسفلة بمكة المكرمة",
+     "url": "https://blog-muhandis.oxygen11.com/2026/12/blog-post_365.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2043,
+     "ai": "claude-code (rewrite 55%)"
+    },
+    {
+     "brand": "aqsa",
+     "title": "أفضل سباك لصرف غرف التبريد في حي الزاهر بمكة المكرمة — زيارة في نفس اليوم",
+     "url": "https://blog-aqsa.oxygen11.com/2026/12/blog-post_365.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1805,
+     "ai": "claude-code (rewrite 44%)"
+    },
+    {
+     "brand": "raad",
+     "title": "فني مكافحة صراصير فتحات المكيفات جدة — معاينة وتشخيص قبل السعر",
+     "url": "https://blog-raad.oxygen11.com/2026/12/blog-post_194.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 2068,
+     "ai": "claude-code (rewrite 39%)"
+    },
+    {
+     "brand": "mutamakkin",
+     "title": "شركة تنظيف خزانات وصيانة مبردات المياه في حي الخالدية بمكة المكرمة | معاينة قبل التنفيذ",
+     "url": "https://blog-mutamakkin.oxygen11.com/2026/12/blog-post_754.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1876,
+     "ai": "claude-code (rewrite 47%)"
+    },
+    {
+     "brand": "khabeer",
+     "title": "فني أجهزة منزلية وصيانة مكيفات الشباك حي الحمراء بمكة المكرمة — معاينة وتشخيص قبل السعر",
+     "url": "https://blog-khabeer.oxygen11.com/2026/12/blog-post_218.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2046,
+     "ai": "claude-code (rewrite 44%)"
+    },
+    {
+     "brand": "homeservice",
+     "title": "تبحث عن معلم صيانة منازل ومكيفات في حي أبحر الجنوبية بجدة؟",
+     "url": "https://blog-homeservice.oxygen11.com/2026/12/blog-post_60.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 2085,
+     "ai": "claude-code (rewrite 41%)"
+    },
+    {
+     "brand": "ibtikar",
+     "title": "تبحث عن أفضل فني صيانة ثلاجات عرض في حي الحجون بمكة المكرمة؟",
+     "url": "https://blog-ibtikar.oxygen11.com/2026/12/blog-post_383.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1776,
+     "ai": "claude-code (rewrite 47%)"
+    }
+   ],
+   "mix": {
+    "n": 13,
+    "ac": 7,
+    "fridge": 6,
+    "makkah": 11
+   },
+   "skipped": [
+    "qimma: title already used in the network (متى تحتاج صيانة ثلاجات عرض في حي الرصيفة بمكة المك)",
+    "mutamad: 50% like https://blog-mutamad.oxygen11.com/2026/11/blog-post_19.html (معلم صيانة منازل ومكيفات في حي الفيصلية )"
+   ],
+   "blocked": false,
+   "errors": [
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "12:56Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [
+    {
+     "brand": "mutamad",
+     "title": "تبحث عن شركة صيانة عامة لغرف التبريد في حي الواسط بمكة المكرمة؟",
+     "url": "https://blog-mutamad.oxygen11.com/2026/12/blog-post_699.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1843,
+     "ai": "claude-code (rewrite 48%)"
+    },
+    {
+     "brand": "misriya",
+     "title": "متى تحتاج معلم صيانة منازل ومكيفات في حي أبحر الجنوبية بجدة؟ دليل الطلب السريع",
+     "url": "https://blog-misriya.oxygen11.com/2026/12/blog-post_04.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 2055,
+     "ai": "gemini (rewrite 48%)"
+    },
+    {
+     "brand": "nukhba",
+     "title": "متى تحتاج تركيب كاميرات داخل غرف التجميد في حي الياقوت بجدة؟ دليل الطلب السريع",
+     "url": "https://blog-nukhba.oxygen11.com/2026/12/blog-post_784.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 1823,
+     "ai": "claude-code (rewrite 47%)"
+    },
+    {
+     "brand": "riyada",
+     "title": "شركة طاقة شمسية لتشغيل المكيفات في حي النعيم بجدة | معاينة قبل التنفيذ",
+     "url": "https://blog-riyada.oxygen11.com/2026/12/blog-post_681.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 2052,
+     "ai": "claude-code"
+    },
+    {
+     "brand": "baraa",
+     "title": "معلم دهان بعد تركيب المكيفات حي الصفا بمكة المكرمة — معاينة وتشخيص قبل السعر",
+     "url": "https://blog-baraa.oxygen11.com/2026/12/blog-post_84.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2090,
+     "ai": "claude-code (rewrite 44%)"
+    },
+    {
+     "brand": "safwa",
+     "title": "تبحث عن تنظيف وتعقيم الثلاجات المركزية في حي الرصيفة بمكة المكرمة؟",
+     "url": "https://blog-safwa.oxygen11.com/2026/12/blog-post_88.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1846,
+     "ai": "claude-code (rewrite 50%)"
+    },
+    {
+     "brand": "tamayuz",
+     "title": "فني عزل أسطح لخفض الحرارة وحمل التكييف في حي الربوة بجدة: زيارة سريعة",
+     "url": "https://blog-tamayuz.oxygen11.com/2026/12/blog-post_822.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 1969,
+     "ai": "claude-code (rewrite 45%)"
+    },
+    {
+     "brand": "nasmat",
+     "title": "فني تركيبات وثلاجات منزلية في حي العتيبية بمكة المكرمة — زيارة في نفس اليوم",
+     "url": "https://blog-nasmat.oxygen11.com/2026/12/blog-post_209.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1912,
+     "ai": "claude-code (rewrite 58%)"
+    },
+    {
+     "brand": "amaan",
+     "title": "تركيب قفل ذكي لغرف التبريد في حي مشرفة بجدة: زيارة سريعة",
+     "url": "https://blog-amaan.oxygen11.com/2026/12/blog-post_953.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 1768,
+     "ai": "claude-code (rewrite 61%)"
+    },
+    {
+     "brand": "kafaa",
+     "title": "عقود صيانة ثلاجات وغرف تجميد للمنشآت حي العتيبية بمكة المكرمة — معاينة وتشخيص قبل السعر",
+     "url": "https://blog-kafaa.oxygen11.com/2026/12/blog-post_758.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1833,
+     "ai": "claude-code (rewrite 55%)"
+    },
+    {
+     "brand": "nasim",
+     "title": "معلم صيانة غرف التبريد والتجميد في مكة المكرمة — زيارة في نفس اليوم",
+     "url": "https://blog-nasim.oxygen11.com/2026/12/blog-post_910.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1803,
+     "ai": "claude-code (rewrite 41%)"
+    },
+    {
+     "brand": "qimma",
+     "title": "خدمة صيانة تكييف مركزي حي الهجرة بمكة المكرمة — معاينة وتشخيص قبل السعر",
+     "url": "https://blog-qimma.oxygen11.com/2026/12/blog-post_76.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1922,
+     "ai": "claude-code (rewrite 52%)"
+    },
+    {
+     "brand": "baroda",
+     "title": "متى تحتاج تصليح مكيفات في حي الششة بمكة المكرمة؟ دليل الطلب السريع",
+     "url": "https://blog-baroda.oxygen11.com/2026/12/blog-post_765.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2020,
+     "ai": "claude-code (rewrite 52%)"
+    }
+   ],
+   "mix": {
+    "n": 13,
+    "ac": 6,
+    "fridge": 7,
+    "makkah": 8
+   },
+   "skipped": [
+    "wahat: 36% like https://blog-mutqan.oxygen11.com/2026/11/blog-post_172.html (شركة نقل أثاث مع فك وتركيب المكيفات في ح)",
+    "jawda: 47% like https://blog-homeservice.oxygen11.com/2026/11/blog-post_21.html (مهندس مقاولات لتجهيز تمديدات المكيفات في)"
+   ],
+   "blocked": false,
+   "errors": [
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre",
+    "ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98",
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe",
+    "ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9",
+    "ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "13:14Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [
+    {
+     "brand": "baroda",
+     "title": "أسرع فني غسيل تكييف حي العزيزية بمكة المكرمة — معاينة وتشخيص قبل السعر",
+     "url": "https://blog-baroda.oxygen11.com/2026/12/blog-post_187.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1967,
+     "ai": "claude-code (rewrite 42%)"
+    },
+    {
+     "brand": "taqa",
+     "title": "فني كهرباء لخطوط المكيفات والقواطع في حي الشاطئ بجدة | خبرة في مناخ المنطقة",
+     "url": "https://blog-taqa.oxygen11.com/2026/12/blog-post_931.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 2033,
+     "ai": "claude-code (rewrite 53%)"
+    },
+    {
+     "brand": "oxygen",
+     "title": "أسرع فني غسيل تكييف في حي العزيزية بمكة المكرمة | معاينة قبل التنفيذ",
+     "url": "https://blog.oxygen11.com/2026/12/blog-post_794.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1957,
+     "ai": "groq (rewrite 38%)"
+    },
+    {
+     "brand": "muhandis",
+     "title": "أفضل كهربائي لتأسيس نقطة مكيف في جدة | خبرة في مناخ المنطقة",
+     "url": "https://blog-muhandis.oxygen11.com/2026/12/blog-post_898.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 2019,
+     "ai": "claude-code (rewrite 42%)"
+    },
+    {
+     "brand": "aqsa",
+     "title": "متى تحتاج مهندس سباكة لتمديد مياه التكييف المركزي في حي النسيم بمكة المكرمة؟ دليل الطلب السريع",
+     "url": "https://blog-aqsa.oxygen11.com/2026/12/blog-post_656.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2017,
+     "ai": "claude-code (rewrite 48%)"
+    },
+    {
+     "brand": "raad",
+     "title": "شركة مكافحة حشرات لغرف التبريد والتخزين في حي كدي بمكة المكرمة | معاينة قبل التنفيذ",
+     "url": "https://blog-raad.oxygen11.com/2026/12/blog-post_114.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 1898,
+     "ai": "claude-code (rewrite 39%)"
+    },
+    {
+     "brand": "mutamakkin",
+     "title": "تبحث عن شركة تنظيف خزانات وصيانة مبردات المياه في حي الصحيفة بجدة؟",
+     "url": "https://blog-mutamakkin.oxygen11.com/2026/12/blog-post_272.html",
+     "kind": "fridge",
+     "old": false,
+     "cooling": true,
+     "makkah": false,
+     "words": 1999,
+     "ai": "claude-code"
+    },
+    {
+     "brand": "homeservice",
+     "title": "تبحث عن مهندس صيانة منشآت وتكييف في مكة المكرمة؟",
+     "url": "https://blog-homeservice.oxygen11.com/2026/12/blog-post_245.html",
+     "kind": "ac",
+     "old": false,
+     "cooling": true,
+     "makkah": true,
+     "words": 2142,
+     "ai": "claude-code (rewrite 39%)"
+    }
+   ],
+   "mix": {
+    "n": 8,
+    "ac": 6,
+    "fridge": 2,
+    "makkah": 5
+   },
+   "skipped": [
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)",
+    "motakhases: title already used in the network (تبحث عن أفضل فني صيانة ثلاجات المطاعم في حي التيسي)",
+    "khabeer: 42% like https://blog.oxygen11.com/2026/11/blog-post_25.html (شركة صيانة ثلاجات منزلية في حي العزيزية )"
+   ],
+   "blocked": true,
+   "errors": [
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre",
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ibtikar: POST /blogs/3449695580708303588/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "13:15Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "13:19Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)",
+    "motakhases: title already used in the network (تبحث عن أفضل فني صيانة ثلاجات المطاعم في حي التيسي)"
+   ],
+   "blocked": true,
+   "errors": [
+    "ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret",
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "muhandis: POST /blogs/7081285325132302655/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "13:22Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "safwa: 42% like https://blog.oxygen11.com/2026/12/blog-post_274.html (شركة تنظيف وتعقيم بعد غسيل المكيفات حي ا)"
+   ],
+   "blocked": true,
+   "errors": [
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre",
+    "ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret",
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe",
+    "ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9",
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "tamayuz: POST /blogs/7152048217809635529/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "13:24Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "13:25Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "wahat: POST /blogs/1073049671923440530/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "13:27Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "khabeer: POST /blogs/5575605521494614665/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "13:28Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "nasim: POST /blogs/1059386775864990090/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "13:28Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "mutamad: POST /blogs/3078737633547325251/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "13:30Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "baroda: POST /blogs/636179877425336737/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "13:30Z",
+   "task": "api-retag",
+   "done": [
+    "oxygen: فريق غسيل تكييف حي الحمراء بمكة المكرمة ",
+    "mutamakkin: تبحث عن شركة تنظيف خزانات وصيانة مبردات "
+   ],
+   "errors": []
   }
  ],
  "max_posts_per_pass": 15,
  "queue_unpublished": {},
  "mix": {
   "date": "2026-12-04",
-  "n": 78,
-  "new": 74,
-  "old": 4,
-  "ac": 46,
-  "fridge": 31,
-  "makkah": 54,
+  "n": 179,
+  "new": 174,
+  "old": 5,
+  "ac": 107,
+  "fridge": 71,
+  "makkah": 123,
   "target": {
    "total": 600,
    "ac": 0.6,
@@ -22830,7 +24329,11 @@
    "تبحث عن أفضل شركة تصليح مكيفات في حي النسيم بمكة المكرمة؟",
    "تبحث عن فريق تركيب مكيفات في مكة المكرمة؟",
    "أفضل شركة صيانة ثلاجات المطاعم في حي الفيصلية بمكة المكرمة: زيارة سريعة",
-   "متى تحتاج تصليح مكيفات في حي الشرفية بمكة المكرمة؟ دليل الطلب السريع"
+   "متى تحتاج تصليح مكيفات في حي الشرفية بمكة المكرمة؟ دليل الطلب السريع",
+   "فريق غسيل تكييف حي الحمراء بمكة المكرمة — معاينة وتشخيص قبل السعر",
+   "صيانة غرف التبريد والتجميد في مكة المكرمة | أفضل فني بخبرة في مناخ المنطقة",
+   "رقم أفضل شركة تصليح مكيفات في مكة المكرمة: زيارة سريعة",
+   "أسرع فني غسيل تكييف في حي العزيزية بمكة المكرمة | معاينة قبل التنفيذ"
   ],
   "ibtikar": [
    "رقم أفضل شركة تركيب سبليت في حي جرول بمكة المكرمة | اتصل واحجز",
@@ -22858,7 +24361,11 @@
    "صيانة تكييف مركزي في حي العوالي بمكة المكرمة | فريق بخبرة في مناخ المنطقة",
    "مهندس تنظيف مكيفات حي ولي العهد بمكة المكرمة — معاينة وتشخيص قبل السعر",
    "معلم اصلاح تكيفات في حي الهنداوية بمكة المكرمة: زيارة سريعة",
-   "متى تحتاج تصليح ثلاجات في حي الربوة بجدة؟ دليل الطلب السريع"
+   "متى تحتاج تصليح ثلاجات في حي الربوة بجدة؟ دليل الطلب السريع",
+   "أفضل معلم تنظيف مكيفات حي النوارية بمكة المكرمة — معاينة وتشخيص قبل السعر",
+   "شركة صيانة غرف التبريد في حي الهنداوية بمكة المكرمة: زيارة سريعة",
+   "أرقام فنيين اصلاح تكيفات في حي التيسير بمكة المكرمة: زيارة سريعة",
+   "تبحث عن أفضل فني صيانة ثلاجات عرض في حي الحجون بمكة المكرمة؟"
   ],
   "mutqan": [
    "مهندس غرف تبريد للمطاعم والمحلات في مكة المكرمة | اتصل واحجز",
@@ -22883,7 +24390,9 @@
    "تبحث عن أفضل فني صيانة ثلاجات عرض في حي التيسير بمكة المكرمة؟",
    "تبحث عن فريق تركيب سبليت في حي التيسير بمكة المكرمة؟",
    "صيانة غرف التبريد والتجميد في حي الشرائع بمكة المكرمة | فني بخبرة في مناخ المنطقة",
-   "صيانة تكييف مركزي في حي الشرائع بمكة المكرمة | أفضل فني بخبرة في مناخ المنطقة"
+   "صيانة تكييف مركزي في حي الشرائع بمكة المكرمة | أفضل فني بخبرة في مناخ المنطقة",
+   "متى تحتاج صيانة ثلاجات المطاعم في مكة المكرمة؟ دليل الطلب السريع",
+   "شركة تصليح ثلاجات في حي الشوقية بمكة المكرمة: زيارة سريعة"
   ],
   "motakhases": [
    "رقم أفضل شركة صيانة غرف التبريد في مكة المكرمة | اتصل واحجز",
@@ -22900,7 +24409,11 @@
    "أقرب فني صيانة غرف التبريد في حي الشوقية بمكة المكرمة: زيارة سريعة",
    "تبحث عن فريق تركيب سبليت في حي الخالدية بجدة؟",
    "تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرمة؟",
-   "غسيل تكييف في حي الشرائع بمكة المكرمة | احجز فني بخبرة في مناخ المنطقة"
+   "غسيل تكييف في حي الشرائع بمكة المكرمة | احجز فني بخبرة في مناخ المنطقة",
+   "تبحث عن أفضل معلم تركيب مكيفات في حي التيسير بمكة المكرمة؟",
+   "صيانة مكيفات في حي الشرائع بمكة المكرمة | فريق بخبرة في مناخ المنطقة",
+   "متى تحتاج تصليح مكيفات في مكة المكرمة؟ دليل الطلب السريع",
+   "مهندس غسيل تكييف حي كدي بمكة المكرمة — معاينة وتشخيص قبل السعر"
   ],
   "khabeer": [
    "أفضل فني صيانة ثلاجات وفريزرات في حي الزايدي بمكة المكرمة — اطلب الآن",
@@ -22925,7 +24438,11 @@
    "شركة صيانة ثلاجات منزلية جدة — معاينة وتشخيص قبل السعر",
    "متى تحتاج فني أجهزة منزلية وصيانة مكيفات الشباك في حي مشرفة بجدة؟ دليل الطلب السريع",
    "فني أجهزة منزلية وصيانة مكيفات الشباك في جدة | اتصل واحجز",
-   "فني تصليح مبردات المياه في مكة المكرمة: زيارة سريعة"
+   "فني تصليح مبردات المياه في مكة المكرمة: زيارة سريعة",
+   "معلم صيانة مكيفات منزلية في حي الخالدية بمكة المكرمة | خبرة في مناخ المنطقة",
+   "فني أجهزة منزلية وصيانة مكيفات الشباك في حي أبحر الجنوبية بجدة: زيارة سريعة",
+   "تبحث عن معلم صيانة مكيفات منزلية في حي الياقوت بجدة؟",
+   "فني أجهزة منزلية وصيانة مكيفات الشباك حي الحمراء بمكة المكرمة — معاينة وتشخيص قبل السعر"
   ],
   "homeservice": [
    "أفضل شركة صيانة عامة تشمل التكييف في حي الحمراء بمكة المكرمة",
@@ -22954,7 +24471,12 @@
    "فني صيانة عامة وتصليح مكيفات حي الخالدية بمكة المكرمة — معاينة وتشخيص قبل السعر",
    "فني صيانة عامة وتصليح مكيفات في حي الفيحاء بجدة — زيارة في نفس اليوم",
    "فني صيانة عامة وتصليح مكيفات في حي الزاهر بمكة المكرمة | معاينة قبل التنفيذ",
-   "فني صيانة عامة وثلاجات في حي الزاهر بمكة المكرمة — زيارة في نفس اليوم"
+   "فني صيانة عامة وثلاجات في حي الزاهر بمكة المكرمة — زيارة في نفس اليوم",
+   "معلم صيانة مطاعم وثلاجات عرض في حي الحمراء بمكة المكرمة",
+   "معلم صيانة منازل ومكيفات في حي المعابدة بمكة المكرمة: زيارة سريعة",
+   "فني صيانة عامة وتصليح مكيفات في حي الروضة بجدة | خبرة في مناخ المنطقة",
+   "تبحث عن معلم صيانة منازل ومكيفات في حي أبحر الجنوبية بجدة؟",
+   "تبحث عن مهندس صيانة منشآت وتكييف في مكة المكرمة؟"
   ],
   "mutamad": [
    "فني صيانة عامة وتصليح مكيفات في مكة المكرمة — اطلب الآن",
@@ -22980,7 +24502,11 @@
    "متى تحتاج مهندس صيانة منشآت وتكييف في حي الشرفية بمكة المكرمة؟ دليل الطلب السريع",
    "شركة صيانة عامة لغرف التبريد في مكة المكرمة | خبرة في مناخ المنطقة",
    "معلم صيانة منازل ومكيفات في حي الخمرة بجدة: زيارة سريعة",
-   "متى تحتاج مهندس صيانة منشآت وتكييف في حي الرصيفة بمكة المكرمة؟ دليل الطلب السريع"
+   "متى تحتاج مهندس صيانة منشآت وتكييف في حي الرصيفة بمكة المكرمة؟ دليل الطلب السريع",
+   "فني صيانة عامة وتصليح مكيفات في حي العتيبية بمكة المكرمة",
+   "مهندس صيانة منشآت وتكييف في حي الخمرة بجدة: زيارة سريعة",
+   "تبحث عن مهندس صيانة منشآت وتكييف في حي الحمدانية بجدة؟",
+   "تبحث عن شركة صيانة عامة لغرف التبريد في حي الواسط بمكة المكرمة؟"
   ],
   "mutamakkin": [
    "فني خزانات لمياه التكييف المركزي في حي الشوقية بمكة المكرمة | اتصل واحجز",
@@ -23002,7 +24528,12 @@
    "شركة تنظيف خزانات وصيانة مبردات المياه في حي التيسير بمكة المكرمة: زيارة سريعة",
    "شركة تنظيف خزانات وصيانة مبردات المياه في جدة — زيارة في نفس اليوم",
    "شركة تنظيف خزانات وصيانة مبردات المياه في جدة: زيارة سريعة",
-   "شركة تنظيف خزانات وصيانة مبردات المياه في مكة المكرمة | معاينة قبل التنفيذ"
+   "شركة تنظيف خزانات وصيانة مبردات المياه في مكة المكرمة | معاينة قبل التنفيذ",
+   "تبحث عن شركة تنظيف خزانات وصيانة مبردات المياه في حي المعابدة بمكة المكرمة؟",
+   "شركة تنظيف خزانات وصيانة مبردات المياه في حي الشاطئ بجدة — زيارة في نفس اليوم",
+   "شركة تنظيف خزانات وصيانة مبردات المياه في حي الصفا بجدة | خبرة في مناخ المنطقة",
+   "شركة تنظيف خزانات وصيانة مبردات المياه في حي الخالدية بمكة المكرمة | معاينة قبل التنفيذ",
+   "تبحث عن شركة تنظيف خزانات وصيانة مبردات المياه في حي الصحيفة بجدة؟"
   ],
   "muhandis": [
    "شركة كهرباء لغرف التبريد والتجميد في مكة المكرمة — اطلب الآن",
@@ -23023,7 +24554,12 @@
    "فني كهرباء لخطوط المكيفات والقواطع في حي النزهة بجدة | خبرة في مناخ المنطقة",
    "متى تحتاج مهندس كهرباء للوحات تحكم غرف التجميد في حي الشوقية بمكة المكرمة؟ دليل الطلب السريع",
    "تبحث عن مهندس كهرباء يحمي المكيف من الأحمال في حي المحمدية بجدة؟",
-   "فني كهرباء لكمبروسر غرف التبريد في حي الهنداوية بمكة المكرمة: زيارة سريعة"
+   "فني كهرباء لكمبروسر غرف التبريد في حي الهنداوية بمكة المكرمة: زيارة سريعة",
+   "فني كهرباء لكمبروسر غرف التبريد في حي المسفلة بمكة المكرمة — زيارة في نفس اليوم",
+   "مهندس كهرباء للوحات تحكم غرف التجميد في مكة المكرمة | اتصل واحجز",
+   "فني كهرباء لكمبروسر غرف التبريد في حي المسفلة بمكة المكرمة | معاينة قبل التنفيذ",
+   "أفضل كهربائي لتأسيس نقطة مكيف في حي المسفلة بمكة المكرمة",
+   "أفضل كهربائي لتأسيس نقطة مكيف في جدة | خبرة في مناخ المنطقة"
   ],
   "aqsa": [
    "فني سباكة لتصريف مياه المكيفات في مكة المكرمة | اتصل واحجز",
@@ -23044,7 +24580,12 @@
    "أفضل سباك لصرف غرف التبريد في حي الروضة بمكة المكرمة | خبرة في مناخ المنطقة",
    "فني سباكة لتصريف مياه المكيفات في حي الزاهر بمكة المكرمة | اتصل واحجز",
    "أفضل سباك لصرف غرف التبريد حي الخالدية بمكة المكرمة — معاينة وتشخيص قبل السعر",
-   "سباك لتمديد تصريف المكيف الجداري في حي العزيزية بمكة المكرمة | خبرة في مناخ المنطقة"
+   "سباك لتمديد تصريف المكيف الجداري في حي العزيزية بمكة المكرمة | خبرة في مناخ المنطقة",
+   "فني سباكة لتصريف مياه المكيفات في حي الحمراء بمكة المكرمة | معاينة قبل التنفيذ",
+   "تبحث عن مهندس سباكة لتمديد مياه التكييف المركزي في حي الششة بمكة المكرمة؟",
+   "فني سباكة لتصريف مياه المكيفات في حي العزيزية بمكة المكرمة | خبرة في مناخ المنطقة",
+   "أفضل سباك لصرف غرف التبريد في حي الزاهر بمكة المكرمة — زيارة في نفس اليوم",
+   "متى تحتاج مهندس سباكة لتمديد مياه التكييف المركزي في حي النسيم بمكة المكرمة؟ دليل الطلب السريع"
   ],
   "raad": [
    "مهندس مكافحة حشرات في مكة المكرمة | اتصل واحجز",
@@ -23066,7 +24607,11 @@
    "متى تحتاج فني مكافحة صراصير فتحات المكيفات في حي الهنداوية بمكة المكرمة؟ دليل الطلب السريع",
    "أفضل شركة تعقيم لمخازن التبريد في حي الحجون بمكة المكرمة: زيارة سريعة",
    "مكافحة الحشرات خلف المكيفات والدكت في مكة المكرمة | خبرة في مناخ المنطقة",
-   "فني مكافحة صراصير فتحات المكيفات في حي ولي العهد بمكة المكرمة | خبرة في مناخ المنطقة"
+   "فني مكافحة صراصير فتحات المكيفات في حي ولي العهد بمكة المكرمة | خبرة في مناخ المنطقة",
+   "تبحث عن مكافحة الحشرات خلف المكيفات والدكت في حي السلامة بجدة؟",
+   "أفضل شركة تعقيم لمخازن التبريد في حي العوالي بمكة المكرمة",
+   "فني مكافحة صراصير فتحات المكيفات جدة — معاينة وتشخيص قبل السعر",
+   "شركة مكافحة حشرات لغرف التبريد والتخزين في حي كدي بمكة المكرمة | معاينة قبل التنفيذ"
   ],
   "misriya": [
    "مهندس صيانة منشآت وتكييف في حي الواسط بمكة المكرمة",
@@ -23088,7 +24633,8 @@
    "متى تحتاج معلم صيانة منازل ومكيفات في حي الفيصلية بمكة المكرمة؟ دليل الطلب السريع",
    "فني صيانة عامة وتصليح مكيفات في حي الرحاب بجدة | خبرة في مناخ المنطقة",
    "فني صيانة عامة وتصليح مكيفات في حي الحمراء بمكة المكرمة | خبرة في مناخ المنطقة",
-   "فني صيانة عامة وتصليح مكيفات في حي السنابل بجدة | معاينة قبل التنفيذ"
+   "فني صيانة عامة وتصليح مكيفات في حي السنابل بجدة | معاينة قبل التنفيذ",
+   "متى تحتاج معلم صيانة منازل ومكيفات في حي أبحر الجنوبية بجدة؟ دليل الطلب السريع"
   ],
   "nukhba": [
    "تركيب كاميرات داخل غرف التجميد في حي بطحاء قريش بمكة المكرمة | اتصل واحجز",
@@ -23106,7 +24652,10 @@
    "فني كاميرات لمراقبة وحدات التكييف على الأسطح في حي الزاهر بمكة المكرمة",
    "تبحث عن شركة حساسات حرارة ومراقبة لغرف المكيفات في حي الزهراء بجدة؟",
    "فني كاميرات لمراقبة وحدات التكييف على الأسطح حي النعيم بجدة — معاينة وتشخيص قبل السعر",
-   "شركة حساسات حرارة ومراقبة لغرف المكيفات في حي المعابدة بمكة المكرمة: زيارة سريعة"
+   "شركة حساسات حرارة ومراقبة لغرف المكيفات في حي المعابدة بمكة المكرمة: زيارة سريعة",
+   "متى تحتاج شركة حساسات حرارة ومراقبة لغرف المكيفات في حي الياقوت بجدة؟ دليل الطلب السريع",
+   "فني كاميرات لمراقبة وحدات التكييف على الأسطح في حي الزاهر بمكة المكرمة — اطلب الآن",
+   "متى تحتاج تركيب كاميرات داخل غرف التجميد في حي الياقوت بجدة؟ دليل الطلب السريع"
   ],
   "baraa": [
    "شركة دهانات عازلة للحرارة تخفف حمل المكيف في مكة المكرمة | اتصل واحجز",
@@ -23124,7 +24673,11 @@
    "معلم دهان بعد تركيب المكيفات في حي الخالدية بمكة المكرمة",
    "معلم دهان بعد تركيب المكيفات في مكة المكرمة: زيارة سريعة",
    "معلم دهان بعد تركيب المكيفات في حي الزاهر بمكة المكرمة | خبرة في مناخ المنطقة",
-   "معلم دهان بعد تركيب المكيفات في حي الخالدية بمكة المكرمة — اطلب الآن"
+   "معلم دهان بعد تركيب المكيفات في حي الخالدية بمكة المكرمة — اطلب الآن",
+   "معلم دهان بعد تركيب المكيفات في حي بطحاء قريش بمكة المكرمة: زيارة سريعة",
+   "معلم دهان بعد تركيب المكيفات في حي العتيبية بمكة المكرمة | خبرة في مناخ المنطقة",
+   "متى تحتاج معلم دهان بعد تركيب المكيفات في حي الواسط بمكة المكرمة؟ دليل الطلب السريع",
+   "معلم دهان بعد تركيب المكيفات حي الصفا بمكة المكرمة — معاينة وتشخيص قبل السعر"
   ],
   "riyada": [
    "شركة طاقة شمسية في مكة المكرمة",
@@ -23143,7 +24696,11 @@
    "فني ألواح شمسية لغرف التبريد حي الروضة بمكة المكرمة — معاينة وتشخيص قبل السعر",
    "شركة طاقة شمسية لثلاجات المحلات مكة المكرمة — معاينة وتشخيص قبل السعر",
    "شركة طاقة شمسية لتشغيل المكيفات في حي الزاهر بمكة المكرمة | خبرة في مناخ المنطقة",
-   "متى تحتاج شركة طاقة شمسية لتشغيل المكيفات في حي الزهراء بجدة؟ دليل الطلب السريع"
+   "متى تحتاج شركة طاقة شمسية لتشغيل المكيفات في حي الزهراء بجدة؟ دليل الطلب السريع",
+   "متى تحتاج شركة طاقة شمسية لثلاجات المحلات في حي الهنداوية بمكة المكرمة؟ دليل الطلب السريع",
+   "متى تحتاج مهندس طاقة شمسية لتقليل فاتورة التكييف في جدة؟ دليل الطلب السريع",
+   "مهندس طاقة شمسية لتقليل فاتورة التكييف في حي ولي العهد بمكة المكرمة | خبرة في مناخ المنطقة",
+   "شركة طاقة شمسية لتشغيل المكيفات في حي النعيم بجدة | معاينة قبل التنفيذ"
   ],
   "safwa": [
    "فني تنظيف مجاري الدكت والتكييف في مكة المكرمة",
@@ -23159,7 +24716,12 @@
    "تنظيف وتعقيم الثلاجات المركزية في حي الصفا بمكة المكرمة | معاينة قبل التنفيذ",
    "أفضل شركة تنظيف غرف التبريد في حي كدي بمكة المكرمة | خبرة في مناخ المنطقة",
    "تبحث عن شركة تنظيف وتعقيم بعد غسيل المكيفات في حي الراشدية بمكة المكرمة؟",
-   "شركة تنظيف وتعقيم بعد غسيل المكيفات في حي الشرائع بمكة المكرمة — اطلب الآن"
+   "شركة تنظيف وتعقيم بعد غسيل المكيفات في حي الشرائع بمكة المكرمة — اطلب الآن",
+   "متى تحتاج شركة تنظيف وتعقيم بعد غسيل المكيفات في حي السلامة بجدة؟ دليل الطلب السريع",
+   "تبحث عن أفضل شركة تنظيف غرف التبريد في حي الراشدية بمكة المكرمة؟",
+   "متى تحتاج شركة تنظيف وتعقيم بعد غسيل المكيفات في حي الشوقية بمكة المكرمة؟ دليل الطلب السريع",
+   "شركة تنظيف وتعقيم بعد غسيل المكيفات في مكة المكرمة — زيارة في نفس اليوم",
+   "تبحث عن تنظيف وتعقيم الثلاجات المركزية في حي الرصيفة بمكة المكرمة؟"
   ],
   "tamayuz": [
    "تبحث عن أفضل شركة بانلات عزل لغرف التبريد والتجميد في مكة المكرمة؟",
@@ -23171,7 +24733,11 @@
    "شركة عزل حراري لتخفيف حمل المكيفات في حي الزاهر بمكة المكرمة | اتصل واحجز",
    "تبحث عن فني عزل أسطح لخفض الحرارة وحمل التكييف في حي الكعكية بمكة المكرمة؟",
    "شركة عزل حراري لتخفيف حمل المكيفات في مكة المكرمة — اطلب الآن",
-   "شركة عزل حراري لتخفيف حمل المكيفات في حي البساتين بجدة | خبرة في مناخ المنطقة"
+   "شركة عزل حراري لتخفيف حمل المكيفات في حي البساتين بجدة | خبرة في مناخ المنطقة",
+   "متى تحتاج فني عزل أسطح لخفض الحرارة وحمل التكييف في حي المحمدية بجدة؟ دليل الطلب السريع",
+   "شركة عزل حراري لتخفيف حمل المكيفات في مكة المكرمة | خبرة في مناخ المنطقة",
+   "أفضل شركة بانلات عزل لغرف التبريد والتجميد حي الخالدية بمكة المكرمة — معاينة وتشخيص قبل السعر",
+   "فني عزل أسطح لخفض الحرارة وحمل التكييف في حي الربوة بجدة: زيارة سريعة"
   ],
   "nasmat": [
    "فني تركيبات وثلاجات منزلية حي الهجرة بمكة المكرمة — معاينة وتشخيص قبل السعر",
@@ -23184,7 +24750,11 @@
    "أفضل فني تركيبات منزلية ومكيفات حي الفيحاء بجدة — معاينة وتشخيص قبل السعر",
    "أفضل فني تركيبات منزلية ومكيفات حي الحمراء بمكة المكرمة — معاينة وتشخيص قبل السعر",
    "أفضل فني تركيبات منزلية ومكيفات في مكة المكرمة",
-   "متى تحتاج معلم تركيب مبردات مياه وثلاجات في حي المرجان بجدة؟ دليل الطلب السريع"
+   "متى تحتاج معلم تركيب مبردات مياه وثلاجات في حي المرجان بجدة؟ دليل الطلب السريع",
+   "معلم تركيب مبردات مياه وثلاجات في حي الخمرة بجدة: زيارة سريعة",
+   "تبحث عن معلم تركيب مبردات مياه وثلاجات في حي الحمدانية بجدة؟",
+   "أفضل فني تركيبات منزلية ومكيفات في حي أبحر الجنوبية بجدة: زيارة سريعة",
+   "فني تركيبات وثلاجات منزلية في حي العتيبية بمكة المكرمة — زيارة في نفس اليوم"
   ],
   "wahat": [
    "تبحث عن شركة نقل أثاث مع فك وتركيب المكيفات في حي الهنداوية بمكة المكرمة؟",
@@ -23198,7 +24768,11 @@
    "متى تحتاج شركة نقل أثاث مع فك وتركيب المكيفات في حي الحجون بمكة المكرمة؟ دليل الطلب السريع",
    "معلم فك وتركيب مكيفات عند النقل في حي الشاطئ بجدة | خبرة في مناخ المنطقة",
    "متى تحتاج معلم فك وتركيب مكيفات عند النقل في حي الراشدية بمكة المكرمة؟ دليل الطلب السريع",
-   "متى تحتاج شركة نقل أثاث مع فك وتركيب المكيفات في حي المحمدية بجدة؟ دليل الطلب السريع"
+   "متى تحتاج شركة نقل أثاث مع فك وتركيب المكيفات في حي المحمدية بجدة؟ دليل الطلب السريع",
+   "شركة نقل أثاث مع فك وتركيب المكيفات حي النزهة بجدة — معاينة وتشخيص قبل السعر",
+   "شركة نقل أثاث مع فك وتركيب المكيفات في مكة المكرمة | اتصل واحجز",
+   "معلم فك وتركيب مكيفات عند النقل حي النخيل بجدة — معاينة وتشخيص قبل السعر",
+   "شركة نقل أثاث مع فك وتركيب المكيفات في حي جرول بمكة المكرمة: زيارة سريعة"
   ],
   "ac": [
    "لماذا يفصل المكيف بعد دقائق من تشغيله؟"
@@ -23222,7 +24796,11 @@
    "تبحث عن تركيب قفل ذكي لغرف التبريد في حي أبحر الجنوبية بجدة؟",
    "متى تحتاج تركيب قفل ذكي لغرف التبريد في جدة؟ دليل الطلب السريع",
    "متى تحتاج تركيب قفل ذكي لغرف التبريد في حي الحمدانية بجدة؟ دليل الطلب السريع",
-   "تركيب قفل ذكي لغرف التبريد في حي الرصيفة بمكة المكرمة: زيارة سريعة"
+   "تركيب قفل ذكي لغرف التبريد في حي الرصيفة بمكة المكرمة: زيارة سريعة",
+   "متى تحتاج تركيب قفل ذكي لغرف التبريد في حي الواسط بمكة المكرمة؟ دليل الطلب السريع",
+   "تبحث عن تركيب قفل ذكي لغرف التبريد في حي الخمرة بجدة؟",
+   "تبحث عن تركيب قفل ذكي لغرف التبريد في حي الفيصلية بمكة المكرمة؟",
+   "تركيب قفل ذكي لغرف التبريد في حي مشرفة بجدة: زيارة سريعة"
   ],
   "kafaa": [
    "عقود صيانة تكييف للشركات والمنشآت في مكة المكرمة: زيارة سريعة",
@@ -23233,7 +24811,10 @@
    "متى تحتاج صيانة غرف التبريد للمطاعم والفنادق في حي الشوقية بمكة المكرمة؟ دليل الطلب السريع",
    "تبحث عن عقود صيانة تكييف للشركات والمنشآت في حي الراشدية بمكة المكرمة؟",
    "صيانة غرف التبريد للمطاعم والفنادق حي النوارية بمكة المكرمة — معاينة وتشخيص قبل السعر",
-   "عقود صيانة تكييف للشركات والمنشآت في حي الشاطئ بجدة | معاينة قبل التنفيذ"
+   "عقود صيانة تكييف للشركات والمنشآت في حي الشاطئ بجدة | معاينة قبل التنفيذ",
+   "عقود صيانة تكييف للشركات والمنشآت في حي التيسير بمكة المكرمة: زيارة سريعة",
+   "عقود صيانة تكييف للشركات والمنشآت في حي الخالدية بجدة: زيارة سريعة",
+   "عقود صيانة ثلاجات وغرف تجميد للمنشآت حي العتيبية بمكة المكرمة — معاينة وتشخيص قبل السعر"
   ],
   "jawda": [
    "أفضل شركة مقاولات للتبريد والتجميد في حي المسفلة بمكة المكرمة | معاينة قبل التنفيذ",
@@ -23243,7 +24824,10 @@
    "متى تحتاج مقاول تأسيس تكييف مركزي في حي الشوقية بمكة المكرمة؟ دليل الطلب السريع",
    "مقاول تأسيس تكييف مركزي حي النوارية بمكة المكرمة — معاينة وتشخيص قبل السعر",
    "مهندس مقاولات لتجهيز تمديدات المكيفات في حي المسفلة بمكة المكرمة",
-   "مقاول تشطيب مع تمديدات تكييف حي العتيبية بمكة المكرمة — معاينة وتشخيص قبل السعر"
+   "مقاول تشطيب مع تمديدات تكييف حي العتيبية بمكة المكرمة — معاينة وتشخيص قبل السعر",
+   "تبحث عن مهندس مقاولات لتجهيز تمديدات المكيفات في حي المحمدية بجدة؟",
+   "أفضل شركة مقاولات للتبريد والتجميد في حي الهنداوية بمكة المكرمة: زيارة سريعة",
+   "أفضل شركة مقاولات للتبريد والتجميد في حي العوالي بمكة المكرمة | خبرة في مناخ المنطقة"
   ],
   "baroda": [
    "أقرب فني صيانة غرف التبريد في حي النسيم بمكة المكرمة: زيارة سريعة",
@@ -23252,7 +24836,12 @@
    "متى تحتاج تركيب سبليت في حي الششة بمكة المكرمة؟ دليل الطلب السريع",
    "تبحث عن أفضل فني تركيب مكيفات في حي الشرفية بمكة المكرمة؟",
    "أفضل شركة صيانة غرف التجميد في حي الفيصلية بجدة",
-   "مهندس صيانة تكييف مركزي حي العزيزية بمكة المكرمة — معاينة وتشخيص قبل السعر"
+   "مهندس صيانة تكييف مركزي حي العزيزية بمكة المكرمة — معاينة وتشخيص قبل السعر",
+   "تبحث عن احجز فني صيانة ثلاجات عرض في حي الشرفية بمكة المكرمة؟",
+   "متى تحتاج صيانة ثلاجات المطاعم في حي الششة بمكة المكرمة؟ دليل الطلب السريع",
+   "صيانة مكيفات في مكة المكرمة | فني بخبرة في مناخ المنطقة",
+   "متى تحتاج تصليح مكيفات في حي الششة بمكة المكرمة؟ دليل الطلب السريع",
+   "أسرع فني غسيل تكييف حي العزيزية بمكة المكرمة — معاينة وتشخيص قبل السعر"
   ],
   "nasim": [
    "شركة صيانة ثلاجات عرض في جدة: زيارة سريعة",
@@ -23263,12 +24852,18 @@
    "تبحث عن فني تركيب مكيفات في حي المعابدة بمكة المكرمة؟",
    "تبحث عن أفضل معلم تصليح ثلاجات في حي المعابدة بمكة المكرمة؟",
    "مهندس صيانة غرف التبريد والتجميد حي الروضة بمكة المكرمة — معاينة وتشخيص قبل السعر",
-   "متى تحتاج صيانة غرف التبريد في حي الكعكية بمكة المكرمة؟ دليل الطلب السريع"
+   "متى تحتاج صيانة غرف التبريد في حي الكعكية بمكة المكرمة؟ دليل الطلب السريع",
+   "أسرع فني صيانة غرف التجميد حي الروضة بمكة المكرمة — معاينة وتشخيص قبل السعر",
+   "رقم أفضل شركة صيانة تكييف مركزي حي الروضة بمكة المكرمة — معاينة وتشخيص قبل السعر",
+   "أفضل شركة صيانة ثلاجات عرض في حي بطحاء قريش بمكة المكرمة: زيارة سريعة",
+   "معلم صيانة غرف التبريد والتجميد في مكة المكرمة — زيارة في نفس اليوم"
   ],
   "qimma": [
    "تبحث عن أفضل فني تركيب سبليت في حي الواسط بمكة المكرمة؟",
    "صيانة تكييف مركزي في حي الصفا بمكة المكرمة | فني بخبرة في مناخ المنطقة",
-   "تبحث عن احجز فني تصليح مكيفات في مكة المكرمة؟"
+   "تبحث عن احجز فني تصليح مكيفات في مكة المكرمة؟",
+   "متى تحتاج تركيب سبليت في حي الرصيفة بمكة المكرمة؟ دليل الطلب السريع",
+   "خدمة صيانة تكييف مركزي حي الهجرة بمكة المكرمة — معاينة وتشخيص قبل السعر"
   ],
   "taqa": [
    "مهندس كهرباء للوحات تحكم غرف التجميد في حي الشرائع بمكة المكرمة | خبرة في مناخ المنطقة",
@@ -23277,7 +24872,11 @@
    "متى تحتاج مهندس كهرباء للوحات تحكم غرف التجميد في مكة المكرمة؟ دليل الطلب السريع",
    "معلم كهرباء لفصل القاطع عند تشغيل المكيف في حي السلامة بجدة: زيارة سريعة",
    "متى تحتاج شركة كهرباء لغرف التبريد والتجميد في حي الرصيفة بمكة المكرمة؟ دليل الطلب السريع",
-   "مهندس كهرباء للوحات تحكم غرف التجميد في حي الشوقية بمكة المكرمة: زيارة سريعة"
+   "مهندس كهرباء للوحات تحكم غرف التجميد في حي الشوقية بمكة المكرمة: زيارة سريعة",
+   "فني كهرباء لخطوط المكيفات والقواطع مكة المكرمة — معاينة وتشخيص قبل السعر",
+   "فني كهرباء لخطوط المكيفات والقواطع في حي الشرفية بجدة",
+   "مهندس كهرباء للوحات تحكم غرف التجميد في حي النوارية بمكة المكرمة | اتصل واحجز",
+   "فني كهرباء لخطوط المكيفات والقواطع في حي الشاطئ بجدة | خبرة في مناخ المنطقة"
   ]
  },
  "pages_pending": {},
@@ -23526,40 +25125,40 @@
  "api_day": {
   "date": "2026-12-04",
   "counts": {
-   "wahat": 4,
-   "amaan": 3,
-   "nasim": 3,
-   "qimma": 4,
-   "baroda": 3,
-   "taqa": 4,
-   "mutqan": 2,
-   "motakhases": 3,
-   "muhandis": 4,
-   "aqsa": 4,
-   "raad": 4,
-   "mutamakkin": 4,
-   "khabeer": 3,
-   "homeservice": 2,
-   "ibtikar": 3,
-   "mutamad": 4,
-   "misriya": 2,
-   "nukhba": 2,
-   "riyada": 3,
-   "baraa": 3,
-   "safwa": 3,
-   "tamayuz": 3,
-   "nasmat": 2,
-   "jawda": 3,
-   "oxygen": 2,
-   "kafaa": 1
+   "wahat": 8,
+   "amaan": 7,
+   "nasim": 7,
+   "qimma": 7,
+   "baroda": 8,
+   "taqa": 8,
+   "mutqan": 4,
+   "motakhases": 7,
+   "muhandis": 9,
+   "aqsa": 9,
+   "raad": 8,
+   "mutamakkin": 9,
+   "khabeer": 7,
+   "homeservice": 7,
+   "ibtikar": 7,
+   "mutamad": 8,
+   "misriya": 3,
+   "nukhba": 5,
+   "riyada": 7,
+   "baraa": 7,
+   "safwa": 8,
+   "tamayuz": 7,
+   "nasmat": 6,
+   "jawda": 6,
+   "oxygen": 6,
+   "kafaa": 4
   },
-  "cursor": 3,
-  "n": 78,
-  "new": 74,
-  "old": 4,
-  "ac": 46,
-  "fridge": 31,
-  "mk": 54,
+  "cursor": 21,
+  "n": 179,
+  "new": 174,
+  "old": 5,
+  "ac": 107,
+  "fridge": 71,
+  "mk": 123,
   "target": 600,
   "blocked": true
  },
@@ -23825,7 +25424,108 @@
   "فني كهرباء لكمبروسر غرف التبريد في حي الهنداويه بمكه المكرمه زياره سريعه",
   "سباك لتمديد تصريف المكيف الجداري في حي العزيزيه بمكه المكرمه خبره في مناخ المنطق",
   "فني مكافحه صراصير فتحات المكيفات في حي ولي العهد بمكه المكرمه خبره في مناخ المنط",
-  "شركه تنظيف خزانات وصيانه مبردات المياه في مكه المكرمه معاينه قبل التنفيذ"
+  "شركه تنظيف خزانات وصيانه مبردات المياه في مكه المكرمه معاينه قبل التنفيذ",
+  "تبحث عن افضل معلم تركيب مكيفات في حي التيسير بمكه المكرمه",
+  "فني كهرباء لكمبروسر غرف التبريد في حي المسفله بمكه المكرمه زياره في نفس اليوم",
+  "فني سباكه لتصريف مياه المكيفات في حي الحمراء بمكه المكرمه معاينه قبل التنفيذ",
+  "تبحث عن مكافحه الحشرات خلف المكيفات والدكت في حي السلامه بجده",
+  "تبحث عن شركه تنظيف خزانات وصيانه مبردات المياه في حي المعابده بمكه المكرمه",
+  "معلم صيانه مكيفات منزليه في حي الخالديه بمكه المكرمه خبره في مناخ المنطقه",
+  "معلم صيانه مطاعم وثلاجات عرض في حي الحمراء بمكه المكرمه",
+  "افضل معلم تنظيف مكيفات حي النواريه بمكه المكرمه معاينه وتشخيص قبل السعر",
+  "فني صيانه عامه وتصليح مكيفات في حي العتيبيه بمكه المكرمه",
+  "متي تحتاج شركه حساسات حراره ومراقبه لغرف المكيفات في حي الياقوت بجده دليل الطلب ",
+  "متي تحتاج شركه طاقه شمسيه لثلاجات المحلات في حي الهنداويه بمكه المكرمه دليل الطل",
+  "معلم دهان بعد تركيب المكيفات في حي بطحاء قريش بمكه المكرمه زياره سريعه",
+  "متي تحتاج شركه تنظيف وتعقيم بعد غسيل المكيفات في حي السلامه بجده دليل الطلب السر",
+  "تبحث عن افضل شركه تنظيف غرف التبريد في حي الراشديه بمكه المكرمه",
+  "متي تحتاج فني عزل اسطح لخفض الحراره وحمل التكييف في حي المحمديه بجده دليل الطلب ",
+  "معلم تركيب مبردات مياه وثلاجات في حي الخمره بجده زياره سريعه",
+  "شركه نقل اثاث مع فك وتركيب المكيفات حي النزهه بجده معاينه وتشخيص قبل السعر",
+  "متي تحتاج تركيب قفل ذكي لغرف التبريد في حي الواسط بمكه المكرمه دليل الطلب السريع",
+  "تبحث عن مهندس مقاولات لتجهيز تمديدات المكيفات في حي المحمديه بجده",
+  "اسرع فني صيانه غرف التجميد حي الروضه بمكه المكرمه معاينه وتشخيص قبل السعر",
+  "ميزانيه التبريد دليل القمه للتبريد للتسعير الشفاف",
+  "تبحث عن احجز فني صيانه ثلاجات عرض في حي الشرفيه بمكه المكرمه",
+  "فني كهرباء لخطوط المكيفات والقواطع مكه المكرمه معاينه وتشخيص قبل السعر",
+  "فريق غسيل تكييف حي الحمراء بمكه المكرمه معاينه وتشخيص قبل السعر",
+  "متي تحتاج صيانه ثلاجات المطاعم في مكه المكرمه دليل الطلب السريع",
+  "صيانه مكيفات في حي الشرائع بمكه المكرمه فريق بخبره في مناخ المنطقه",
+  "مهندس كهرباء للوحات تحكم غرف التجميد في مكه المكرمه اتصل واحجز",
+  "تبحث عن مهندس سباكه لتمديد مياه التكييف المركزي في حي الششه بمكه المكرمه",
+  "شركه تنظيف خزانات وصيانه مبردات المياه في حي الشاطئ بجده زياره في نفس اليوم",
+  "فني اجهزه منزليه وصيانه مكيفات الشباك في حي ابحر الجنوبيه بجده زياره سريعه",
+  "معلم صيانه منازل ومكيفات في حي المعابده بمكه المكرمه زياره سريعه",
+  "شركه صيانه غرف التبريد في حي الهنداويه بمكه المكرمه زياره سريعه",
+  "مهندس صيانه منشات وتكييف في حي الخمره بجده زياره سريعه",
+  "متي تحتاج مهندس طاقه شمسيه لتقليل فاتوره التكييف في جده دليل الطلب السريع",
+  "معلم دهان بعد تركيب المكيفات في حي العتيبيه بمكه المكرمه خبره في مناخ المنطقه",
+  "متي تحتاج شركه تنظيف وتعقيم بعد غسيل المكيفات في حي الشوقيه بمكه المكرمه دليل ال",
+  "شركه عزل حراري لتخفيف حمل المكيفات في مكه المكرمه خبره في مناخ المنطقه",
+  "تبحث عن معلم تركيب مبردات مياه وثلاجات في حي الحمدانيه بجده",
+  "شركه نقل اثاث مع فك وتركيب المكيفات في مكه المكرمه اتصل واحجز",
+  "معلم فك وتركيب مكيفات عند النقل حي النخيل بجده معاينه وتشخيص قبل السعر",
+  "تبحث عن تركيب قفل ذكي لغرف التبريد في حي الخمره بجده",
+  "عقود صيانه تكييف للشركات والمنشات في حي التيسير بمكه المكرمه زياره سريعه",
+  "افضل شركه مقاولات للتبريد والتجميد في حي الهنداويه بمكه المكرمه زياره سريعه",
+  "رقم افضل شركه صيانه تكييف مركزي حي الروضه بمكه المكرمه معاينه وتشخيص قبل السعر",
+  "متي تحتاج تركيب سبليت في حي الرصيفه بمكه المكرمه دليل الطلب السريع",
+  "متي تحتاج صيانه ثلاجات المطاعم في حي الششه بمكه المكرمه دليل الطلب السريع",
+  "فني كهرباء لخطوط المكيفات والقواطع في حي الشرفيه بجده",
+  "صيانه غرف التبريد والتجميد في مكه المكرمه افضل فني بخبره في مناخ المنطقه",
+  "متي تحتاج تصليح مكيفات في مكه المكرمه دليل الطلب السريع",
+  "فني كهرباء لكمبروسر غرف التبريد في حي المسفله بمكه المكرمه معاينه قبل التنفيذ",
+  "فني سباكه لتصريف مياه المكيفات في حي العزيزيه بمكه المكرمه خبره في مناخ المنطقه",
+  "افضل شركه تعقيم لمخازن التبريد في حي العوالي بمكه المكرمه",
+  "شركه تنظيف خزانات وصيانه مبردات المياه في حي الصفا بجده خبره في مناخ المنطقه",
+  "تبحث عن معلم صيانه مكيفات منزليه في حي الياقوت بجده",
+  "فني صيانه عامه وتصليح مكيفات في حي الروضه بجده خبره في مناخ المنطقه",
+  "ارقام فنيين اصلاح تكيفات في حي التيسير بمكه المكرمه زياره سريعه",
+  "تبحث عن مهندس صيانه منشات وتكييف في حي الحمدانيه بجده",
+  "فني كاميرات لمراقبه وحدات التكييف علي الاسطح في حي الزاهر بمكه المكرمه اطلب الان",
+  "مهندس طاقه شمسيه لتقليل فاتوره التكييف في حي ولي العهد بمكه المكرمه خبره في مناخ",
+  "متي تحتاج معلم دهان بعد تركيب المكيفات في حي الواسط بمكه المكرمه دليل الطلب السر",
+  "شركه تنظيف وتعقيم بعد غسيل المكيفات في مكه المكرمه زياره في نفس اليوم",
+  "افضل شركه بانلات عزل لغرف التبريد والتجميد حي الخالديه بمكه المكرمه معاينه وتشخي",
+  "افضل فني تركيبات منزليه ومكيفات في حي ابحر الجنوبيه بجده زياره سريعه",
+  "شركه نقل اثاث مع فك وتركيب المكيفات في حي جرول بمكه المكرمه زياره سريعه",
+  "تبحث عن تركيب قفل ذكي لغرف التبريد في حي الفيصليه بمكه المكرمه",
+  "عقود صيانه تكييف للشركات والمنشات في حي الخالديه بجده زياره سريعه",
+  "افضل شركه مقاولات للتبريد والتجميد في حي العوالي بمكه المكرمه خبره في مناخ المنط",
+  "افضل شركه صيانه ثلاجات عرض في حي بطحاء قريش بمكه المكرمه زياره سريعه",
+  "صيانه مكيفات في مكه المكرمه فني بخبره في مناخ المنطقه",
+  "مهندس كهرباء للوحات تحكم غرف التجميد في حي النواريه بمكه المكرمه اتصل واحجز",
+  "رقم افضل شركه تصليح مكيفات في مكه المكرمه زياره سريعه",
+  "شركه تصليح ثلاجات في حي الشوقيه بمكه المكرمه زياره سريعه",
+  "مهندس غسيل تكييف حي كدي بمكه المكرمه معاينه وتشخيص قبل السعر",
+  "افضل كهربائي لتاسيس نقطه مكيف في حي المسفله بمكه المكرمه",
+  "افضل سباك لصرف غرف التبريد في حي الزاهر بمكه المكرمه زياره في نفس اليوم",
+  "فني مكافحه صراصير فتحات المكيفات جده معاينه وتشخيص قبل السعر",
+  "شركه تنظيف خزانات وصيانه مبردات المياه في حي الخالديه بمكه المكرمه معاينه قبل ال",
+  "فني اجهزه منزليه وصيانه مكيفات الشباك حي الحمراء بمكه المكرمه معاينه وتشخيص قبل ",
+  "تبحث عن معلم صيانه منازل ومكيفات في حي ابحر الجنوبيه بجده",
+  "تبحث عن افضل فني صيانه ثلاجات عرض في حي الحجون بمكه المكرمه",
+  "تبحث عن شركه صيانه عامه لغرف التبريد في حي الواسط بمكه المكرمه",
+  "متي تحتاج معلم صيانه منازل ومكيفات في حي ابحر الجنوبيه بجده دليل الطلب السريع",
+  "متي تحتاج تركيب كاميرات داخل غرف التجميد في حي الياقوت بجده دليل الطلب السريع",
+  "شركه طاقه شمسيه لتشغيل المكيفات في حي النعيم بجده معاينه قبل التنفيذ",
+  "معلم دهان بعد تركيب المكيفات حي الصفا بمكه المكرمه معاينه وتشخيص قبل السعر",
+  "تبحث عن تنظيف وتعقيم الثلاجات المركزيه في حي الرصيفه بمكه المكرمه",
+  "فني عزل اسطح لخفض الحراره وحمل التكييف في حي الربوه بجده زياره سريعه",
+  "فني تركيبات وثلاجات منزليه في حي العتيبيه بمكه المكرمه زياره في نفس اليوم",
+  "تركيب قفل ذكي لغرف التبريد في حي مشرفه بجده زياره سريعه",
+  "عقود صيانه ثلاجات وغرف تجميد للمنشات حي العتيبيه بمكه المكرمه معاينه وتشخيص قبل ",
+  "معلم صيانه غرف التبريد والتجميد في مكه المكرمه زياره في نفس اليوم",
+  "خدمه صيانه تكييف مركزي حي الهجره بمكه المكرمه معاينه وتشخيص قبل السعر",
+  "متي تحتاج تصليح مكيفات في حي الششه بمكه المكرمه دليل الطلب السريع",
+  "اسرع فني غسيل تكييف حي العزيزيه بمكه المكرمه معاينه وتشخيص قبل السعر",
+  "فني كهرباء لخطوط المكيفات والقواطع في حي الشاطئ بجده خبره في مناخ المنطقه",
+  "اسرع فني غسيل تكييف في حي العزيزيه بمكه المكرمه معاينه قبل التنفيذ",
+  "افضل كهربائي لتاسيس نقطه مكيف في جده خبره في مناخ المنطقه",
+  "متي تحتاج مهندس سباكه لتمديد مياه التكييف المركزي في حي النسيم بمكه المكرمه دليل",
+  "شركه مكافحه حشرات لغرف التبريد والتخزين في حي كدي بمكه المكرمه معاينه قبل التنفي",
+  "تبحث عن شركه تنظيف خزانات وصيانه مبردات المياه في حي الصحيفه بجده",
+  "تبحث عن مهندس صيانه منشات وتكييف في مكه المكرمه"
  ],
  "acct_cursor": 0
 }
