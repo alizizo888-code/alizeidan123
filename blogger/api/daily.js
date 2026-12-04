@@ -104,7 +104,12 @@ async function publish(nArg) {
   const out = cp.execFileSync('node', [path.join(ROOT, 'content', 'make_queue.js'), ...args], { encoding: 'utf8', env })
   const info = JSON.parse(out.slice(0, out.lastIndexOf(']') + 1)), q = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'queue.json'), 'utf8'))
   const done = [], errors = [], skipped = []
+  // owner order 2026-12-05: one blog's Blogger 429 must not stop the whole network. A blog that answers 429 cools off for today
+  // and the run goes on with the others; only three different blogs refusing in one run counts as a real block of the account.
+  if (!st.cool || st.cool.date !== today) st.cool = { date: today, ids: {} }
+  let blogFails = 0
   for (const x of info) {
+    if (st.cool.ids[x.id]) { skipped.push(x.id + ': cooling off today (Blogger 429)'); continue }
     const b = NET.find((y) => y.id === x.id); let [title, labels, html] = q[x.id][x.qi || 0]
     // AI: three extra unique sections (keeps two posts of the network from reading alike); required for short old articles
     let ai = null
@@ -149,6 +154,8 @@ async function publish(nArg) {
     } catch (e) {
       errors.push(x.id + ': ' + e.message)
       if (e.status === 403 || e.status === 429) {
+        st.cool.ids[x.id] = 1; blogFails++
+        if (blogFails < 3) continue   // this blog only: try the next one
         day.blocked = true; R.last_block = today; R.after_block = Math.max(R.base, total - R.step)
         break
       }
