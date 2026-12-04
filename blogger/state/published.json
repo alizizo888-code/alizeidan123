@@ -24494,6 +24494,124 @@
     "nasmat: أفضل فني تركيبات منزلية ومكيفات في حي أب"
    ],
    "errors": []
+  },
+  {
+   "date": "2026-12-04",
+   "time": "15:18Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "15:20Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "15:22Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "15:23Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "15:24Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "15:26Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "15:27Z",
+   "task": "api-retag",
+   "done": [
+    "wahat: شركة نقل أثاث مع فك وتركيب المكيفات في ح",
+    "amaan: تبحث عن تركيب قفل ذكي لغرف التبريد في حي"
+   ],
+   "errors": []
   }
  ],
  "max_posts_per_pass": 15,

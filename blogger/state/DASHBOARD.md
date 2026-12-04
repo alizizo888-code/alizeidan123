@@ -628,6 +628,12 @@
 - baraa: POST /blogs/6937297817724431846/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
 - تخطّي (قصير): riyada: 53% like https://blog-riyada.oxygen11.com/2026/12/blog-post_681.html (شركة طاقة شمسية لتشغيل المكيفات في حي ال)
 - riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
 
 - أخطاء AI (المقال اتنشر من غيرها): 54
 
@@ -642,15 +648,15 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-04 | 15:27Z | api-retag | 0 | 0 |
+| 2026-12-04 | 15:26Z | api-publish | 0 | 1 |
+| 2026-12-04 | 15:24Z | api-publish | 0 | 1 |
+| 2026-12-04 | 15:23Z | api-publish | 0 | 1 |
+| 2026-12-04 | 15:22Z | api-publish | 0 | 1 |
+| 2026-12-04 | 15:20Z | api-publish | 0 | 1 |
+| 2026-12-04 | 15:18Z | api-publish | 0 | 1 |
 | 2026-12-04 | 14:42Z | api-retag | 0 | 0 |
 | 2026-12-04 | 14:41Z | api-publish | 0 | 1 |
 | 2026-12-04 | 14:40Z | api-publish | 0 | 6 |
 | 2026-12-04 | 14:36Z | api-publish | 0 | 11 |
 | 2026-12-04 | 14:32Z | api-publish | 0 | 7 |
-| 2026-12-04 | 14:28Z | api-publish | 0 | 4 |
-| 2026-12-04 | 14:26Z | api-publish | 0 | 1 |
-| 2026-12-04 | 14:24Z | api-publish | 0 | 1 |
-| 2026-12-04 | 14:22Z | api-publish | 0 | 5 |
-| 2026-12-04 | 14:19Z | api-publish | 0 | 1 |
-| 2026-12-04 | 13:30Z | api-retag | 0 | 0 |
-| 2026-12-04 | 13:30Z | api-publish | 0 | 1 |
