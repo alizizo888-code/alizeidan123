@@ -64,6 +64,11 @@ class Oxygen_Numbers_Page {
             }, $list)),
         ];
 
+        // This path is not a WordPress post, so the query is a 404 and core prints «noindex, follow» into wp_head —
+        // which made Search Console refuse to index the page. Tell the query it is a real page and print our own robots.
+        global $wp_query;
+        if ($wp_query instanceof WP_Query) { $wp_query->is_404 = false; $wp_query->is_home = false; }
+        remove_action('wp_head', 'wp_robots');
         remove_action('wp_head', 'rel_canonical');
         status_header(200);
         header('Content-Type: text/html; charset=utf-8');
