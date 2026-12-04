@@ -24963,6 +24963,31 @@
    "task": "api-retag",
    "done": [],
    "errors": []
+  },
+  {
+   "date": "2026-12-04",
+   "time": "19:19Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "19:19Z",
+   "task": "api-retag",
+   "done": [],
+   "errors": []
   }
  ],
  "max_posts_per_pass": 15,
