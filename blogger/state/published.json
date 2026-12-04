@@ -22090,6 +22090,380 @@
     "motakhases: لماذا تتكرر مشاكل الكهرباء؟ تشخيص عملي ل"
    ],
    "errors": []
+  },
+  {
+   "date": "2026-12-04",
+   "time": "07:19Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "07:21Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "wahat: POST /blogs/1073049671923440530/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "07:23Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "khabeer: POST /blogs/5575605521494614665/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "07:27Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "nasim: 50% like https://blog-jawda.oxygen11.com/2026/11/blog-post_849.html (رقم أفضل شركة صيانة تكييف مركزي حي الروض)"
+   ],
+   "blocked": true,
+   "errors": [
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre",
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "qimma: POST /blogs/979230315894542650/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "07:29Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "ai claude-code#1: claude-code timeout",
+    "mutamad: POST /blogs/3078737633547325251/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "07:31Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "baroda: POST /blogs/636179877425336737/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "07:37Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "riyada: 45% like https://blog-nukhba.oxygen11.com/2026/11/blog-post_27.html (متى تحتاج مهندس طاقة شمسية لتقليل فاتورة)",
+    "baraa: 39% like https://blog-ibtikar.oxygen11.com/2026/11/blog-post_567.html (معلم دهان بعد تركيب المكيفات في حي بطحاء)"
+   ],
+   "blocked": true,
+   "errors": [
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre",
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98",
+    "ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae",
+    "safwa: POST /blogs/685772535500331242/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "07:42Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)",
+    "motakhases: 42% like https://blog-ibtikar.oxygen11.com/2026/11/blog-post_567.html (تبحث عن أفضل معلم تركيب مكيفات في حي الت)"
+   ],
+   "blocked": true,
+   "errors": [
+    "ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret",
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "muhandis: POST /blogs/7081285325132302655/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "07:45Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "safwa: 55% like https://blog-safwa.oxygen11.com/2026/11/blog-post_26.html (متى تحتاج شركة تنظيف وتعقيم بعد غسيل الم)"
+   ],
+   "blocked": true,
+   "errors": [
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre",
+    "ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98",
+    "ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae",
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "tamayuz: POST /blogs/7152048217809635529/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "07:47Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "07:51Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "wahat: 41% like https://blog-ibtikar.oxygen11.com/2026/11/blog-post_567.html (شركة نقل أثاث مع فك وتركيب المكيفات حي ا)"
+   ],
+   "blocked": true,
+   "errors": [
+    "ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret",
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe",
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "amaan: POST /blogs/6735222793717406359/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "07:53Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "khabeer: POST /blogs/5575605521494614665/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "07:53Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "nasim: POST /blogs/1059386775864990090/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "07:55Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "mutamad: POST /blogs/3078737633547325251/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "07:58Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "baroda: 50% like https://blog-raad.oxygen11.com/2026/11/blog-post_107.html (صيانة مكيفات في مكة المكرمة | فني بخبرة )"
+   ],
+   "blocked": true,
+   "errors": [
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe",
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "taqa: POST /blogs/2484485203461654234/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:04Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre",
+    "ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret",
+    "ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98",
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe",
+    "ai-rewrite gemini: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.",
+    "ai-rewrite gemini gemini-3.7-flash: The operation was aborted due to timeout",
+    "riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:06Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)"
+   ],
+   "blocked": true,
+   "errors": [
+    "motakhases: POST /blogs/391427769394449046/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:07Z",
+   "task": "api-retag",
+   "done": [
+    "muhandis: فني كهرباء لخطوط المكيفات والقواطع في حي",
+    "khabeer: متى تحتاج فني أجهزة منزلية وصيانة مكيفات"
+   ],
+   "errors": []
   }
  ],
  "max_posts_per_pass": 15,
@@ -22857,7 +23231,7 @@
    "oxygen": 2,
    "kafaa": 1
   },
-  "cursor": 7,
+  "cursor": 24,
   "n": 78,
   "new": 74,
   "old": 4,

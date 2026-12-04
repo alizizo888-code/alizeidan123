@@ -325,8 +325,75 @@
 - motakhases: POST /blogs/391427769394449046/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
 - تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
 - safwa: POST /blogs/685772535500331242/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- wahat: POST /blogs/1073049671923440530/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- khabeer: POST /blogs/5575605521494614665/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- qimma: POST /blogs/979230315894542650/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- تخطّي (قصير): nasim: 50% like https://blog-jawda.oxygen11.com/2026/11/blog-post_849.html (رقم أفضل شركة صيانة تكييف مركزي حي الروض)
+- mutamad: POST /blogs/3078737633547325251/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- baroda: POST /blogs/636179877425336737/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae
+- safwa: POST /blogs/685772535500331242/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- تخطّي (قصير): riyada: 45% like https://blog-nukhba.oxygen11.com/2026/11/blog-post_27.html (متى تحتاج مهندس طاقة شمسية لتقليل فاتورة)
+- تخطّي (قصير): baraa: 39% like https://blog-ibtikar.oxygen11.com/2026/11/blog-post_567.html (معلم دهان بعد تركيب المكيفات في حي بطحاء)
+- ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- muhandis: POST /blogs/7081285325132302655/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- تخطّي (قصير): motakhases: 42% like https://blog-ibtikar.oxygen11.com/2026/11/blog-post_567.html (تبحث عن أفضل معلم تركيب مكيفات في حي الت)
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- tamayuz: POST /blogs/7152048217809635529/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- تخطّي (قصير): safwa: 55% like https://blog-safwa.oxygen11.com/2026/11/blog-post_26.html (متى تحتاج شركة تنظيف وتعقيم بعد غسيل الم)
+- aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- amaan: POST /blogs/6735222793717406359/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- تخطّي (قصير): wahat: 41% like https://blog-ibtikar.oxygen11.com/2026/11/blog-post_567.html (شركة نقل أثاث مع فك وتركيب المكيفات حي ا)
+- khabeer: POST /blogs/5575605521494614665/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- nasim: POST /blogs/1059386775864990090/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- mutamad: POST /blogs/3078737633547325251/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- taqa: POST /blogs/2484485203461654234/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- تخطّي (قصير): baroda: 50% like https://blog-raad.oxygen11.com/2026/11/blog-post_107.html (صيانة مكيفات في مكة المكرمة | فني بخبرة )
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe
+- ai-rewrite gemini: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.
+- ai-rewrite gemini gemini-3.7-flash: The operation was aborted due to timeout
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- motakhases: POST /blogs/391427769394449046/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
 
-- أخطاء AI (المقال اتنشر من غيرها): 51
+- أخطاء AI (المقال اتنشر من غيرها): 52
 
 ## الإجمالي
 
@@ -339,15 +406,15 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
-| 2026-12-04 | 06:52Z | api-retag | 0 | 0 |
-| 2026-12-04 | 06:51Z | api-publish | 0 | 1 |
-| 2026-12-04 | 06:50Z | api-publish | 0 | 1 |
-| 2026-12-04 | 06:49Z | api-publish | 0 | 1 |
-| 2026-12-04 | 06:47Z | api-publish | 0 | 1 |
-| 2026-12-04 | 06:45Z | api-publish | 0 | 2 |
-| 2026-12-04 | 06:43Z | api-publish | 0 | 3 |
-| 2026-12-04 | 06:40Z | api-publish | 0 | 7 |
-| 2026-12-04 | 06:34Z | api-publish | 0 | 1 |
-| 2026-12-04 | 06:32Z | api-publish | 0 | 1 |
-| 2026-12-04 | 06:30Z | api-publish | 0 | 1 |
-| 2026-12-04 | 06:28Z | api-publish | 5 | 1 |
+| 2026-12-04 | 08:07Z | api-retag | 0 | 0 |
+| 2026-12-04 | 08:06Z | api-publish | 0 | 1 |
+| 2026-12-04 | 08:04Z | api-publish | 0 | 7 |
+| 2026-12-04 | 07:58Z | api-publish | 0 | 6 |
+| 2026-12-04 | 07:55Z | api-publish | 0 | 1 |
+| 2026-12-04 | 07:53Z | api-publish | 0 | 1 |
+| 2026-12-04 | 07:53Z | api-publish | 0 | 1 |
+| 2026-12-04 | 07:51Z | api-publish | 0 | 7 |
+| 2026-12-04 | 07:47Z | api-publish | 0 | 1 |
+| 2026-12-04 | 07:45Z | api-publish | 0 | 8 |
+| 2026-12-04 | 07:42Z | api-publish | 0 | 6 |
+| 2026-12-04 | 07:37Z | api-publish | 0 | 8 |
