@@ -653,6 +653,7 @@
 - riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
 - riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
 - riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
 
 - أخطاء AI (المقال اتنشر من غيرها): 54
 
@@ -667,6 +668,8 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-04 | 20:19Z | api-retag | 0 | 0 |
+| 2026-12-04 | 20:19Z | api-publish | 0 | 1 |
 | 2026-12-04 | 19:19Z | api-retag | 0 | 0 |
 | 2026-12-04 | 19:19Z | api-publish | 0 | 1 |
 | 2026-12-04 | 18:26Z | api-retag | 0 | 0 |
@@ -677,5 +680,3 @@
 | 2026-12-04 | 18:20Z | api-publish | 0 | 1 |
 | 2026-12-04 | 18:19Z | api-publish | 0 | 1 |
 | 2026-12-04 | 17:27Z | api-retag | 0 | 0 |
-| 2026-12-04 | 17:26Z | api-publish | 0 | 1 |
-| 2026-12-04 | 17:24Z | api-publish | 0 | 1 |
