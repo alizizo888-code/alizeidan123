@@ -55,6 +55,15 @@
 
 - oxygen: POST /blogs/6391057821086543844/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
 - baroda: POST /blogs/636179877425336737/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- taqa: POST /blogs/2484485203461654234/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- oxygen: POST /blogs/6391057821086543844/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- motakhases: POST /blogs/391427769394449046/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- تخطّي (قصير): baroda: 41% like https://blog-jawda.oxygen11.com/2026/11/blog-post_849.html (مكتب تركيب سبليت في حي النسيم بمكة المكر)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
 
 ## الإجمالي
 
@@ -67,6 +76,8 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-05 | 23:24Z | api-retag | 0 | 0 |
+| 2026-12-05 | 23:23Z | api-publish | 0 | 7 |
 | 2026-12-05 | 22:19Z | api-retag | 0 | 0 |
 | 2026-12-05 | 22:18Z | api-publish | 0 | 1 |
 | 2026-12-05 | 21:18Z | api-retag | 0 | 0 |
@@ -77,5 +88,3 @@
 | 2026-12-04 | 19:19Z | api-publish | 0 | 1 |
 | 2026-12-04 | 18:26Z | api-retag | 0 | 0 |
 | 2026-12-04 | 18:26Z | api-publish | 0 | 1 |
-| 2026-12-04 | 18:24Z | api-publish | 0 | 1 |
-| 2026-12-04 | 18:23Z | api-publish | 0 | 1 |

@@ -25063,6 +25063,40 @@
    "task": "api-retag",
    "done": [],
    "errors": []
+  },
+  {
+   "date": "2026-12-05",
+   "time": "23:23Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "baroda: 41% like https://blog-jawda.oxygen11.com/2026/11/blog-post_849.html (مكتب تركيب سبليت في حي النسيم بمكة المكر)",
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)"
+   ],
+   "blocked": true,
+   "errors": [
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "taqa: POST /blogs/2484485203461654234/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).",
+    "oxygen: POST /blogs/6391057821086543844/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).",
+    "motakhases: POST /blogs/391427769394449046/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "time": "23:24Z",
+   "task": "api-retag",
+   "done": [],
+   "errors": []
   }
  ],
  "max_posts_per_pass": 15,
@@ -26278,5 +26312,13 @@
   "تبحث عن شركه تنظيف خزانات وصيانه مبردات المياه في حي الصحيفه بجده",
   "تبحث عن مهندس صيانه منشات وتكييف في مكه المكرمه"
  ],
- "acct_cursor": 0
+ "acct_cursor": 0,
+ "cool": {
+  "date": "2026-12-05",
+  "ids": {
+   "taqa": 1,
+   "oxygen": 1,
+   "motakhases": 1
+  }
+ }
 }
