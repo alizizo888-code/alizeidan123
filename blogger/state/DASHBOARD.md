@@ -54,6 +54,7 @@
 ## المشاكل
 
 - oxygen: POST /blogs/6391057821086543844/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- baroda: POST /blogs/636179877425336737/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
 
 ## الإجمالي
 
@@ -66,6 +67,8 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-05 | 22:19Z | api-retag | 0 | 0 |
+| 2026-12-05 | 22:18Z | api-publish | 0 | 1 |
 | 2026-12-05 | 21:18Z | api-retag | 0 | 0 |
 | 2026-12-05 | 21:17Z | api-publish | 0 | 1 |
 | 2026-12-04 | 20:19Z | api-retag | 0 | 0 |
@@ -76,5 +79,3 @@
 | 2026-12-04 | 18:26Z | api-publish | 0 | 1 |
 | 2026-12-04 | 18:24Z | api-publish | 0 | 1 |
 | 2026-12-04 | 18:23Z | api-publish | 0 | 1 |
-| 2026-12-04 | 18:22Z | api-publish | 0 | 1 |
-| 2026-12-04 | 18:20Z | api-publish | 0 | 1 |
