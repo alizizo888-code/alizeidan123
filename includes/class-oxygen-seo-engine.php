@@ -286,7 +286,21 @@ class Oxygen_SEO_Engine {
         $h = '<ol><li>افتح تطبيق ' . self::brand() . ' أو صفحة الطلب.</li><li>اختر الخدمة المطلوبة وحدد موقعك بضغطة واحدة أو بلصق رابط الخريطة.</li><li>أرسل الطلب بدون تسجيل؛ يصلك التأكيد عبر واتساب.</li><li>يصل الفني في الموعد، ويُعرض عليك السعر قبل البدء.</li></ol>';
         $h .= '<p class="oxy-seo-cta"><a href="' . self::e($app) . '">اطلب الخدمة من التطبيق</a>';
         if ($wa) { $h .= ' · <a href="https://wa.me/' . self::e($wa) . '">تواصل عبر واتساب</a>'; }
-        return $h . '</p>';
+        return $h . '</p>' . self::phone_html($wa);
+    }
+
+    /**
+     * The article's own sales number, written out so a reader — and Google — can both see it.
+     * Google verifies a call asset by finding the number on the landing page: a bare wa.me href is not enough,
+     * the digits have to be readable text with a real tel: link next to them.
+     */
+    private static function phone_html($wa) {
+        if (!$wa) { return ''; }
+        $local = class_exists('Mutqan_Lines') ? Mutqan_Lines::local($wa) : $wa;
+        return '<h2>للتواصل المباشر</h2>'
+            . '<p class="oxy-seo-phone">رقم الخدمة: <a href="tel:+' . self::e($wa) . '"><strong>' . self::e($local) . '</strong></a> — اتصال وواتساب على مدار الساعة في مكة المكرمة وجدة.</p>'
+            . '<p class="oxy-seo-cta"><a href="tel:+' . self::e($wa) . '">اتصال مباشر — ' . self::e($local) . '</a>'
+            . ' · <a href="https://wa.me/' . self::e($wa) . '">واتساب — ' . self::e($local) . '</a></p>';
     }
     private static function links_html($links) {
         if (!$links) { return ''; }
