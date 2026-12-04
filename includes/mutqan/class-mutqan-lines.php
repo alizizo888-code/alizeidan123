@@ -112,6 +112,15 @@ final class Mutqan_Lines {
         $pool = array_values(array_filter($pool, function ($r) { return !in_array('emergency', (array) $r['channels'], true) || count((array) $r['channels']) > 1; }));
         if (!$pool) { return ['wa' => '', 'phone' => '', 'wa2' => '']; }
         $o = get_option(self::OPT, []);
+        // A pinned number wins over the spread and the rotation: every page shows it until the owner clears the pin.
+        $pin = is_array($o) ? self::norm($o['pin'] ?? '') : '';
+        if ($pin !== '') {
+            foreach ($pool as $i => $r) {
+                if (self::key($r['phone']) !== self::key($pin)) { continue; }
+                $b = count($pool) > 1 ? $pool[($i + 1) % count($pool)] : null;
+                return ['wa' => $r['phone'], 'phone' => $r['local'], 'wa2' => $b ? $b['phone'] : '', 'label' => $r['label']];
+            }
+        }
         if (is_array($o) && isset($o['rotate']) && !$o['rotate']) { $t = 0; }
         $week = (int) floor((($t === null ? time() : (int) $t)) / (self::ROTATE_DAYS * 86400));
         $n = count($pool);
@@ -172,6 +181,9 @@ final class Mutqan_Lines {
             $o['extra'][] = ['phone' => $n, 'role' => isset(self::ROLES[$a['role'] ?? '']) ? $a['role'] : 'reserve', 'label' => mb_substr((string) ($a['label'] ?? ''), 0, 40), 'status' => 'pending'];
         }
         if (isset($in['rotate'])) { $o['rotate'] = $in['rotate'] ? 1 : 0; }
+        // One number pinned on every page (owner, 2026-12-04): when an ad's call number is approved at Google we must be
+        // able to put that exact number on the landing pages, instead of the pages spreading over the sales pool.
+        if (array_key_exists('pin', $in)) { $o['pin'] = self::norm($in['pin']); }
         if (isset($in['off']) && is_array($in['off'])) { $o['off'] = array_values(array_intersect(array_map('intval', $in['off']), array_keys(self::SECTIONS))); }
         // one manager only: making a number the manager moves the old one to sales
         $mgr = array_values(array_filter(self::all($o), function ($r) { return $r['role'] === 'manager' && $r['status'] !== 'invalid'; }));
@@ -196,7 +208,7 @@ final class Mutqan_Lines {
     public static function view() {
         $o = get_option(self::OPT, []);
         $sec = []; foreach (self::SECTIONS as $n => $x) { $sec[] = ['n' => $n, 'key' => $x[0], 'label' => $x[1], 'on' => !in_array($n, self::off_sections(), true)]; }
-        return ['numbers' => self::all(), 'roles' => self::ROLES, 'sections' => $sec, 'rotate' => !(is_array($o) && isset($o['rotate']) && !$o['rotate']), 'rotateDays' => self::ROTATE_DAYS];
+        return ['numbers' => self::all(), 'roles' => self::ROLES, 'sections' => $sec, 'rotate' => !(is_array($o) && isset($o['rotate']) && !$o['rotate']), 'rotateDays' => self::ROTATE_DAYS, 'pin' => is_array($o) ? self::norm($o['pin'] ?? '') : ''];
     }
 
     /* ------------------------------------------------------------------ REST */
