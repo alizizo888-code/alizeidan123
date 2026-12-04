@@ -586,6 +586,48 @@
 - nasim: POST /blogs/1059386775864990090/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
 - mutamad: POST /blogs/3078737633547325251/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
 - baroda: POST /blogs/636179877425336737/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- baraa: POST /blogs/6937297817724431846/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- تخطّي (قصير): riyada: 52% like https://blog-riyada.oxygen11.com/2026/12/blog-post_681.html (شركة طاقة شمسية لتشغيل المكيفات في حي ال)
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- baraa: POST /blogs/6937297817724431846/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- تخطّي (قصير): riyada: 48% like https://blog-riyada.oxygen11.com/2026/12/blog-post_681.html (شركة طاقة شمسية لتشغيل المكيفات في حي ال)
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98
+- ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae
+- safwa: POST /blogs/685772535500331242/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- تخطّي (قصير): riyada: 52% like https://blog-riyada.oxygen11.com/2026/12/blog-post_681.html (شركة طاقة شمسية لتشغيل المكيفات في حي ال)
+- تخطّي (قصير): baraa: 41% like https://blog-nasmat.oxygen11.com/2026/11/blog-post_19.html (معلم دهان بعد تركيب المكيفات في حي الخال)
+- ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- baraa: POST /blogs/6937297817724431846/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- تخطّي (قصير): riyada: 53% like https://blog-riyada.oxygen11.com/2026/12/blog-post_681.html (شركة طاقة شمسية لتشغيل المكيفات في حي ال)
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
 
 - أخطاء AI (المقال اتنشر من غيرها): 54
 
@@ -600,15 +642,15 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-04 | 14:42Z | api-retag | 0 | 0 |
+| 2026-12-04 | 14:41Z | api-publish | 0 | 1 |
+| 2026-12-04 | 14:40Z | api-publish | 0 | 6 |
+| 2026-12-04 | 14:36Z | api-publish | 0 | 11 |
+| 2026-12-04 | 14:32Z | api-publish | 0 | 7 |
+| 2026-12-04 | 14:28Z | api-publish | 0 | 4 |
+| 2026-12-04 | 14:26Z | api-publish | 0 | 1 |
+| 2026-12-04 | 14:24Z | api-publish | 0 | 1 |
+| 2026-12-04 | 14:22Z | api-publish | 0 | 5 |
+| 2026-12-04 | 14:19Z | api-publish | 0 | 1 |
 | 2026-12-04 | 13:30Z | api-retag | 0 | 0 |
 | 2026-12-04 | 13:30Z | api-publish | 0 | 1 |
-| 2026-12-04 | 13:28Z | api-publish | 0 | 1 |
-| 2026-12-04 | 13:28Z | api-publish | 0 | 1 |
-| 2026-12-04 | 13:27Z | api-publish | 0 | 1 |
-| 2026-12-04 | 13:25Z | api-publish | 0 | 1 |
-| 2026-12-04 | 13:24Z | api-publish | 0 | 1 |
-| 2026-12-04 | 13:22Z | api-publish | 0 | 9 |
-| 2026-12-04 | 13:19Z | api-publish | 0 | 4 |
-| 2026-12-04 | 13:15Z | api-publish | 0 | 1 |
-| 2026-12-04 | 13:14Z | api-publish | 8 | 6 |
-| 2026-12-04 | 12:56Z | api-publish | 13 | 9 |
