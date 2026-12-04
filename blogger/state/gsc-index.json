@@ -1,0 +1,977 @@
+{
+ "urls": {
+  "https://blog.oxygen11.com/2026/11/blog-post_168.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:38:10.535Z"
+  },
+  "https://blog-mutqan.oxygen11.com/2026/11/blog-post_02.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:38:17.682Z"
+  },
+  "https://blog-motakhases.oxygen11.com/2026/11/blog-post_02.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:38:24.877Z"
+  },
+  "https://blog-muhandis.oxygen11.com/2026/11/blog-post_02.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:38:32.006Z"
+  },
+  "https://blog-aqsa.oxygen11.com/2026/11/blog-post_02.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:38:39.307Z"
+  },
+  "https://blog-raad.oxygen11.com/2026/11/blog-post_02.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:38:46.585Z"
+  },
+  "https://blog-mutamakkin.oxygen11.com/2026/11/blog-post_02.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:38:53.716Z"
+  },
+  "https://blog-khabeer.oxygen11.com/2026/11/blog-post_02.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:39:00.939Z"
+  },
+  "https://blog-homeservice.oxygen11.com/2026/11/blog-post_02.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:39:08.169Z"
+  },
+  "https://blog-ibtikar.oxygen11.com/2026/11/blog-post_02.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:39:15.394Z"
+  },
+  "https://blog-mutamad.oxygen11.com/2026/11/blog-post_02.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:39:22.632Z"
+  },
+  "https://blog.oxygen11.com/2026/11/blog-post_146.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:39:29.827Z"
+  },
+  "https://blog-ibtikar.oxygen11.com/2026/11/blog-post_62.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:39:37.069Z"
+  },
+  "https://blog-mutqan.oxygen11.com/2026/11/blog-post_147.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:39:44.223Z"
+  },
+  "https://blog-motakhases.oxygen11.com/2026/11/blog-post_440.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:39:51.422Z"
+  },
+  "https://blog-muhandis.oxygen11.com/2026/11/blog-post_649.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:39:58.677Z"
+  },
+  "https://blog-aqsa.oxygen11.com/2026/11/blog-post_80.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:40:05.857Z"
+  },
+  "https://blog-raad.oxygen11.com/2026/11/blog-post_359.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:40:13.115Z"
+  },
+  "https://blog-mutamakkin.oxygen11.com/2026/11/blog-post_468.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:40:20.276Z"
+  },
+  "https://blog-khabeer.oxygen11.com/2026/11/blog-post_670.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:40:27.420Z"
+  },
+  "https://blog-homeservice.oxygen11.com/2026/11/blog-post_504.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:40:34.515Z"
+  },
+  "https://blog-mutamad.oxygen11.com/2026/11/blog-post_794.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:40:41.837Z"
+  },
+  "https://blog-misriya.oxygen11.com/2026/11/blog-post.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:40:49.055Z"
+  },
+  "https://blog-nukhba.oxygen11.com/2026/11/blog-post.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:40:56.257Z"
+  },
+  "https://blog-baraa.oxygen11.com/2026/11/blog-post.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:41:03.444Z"
+  },
+  "https://blog-riyada.oxygen11.com/2026/11/blog-post.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:41:10.638Z"
+  },
+  "https://blog-safwa.oxygen11.com/2026/11/blog-post.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:41:17.760Z"
+  },
+  "https://blog.oxygen11.com/2026/11/blog-post_921.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:41:24.945Z"
+  },
+  "https://blog-mutqan.oxygen11.com/2026/11/blog-post_170.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:41:32.183Z"
+  },
+  "https://blog-motakhases.oxygen11.com/2026/11/blog-post_661.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:41:39.333Z"
+  },
+  "https://blog-raad.oxygen11.com/2026/11/blog-post_42.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:41:46.526Z"
+  },
+  "https://blog-misriya.oxygen11.com/2026/11/blog-post_03.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:41:53.706Z"
+  },
+  "https://blog-baraa.oxygen11.com/2026/11/blog-post_03.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:42:00.914Z"
+  },
+  "https://blog-nukhba.oxygen11.com/2026/11/blog-post_03.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:42:08.202Z"
+  },
+  "https://blog.oxygen11.com/2026/11/blog-post_604.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:42:15.363Z"
+  },
+  "https://blog-mutqan.oxygen11.com/2026/11/blog-post_318.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:42:22.568Z"
+  },
+  "https://blog-motakhases.oxygen11.com/2026/11/blog-post_108.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:42:29.823Z"
+  },
+  "https://blog-riyada.oxygen11.com/2026/11/blog-post_03.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:42:37.105Z"
+  },
+  "https://blog-baraa.oxygen11.com/2026/11/blog-post_255.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:42:44.355Z"
+  },
+  "https://blog-safwa.oxygen11.com/2026/11/blog-post_03.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:42:51.503Z"
+  },
+  "https://blog-nukhba.oxygen11.com/2026/11/blog-post_457.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:42:58.743Z"
+  },
+  "https://blog-misriya.oxygen11.com/2026/11/blog-post_515.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:43:05.957Z"
+  },
+  "https://blog-raad.oxygen11.com/2026/11/blog-post_604.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:43:13.161Z"
+  },
+  "https://blog.oxygen11.com/2026/11/blog-post_08.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:43:20.407Z"
+  },
+  "https://blog-muhandis.oxygen11.com/2026/11/blog-post_08.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:43:27.558Z"
+  },
+  "https://blog-aqsa.oxygen11.com/2026/11/blog-post_08.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:43:34.709Z"
+  },
+  "https://blog-mutamakkin.oxygen11.com/2026/11/blog-post_08.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:43:41.843Z"
+  },
+  "https://blog-khabeer.oxygen11.com/2026/11/blog-post_08.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:43:49.020Z"
+  },
+  "https://blog-homeservice.oxygen11.com/2026/11/blog-post_08.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:43:56.275Z"
+  },
+  "https://blog-ibtikar.oxygen11.com/2026/11/blog-post_08.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:44:03.443Z"
+  },
+  "https://blog-mutamad.oxygen11.com/2026/11/blog-post_08.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:44:10.642Z"
+  },
+  "https://blog-mutqan.oxygen11.com/2026/11/blog-post_09.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:44:17.889Z"
+  },
+  "https://blog-nukhba.oxygen11.com/2026/11/blog-post_09.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:44:25.118Z"
+  },
+  "https://blog-baraa.oxygen11.com/2026/11/blog-post_09.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:44:32.347Z"
+  },
+  "https://blog-safwa.oxygen11.com/2026/11/blog-post_09.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:44:41.373Z"
+  },
+  "https://blog-homeservice.oxygen11.com/2026/11/blog-post_09.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:44:48.570Z"
+  },
+  "https://blog-mutamad.oxygen11.com/2026/11/blog-post_09.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:44:55.869Z"
+  },
+  "https://blog-mutqan.oxygen11.com/2026/11/blog-post_515.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:45:03.138Z"
+  },
+  "https://blog.oxygen11.com/2026/11/blog-post_206.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:45:10.326Z"
+  },
+  "https://blog-motakhases.oxygen11.com/2026/11/blog-post_306.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T00:45:17.521Z"
+  },
+  "https://blog-muhandis.oxygen11.com/2026/11/blog-post_76.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:21:08.281Z"
+  },
+  "https://blog-aqsa.oxygen11.com/2026/11/blog-post_399.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:21:15.602Z"
+  },
+  "https://blog-raad.oxygen11.com/2026/11/blog-post_500.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:21:22.756Z"
+  },
+  "https://blog-mutamakkin.oxygen11.com/2026/11/blog-post_64.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:21:30.074Z"
+  },
+  "https://blog-khabeer.oxygen11.com/2026/11/blog-post_194.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:21:37.290Z"
+  },
+  "https://blog-homeservice.oxygen11.com/2026/11/blog-post_530.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:21:44.667Z"
+  },
+  "https://blog-ibtikar.oxygen11.com/2026/11/blog-post_482.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:21:51.843Z"
+  },
+  "https://blog-misriya.oxygen11.com/2026/11/blog-post_524.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:21:59.182Z"
+  },
+  "https://blog-nukhba.oxygen11.com/2026/11/blog-post_714.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:22:06.513Z"
+  },
+  "https://blog-riyada.oxygen11.com/2026/11/blog-post_856.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:22:13.787Z"
+  },
+  "https://blog-safwa.oxygen11.com/2026/11/blog-post_231.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:22:20.922Z"
+  },
+  "https://blog-tamayuz.oxygen11.com/2026/11/blog-post.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:22:28.166Z"
+  },
+  "https://blog-nasmat.oxygen11.com/2026/11/blog-post.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:22:35.476Z"
+  },
+  "https://blog-wahat.oxygen11.com/2026/11/blog-post.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:22:42.848Z"
+  },
+  "https://blog-baraa.oxygen11.com/2026/11/blog-post_12.html": {
+   "indexed": true,
+   "verdict": "PASS",
+   "state": "تم إرسال الصفحة وتمت فهرستها",
+   "lastCrawl": "2026-11-20T05:43:14Z",
+   "robots": "ALLOWED",
+   "checkedAt": "2026-12-03T04:22:50.232Z"
+  },
+  "https://blog.oxygen11.com/2026/11/blog-post_12.html": {
+   "indexed": true,
+   "verdict": "PASS",
+   "state": "تم إرسال الصفحة وتمت فهرستها",
+   "lastCrawl": "2026-11-21T15:47:24Z",
+   "robots": "ALLOWED",
+   "checkedAt": "2026-12-03T04:22:57.356Z"
+  },
+  "https://blog-mutqan.oxygen11.com/2026/11/blog-post_12.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:23:04.491Z"
+  },
+  "https://blog-motakhases.oxygen11.com/2026/11/blog-post_12.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:23:11.680Z"
+  },
+  "https://blog-ibtikar.oxygen11.com/2026/11/blog-post_12.html": {
+   "indexed": true,
+   "verdict": "PASS",
+   "state": "تم إرسال الصفحة وتمت فهرستها",
+   "lastCrawl": "2026-11-24T12:13:46Z",
+   "robots": "ALLOWED",
+   "checkedAt": "2026-12-03T04:23:19.073Z"
+  },
+  "https://blog-muhandis.oxygen11.com/2026/11/blog-post_12.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:23:26.602Z"
+  },
+  "https://blog-aqsa.oxygen11.com/2026/11/blog-post_12.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:23:33.802Z"
+  },
+  "https://blog-khabeer.oxygen11.com/2026/11/blog-post_12.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:23:40.997Z"
+  },
+  "https://blog-homeservice.oxygen11.com/2026/11/blog-post_12.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:23:48.254Z"
+  },
+  "https://blog-mutamad.oxygen11.com/2026/11/blog-post_12.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:23:55.451Z"
+  },
+  "https://blog-misriya.oxygen11.com/2026/11/blog-post_12.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:24:02.721Z"
+  },
+  "https://blog-safwa.oxygen11.com/2026/11/blog-post_12.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:24:10.047Z"
+  },
+  "https://blog-raad.oxygen11.com/2026/11/blog-post_12.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:24:17.299Z"
+  },
+  "https://blog-mutamakkin.oxygen11.com/2026/11/blog-post_12.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:24:24.582Z"
+  },
+  "https://blog-nukhba.oxygen11.com/2026/11/blog-post_12.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:24:31.877Z"
+  },
+  "https://blog-riyada.oxygen11.com/2026/11/blog-post_12.html": {
+   "indexed": true,
+   "verdict": "PASS",
+   "state": "تم إرسال الصفحة وتمت فهرستها",
+   "lastCrawl": "2026-11-21T19:28:20Z",
+   "robots": "ALLOWED",
+   "checkedAt": "2026-12-03T04:24:39.083Z"
+  },
+  "https://blog-mutqan.oxygen11.com/2026/11/blog-post_813.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:24:46.294Z"
+  },
+  "https://blog-muhandis.oxygen11.com/2026/11/blog-post_538.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:24:53.636Z"
+  },
+  "https://blog-aqsa.oxygen11.com/2026/11/blog-post_405.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:25:00.766Z"
+  },
+  "https://blog-khabeer.oxygen11.com/2026/11/blog-post_426.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:25:07.976Z"
+  },
+  "https://blog-homeservice.oxygen11.com/2026/11/blog-post_186.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:25:15.207Z"
+  },
+  "https://blog-baraa.oxygen11.com/2026/11/blog-post_852.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:25:22.372Z"
+  },
+  "https://blog-safwa.oxygen11.com/2026/11/blog-post_946.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:25:29.606Z"
+  },
+  "https://blog.oxygen11.com/2026/11/blog-post_432.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:25:36.915Z"
+  },
+  "https://blog-ibtikar.oxygen11.com/2026/11/blog-post_4921.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:25:44.078Z"
+  },
+  "https://blog-motakhases.oxygen11.com/2026/11/blog-post_340.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:25:51.360Z"
+  },
+  "https://blog-mutamad.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:25:58.500Z"
+  },
+  "https://blog-misriya.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:26:05.648Z"
+  },
+  "https://blog-tamayuz.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:26:12.817Z"
+  },
+  "https://blog-nasmat.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:26:20.520Z"
+  },
+  "https://blog-wahat.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:26:27.840Z"
+  },
+  "https://blog-raad.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:26:35.021Z"
+  },
+  "https://blog-mutamakkin.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:26:42.182Z"
+  },
+  "https://blog-nukhba.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:26:49.299Z"
+  },
+  "https://blog-riyada.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:26:56.549Z"
+  },
+  "https://blog-mutqan.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:27:03.666Z"
+  },
+  "https://blog-muhandis.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:27:11.029Z"
+  },
+  "https://blog-aqsa.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:27:18.200Z"
+  },
+  "https://blog-khabeer.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:27:25.576Z"
+  },
+  "https://blog-homeservice.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:27:32.876Z"
+  },
+  "https://blog-baraa.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:27:40.108Z"
+  },
+  "https://blog-ibtikar.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:27:47.233Z"
+  },
+  "https://blog-motakhases.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:27:54.380Z"
+  },
+  "https://blog.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": true,
+   "verdict": "PASS",
+   "state": "تم إرسال الصفحة وتمت فهرستها",
+   "lastCrawl": "2026-11-20T05:32:12Z",
+   "robots": "ALLOWED",
+   "checkedAt": "2026-12-03T04:28:01.739Z"
+  },
+  "https://blog-safwa.oxygen11.com/2026/11/blog-post_13.html": {
+   "indexed": true,
+   "verdict": "PASS",
+   "state": "تم إرسال الصفحة وتمت فهرستها",
+   "lastCrawl": "2026-11-20T08:05:42Z",
+   "robots": "ALLOWED",
+   "checkedAt": "2026-12-03T04:28:09.934Z"
+  },
+  "https://blog-homeservice.oxygen11.com/2026/11/blog-post_585.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-03T04:28:22.251Z"
+  }
+ },
+ "summary": {
+  "date": "2026-12-03",
+  "published": 348,
+  "checked": 120,
+  "indexed": 6,
+  "notIndexed": 114,
+  "byState": {
+   "لم يتعرّف محرّك بحث Google على عنوان URL.": 79,
+   "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن": 35
+  },
+  "inspectedNow": 60,
+  "errors": []
+ }
+}
