@@ -22464,6 +22464,328 @@
     "khabeer: متى تحتاج فني أجهزة منزلية وصيانة مكيفات"
    ],
    "errors": []
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:19Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "safwa: POST /blogs/685772535500331242/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:20Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:22Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "wahat: POST /blogs/1073049671923440530/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:24Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "khabeer: POST /blogs/5575605521494614665/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:26Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "nasim: POST /blogs/1059386775864990090/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:32Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "ai-rewrite gemini: The operation was aborted due to timeout",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.",
+    "mutamad: POST /blogs/3078737633547325251/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:34Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "baroda: POST /blogs/636179877425336737/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:36Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:38Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)"
+   ],
+   "blocked": true,
+   "errors": [
+    "motakhases: POST /blogs/391427769394449046/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:40Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "safwa: POST /blogs/685772535500331242/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:42Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:44Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "wahat: POST /blogs/1073049671923440530/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:45Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "khabeer: POST /blogs/5575605521494614665/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:46Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "nasim: POST /blogs/1059386775864990090/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:48Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "mutamad: POST /blogs/3078737633547325251/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:50Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "baroda: POST /blogs/636179877425336737/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:55Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "ai-rewrite gemini: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.",
+    "ai-rewrite gemini gemini-3.7-flash: The operation was aborted due to timeout",
+    "riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:56Z",
+   "task": "api-retag",
+   "done": [
+    "oxygen: غسيل المكيفات في مكة المكرمة — أكسجين",
+    "amaan: تركيب قفل ذكي لغرف التبريد في حي الرصيفة"
+   ],
+   "errors": []
   }
  ],
  "max_posts_per_pass": 15,
@@ -23231,7 +23553,7 @@
    "oxygen": 2,
    "kafaa": 1
   },
-  "cursor": 24,
+  "cursor": 3,
   "n": 78,
   "new": 74,
   "old": 4,

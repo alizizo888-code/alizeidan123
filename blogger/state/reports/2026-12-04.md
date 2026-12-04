@@ -392,6 +392,28 @@
 - riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
 - motakhases: POST /blogs/391427769394449046/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
 - تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- safwa: POST /blogs/685772535500331242/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- wahat: POST /blogs/1073049671923440530/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- khabeer: POST /blogs/5575605521494614665/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- nasim: POST /blogs/1059386775864990090/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- ai-rewrite gemini: The operation was aborted due to timeout
+- ai-rewrite gemini gemini-3.7-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.
+- mutamad: POST /blogs/3078737633547325251/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- baroda: POST /blogs/636179877425336737/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- motakhases: POST /blogs/391427769394449046/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- safwa: POST /blogs/685772535500331242/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- wahat: POST /blogs/1073049671923440530/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- khabeer: POST /blogs/5575605521494614665/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- nasim: POST /blogs/1059386775864990090/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- mutamad: POST /blogs/3078737633547325251/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- baroda: POST /blogs/636179877425336737/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- ai-rewrite gemini: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.
+- ai-rewrite gemini gemini-3.7-flash: The operation was aborted due to timeout
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
 
 - أخطاء AI (المقال اتنشر من غيرها): 52
 
@@ -406,15 +428,15 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
-| 2026-12-04 | 08:07Z | api-retag | 0 | 0 |
-| 2026-12-04 | 08:06Z | api-publish | 0 | 1 |
-| 2026-12-04 | 08:04Z | api-publish | 0 | 7 |
-| 2026-12-04 | 07:58Z | api-publish | 0 | 6 |
-| 2026-12-04 | 07:55Z | api-publish | 0 | 1 |
-| 2026-12-04 | 07:53Z | api-publish | 0 | 1 |
-| 2026-12-04 | 07:53Z | api-publish | 0 | 1 |
-| 2026-12-04 | 07:51Z | api-publish | 0 | 7 |
-| 2026-12-04 | 07:47Z | api-publish | 0 | 1 |
-| 2026-12-04 | 07:45Z | api-publish | 0 | 8 |
-| 2026-12-04 | 07:42Z | api-publish | 0 | 6 |
-| 2026-12-04 | 07:37Z | api-publish | 0 | 8 |
+| 2026-12-04 | 08:56Z | api-retag | 0 | 0 |
+| 2026-12-04 | 08:55Z | api-publish | 0 | 3 |
+| 2026-12-04 | 08:50Z | api-publish | 0 | 1 |
+| 2026-12-04 | 08:48Z | api-publish | 0 | 1 |
+| 2026-12-04 | 08:46Z | api-publish | 0 | 1 |
+| 2026-12-04 | 08:45Z | api-publish | 0 | 1 |
+| 2026-12-04 | 08:44Z | api-publish | 0 | 1 |
+| 2026-12-04 | 08:42Z | api-publish | 0 | 1 |
+| 2026-12-04 | 08:40Z | api-publish | 0 | 1 |
+| 2026-12-04 | 08:38Z | api-publish | 0 | 1 |
+| 2026-12-04 | 08:36Z | api-publish | 0 | 1 |
+| 2026-12-04 | 08:34Z | api-publish | 0 | 1 |
