@@ -25,7 +25,8 @@ function hostOf(blogId) {
 // An account managed from the desk (pool): its own key, its own failures, reported back so only it stops.
 async function poolAuth(a) {
   const t = tokens['p' + a.id]; if (t && Date.now() - t.at < 45 * 60 * 1000) return t.v
-  const c = pool.client()
+  // a Gmail linked through one of the extra Google Cloud projects brings that project's client (its own Blogger quota)
+  const c = a.client_id && a.client_secret ? { id: a.client_id, secret: a.client_secret } : pool.client()
   const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ client_id: c.id, client_secret: c.secret, refresh_token: a.refresh_token, grant_type: 'refresh_token' }) })
   const j = await r.json()
