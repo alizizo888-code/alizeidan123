@@ -51,6 +51,12 @@ final class Mutqan_Ops {
         if ($op === 'fleet') { return Mutqan_Route::fleet(); }
         // «التوأم الرقمي»: the real visitors on the sites right now + today's count by source (owner, 2026-11-28).
         if ($op === 'presence') { return class_exists('Mutqan_Presence') ? Mutqan_Presence::now() : ['visitors' => [], 'today' => []]; }
+        // «زوار المواقع»: who is on the sites now + 30 days of daily numbers (restored 2026-12-05)
+        if ($op === 'visitors') { return class_exists('Mutqan_Presence') ? Mutqan_Presence::visitors() : ['visitors' => [], 'days' => []]; }
+        // «محادثات الذكاء مع العملاء»: the site assistant's conversations, by visit (restored 2026-12-05)
+        if ($op === 'ai_chats') { return Mutqan_ChatLog::list($p, $in); }
+        // «مدير العمليات الذكي»: its log, its proposals waiting for approval, the owner's settings (restored 2026-12-05)
+        if (in_array($op, ['agent', 'agent_ok', 'agent_cfg'], true) && class_exists('Mutqan_OpsAgent')) { return Mutqan_OpsAgent::op($op, $in, $p); }
         // paid-ad pages: visitors report, ad spend, Google tag ids (owner, 2026-12-03)
         if (strpos($op, 'adv_') === 0) { return Mutqan_AdVisits::op($op, $in, $p); }
         // invoices: plain and tax (owner, 2026-11-22)

@@ -44,9 +44,10 @@ final class Mutqan_Presence {
 
     public static function beat($in) {
         if (!is_array($in)) { return; }
-        $sid = preg_replace('/[^a-z0-9]/i', '', (string) ($in['sid'] ?? ''));
+        $sid = preg_replace('/[^a-z0-9]/i', '', is_scalar($in['sid'] ?? null) ? (string) $in['sid'] : '');
         if (strlen($sid) < 8) { return; }
         $sid = substr($sid, 0, 24);
+        foreach (['url', 'host', 'title', 'ref', 'q'] as $k) { if (isset($in[$k]) && !is_scalar($in[$k])) { $in[$k] = ''; } }
         $ua = strtolower((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
         if (preg_match('#(bot|crawl|spider|slurp|lighthouse|headless)#', $ua)) { return; }   // search robots are not visitors
         $all = get_option(self::OPT, []); if (!is_array($all)) { $all = []; }
@@ -65,6 +66,7 @@ final class Mutqan_Presence {
             'ordered' => !empty($in['ordered']) || !empty($old['ordered']),
         ];
         $all[$sid] = $row;
+        self::tally($row, $old, $now);
         if (count($all) > self::CAP) { uasort($all, function ($a, $b) { return $b['at'] <=> $a['at']; }); $all = array_slice($all, 0, self::CAP, true); }
         update_option(self::OPT, $all, false);
         if (!$old) {   // a new visitor today: count him once per source
@@ -73,6 +75,44 @@ final class Mutqan_Presence {
             $d['n'][$row['src']] = (int) ($d['n'][$row['src']] ?? 0) + 1;
             update_option(self::DAY, $d, false);
         }
+    }
+
+    const DAYS = 'mutqan_presence_days';
+    const DAYS_KEEP = 31;
+
+    /**
+     * The day's numbers for «زوار المواقع» (restored 2026-12-05): visitors, pages, time on the sites, visitors who ordered,
+     * mobile share, by source, by site, and the most visited pages — 31 days kept, no names, numbers or IP addresses.
+     */
+    private static function tally($row, $old, $now) {
+        $all = get_option(self::DAYS, []); if (!is_array($all)) { $all = []; }
+        $day = wp_date('Y-m-d');
+        $d = isset($all[$day]) && is_array($all[$day]) ? $all[$day] : ['n' => 0, 'pages' => 0, 'stay' => 0, 'ordered' => 0, 'mobile' => 0, 'src' => [], 'site' => [], 'top' => []];
+        $newPage = !$old || ($old['path'] ?? '') !== $row['path'];
+        if (!$old) {
+            $d['n']++;
+            $d['src'][$row['src']] = (int) ($d['src'][$row['src']] ?? 0) + 1;
+            if ($row['site'] !== '') { $d['site'][$row['site']] = (int) ($d['site'][$row['site']] ?? 0) + 1; }
+            if ($row['mobile']) { $d['mobile']++; }
+        }
+        if ($newPage) {
+            $d['pages']++;
+            $k = substr(md5($row['site'] . $row['path']), 0, 10);
+            $d['top'][$k] = ['t' => $row['title'] !== '' ? $row['title'] : $row['path'], 'n' => (int) ($d['top'][$k]['n'] ?? 0) + 1];
+            if (count($d['top']) > 60) { uasort($d['top'], function ($a, $b) { return $b['n'] <=> $a['n']; }); $d['top'] = array_slice($d['top'], 0, 40, true); }
+        }
+        if ($old) { $gap = $now - (int) ($old['at'] ?? $now); if ($gap > 0 && $gap <= self::KEEP) { $d['stay'] += $gap; } }
+        if ($row['ordered'] && !($old['ordered'] ?? false)) { $d['ordered']++; }
+        $all[$day] = $d;
+        if (count($all) > self::DAYS_KEEP) { ksort($all); $all = array_slice($all, -self::DAYS_KEEP, null, true); }
+        update_option(self::DAYS, $all, false);
+    }
+
+    /** «زوار المواقع» (staff only — called from Mutqan_Ops). */
+    public static function visitors() {
+        $now = self::now();
+        $days = get_option(self::DAYS, []);
+        return ['visitors' => $now['visitors'], 'days' => is_array($days) ? $days : [], 'at' => $now['at']];
     }
 
     /** For the twin (staff only — called from Mutqan_Ops). */
