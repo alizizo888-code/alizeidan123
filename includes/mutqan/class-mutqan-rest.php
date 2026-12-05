@@ -139,7 +139,11 @@ final class Mutqan_Rest {
             Mutqan_Auth::reset_memo();
             $p = Mutqan_Auth::principal($req);
             if (class_exists('Mutqan_Block')) { Mutqan_Block::check_request($p); }
-            $out = call_user_func($fn, $req, $p);
+            // A list or object sent where text is expected: PHP turns it into the word «Array» and carries on — into a
+            // customer's message, a name, a saved record (the API fuzz found it in ~70 handlers). The request stops here
+            // instead, as bad input, the moment that conversion happens anywhere inside the handler.
+            set_error_handler(function ($no, $msg) { if (strpos((string) $msg, 'Array to string conversion') !== false) { throw new Mutqan_Error('bad_input', 'نوع بيانات غير صحيح في الطلب.', 400); } return false; }, E_WARNING | E_NOTICE);
+            try { $out = call_user_func($fn, $req, $p); } finally { restore_error_handler(); }
             $res = new WP_REST_Response(['data' => $out], 200);
         } catch (Mutqan_Error $e) {
             $res = new WP_REST_Response(['error' => ['code' => $e->slug, 'message' => $e->getMessage()]], $e->status);

@@ -92,7 +92,8 @@ final class Mutqan_WA_AI {
             } catch (Throwable $e) { error_log('[mutqan] wa ai: ' . $e->getMessage()); $r = null; }
         }
         $j = is_array($r['json'] ?? null) ? $r['json'] : null;
-        $reply = trim((string) ($j['reply'] ?? ''));
+        // only text is a reply: a model that answers the wrong shape must not send the customer «Array»
+        $reply = is_string($j['reply'] ?? null) ? trim($j['reply']) : '';
         if ($reply === '' && $r && trim((string) ($r['text'] ?? '')) !== '' && strpos((string) $r['text'], '{') === false) { $reply = trim((string) $r['text']); }
         if ($reply === '') {
             // The model is not answering: a person-like holding line, never silence, never a menu — and a person is called.
@@ -104,7 +105,7 @@ final class Mutqan_WA_AI {
             return $out;
         }
         $out['replies'][] = mb_substr($reply, 0, 1200);
-        $lead = array_filter(array_map(function ($v) { return trim(mb_substr((string) $v, 0, 160)); }, (array) ($j['lead'] ?? [])), 'strlen');
+        $lead = array_filter(array_map(function ($v) { return is_scalar($v) ? trim(mb_substr((string) $v, 0, 160)) : ''; }, is_array($j['lead'] ?? null) ? $j['lead'] : []), 'strlen');
         $lead = array_merge((array) ($ai['lead'] ?? []), $lead);
         // A pin he sent (a WhatsApp location arrives as a maps link) is kept on the lead.
         if (preg_match('/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/', (string) $text, $ll)) { $lead['lat'] = (float) $ll[1]; $lead['lng'] = (float) $ll[2]; }
@@ -122,7 +123,7 @@ final class Mutqan_WA_AI {
             $lead = [];
         }
         if (!empty($j['handoff'])) {
-            $out['notify'] = '🙋 العميل محتاج موظف: ' . mb_substr((string) ($j['handoff_reason'] ?? '') ?: (string) $text, 0, 140);
+            $out['notify'] = '🙋 العميل محتاج موظف: ' . mb_substr((is_string($j['handoff_reason'] ?? null) ? $j['handoff_reason'] : '') ?: (string) $text, 0, 140);
             $bot = (array) ($th['bot'] ?? []); $bot['pausedUntil'] = $ts + 2 * 3600;
             $out['patch']['bot'] = $bot;
         }

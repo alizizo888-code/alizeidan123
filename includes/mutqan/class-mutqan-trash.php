@@ -17,7 +17,7 @@ final class Mutqan_Trash {
     private static function install() {
         if (get_option(self::DBV) === '1') { return; }
         global $wpdb;
-        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+        if (!function_exists('dbDelta')) { require_once ABSPATH . 'wp-admin/includes/upgrade.php'; }
         $t = self::table(); $cs = $wpdb->get_charset_collate();
         dbDelta("CREATE TABLE $t (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
