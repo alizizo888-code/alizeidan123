@@ -15,6 +15,11 @@ if (!defined('ABSPATH')) { exit; }
  */
 final class Mutqan_GAccounts {
     const OPT = 'mutqan_gaccounts';
+    // Extra Google OAuth clients (one per Google Cloud project). The Blogger API quota is per PROJECT: with every
+    // Gmail on the one client, all 17 accounts stopped together at ~180 posts a day («429 Resource has been
+    // exhausted»). Each extra client is its own project and its own quota; a Gmail is linked through one of them
+    // and keeps it (its refresh token only works with the client that issued it).
+    const OPT_CLIENTS = 'mutqan_gaccounts_clients';
     const SECRET = 'mutqan_gaccounts_secret';
     const SCOPES = ['blogger' => 'https://www.googleapis.com/auth/blogger', 'gsc' => 'https://www.googleapis.com/auth/webmasters',
         'analytics' => 'https://www.googleapis.com/auth/analytics.readonly', 'gmail' => 'https://www.googleapis.com/auth/gmail.readonly'];
@@ -71,10 +76,36 @@ final class Mutqan_GAccounts {
     /** What the owner may see: never the token. */
     public static function view($a) {
         return ['id' => $a['id'], 'email' => $a['email'], 'label' => $a['label'], 'scopes' => $a['scopes'], 'owner' => (string) ($a['owner'] ?? ''), 'missing' => array_values(array_diff(['blogger', 'gsc'], (array) $a['scopes'])), 'optional' => array_values(array_diff(['analytics', 'gmail'], (array) $a['scopes'])), 'status' => $a['status'], 'error' => $a['error'], 'sites' => $a['sites'],
-            'note' => $a['note'], 'connectedAt' => $a['connectedAt'], 'checkedAt' => $a['checkedAt'], 'via' => $a['via'], 'hasToken' => $a['rt'] !== ''];
+            'note' => $a['note'], 'connectedAt' => $a['connectedAt'], 'checkedAt' => $a['checkedAt'], 'via' => $a['via'], 'hasToken' => $a['rt'] !== '', 'client' => (string) ($a['ck'] ?? '')];
+    }
+    /** Every OAuth client: '' = the main one (Blogger settings), then the extra ones. */
+    public static function clients() {
+        $c = Mutqan_Blogger::cfg();
+        $out = [['key' => '', 'label' => 'الأساسي', 'id' => (string) $c['client_id'], 'secret' => (string) $c['client_secret']]];
+        foreach ((array) get_option(self::OPT_CLIENTS, []) as $x) {
+            if (!is_array($x) || empty($x['key']) || empty($x['id'])) { continue; }
+            $out[] = ['key' => (string) $x['key'], 'label' => (string) ($x['label'] ?? ''), 'id' => (string) $x['id'], 'secret' => self::dec((string) ($x['sec'] ?? ''))];
+        }
+        return $out;
+    }
+    public static function client_for($key) {
+        foreach (self::clients() as $c) { if ($c['key'] === (string) $key && $c['id'] !== '' && $c['secret'] !== '') { return $c; } }
+        $m = self::clients()[0];
+        return $m;
+    }
+    /** A new Gmail goes to the ready client that carries the fewest live accounts — spreading the quota. */
+    private static function pick_client() {
+        $n = [];
+        foreach (array_map([__CLASS__, 'norm'], self::all()) as $a) { if ($a['status'] !== 'revoked' && $a['rt'] !== '') { $n[$a['ck']] = ($n[$a['ck']] ?? 0) + 1; } }
+        $best = null;
+        foreach (self::clients() as $c) {
+            if ($c['id'] === '' || $c['secret'] === '') { continue; }
+            if ($best === null || ($n[$c['key']] ?? 0) < ($n[$best['key']] ?? 0)) { $best = $c; }
+        }
+        return $best;
     }
     private static function norm($a) {
-        return array_merge(['id' => '', 'email' => '', 'label' => '', 'scopes' => self::DEFAULT, 'rt' => '', 'status' => 'new', 'error' => '', 'sites' => [], 'note' => '', 'connectedAt' => '', 'checkedAt' => '', 'via' => '', 'owner' => ''], (array) $a);
+        return array_merge(['id' => '', 'email' => '', 'label' => '', 'scopes' => self::DEFAULT, 'rt' => '', 'status' => 'new', 'error' => '', 'sites' => [], 'note' => '', 'connectedAt' => '', 'checkedAt' => '', 'via' => '', 'owner' => '', 'ck' => ''], (array) $a);
     }
     private static function scopes($keys) {
         $k = array_values(array_intersect((array) $keys, array_keys(self::SCOPES)));
@@ -97,6 +128,18 @@ final class Mutqan_GAccounts {
             if (!preg_match('/^[\w.-]+\.apps\.googleusercontent\.com$/', $id) || strlen($sec) < 10) { throw new Mutqan_Error('bad_input', 'Client ID أو Client Secret مش مظبوطين.', 400); }
             $c = Mutqan_Blogger::cfg(); $c['client_id'] = $id; $c['client_secret'] = $sec;
             update_option(Mutqan_Blogger::OPT, $c, false);
+        } elseif ($op === 'client_add') {
+            $id = trim((string) ($in['client_id'] ?? '')); $sec = trim((string) ($in['client_secret'] ?? ''));
+            if (!preg_match('/^[\w.-]+\.apps\.googleusercontent\.com$/', $id) || strlen($sec) < 10) { throw new Mutqan_Error('bad_input', 'Client ID أو Client Secret مش مظبوطين.', 400); }
+            $all = (array) get_option(self::OPT_CLIENTS, []);
+            foreach (self::clients() as $c) { if ($c['id'] === $id) { throw new Mutqan_Error('bad_input', 'الـClient ده متضاف قبل كده.', 400); } }
+            if (count($all) >= 20) { throw new Mutqan_Error('bad_input', 'الحد 20 مشروع.', 400); }
+            $all[] = ['key' => 'c' . substr(bin2hex(random_bytes(4)), 0, 6), 'label' => mb_substr(trim((string) ($in['label'] ?? '')), 0, 40), 'id' => $id, 'sec' => self::enc($sec), 'at' => gmdate('c')];
+            update_option(self::OPT_CLIENTS, array_values($all), false);
+        } elseif ($op === 'client_del') {
+            $key = (string) ($in['key'] ?? '');
+            foreach ($list as $a) { if ($a['ck'] === $key && $a['status'] !== 'revoked' && $a['rt'] !== '') { throw new Mutqan_Error('in_use', 'فيه جيميلات مربوطة بالمشروع ده — اربطها من جديد على مشروع تاني الأول.', 409); } }
+            update_option(self::OPT_CLIENTS, array_values(array_filter((array) get_option(self::OPT_CLIENTS, []), function ($x) use ($key) { return ($x['key'] ?? '') !== $key; })), false);
         } elseif ($op === 'activate') {   // «حفظ وتنشيط»: the server pulls now, places the sites and runs a publishing pass at once
             update_option('mutqan_gaccounts_run', time(), false);
         } elseif ($op === 'cfg') {
@@ -108,7 +151,7 @@ final class Mutqan_GAccounts {
             update_option(self::AIK, $ks, false);
         } elseif ($op === 'aikeydel') {
             update_option(self::AIK, array_values(array_filter(self::ai_all(), function ($k) use ($in) { return $k['id'] !== (string) ($in['id'] ?? ''); })), false);
-        } elseif ($op === 'begin') { return ['url' => self::auth_url((string) ($in['label'] ?? ''), self::scopes($in['scopes'] ?? null), (string) ($in['hint'] ?? ''))]; }
+        } elseif ($op === 'begin') { return ['url' => self::auth_url((string) ($in['label'] ?? ''), self::scopes($in['scopes'] ?? null), (string) ($in['hint'] ?? ''), isset($in['client']) ? (string) $in['client'] : null)]; }
         elseif ($op === 'apply') {
             foreach ((array) ($in['moves'] ?? []) as $m) {
                 $host = mb_substr(trim((string) ($m['host'] ?? '')), 0, 120); $to = (string) ($m['account'] ?? '');
@@ -139,13 +182,15 @@ final class Mutqan_GAccounts {
         } elseif ($op === 'check') {
             foreach ($list as $i => $a) {
                 if ($a['id'] !== (string) ($in['id'] ?? '') || $a['rt'] === '') { continue; }
-                try { self::refresh(self::dec($a['rt'])); $list = self::mark($list, $a['id'], 'ok', ''); }
+                try { self::refresh(self::dec($a['rt']), $a['ck']); $list = self::mark($list, $a['id'], 'ok', ''); }
                 catch (Throwable $e) { $list = self::mark($list, $a['id'], 'revoked', $e->getMessage()); }
             }
         } elseif (!in_array($op, ['list', 'client', 'apply', 'begin', 'cfg', 'aikey', 'aikeydel', 'activate', 'checkall'], true)) { throw new Mutqan_Error('bad_op', 'عملية غير معروفة.', 400); }
         self::put($list);
         $c = Mutqan_Blogger::cfg();
-        return ['accounts' => array_map([__CLASS__, 'view'], $list), 'scopes' => array_keys(self::SCOPES), 'redirectUri' => self::redirect_uri(), 'clientReady' => $c['client_id'] !== '' && $c['client_secret'] !== '',
+        $cn = []; foreach ($list as $a) { if ($a['status'] !== 'revoked' && $a['rt'] !== '') { $cn[$a['ck']] = ($cn[$a['ck']] ?? 0) + 1; } }
+        $clients = array_map(function ($c) use ($cn) { return ['key' => $c['key'], 'label' => $c['label'], 'tail' => substr($c['id'], 0, 12), 'ready' => $c['id'] !== '' && $c['secret'] !== '', 'accounts' => $cn[$c['key']] ?? 0]; }, self::clients());
+        return ['clients' => $clients, 'accounts' => array_map([__CLASS__, 'view'], $list), 'scopes' => array_keys(self::SCOPES), 'redirectUri' => self::redirect_uri(), 'clientReady' => $c['client_id'] !== '' && $c['client_secret'] !== '',
             'syncSecret' => self::secret(), 'syncUrl' => rest_url('mutqan/v1/gaccounts-sync'), 'plan' => self::plan($list), 'cfg' => self::cfg(),
             'ai' => array_map(function ($k) { return ['id' => $k['id'], 'provider' => $k['provider'], 'label' => $k['label'], 'tail' => $k['tail'], 'addedAt' => $k['addedAt']]; }, self::ai_all()), 'aiProviders' => array_keys(self::AI),
             'sync' => ['pullAt' => (string) get_option('mutqan_gaccounts_pull', ''), 'run' => (int) get_option('mutqan_gaccounts_run', 0), 'ack' => get_option('mutqan_gaccounts_ack', null)]];
@@ -201,12 +246,12 @@ final class Mutqan_GAccounts {
 
     /* ---------------------------------------------------------------- Google */
 
-    private static function auth_url($label, $scopes, $hint) {
-        $c = Mutqan_Blogger::cfg();
-        if ($c['client_id'] === '' || $c['client_secret'] === '') { throw new Mutqan_Error('no_client', 'احفظ Client ID و Client Secret بتوع جوجل الأول (إعدادات تطبيق متقن).', 409); }
+    private static function auth_url($label, $scopes, $hint, $ck = null) {
+        $c = $ck !== null && $ck !== '' ? self::client_for($ck) : self::pick_client();
+        if (!$c || $c['id'] === '' || $c['secret'] === '') { throw new Mutqan_Error('no_client', 'احفظ Client ID و Client Secret بتوع جوجل الأول (إعدادات تطبيق متقن).', 409); }
         $state = bin2hex(random_bytes(12));
-        set_transient('mq_gacc_state_' . $state, ['label' => mb_substr($label, 0, 80), 'scopes' => $scopes], 1800);
-        $q = ['client_id' => $c['client_id'], 'redirect_uri' => self::redirect_uri(), 'response_type' => 'code', 'access_type' => 'offline', 'prompt' => 'consent select_account',
+        set_transient('mq_gacc_state_' . $state, ['label' => mb_substr($label, 0, 80), 'scopes' => $scopes, 'ck' => $c['key']], 1800);
+        $q = ['client_id' => $c['id'], 'redirect_uri' => self::redirect_uri(), 'response_type' => 'code', 'access_type' => 'offline', 'prompt' => 'consent select_account',
             'scope' => 'openid email ' . implode(' ', array_map(function ($k) { return self::SCOPES[$k]; }, $scopes)), 'state' => $state];
         if (filter_var($hint, FILTER_VALIDATE_EMAIL)) { $q['login_hint'] = $hint; }
         return 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query($q);
@@ -221,11 +266,13 @@ final class Mutqan_GAccounts {
         if ($req->get_param('error')) { return self::html('اتلغى الربط من صفحة جوجل.'); }
         $c = Mutqan_Blogger::cfg();
         if (($st['purpose'] ?? '') === 'login') { return self::login_callback($req, $c); }
-        $res = wp_remote_post('https://oauth2.googleapis.com/token', ['timeout' => 20, 'body' => ['code' => (string) $req->get_param('code'), 'client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'redirect_uri' => self::redirect_uri(), 'grant_type' => 'authorization_code']]);
+        $cc = self::client_for((string) ($st['ck'] ?? ''));
+        $res = wp_remote_post('https://oauth2.googleapis.com/token', ['timeout' => 20, 'body' => ['code' => (string) $req->get_param('code'), 'client_id' => $cc['id'], 'client_secret' => $cc['secret'], 'redirect_uri' => self::redirect_uri(), 'grant_type' => 'authorization_code']]);
         $d = json_decode(wp_remote_retrieve_body($res), true);
         if (empty($d['refresh_token'])) { return self::html('جوجل ما رجّعش مفتاح دائم: ' . ($d['error_description'] ?? $d['error'] ?? 'خطأ غير معروف')); }
         $email = self::email_of((string) ($d['access_token'] ?? ''));
         $list = self::upsert(array_map([__CLASS__, 'norm'], self::all()), $email, (string) $st['label'], (string) $d['refresh_token'], (array) $st['scopes'], 'consent');
+        foreach ($list as $i => $a) { if ($email !== '' && strtolower($a['email']) === strtolower($email)) { $list[$i]['ck'] = (string) $cc['key']; } }
         if (!empty($st['uid']) && $email !== '') {   // a team member lending his Gmail to the publishing pool
             foreach ($list as $i => $a) { if (strtolower($a['email']) === $email) { $list[$i]['owner'] = (string) $st['uid']; $list[$i]['via'] = 'staff'; if ($list[$i]['label'] === '') { $list[$i]['label'] = (string) ($st['label'] ?? ''); } } }
         }
@@ -233,9 +280,9 @@ final class Mutqan_GAccounts {
         return self::html('تم ربط الحساب ' . ($email ?: '') . ' ✅', true);
     }
 
-    private static function refresh($rt) {
-        $c = Mutqan_Blogger::cfg();
-        $res = wp_remote_post('https://oauth2.googleapis.com/token', ['timeout' => 20, 'body' => ['client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'refresh_token' => $rt, 'grant_type' => 'refresh_token']]);
+    private static function refresh($rt, $ck = '') {
+        $c = self::client_for($ck);
+        $res = wp_remote_post('https://oauth2.googleapis.com/token', ['timeout' => 20, 'body' => ['client_id' => $c['id'], 'client_secret' => $c['secret'], 'refresh_token' => $rt, 'grant_type' => 'refresh_token']]);
         $d = json_decode(wp_remote_retrieve_body($res), true);
         if (empty($d['access_token'])) { throw new Mutqan_Error('bad_token', 'جوجل رفض المفتاح: ' . ($d['error_description'] ?? $d['error'] ?? 'غير معروف'), 422); }
         return (string) $d['access_token'];
@@ -255,7 +302,7 @@ final class Mutqan_GAccounts {
         foreach ($list as $i => $a) {
             if ($a['rt'] === '' || $a['status'] === 'revoked') { continue; }
             try {
-                $at = self::refresh(self::dec($a['rt']));
+                $at = self::refresh(self::dec($a['rt']), $a['ck']);
                 $g = self::granted($at);
                 if ($g !== null) { $list[$i]['scopes'] = $g; }
                 $list[$i]['status'] = 'ok'; $list[$i]['error'] = ''; $list[$i]['checkedAt'] = gmdate('c');
@@ -356,11 +403,11 @@ final class Mutqan_GAccounts {
             'pending' => array_keys($v['pending']), 'team' => $team];
     }
     private static function contribute_url($p) {
-        $c = Mutqan_Blogger::cfg();
-        if ($c['client_id'] === '' || $c['client_secret'] === '') { throw new Mutqan_Error('no_client', 'ربط جوجل لسه ما اتجهزش على الموقع.', 409); }
+        $c = self::pick_client();
+        if (!$c) { throw new Mutqan_Error('no_client', 'ربط جوجل لسه ما اتجهزش على الموقع.', 409); }
         $state = bin2hex(random_bytes(16));
-        set_transient('mq_gacc_state_' . $state, ['label' => mb_substr((string) ($p['name'] ?? ''), 0, 80), 'scopes' => self::DEFAULT, 'uid' => (string) $p['id']], 1800);
-        return 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query(['client_id' => $c['client_id'], 'redirect_uri' => self::redirect_uri(), 'response_type' => 'code', 'access_type' => 'offline', 'prompt' => 'consent select_account',
+        set_transient('mq_gacc_state_' . $state, ['label' => mb_substr((string) ($p['name'] ?? ''), 0, 80), 'scopes' => self::DEFAULT, 'uid' => (string) $p['id'], 'ck' => $c['key']], 1800);
+        return 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query(['client_id' => $c['id'], 'redirect_uri' => self::redirect_uri(), 'response_type' => 'code', 'access_type' => 'offline', 'prompt' => 'consent select_account',
             'scope' => 'openid email ' . implode(' ', array_map(function ($k) { return self::SCOPES[$k]; }, self::DEFAULT)), 'state' => $state]);
     }
 
@@ -403,7 +450,9 @@ final class Mutqan_GAccounts {
         $c = Mutqan_Blogger::cfg(); $out = [];
         foreach ($list as $a) {
             if ($a['rt'] === '' || $a['status'] === 'revoked') { continue; }
-            $out[] = ['id' => $a['id'], 'email' => $a['email'], 'label' => $a['label'], 'scopes' => $a['scopes'], 'sites' => $a['sites'], 'refresh_token' => self::dec($a['rt'])];
+            $row = ['id' => $a['id'], 'email' => $a['email'], 'label' => $a['label'], 'scopes' => $a['scopes'], 'sites' => $a['sites'], 'refresh_token' => self::dec($a['rt'])];
+            if ($a['ck'] !== '') { $cc = self::client_for($a['ck']); $row['client_id'] = $cc['id']; $row['client_secret'] = $cc['secret']; $row['project'] = $a['ck']; }
+            $out[] = $row;
         }
         $ai = [];
         foreach (self::ai_all() as $k) { $n = self::AI[$k['provider']] ?? ''; $v = self::dec($k['key']); if ($n !== '' && $v !== '') { $ai[$n] = isset($ai[$n]) ? $ai[$n] . ',' . $v : $v; } }
