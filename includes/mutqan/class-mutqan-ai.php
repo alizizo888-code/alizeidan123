@@ -68,6 +68,8 @@ final class Mutqan_AI {
             . (class_exists('Mutqan_Command') && ($r = Mutqan_Command::intake_rule()) !== '' ? "\n" . $r : '');
     }
     const OPT = 'mutqan_ai_settings';
+    /** Providers with their own place in the order of defence, never in the free chain. */
+    const OUTSIDE_CHAIN = ['anthropic', 'claude_sub'];
     const MAX_PROMPT_CHARS = 30000;
 
     public static function defaults() {
@@ -108,6 +110,10 @@ final class Mutqan_AI {
                 'custom2'    => ['enabled' => 0, 'key' => '', 'model' => '', 'url' => ''],
                 // Paid, used only for the higher tiers (see tier_model()); the free providers above keep serving the 'low' tier.
                 'anthropic'  => ['enabled' => 0, 'key' => '', 'model' => 'claude-haiku-5-5'],
+                // The owner's own Claude subscription, through the VPS (blogger/vps/claude-relay.js): the second line of
+                // defence — asked only when every free provider above is down or out of quota (owner, 2026-12-05).
+                // key = the relay's signing secret; url = the relay.
+                'claude_sub' => ['enabled' => 0, 'key' => '', 'model' => 'claude-haiku-5-5', 'url' => 'https://vps.oxygen11.com/claude'],
             ],
             // Workload tiers (owner's policy): low = customer chat on the free providers; mid = customer service, orders,
             // transfers; routine = daily articles, tracking, routine jobs; high = owner/operations commands, edits, design.
@@ -132,7 +138,8 @@ final class Mutqan_AI {
         }
         // An order saved before a provider existed must not hide it: anything missing goes to the end of the chain.
         $out['order'] = array_values(array_intersect((array) $out['order'], array_keys($d['providers'])));
-        foreach (array_keys($d['providers']) as $id) { if ($id !== 'anthropic' && !in_array($id, $out['order'], true)) { $out['order'][] = $id; } }
+        foreach (array_keys($d['providers']) as $id) { if (!in_array($id, self::OUTSIDE_CHAIN, true) && !in_array($id, $out['order'], true)) { $out['order'][] = $id; } }
+        $out['order'] = array_values(array_diff($out['order'], self::OUTSIDE_CHAIN));
         $out['feature_tiers'] = array_filter((array) ($out['feature_tiers'] ?? []), function ($t) { return in_array($t, self::TIERS, true); });
         return $out;
     }
@@ -143,7 +150,7 @@ final class Mutqan_AI {
             'together' => 'Together AI', 'cohere' => 'Cohere', 'openrouter' => 'OpenRouter', 'sambanova' => 'SambaNova', 'deepseek' => 'DeepSeek',
             'zhipu' => 'Zhipu GLM', 'huggingface' => 'Hugging Face', 'deepinfra' => 'DeepInfra', 'fireworks' => 'Fireworks AI', 'hyperbolic' => 'Hyperbolic',
             'novita' => 'Novita AI', 'qwen' => 'Qwen (Alibaba)', 'moonshot' => 'Moonshot Kimi', 'xai' => 'xAI Grok', 'openai' => 'OpenAI',
-            'custom' => 'مزود مخصص 1 (OpenAI-compatible)', 'custom2' => 'مزود مخصص 2 (OpenAI-compatible)', 'anthropic' => 'Claude (Anthropic)'];
+            'custom' => 'مزود مخصص 1 (OpenAI-compatible)', 'custom2' => 'مزود مخصص 2 (OpenAI-compatible)', 'anthropic' => 'Claude (Anthropic)', 'claude_sub' => 'Claude من الاشتراك (عبر السيرفر)'];
     }
 
     /** Endpoints of every provider that speaks the OpenAI chat shape (one line each — adding a door costs nothing). */
@@ -179,6 +186,7 @@ final class Mutqan_AI {
 
     private static function usable($id, $c) {
         if (empty($c['enabled']) || $c['key'] === '') { return false; }
+        if ($id === 'claude_sub') { return strlen((string) $c['key']) >= 32 && preg_match('#^https://#', (string) ($c['url'] ?? '')); }
         if ($id === 'custom' || $id === 'custom2') { return ($c['model'] ?? '') !== '' && self::custom_url_ok($c['url'] ?? ''); }
         return $id !== 'cloudflare' || $c['account'] !== '';
     }
@@ -287,7 +295,7 @@ final class Mutqan_AI {
         // The team gets every door; a customer waits for five at most.
         $max = Mutqan_Policy::is_staff($p) ? 12 : 5;
         $chain = [];
-        foreach ($s['order'] as $id) { if ($id !== 'anthropic' && isset($s['providers'][$id]) && self::usable($id, $s['providers'][$id])) { $chain[] = $id; } }
+        foreach ($s['order'] as $id) { if (!in_array($id, self::OUTSIDE_CHAIN, true) && isset($s['providers'][$id]) && self::usable($id, $s['providers'][$id])) { $chain[] = $id; } }
         $fresh = array_values(array_filter($chain, function ($id) { return !self::cooling($id); }));
         // Every provider cooling down is the moment the old code said «busy» without asking anybody. A cooldown is a
         // guess about a quota, not a fact: when nobody is left, the two oldest-cooled doors are tried once more anyway.
@@ -308,13 +316,28 @@ final class Mutqan_AI {
                 $text = trim($r['text']);
                 $json = $wantJson ? self::extract_json($text) : null;
                 if ($wantJson && $json === null) { $lastText = $text; $lastProvider = $id; self::note($id, 'JSON غير صالح'); continue; }
-                self::note($id, 'ok');
-                $out = ['text' => $text, 'json' => $json, 'provider' => $id];
+                self::note($id, 'ok'); self::line(1, $id);
+                $out = ['text' => $text, 'json' => $json, 'provider' => $id, 'line' => 1];
                 self::teach($prompt, $out, $opts, $p);
                 return $out;
             }
             self::note($id, $r['error']);
             if ($r['cooldown']) { self::set_cooldown($id, $r['cooldown']); }
+        }
+        // Line 2 (owner, 2026-12-05): every free door is shut — the owner's own Claude subscription answers, through the VPS.
+        $cs = $s['providers']['claude_sub'];
+        if (self::usable('claude_sub', $cs) && !self::cooling('claude_sub')) {
+            self::$cap = (int) max(10, min(self::$long ? 120 : 45, $deadline - microtime(true) + 25));
+            $r = self::call_claude_sub($cs, $prompt, $wantJson, $temp, $aud === 'manager' ? 'claude-sonnet-5-5' : (string) ($cs['model'] ?: 'claude-haiku-5-5'));
+            self::$cap = 0;
+            if ($r['ok']) {
+                $text = trim($r['text']); $json = $wantJson ? self::extract_json($text) : null;
+                if (!$wantJson || $json !== null) { self::note('claude_sub', 'ok'); self::line(2, 'claude_sub'); $out = ['text' => $text, 'json' => $json, 'provider' => 'claude_sub', 'line' => 2]; self::teach($prompt, $out, $opts, $p); return $out; }
+                self::note('claude_sub', 'JSON غير صالح');
+            } else {
+                self::note('claude_sub', $r['error']);
+                if ($r['cooldown']) { self::set_cooldown('claude_sub', $r['cooldown']); }
+            }
         }
         // Every free door is shut: the paid fallback for this audience (customers → the cheapest Claude, technicians → the
         // next, owner/operations → the strong one), once, still under the wallet and the cooldown.
@@ -332,6 +355,9 @@ final class Mutqan_AI {
             }
         }
         if ($lastText !== '') { return ['text' => $lastText, 'json' => null, 'provider' => $lastProvider]; }
+        // Line 3 is the in-house bot (Mutqan_Offices), which each caller reaches on this error; recorded so the dashboard
+        // shows the moment the system ran on it and the moment a provider came back.
+        self::line(3, 'offices');
         throw new Mutqan_Error('ai_unavailable', 'خدمة الذكاء الاصطناعي مشغولة الآن.', 503);
     }
 
@@ -565,6 +591,31 @@ final class Mutqan_AI {
     public static function anthropic_request($body, $key = null) {
         $key = $key ?: self::anthropic_key();
         return self::http('https://api.anthropic.com/v1/messages', ['x-api-key' => $key, 'anthropic-version' => '2023-06-01', 'Content-Type' => 'application/json'], $body, 90);
+    }
+
+    /** The owner's Claude subscription through the VPS relay: signed, fresh, its own cooldown on a usage limit. */
+    private static function call_claude_sub($c, $prompt, $json, $temp, $model) {
+        $raw = wp_json_encode(['ts' => time(), 'prompt' => (string) $prompt, 'json' => (bool) $json, 'model' => $model, 'max' => max(10, self::$cap ?: 45)], JSON_UNESCAPED_UNICODE);
+        $timeout = self::$cap > 0 ? self::$cap + 5 : 50;
+        $res = wp_remote_post(rtrim((string) $c['url'], '/') . '/ask', ['timeout' => $timeout, 'headers' => ['Content-Type' => 'application/json', 'x-mq-sig' => hash_hmac('sha256', $raw, (string) $c['key'])], 'body' => $raw]);
+        if (is_wp_error($res)) { return ['ok' => false, 'error' => 'claude_sub: ' . $res->get_error_message(), 'cooldown' => 60]; }
+        $code = (int) wp_remote_retrieve_response_code($res); $body = wp_remote_retrieve_body($res); $d = json_decode($body, true);
+        if ($code === 200 && is_array($d) && !empty($d['ok']) && is_string($d['text'] ?? null) && trim($d['text']) !== '') {
+            self::usage('claude_sub', $model, [], 'chat');
+            return ['ok' => true, 'text' => $d['text']];
+        }
+        $err = is_array($d) ? (string) ($d['error'] ?? '') : mb_substr((string) $body, 0, 120);
+        $cool = $code === 429 ? max(60, (int) ($d['retryAfter'] ?? 600)) : ($code === 403 ? 3600 : ($code === 0 || $code >= 500 ? 120 : 300));
+        return ['ok' => false, 'error' => 'claude_sub HTTP ' . $code . ' ' . mb_substr($err, 0, 120), 'cooldown' => $cool];
+    }
+
+    /** Which line of defence answered last, and since when (the AI settings screen shows it). */
+    public static function line($n, $who) {
+        $was = (array) get_option('mutqan_ai_line', []);
+        if ((int) ($was['line'] ?? 0) === (int) $n && ($was['who'] ?? '') === $who && time() - (int) ($was['seen'] ?? 0) < 60) { return; }
+        $now = ['line' => (int) $n, 'who' => (string) $who, 'seen' => time(), 'since' => (int) ($was['line'] ?? 0) === (int) $n ? (int) ($was['since'] ?? time()) : time()];
+        $log = array_slice(array_merge((array) ($was['log'] ?? []), (int) ($was['line'] ?? 0) !== (int) $n ? [['at' => gmdate('c'), 'from' => (int) ($was['line'] ?? 0), 'to' => (int) $n, 'who' => (string) $who]] : []), -30);
+        update_option('mutqan_ai_line', $now + ['log' => $log], false);
     }
 
     private static function call_anthropic($c, $prompt, $json, $temp) {

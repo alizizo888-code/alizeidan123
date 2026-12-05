@@ -39,7 +39,7 @@ final class Mutqan_Rest {
     /* ------------------------------------------------------------------ routing */
 
     public static function routes() {
-        foreach (['db', 'auth', 'team', 'ai', 'agent', 'sales', 'orderbot', 'ops', 'devices', 'network', 'push', 'webpush', 'relay', 'callnet', 'promo', 'wa', 'shop', 'link', 'desk', 'native', 'hubadmin', 'source', 'owner', 'fp', 'field', 'trainer', 'concierge', 'lines', 'outreach', 'paychoice', 'growth', 'schedule', 'proof', 'techid', 'maintenance', 'teamgeo'] as $name) {
+        foreach (['db', 'auth', 'team', 'ai', 'agent', 'sales', 'orderbot', 'ops', 'devices', 'network', 'push', 'webpush', 'relay', 'callnet', 'promo', 'wa', 'shop', 'link', 'desk', 'native', 'hubadmin', 'source', 'owner', 'fp', 'field', 'trainer', 'concierge', 'lines', 'outreach', 'paychoice', 'growth', 'schedule', 'proof', 'techid', 'maintenance', 'teamgeo', 'offices'] as $name) {
             register_rest_route(self::NS, '/' . $name, [
                 'methods' => 'POST', 'permission_callback' => '__return_true',
                 'callback' => function ($req) use ($name) { return self::guard($req, [__CLASS__, 'h_' . $name]); },
@@ -678,6 +678,8 @@ final class Mutqan_Rest {
     public static function h_outreach($req, $p) { return Mutqan_Outreach::handle(self::body($req), $p); }
     /** The field: map pin cards, old customers nearby, «couldn't fix it» reports. */
     public static function h_field($req, $p) { return Mutqan_Field::handle(self::body($req), $p); }
+    /** «المكاتب»: the in-house bot (the AI's third line) — its map, gaps, what it learned, approvals. */
+    public static function h_offices($req, $p) { return Mutqan_Offices::handle(self::body($req), $p); }
     public static function h_trainer($req, $p) { return Mutqan_Trainer::handle(self::body($req), $p); }
     public static function h_source($req, $p) { return Mutqan_Source::handle(self::body($req), $p); }
     /** The owner's delete controls (orders, warranties, technicians, services). */

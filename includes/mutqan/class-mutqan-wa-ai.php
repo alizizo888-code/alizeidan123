@@ -96,11 +96,17 @@ final class Mutqan_WA_AI {
         $reply = is_string($j['reply'] ?? null) ? trim($j['reply']) : '';
         if ($reply === '' && $r && trim((string) ($r['text'] ?? '')) !== '' && strpos((string) $r['text'], '{') === false) { $reply = trim((string) $r['text']); }
         if ($reply === '') {
-            // The model is not answering: a person-like holding line, never silence, never a menu — and a person is called.
-            $said = class_exists('Mutqan_Lore') ? Mutqan_Lore::answer((string) $text) : '';
-            if ($said === '' && class_exists('Mutqan_Brain')) { $said = Mutqan_Brain::fallback((string) $text); }
-            $out['replies'][] = $said !== '' ? $said : 'أهلًا بيك 🌷 وصلتني رسالتك، ثواني ويرد عليك أحد الزملاء بنفسه.';
-            $out['notify'] = 'الذكاء الاصطناعي ما ردش على عميل — رد عليه بنفسك: «' . mb_substr((string) $text, 0, 80) . '»';
+            // Lines 1 and 2 are out: the third line, «المكاتب», answers (the order and price facts were already tried above).
+            // When even it has nothing, a person-like holding line — never silence, never a menu — and a person is called.
+            $off = class_exists('Mutqan_Offices') ? Mutqan_Offices::answer((string) $text, ['channel' => 'wa', 'phone' => $phone, 'verified' => true, 'noConcierge' => true]) : null;
+            if (!$off) {
+                $said = class_exists('Mutqan_Lore') ? Mutqan_Lore::answer((string) $text) : '';
+                if ($said === '' && class_exists('Mutqan_Brain')) { $said = Mutqan_Brain::fallback((string) $text); }
+                $off = $said !== '' ? ['reply' => $said, 'handoff' => false] : null;
+            }
+            $out['replies'][] = $off ? $off['reply'] : 'أهلًا بيك 🌷 وصلتني رسالتك، ثواني ويرد عليك أحد الزملاء بنفسه.';
+            // a person is told when the bot had nothing, or when what it heard is a complaint / a danger / a request for a person
+            if (!$off || !empty($off['handoff'])) { $out['notify'] = (!$off ? 'الذكاء الاصطناعي والمكاتب ما ردوش على عميل' : '🙋 عميل محتاج موظف (من المكاتب)') . ' — رد عليه بنفسك: «' . mb_substr((string) $text, 0, 80) . '»'; }
             $out['patch'] = ['ai' => array_merge($ai, ['hourStart' => $hs, 'hourCount' => $hc + 1, 'lastAt' => $ts, 'down' => true])];
             return $out;
         }
