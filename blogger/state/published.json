@@ -26884,6 +26884,177 @@
    "task": "api-retag",
    "done": [],
    "errors": []
+  },
+  {
+   "date": "2026-12-05",
+   "time": "09:17Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai groq#1: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` ser",
+    "motakhases: POST /blogs/391427769394449046/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "time": "09:18Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai groq#1: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` ser",
+    "ai groq#1 openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` serv",
+    "ai-rewrite claude-code: claude-code exit 1 ",
+    "ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett9",
+    "safwa: POST /blogs/685772535500331242/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "time": "09:20Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "ibtikar: cooling off until 08:00Z (Blogger 429)",
+    "amaan: cooling off until 08:00Z (Blogger 429)",
+    "oxygen: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": true,
+   "errors": [
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai groq#1: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` ser",
+    "ai groq#1 openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` serv",
+    "ai-rewrite claude-code: claude-code exit 1 ",
+    "ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98",
+    "mutamad: POST /blogs/3078737633547325251/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "time": "09:22Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)"
+   ],
+   "blocked": false,
+   "errors": [
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai groq#1: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` ser",
+    "ai groq#1 openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` serv",
+    "ai groq#1 qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` service",
+    "ai groq#2: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe9taexy6xajjgfff` ser",
+    "ai groq#2 openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9taexy6xajjgfff` serv",
+    "ai groq#2 qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9taexy6xajjgfff` service"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "time": "09:28Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "baraa: cooling off until 08:00Z (Blogger 429)",
+    "baroda: cooling off until 08:00Z (Blogger 429)",
+    "raad: cooling off until 08:00Z (Blogger 429)",
+    "safwa: cooling off until 08:00Z (Blogger 429)",
+    "tamayuz: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": true,
+   "errors": [
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai groq#1: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` ser",
+    "ai groq#1 openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` serv",
+    "ai groq#1 qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` service",
+    "ai groq#2: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe9taexy6xajjgfff` ser",
+    "ai groq#2 openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9taexy6xajjgfff` serv",
+    "ai groq#2 qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9taexy6xajjgfff` service",
+    "ai groq#2 allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xajjgfff` service tier",
+    "ai-rewrite claude-code: claude-code exit 1 ",
+    "taqa: POST /blogs/2484485203461654234/posts?isDraft=false → 403 The caller does not have permission",
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai-rewrite claude-code: claude-code exit 1 ",
+    "mutamakkin: POST /blogs/5745164860808994352/posts?isDraft=false → 403 The caller does not have permission",
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai-rewrite claude-code: claude-code exit 1 ",
+    "ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3",
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "time": "09:30Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "ibtikar: cooling off until 08:00Z (Blogger 429)",
+    "amaan: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": true,
+   "errors": [
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai-rewrite claude-code: claude-code exit 1 ",
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre",
+    "ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret",
+    "ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3",
+    "khabeer: POST /blogs/5575605521494614665/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "time": "09:30Z",
+   "task": "api-retag",
+   "done": [],
+   "errors": []
   }
  ],
  "max_posts_per_pass": 15,
@@ -28099,7 +28270,7 @@
   "تبحث عن شركه تنظيف خزانات وصيانه مبردات المياه في حي الصحيفه بجده",
   "تبحث عن مهندس صيانه منشات وتكييف في مكه المكرمه"
  ],
- "acct_cursor": 3,
+ "acct_cursor": 1,
  "cool": {
   "date": "2026-12-05",
   "ids": {
@@ -28110,7 +28281,14 @@
    "oxygen": 1796544000006,
    "riyada": 1796544000389,
    "tamayuz": 1796544000287,
-   "amaan": 1796544000158
+   "amaan": 1796544000158,
+   "motakhases": 1796544000771,
+   "safwa": 1796544000793,
+   "mutamad": 1796544000753,
+   "taqa": 1796544000357,
+   "mutamakkin": 1796544000094,
+   "aqsa": 1796544000632,
+   "khabeer": 1796544000773
   }
  }
 }

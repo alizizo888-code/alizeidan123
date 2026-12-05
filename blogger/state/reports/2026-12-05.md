@@ -692,8 +692,40 @@
 - ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa
 - amaan: POST /blogs/6735222793717406359/posts?isDraft=false → 403 The caller does not have permission
 - تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- motakhases: POST /blogs/391427769394449046/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett9
+- safwa: POST /blogs/685772535500331242/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98
+- mutamad: POST /blogs/3078737633547325251/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- ai-rewrite claude-code: claude-code exit 1 
+- taqa: POST /blogs/2484485203461654234/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- mutamakkin: POST /blogs/5745164860808994352/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): baraa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baroda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): safwa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): tamayuz: cooling off until 08:00Z (Blogger 429)
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret
+- ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3
+- khabeer: POST /blogs/5575605521494614665/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
 
-- أخطاء AI (المقال اتنشر من غيرها): 346
+- أخطاء AI (المقال اتنشر من غيرها): 372
 
 ## الإجمالي
 
@@ -706,15 +738,15 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-05 | 09:30Z | api-retag | 0 | 0 |
+| 2026-12-05 | 09:30Z | api-publish | 0 | 6 |
+| 2026-12-05 | 09:28Z | api-publish | 0 | 19 |
+| 2026-12-05 | 09:22Z | api-publish | 0 | 7 |
+| 2026-12-05 | 09:20Z | api-publish | 0 | 6 |
+| 2026-12-05 | 09:18Z | api-publish | 0 | 6 |
+| 2026-12-05 | 09:17Z | api-publish | 0 | 3 |
 | 2026-12-05 | 08:39Z | api-retag | 0 | 0 |
 | 2026-12-05 | 08:39Z | api-publish | 0 | 6 |
 | 2026-12-05 | 08:36Z | api-publish | 0 | 11 |
 | 2026-12-05 | 08:33Z | api-publish | 0 | 4 |
 | 2026-12-05 | 08:33Z | api-publish | 0 | 9 |
-| 2026-12-05 | 08:31Z | api-publish | 0 | 5 |
-| 2026-12-05 | 08:28Z | api-publish | 0 | 15 |
-| 2026-12-05 | 07:20Z | api-retag | 0 | 0 |
-| 2026-12-05 | 07:20Z | api-publish | 0 | 20 |
-| 2026-12-05 | 07:20Z | api-publish | 0 | 16 |
-| 2026-12-05 | 07:20Z | api-publish | 0 | 16 |
-| 2026-12-05 | 07:19Z | api-publish | 0 | 18 |
