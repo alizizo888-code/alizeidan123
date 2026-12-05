@@ -145,7 +145,15 @@ final class Mutqan_Order_AI {
             $did = [];
             if ($intent === 'complaint') { $did = ['آسفين جدًا على اللي حصل 🙏 شكوتك وصلت لغرفة العمليات وهيتواصلوا معاك حالًا']; }
             elseif (in_array($intent, ['postpone', 'cancel', 'human'], true)) { $did = ['حاضر 🌷 بلّغت غرفة العمليات بطلبك وهيأكدوا معاك حالًا']; }
-            $text = trim((string) Mutqan_OrderBot::template($intent, $f, $did));
+            $text = '';
+            // a question about something else than this order's own step (a fault, a price, the warranty in general…) is
+            // the offices' — the AI's third line; the order's own questions keep the bot's answer from the order's facts
+            if (!in_array($intent, ['where', 'urgent', 'phone', 'complaint', 'postpone', 'cancel', 'human', 'request'], true) && class_exists('Mutqan_Offices')) {
+                $off = Mutqan_Offices::answer((string) ($last['text'] ?? ''), ['channel' => 'site', 'userId' => (string) ($ord['clientId'] ?? ''), 'phone' => (string) ($ord['clientPhone'] ?? ''), 'verified' => true]);
+                if ($off && ($off['source'] ?? '') !== 'concierge') { $text = trim((string) $off['reply']); }
+                if ($off && !empty($off['handoff']) && class_exists('Mutqan_Rest')) { Mutqan_Rest::admin_alert('🙋 عميل يحتاج موظف — #' . substr($oid, -5), (string) ($ord['clientName'] ?? 'العميل') . ': ' . mb_substr((string) ($last['text'] ?? ''), 0, 160), '#/staff/order/' . $oid, 'order_handoff', 'high', $oid); }
+            }
+            if ($text === '') { $text = trim((string) Mutqan_OrderBot::template($intent, $f, $did)); }
             if ($text === '') { $text = trim((string) Mutqan_OrderBot::status_text($f)); }
             if ($text === '') { return; }
             $doc = Mutqan_Store::insert('order_msgs', ['orderId' => $oid, 'channel' => 'ops', 'kind' => 'text', 'text' => mb_substr($text, 0, 600), 'fallback' => true], null, ['groupId' => 'main', 'visibleTo' => 'group'], self::sys());

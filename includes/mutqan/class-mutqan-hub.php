@@ -597,7 +597,16 @@ final class Mutqan_Hub {
             . "- رد بالـJSON ده بس:\n"
             . '{"reply":"","lead":{"service":"","area":"","time":"","name":"","note":"","price":""},"complete":false,"handoff":false,"handoff_reason":""}';
         try { $r = Mutqan_AI::run($P, ['json' => true, 'kb' => true, 'temperature' => 0.4, 'tier' => 'low', 'feature' => 'wa_hub', 'budget' => 25, 'sales' => ['phone' => $phone]], self::sys()); }
-        catch (Throwable $e) { error_log('[mutqan] hub converse ' . $e->getMessage()); return null; }
+        catch (Throwable $e) {
+            error_log('[mutqan] hub converse ' . $e->getMessage());
+            // Lines 1 and 2 are out: «المكاتب» answers what is not a price or a booking — those stay with the hub's own rules,
+            // which price from the owner's tables and take the order step by step (null hands the turn back to them).
+            $off = class_exists('Mutqan_Offices') ? Mutqan_Offices::answer((string) ($in['text'] ?? ''), ['channel' => 'wa', 'phone' => $phone, 'verified' => true, 'noConcierge' => true]) : null;
+            if ($off && ($off['source'] ?? '') === 'office' && !in_array($off['office'] ?? '', ['money', 'orders'], true) && !Mutqan_Offices::asks_price((string) ($in['text'] ?? ''))) {
+                return ['reply' => mb_substr((string) $off['reply'], 0, 1200), 'lead' => $lead, 'complete' => false, 'handoff' => !empty($off['handoff']), 'reason' => !empty($off['handoff']) ? 'من المكاتب: ' . mb_substr((string) ($in['text'] ?? ''), 0, 120) : '', 'line' => 3];
+            }
+            return null;
+        }
         $j = is_array($r['json'] ?? null) ? $r['json'] : null;
         $reply = trim((string) ($j['reply'] ?? ''));
         if ($reply === '') { return null; }
