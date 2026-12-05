@@ -45,8 +45,8 @@ final class Mutqan_Quote {
         return $c;
     }
 
-    private static function s($v, $n = 200) { return mb_substr(trim(preg_replace('/[ \t]+/u', ' ', (string) $v)), 0, $n); }
-    private static function ml($v, $n = 4000) { return mb_substr(trim(str_replace("\r", '', (string) $v)), 0, $n); }
+    private static function s($v, $n = 200) { return mb_substr(trim(preg_replace('/[ \t]+/u', ' ', (is_scalar($v) ? (string) $v : ''))), 0, $n); }
+    private static function ml($v, $n = 4000) { return mb_substr(trim(str_replace("\r", '', is_scalar($v) ? (string) $v : '')), 0, $n); }
     private static function digits($v, $n = 20) { return substr(preg_replace('/\D/', '', strtr((string) $v, ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9'])), 0, $n); }
     private static function sys() { return ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user', 'name' => 'النظام']; }
     private static function can_write($p) { return Mutqan_Policy::has_power($p, 'write'); }
@@ -213,10 +213,11 @@ final class Mutqan_Quote {
     }
     public static function snippet_save($in, $p) {
         if (!self::can_write($p)) { throw new Mutqan_Error('forbidden', 'للمالك والعمليات.', 403); }
-        $doc = ['kind' => isset(self::KINDS[$in['kind'] ?? '']) ? (string) $in['kind'] : 'terms', 'title' => self::s($in['title'] ?? '', 80), 'text' => self::ml($in['text'] ?? '', 4000), 'by' => (string) ($p['name'] ?? '')];
+        $kind = is_string($in['kind'] ?? null) ? $in['kind'] : '';   // an array here threw a TypeError (API fuzz)
+        $doc = ['kind' => isset(self::KINDS[$kind]) ? $kind : 'terms', 'title' => self::s($in['title'] ?? '', 80), 'text' => self::ml($in['text'] ?? '', 4000), 'by' => (string) ($p['name'] ?? '')];
         if ($doc['text'] === '') { throw new Mutqan_Error('bad_input', 'الصيغة فاضية.', 400); }
         if ($doc['title'] === '') { $doc['title'] = mb_substr(preg_replace('/\s+/u', ' ', $doc['text']), 0, 40); }
-        if (!empty($in['id'])) { Mutqan_Store::update(self::SNIP, (string) $in['id'], $doc, self::sys()); return ['id' => (string) $in['id']] + $doc; }
+        if (!empty($in['id']) && is_scalar($in['id'])) { Mutqan_Store::update(self::SNIP, (string) $in['id'], $doc, self::sys()); return ['id' => (string) $in['id']] + $doc; }
         $r = Mutqan_Store::insert(self::SNIP, $doc, null, ['groupId' => 'main', 'visibleTo' => 'group', 'writableBy' => 'admins'], self::sys());
         return ['id' => (string) $r['id']] + $doc;
     }

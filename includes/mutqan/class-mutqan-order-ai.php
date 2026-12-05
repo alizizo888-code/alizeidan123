@@ -111,10 +111,11 @@ final class Mutqan_Order_AI {
         // The customer's own principal: the knowledge base answers for a customer, and his limits apply.
         $cp = ['id' => $client !== '' ? $client : 'guest', 'kind' => 'user', 'role' => 'client', 'powers' => []];
         try { $r = Mutqan_AI::run($prompt, ['json' => true, 'tier' => 'mid', 'temperature' => 0.3, 'feature' => 'order_chat'], $cp); }
-        catch (Throwable $e) { error_log('[mutqan] order-ai run ' . $e->getMessage()); return; }
+        catch (Throwable $e) { error_log('[mutqan] order-ai run ' . $e->getMessage()); self::fallback($oid, $ord, $last); return; }
         $j = is_array($r['json'] ?? null) ? $r['json'] : [];
-        $text = trim((string) ($j['reply'] ?? ''));
-        if ($text === '') { return; }
+        // a reply that is not text (the model answered the wrong shape) is no reply — never «Array» to the customer
+        $text = is_string($j['reply'] ?? null) ? trim($j['reply']) : '';
+        if ($text === '') { self::fallback($oid, $ord, $last); return; }
         // A person may have stepped in while the model was thinking.
         if (self::human_active(self::msgs($oid, 'ops', 10))) { return; }
 
@@ -125,21 +126,54 @@ final class Mutqan_Order_AI {
         self::remember($ckey, $oid, $ord, $cmem, $omem, $j);
     }
 
+    /**
+     * The model is down, rate-limited, timed out or answered nothing usable. The order bot stood aside for the
+     * assistant (so the customer never gets two answers), so without this the customer heard NOTHING. He gets the
+     * bot's fixed answer from the order's real facts instead — the technician was already asked / the room already
+     * told by the bot's side — and the room hears once an hour that the assistant is not answering.
+     */
+    /** A field of the model's answer as text — an array or object there (the model answered the wrong shape) is nothing. */
+    private static function txt($v) { return is_scalar($v) ? (string) $v : ''; }
+
+    private static function fallback($oid, $ord, $last) {
+        if (!class_exists('Mutqan_OrderBot')) { return; }
+        try {
+            if (self::human_active(self::msgs($oid, 'ops', 10))) { return; }
+            $o = $ord; $o['id'] = $oid;
+            $intent = Mutqan_OrderBot::intent((string) ($last['text'] ?? ''));
+            $f = Mutqan_OrderBot::facts($o);
+            $did = [];
+            if ($intent === 'complaint') { $did = ['آسفين جدًا على اللي حصل 🙏 شكوتك وصلت لغرفة العمليات وهيتواصلوا معاك حالًا']; }
+            elseif (in_array($intent, ['postpone', 'cancel', 'human'], true)) { $did = ['حاضر 🌷 بلّغت غرفة العمليات بطلبك وهيأكدوا معاك حالًا']; }
+            $text = trim((string) Mutqan_OrderBot::template($intent, $f, $did));
+            if ($text === '') { $text = trim((string) Mutqan_OrderBot::status_text($f)); }
+            if ($text === '') { return; }
+            $doc = Mutqan_Store::insert('order_msgs', ['orderId' => $oid, 'channel' => 'ops', 'kind' => 'text', 'text' => mb_substr($text, 0, 600), 'fallback' => true], null, ['groupId' => 'main', 'visibleTo' => 'group'], self::sys());
+            if (class_exists('Mutqan_Rest')) {
+                Mutqan_Rest::after_order_msg($doc);
+                if (!get_transient('mq_oai_down_alert')) {
+                    set_transient('mq_oai_down_alert', 1, HOUR_IN_SECONDS);
+                    Mutqan_Rest::admin_alert('⚠️ المساعد الذكي مش بيرد', 'مزوّد الذكاء الاصطناعي واقف أو حصته خلصت — العملاء بياخدوا ردود جاهزة من بيانات الطلب لحد ما يرجع. راجع مفاتيح الذكاء الاصطناعي.', '#/staff/notifications', 'ai_down', 'normal', $oid);
+                }
+            }
+        } catch (Throwable $e) { error_log('[mutqan] order-ai fallback ' . $e->getMessage()); }
+    }
+
     /** Hand-off and the customer's requests reach the operations room the same way a button press would. */
     private static function act($oid, $ord, $j) {
         if (!class_exists('Mutqan_Rest')) { return; }
         $short = '#' . substr($oid, -5);
         $url = '#/staff/order/' . $oid;
         $who = (string) ($ord['clientName'] ?? 'العميل');
-        $why = mb_substr(trim((string) ($j['handoff_reason'] ?? '')), 0, 200);
+        $why = mb_substr(trim(self::txt($j['handoff_reason'] ?? '')), 0, 200);
         if (!empty($j['handoff'])) {
             Mutqan_Rest::admin_alert('🙋 عميل يحتاج موظف — ' . $short, $who . ': ' . ($why !== '' ? $why : 'المساعد الذكي حوّل المحادثة'), $url, 'order_handoff', 'high', $oid);
         }
-        $action = (string) ($j['action'] ?? '');
+        $action = self::txt($j['action'] ?? '');
         if ($action === 'nudge') {
             Mutqan_Rest::admin_alert('🔔 العميل يستعجل طلبه ' . $short, $who . ' يطلب سرعة المتابعة (عبر المساعد الذكي)', $url, 'order_nudge', 'high', $oid);
         } elseif ($action === 'postpone') {
-            $when = mb_substr(trim((string) ($j['action_detail'] ?? '')), 0, 120);
+            $when = mb_substr(trim(self::txt($j['action_detail'] ?? '')), 0, 120);
             Mutqan_Rest::admin_alert('⏳ العميل يطلب تأجيل الطلب ' . $short, ($when !== '' ? 'الموعد المقترح: ' . $when : 'بدون موعد محدد') . ' (عبر المساعد الذكي)', $url, 'order_postpone_req', 'high', $oid);
         } elseif ($action === 'cancel') {
             Mutqan_Rest::admin_alert('❌ العميل يطلب إلغاء الطلب ' . $short, $who . ($why !== '' ? ' — ' . $why : '') . ' (عبر المساعد الذكي)', $url, 'order_handoff', 'high', $oid);
@@ -162,14 +196,14 @@ final class Mutqan_Order_AI {
 
     private static function remember($ckey, $oid, $ord, $cmem, $omem, $j) {
         try {
-            $sum = trim((string) ($j['order_summary'] ?? ''));
+            $sum = trim(self::txt($j['order_summary'] ?? ''));
             if ($sum !== '') {
                 self::put('o:' . $oid, ['summary' => mb_substr($sum, 0, 900), 'at' => gmdate('c'), 'turns' => (int) ($omem['turns'] ?? 0) + 1]);
             }
             if ($ckey === '') { return; }
-            $facts = array_values(array_filter(array_map('strval', (array) ($cmem['facts'] ?? []))));
+            $facts = array_values(array_filter(array_map([__CLASS__, 'txt'], (array) ($cmem['facts'] ?? []))));
             foreach ((array) ($j['memory'] ?? []) as $f) {
-                $f = trim(mb_substr((string) $f, 0, 180));
+                $f = trim(mb_substr(self::txt($f), 0, 180));
                 if ($f === '' || in_array($f, $facts, true)) { continue; }
                 $facts[] = $f;
             }

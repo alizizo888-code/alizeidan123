@@ -223,7 +223,7 @@ class Oxygen_Desk {
         if (!self::sso_enabled()) { throw new Mutqan_Error('forbidden', 'الدخول المباشر إلى ووردبريس متوقف من ووردبريس ← المكتب السري.', 403); }
         $to = self::safe_admin_path($to);
         $uid = self::sso_user_id();
-        if (!$uid) { throw new Mutqan_Error('server_error', 'لا يوجد مدير ووردبريس لإتمام الدخول.', 500); }
+        if (!$uid) { throw new Mutqan_Error('no_wp_admin', 'لا يوجد مدير ووردبريس على الموقع ده لإتمام الدخول.', 409); }
         $tok = bin2hex(random_bytes(24));
         set_transient('oxsso_' . hash('sha256', $tok), ['uid' => $uid, 'to' => $to, 'back' => self::safe_back($back)], self::SSO_TTL);
         self::log('wp_sso', ['info' => $to]);
