@@ -28736,12 +28736,45 @@
    "errors": [
     "khabeer: PATCH /blogs/5575605521494614665/posts/5341306795393954239 → 403 The caller does not have permission"
    ]
+  },
+  {
+   "date": "2026-12-06",
+   "time": "21:17Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "ibtikar: cooling off until 08:00Z (Blogger 429)",
+    "amaan: cooling off until 08:00Z (Blogger 429)",
+    "oxygen: cooling off until 08:00Z (Blogger 429)",
+    "mutamad: cooling off until 08:00Z (Blogger 429)",
+    "kafaa: cooling off until 08:00Z (Blogger 429)",
+    "homeservice: cooling off until 08:00Z (Blogger 429)",
+    "wahat: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": false,
+   "errors": []
+  },
+  {
+   "date": "2026-12-06",
+   "time": "21:18Z",
+   "task": "api-retag",
+   "done": [],
+   "errors": [
+    "khabeer: PATCH /blogs/5575605521494614665/posts/5341306795393954239 → 403 The caller does not have permission"
+   ]
   }
  ],
  "max_posts_per_pass": 15,
  "queue_unpublished": {},
  "mix": {
-  "date": "2026-12-05",
+  "date": "2026-12-06",
   "n": 0,
   "new": 0,
   "old": 0,
@@ -29574,17 +29607,16 @@
   ]
  },
  "api_day": {
-  "date": "2026-12-05",
+  "date": "2026-12-06",
   "counts": {},
-  "cursor": 1,
+  "cursor": 0,
   "n": 0,
   "new": 0,
   "old": 0,
   "ac": 0,
   "fridge": 0,
   "mk": 0,
-  "target": 600,
-  "blocked": false
+  "target": 600
  },
  "ramp": {
   "start": "2026-11-28",
@@ -29951,7 +29983,7 @@
   "تبحث عن شركه تنظيف خزانات وصيانه مبردات المياه في حي الصحيفه بجده",
   "تبحث عن مهندس صيانه منشات وتكييف في مكه المكرمه"
  ],
- "acct_cursor": 9,
+ "acct_cursor": 2,
  "cool": {
   "date": "2026-12-05",
   "ids": {
