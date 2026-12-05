@@ -115,7 +115,12 @@ daily_report() {
         BODY=$(node -e "console.log(JSON.stringify({op:'master',text:process.argv[1]}))" "$TXT")
         SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$MUTQAN_SECRET" | sed 's/^.* //')
         curl -fsS -m 30 -X POST "$MUTQAN_HOOK_URL" -H 'content-type: application/json' -H "X-Mutqan-Signature: $SIG" -d "$BODY" >/dev/null 2>&1 && log "daily report sent" || log "daily report NOT sent"
-      else log "daily report not sent: MUTQAN_HOOK_URL / MUTQAN_SECRET not set"; fi ) || true
+      elif [ -n "${GACCOUNTS_URL:-}" ] && [ -n "${GACCOUNTS_SECRET:-}" ]; then
+        # no n8n hook on this server: the same signed channel the Gmail pool uses carries the report (op «daily»)
+        BODY=$(node -e "console.log(JSON.stringify({ts:Math.floor(Date.now()/1000),op:'daily',day:new Date(Date.now()+3*3600e3).toISOString().slice(0,10),text:process.argv[1]}))" "$TXT")
+        SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$GACCOUNTS_SECRET" | sed 's/^.* //')
+        curl -fsS -m 30 -X POST "$GACCOUNTS_URL" -H 'content-type: application/json' -H "X-Mutqan-Signature: $SIG" -d "$BODY" >/dev/null 2>&1 && log "daily report sent (pool channel)" || log "daily report NOT sent (pool channel)"
+      else log "daily report not sent: neither MUTQAN_HOOK_URL/MUTQAN_SECRET nor GACCOUNTS_URL/GACCOUNTS_SECRET set"; fi ) || true
     sleep 90
   done
 }
