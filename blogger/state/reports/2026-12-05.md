@@ -724,8 +724,53 @@
 - khabeer: POST /blogs/5575605521494614665/posts?isDraft=false → 403 The caller does not have permission
 - تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
 - تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- kafaa: POST /blogs/5859310876443974745/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: The operation was aborted due to timeout
+- qimma: POST /blogs/979230315894542650/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): riyada: cooling off until 08:00Z (Blogger 429)
+- nasmat: POST /blogs/6053901441667179276/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): tamayuz: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): khabeer: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): kafaa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- muhandis: POST /blogs/7081285325132302655/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): motakhases: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nukhba: 50% like https://blog-misriya.oxygen11.com/2026/11/blog-post_20.html (فني كاميرات لمراقبة وحدات التكييف على ال)
+- تخطّي (قصير): nasim: 56% like https://blog-baroda.oxygen11.com/2026/11/blog-post.html (تبحث عن أفضل معلم صيانة ثلاجات المطاعم ف)
+- تخطّي (قصير): riyada: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): qimma: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): aqsa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baraa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baroda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): safwa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): taqa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): tamayuz: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): khabeer: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nasmat: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
 
-- أخطاء AI (المقال اتنشر من غيرها): 372
+- أخطاء AI (المقال اتنشر من غيرها): 395
 
 ## الإجمالي
 
@@ -738,15 +783,15 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-05 | 10:28Z | api-retag | 0 | 0 |
+| 2026-12-05 | 10:28Z | api-publish | 0 | 0 |
+| 2026-12-05 | 10:28Z | api-publish | 0 | 17 |
+| 2026-12-05 | 10:23Z | api-publish | 0 | 5 |
+| 2026-12-05 | 10:23Z | api-publish | 0 | 6 |
+| 2026-12-05 | 10:22Z | api-publish | 0 | 8 |
+| 2026-12-05 | 10:19Z | api-publish | 0 | 6 |
 | 2026-12-05 | 09:30Z | api-retag | 0 | 0 |
 | 2026-12-05 | 09:30Z | api-publish | 0 | 6 |
 | 2026-12-05 | 09:28Z | api-publish | 0 | 19 |
 | 2026-12-05 | 09:22Z | api-publish | 0 | 7 |
 | 2026-12-05 | 09:20Z | api-publish | 0 | 6 |
-| 2026-12-05 | 09:18Z | api-publish | 0 | 6 |
-| 2026-12-05 | 09:17Z | api-publish | 0 | 3 |
-| 2026-12-05 | 08:39Z | api-retag | 0 | 0 |
-| 2026-12-05 | 08:39Z | api-publish | 0 | 6 |
-| 2026-12-05 | 08:36Z | api-publish | 0 | 11 |
-| 2026-12-05 | 08:33Z | api-publish | 0 | 4 |
-| 2026-12-05 | 08:33Z | api-publish | 0 | 9 |
