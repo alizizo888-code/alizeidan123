@@ -93,8 +93,194 @@
 - تخطّي (قصير): muhandis: cooling off until 08:00Z (Blogger 429)
 - تخطّي (قصير): aqsa: cooling off until 08:00Z (Blogger 429)
 - تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- mutamakkin: POST /blogs/5745164860808994352/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- ibtikar: POST /blogs/3449695580708303588/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- mutamad: POST /blogs/3078737633547325251/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- تخطّي (قصير): baroda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): taqa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- تخطّي (قصير): motakhases: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): muhandis: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): aqsa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): khabeer: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): homeservice: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baroda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): taqa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- تخطّي (قصير): motakhases: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): muhandis: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): aqsa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): khabeer: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): homeservice: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae
+- ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- تخطّي (قصير): baroda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): taqa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- تخطّي (قصير): motakhases: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): muhandis: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): aqsa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): khabeer: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): homeservice: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): misriya: title already used in the network (متى تحتاج مهندس صيانة منشآت وتكييف في مكة المكرمة؟)
+- تخطّي (قصير): nukhba: 56% like https://blog-baroda.oxygen11.com/2026/11/blog-post.html (فني كاميرات لمخازن الأغذية المبردة في حي)
+- تخطّي (قصير): riyada: 52% like https://blog-misriya.oxygen11.com/2026/12/blog-post_02.html (متى تحتاج شركة طاقة شمسية لتشغيل المكيفا)
+- تخطّي (قصير): baraa: 42% like https://blog-baraa.oxygen11.com/2026/11/blog-post_19.html (معلم دهان بعد تركيب المكيفات في حي الخال)
+- تخطّي (قصير): safwa: 44% like https://blog-safwa.oxygen11.com/2026/11/blog-post_645.html (تنظيف وتعقيم الثلاجات المركزية في حي اله)
+- تخطّي (قصير): tamayuz: 39% like https://blog-nukhba.oxygen11.com/2026/11/blog-post_19.html (شركة عزل حراري لتخفيف حمل المكيفات في حي)
+- تخطّي (قصير): nasmat: 55% like https://blog-kafaa.oxygen11.com/2026/11/blog-post_25.html (معلم تركيب مبردات مياه وثلاجات في حي الف)
+- تخطّي (قصير): wahat: 61% like https://blog-nasmat.oxygen11.com/2026/11/blog-post_19.html (شركة نقل أثاث مع فك وتركيب المكيفات في ج)
+- تخطّي (قصير): amaan: 70% like https://blog-amaan.oxygen11.com/2026/11/blog-post_976.html (تركيب قفل ذكي لغرف التبريد في حي المرجان)
+- تخطّي (قصير): kafaa: 52% like https://blog-baroda.oxygen11.com/2026/11/blog-post.html (متى تحتاج عقود صيانة ثلاجات وغرف تجميد ل)
+- تخطّي (قصير): jawda: 56% like https://blog-nukhba.oxygen11.com/2026/11/blog-post_19.html (مهندس مقاولات لتجهيز تمديدات المكيفات في)
+- تخطّي (قصير): nasim: 63% like https://blog-baroda.oxygen11.com/2026/11/blog-post.html (تبحث عن أفضل معلم صيانة ثلاجات المطاعم ف)
+- تخطّي (قصير): qimma: 66% like https://blog-muhandis.oxygen11.com/2026/11/blog-post_414.html (متى تحتاج تصليح مكيفات في حي الرصيفة بمك)
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9
+- ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- تخطّي (قصير): baroda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): taqa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- تخطّي (قصير): motakhases: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): muhandis: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): aqsa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): khabeer: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): homeservice: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): misriya: title already used in the network (متى تحتاج مهندس صيانة منشآت وتكييف في مكة المكرمة؟)
+- تخطّي (قصير): nukhba: 58% like https://blog-baroda.oxygen11.com/2026/11/blog-post.html (فني كاميرات لمخازن الأغذية المبردة في حي)
+- تخطّي (قصير): riyada: 48% like https://blog-misriya.oxygen11.com/2026/12/blog-post_02.html (متى تحتاج شركة طاقة شمسية لتشغيل المكيفا)
+- تخطّي (قصير): baraa: 47% like https://blog-baraa.oxygen11.com/2026/11/blog-post_19.html (معلم دهان بعد تركيب المكيفات في حي الخال)
+- تخطّي (قصير): safwa: 63% like https://blog-baroda.oxygen11.com/2026/11/blog-post.html (تنظيف وتعقيم الثلاجات المركزية في حي اله)
+- تخطّي (قصير): tamayuz: 55% like https://blog-misriya.oxygen11.com/2026/12/blog-post_02.html (شركة عزل حراري لتخفيف حمل المكيفات في حي)
+- تخطّي (قصير): nasmat: 55% like https://blog-kafaa.oxygen11.com/2026/11/blog-post_25.html (معلم تركيب مبردات مياه وثلاجات في حي الف)
+- تخطّي (قصير): wahat: 61% like https://blog-nasmat.oxygen11.com/2026/11/blog-post_19.html (شركة نقل أثاث مع فك وتركيب المكيفات في ج)
+- تخطّي (قصير): amaan: 70% like https://blog-amaan.oxygen11.com/2026/11/blog-post_976.html (تركيب قفل ذكي لغرف التبريد في حي المرجان)
+- تخطّي (قصير): kafaa: 52% like https://blog-baroda.oxygen11.com/2026/11/blog-post.html (متى تحتاج عقود صيانة ثلاجات وغرف تجميد ل)
+- تخطّي (قصير): jawda: 56% like https://blog-nukhba.oxygen11.com/2026/11/blog-post_19.html (مهندس مقاولات لتجهيز تمديدات المكيفات في)
+- تخطّي (قصير): nasim: 63% like https://blog-baroda.oxygen11.com/2026/11/blog-post.html (تبحث عن أفضل معلم صيانة ثلاجات المطاعم ف)
+- تخطّي (قصير): qimma: 66% like https://blog-muhandis.oxygen11.com/2026/11/blog-post_414.html (متى تحتاج تصليح مكيفات في حي الرصيفة بمك)
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae
+- nukhba: POST /blogs/6005650554120043710/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9
+- ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- تخطّي (قصير): baroda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): taqa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- تخطّي (قصير): motakhases: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): muhandis: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): aqsa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): khabeer: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): homeservice: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): misriya: title already used in the network (متى تحتاج مهندس صيانة منشآت وتكييف في مكة المكرمة؟)
+- تخطّي (قصير): riyada: 53% like https://blog-misriya.oxygen11.com/2026/12/blog-post_02.html (متى تحتاج شركة طاقة شمسية لتشغيل المكيفا)
+- تخطّي (قصير): baraa: 53% like https://blog-nasmat.oxygen11.com/2026/11/blog-post_19.html (معلم دهان بعد تركيب المكيفات في حي الخال)
+- تخطّي (قصير): safwa: 63% like https://blog-baroda.oxygen11.com/2026/11/blog-post.html (تنظيف وتعقيم الثلاجات المركزية في حي اله)
+- تخطّي (قصير): tamayuz: 55% like https://blog-misriya.oxygen11.com/2026/12/blog-post_02.html (شركة عزل حراري لتخفيف حمل المكيفات في حي)
+- تخطّي (قصير): nasmat: 55% like https://blog-kafaa.oxygen11.com/2026/11/blog-post_25.html (معلم تركيب مبردات مياه وثلاجات في حي الف)
+- تخطّي (قصير): wahat: 61% like https://blog-nasmat.oxygen11.com/2026/11/blog-post_19.html (شركة نقل أثاث مع فك وتركيب المكيفات في ج)
+- تخطّي (قصير): amaan: 70% like https://blog-amaan.oxygen11.com/2026/11/blog-post_976.html (تركيب قفل ذكي لغرف التبريد في حي المرجان)
+- تخطّي (قصير): kafaa: 52% like https://blog-baroda.oxygen11.com/2026/11/blog-post.html (متى تحتاج عقود صيانة ثلاجات وغرف تجميد ل)
+- تخطّي (قصير): jawda: 56% like https://blog-nukhba.oxygen11.com/2026/11/blog-post_19.html (مهندس مقاولات لتجهيز تمديدات المكيفات في)
+- تخطّي (قصير): nasim: 63% like https://blog-baroda.oxygen11.com/2026/11/blog-post.html (تبحث عن أفضل معلم صيانة ثلاجات المطاعم ف)
+- تخطّي (قصير): qimma: 66% like https://blog-muhandis.oxygen11.com/2026/11/blog-post_414.html (متى تحتاج تصليح مكيفات في حي الرصيفة بمك)
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae
+- ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite claude-code: claude-code exit 1 
+- تخطّي (قصير): misriya: title already used in the network (متى تحتاج مهندس صيانة منشآت وتكييف في مكة المكرمة؟)
+- تخطّي (قصير): jawda: 47% like https://blog-nukhba.oxygen11.com/2026/11/blog-post_19.html (مهندس مقاولات لتجهيز تمديدات المكيفات في)
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: 56% like https://blog-amaan.oxygen11.com/2026/11/blog-post_976.html (تركيب قفل ذكي لغرف التبريد في حي المرجان)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): kafaa: 53% like https://blog-misriya.oxygen11.com/2026/11/blog-post_20.html (عقود صيانة تكييف للشركات والمنشآت في حي )
+- تخطّي (قصير): mutqan: 64% like https://blog-baroda.oxygen11.com/2026/11/blog-post.html (أسرع فني صيانة غرف التجميد حي النخيل بجد)
 
-- أخطاء AI (المقال اتنشر من غيرها): 2
+- أخطاء AI (المقال اتنشر من غيرها): 61
 
 ## الإجمالي
 
@@ -107,15 +293,15 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-05 | 03:33Z | api-retag | 0 | 0 |
+| 2026-12-05 | 03:33Z | api-publish | 0 | 21 |
+| 2026-12-05 | 03:32Z | api-publish | 0 | 39 |
+| 2026-12-05 | 03:28Z | api-publish | 0 | 38 |
+| 2026-12-05 | 03:26Z | api-publish | 0 | 36 |
+| 2026-12-05 | 03:22Z | api-publish | 0 | 0 |
+| 2026-12-05 | 03:21Z | api-publish | 0 | 3 |
 | 2026-12-05 | 02:18Z | api-retag | 0 | 0 |
 | 2026-12-05 | 02:17Z | api-publish | 0 | 2 |
 | 2026-12-05 | 01:25Z | api-retag | 0 | 0 |
 | 2026-12-05 | 01:24Z | api-publish | 0 | 6 |
 | 2026-12-05 | 00:22Z | api-retag | 0 | 0 |
-| 2026-12-05 | 00:22Z | api-publish | 0 | 3 |
-| 2026-12-05 | 23:24Z | api-retag | 0 | 0 |
-| 2026-12-05 | 23:23Z | api-publish | 0 | 7 |
-| 2026-12-05 | 22:19Z | api-retag | 0 | 0 |
-| 2026-12-05 | 22:18Z | api-publish | 0 | 1 |
-| 2026-12-05 | 21:18Z | api-retag | 0 | 0 |
-| 2026-12-05 | 21:17Z | api-publish | 0 | 1 |
