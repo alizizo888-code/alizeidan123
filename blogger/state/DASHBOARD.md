@@ -829,8 +829,65 @@
 - تخطّي (قصير): safwa: cooling off until 08:00Z (Blogger 429)
 - تخطّي (قصير): taqa: cooling off until 08:00Z (Blogger 429)
 - تخطّي (قصير): muhandis: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): tamayuz: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): khabeer: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nasmat: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): homeservice: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): wahat: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- jawda: POST /blogs/2966088684235176775/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): kafaa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- تخطّي (قصير): misriya: title already used in the network (متى تحتاج مهندس صيانة منشآت وتكييف في مكة المكرمة؟)
+- nukhba: POST /blogs/6005650554120043710/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- تخطّي (قصير): motakhases: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nasim: 58% like https://blog-baroda.oxygen11.com/2026/11/blog-post.html (تبحث عن أفضل معلم صيانة ثلاجات المطاعم ف)
+- تخطّي (قصير): muhandis: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): riyada: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): qimma: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): aqsa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baraa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baroda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): safwa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): taqa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): tamayuz: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): khabeer: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nasmat: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): kafaa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): homeservice: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): wahat: cooling off until 08:00Z (Blogger 429)
+- ai-rewrite claude-code: claude-code exit 1 
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- تخطّي (قصير): misriya: title already used in the network (متى تحتاج مهندس صيانة منشآت وتكييف في مكة المكرمة؟)
+- تخطّي (قصير): jawda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): motakhases: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nukhba: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nasim: 56% like https://blog-mutamad.oxygen11.com/2026/11/blog-post_21.html (متى تحتاج تصليح مكيفات في حي الكعكية بمك)
+- تخطّي (قصير): muhandis: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): riyada: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): qimma: cooling off until 08:00Z (Blogger 429)
 
-- أخطاء AI (المقال اتنشر من غيرها): 431
+- أخطاء AI (المقال اتنشر من غيرها): 455
 
 ## الإجمالي
 
@@ -843,15 +900,15 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-05 | 12:20Z | api-retag | 0 | 0 |
+| 2026-12-05 | 12:20Z | api-publish | 0 | 16 |
+| 2026-12-05 | 12:20Z | api-publish | 0 | 0 |
+| 2026-12-05 | 12:20Z | api-publish | 0 | 0 |
+| 2026-12-05 | 12:20Z | api-publish | 0 | 12 |
+| 2026-12-05 | 12:19Z | api-publish | 0 | 9 |
+| 2026-12-05 | 12:17Z | api-publish | 0 | 0 |
 | 2026-12-05 | 11:22Z | api-retag | 0 | 0 |
 | 2026-12-05 | 11:22Z | api-publish | 0 | 0 |
 | 2026-12-05 | 11:22Z | api-publish | 0 | 21 |
 | 2026-12-05 | 11:22Z | api-publish | 0 | 0 |
 | 2026-12-05 | 11:22Z | api-publish | 0 | 0 |
-| 2026-12-05 | 11:22Z | api-publish | 0 | 20 |
-| 2026-12-05 | 11:21Z | api-publish | 0 | 9 |
-| 2026-12-05 | 10:28Z | api-retag | 0 | 0 |
-| 2026-12-05 | 10:28Z | api-publish | 0 | 0 |
-| 2026-12-05 | 10:28Z | api-publish | 0 | 17 |
-| 2026-12-05 | 10:23Z | api-publish | 0 | 5 |
-| 2026-12-05 | 10:23Z | api-publish | 0 | 6 |

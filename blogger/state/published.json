@@ -27445,6 +27445,199 @@
    "task": "api-retag",
    "done": [],
    "errors": []
+  },
+  {
+   "date": "2026-12-05",
+   "time": "12:17Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "tamayuz: cooling off until 08:00Z (Blogger 429)",
+    "khabeer: cooling off until 08:00Z (Blogger 429)",
+    "nasmat: cooling off until 08:00Z (Blogger 429)",
+    "homeservice: cooling off until 08:00Z (Blogger 429)",
+    "wahat: cooling off until 08:00Z (Blogger 429)",
+    "mutamakkin: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": false,
+   "errors": []
+  },
+  {
+   "date": "2026-12-05",
+   "time": "12:19Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "ibtikar: cooling off until 08:00Z (Blogger 429)",
+    "amaan: cooling off until 08:00Z (Blogger 429)",
+    "oxygen: cooling off until 08:00Z (Blogger 429)",
+    "mutamad: cooling off until 08:00Z (Blogger 429)",
+    "kafaa: cooling off until 08:00Z (Blogger 429)",
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)",
+    "misriya: title already used in the network (متى تحتاج مهندس صيانة منشآت وتكييف في مكة المكرمة؟)"
+   ],
+   "blocked": false,
+   "errors": [
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai groq#1: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` ser",
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai-rewrite claude-code: claude-code exit 1 ",
+    "ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret",
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "jawda: POST /blogs/2966088684235176775/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "time": "12:20Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "motakhases: cooling off until 08:00Z (Blogger 429)",
+    "nasim: 58% like https://blog-baroda.oxygen11.com/2026/11/blog-post.html (تبحث عن أفضل معلم صيانة ثلاجات المطاعم ف)",
+    "muhandis: cooling off until 08:00Z (Blogger 429)",
+    "riyada: cooling off until 08:00Z (Blogger 429)",
+    "qimma: cooling off until 08:00Z (Blogger 429)",
+    "aqsa: cooling off until 08:00Z (Blogger 429)",
+    "baraa: cooling off until 08:00Z (Blogger 429)",
+    "baroda: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": false,
+   "errors": [
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai groq#1: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` ser",
+    "ai groq#1 openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` serv",
+    "nukhba: POST /blogs/6005650554120043710/posts?isDraft=false → 403 The caller does not have permission",
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai groq#1 qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` service",
+    "ai-rewrite claude-code: claude-code exit 1 ",
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe",
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "time": "12:20Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "safwa: cooling off until 08:00Z (Blogger 429)",
+    "taqa: cooling off until 08:00Z (Blogger 429)",
+    "mutamakkin: cooling off until 08:00Z (Blogger 429)",
+    "tamayuz: cooling off until 08:00Z (Blogger 429)",
+    "khabeer: cooling off until 08:00Z (Blogger 429)",
+    "nasmat: cooling off until 08:00Z (Blogger 429)",
+    "raad: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": false,
+   "errors": []
+  },
+  {
+   "date": "2026-12-05",
+   "time": "12:20Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "ibtikar: cooling off until 08:00Z (Blogger 429)",
+    "amaan: cooling off until 08:00Z (Blogger 429)",
+    "oxygen: cooling off until 08:00Z (Blogger 429)",
+    "mutamad: cooling off until 08:00Z (Blogger 429)",
+    "kafaa: cooling off until 08:00Z (Blogger 429)",
+    "homeservice: cooling off until 08:00Z (Blogger 429)",
+    "wahat: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": false,
+   "errors": []
+  },
+  {
+   "date": "2026-12-05",
+   "time": "12:20Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)",
+    "misriya: title already used in the network (متى تحتاج مهندس صيانة منشآت وتكييف في مكة المكرمة؟)",
+    "jawda: cooling off until 08:00Z (Blogger 429)",
+    "motakhases: cooling off until 08:00Z (Blogger 429)",
+    "nukhba: cooling off until 08:00Z (Blogger 429)",
+    "nasim: 56% like https://blog-mutamad.oxygen11.com/2026/11/blog-post_21.html (متى تحتاج تصليح مكيفات في حي الكعكية بمك)",
+    "muhandis: cooling off until 08:00Z (Blogger 429)",
+    "riyada: cooling off until 08:00Z (Blogger 429)",
+    "qimma: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": false,
+   "errors": [
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai groq#1: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` ser",
+    "ai groq#1 qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` service",
+    "ai groq#2 openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9taexy6xajjgfff` serv",
+    "ai groq#2 qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9taexy6xajjgfff` service",
+    "ai groq#2 allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xajjgfff` service tier",
+    "ai gemini#1: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this err",
+    "ai gemini#1 gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this err",
+    "ai gemini#1 gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this err",
+    "ai gemini#1 gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more information on this err",
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai groq#1 openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` serv",
+    "ai groq#2: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe9taexy6xajjgfff` ser",
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai groq#1 allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` service tier",
+    "ai-rewrite claude-code: claude-code exit 1 "
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "time": "12:20Z",
+   "task": "api-retag",
+   "done": [],
+   "errors": []
   }
  ],
  "max_posts_per_pass": 15,
@@ -28660,7 +28853,7 @@
   "تبحث عن شركه تنظيف خزانات وصيانه مبردات المياه في حي الصحيفه بجده",
   "تبحث عن مهندس صيانه منشات وتكييف في مكه المكرمه"
  ],
- "acct_cursor": 7,
+ "acct_cursor": 5,
  "cool": {
   "date": "2026-12-05",
   "ids": {
@@ -28684,7 +28877,9 @@
    "nasmat": 1796544000563,
    "muhandis": 1796544000036,
    "homeservice": 1796544000829,
-   "wahat": 1796544000227
+   "wahat": 1796544000227,
+   "jawda": 1796544000837,
+   "nukhba": 1796544000103
   }
  }
 }
