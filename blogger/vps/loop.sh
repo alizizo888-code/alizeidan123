@@ -142,6 +142,8 @@ case "${1:-loop}" in
     log "oxygen-blogger started; status check:"; once status || true
     daily_report &
     watcher &
+    # «Claude من الاشتراك»: the sites' second AI line (claude-relay.js), kept alive if it ever stops
+    if [ -n "${CLAUDE_RELAY_SECRET:-}" ]; then ( while true; do DATA_DIR="$DATA" node "$APP/blogger/vps/claude-relay.js"; log "claude-relay stopped — restarting"; sleep 5; done ) & fi
     while true; do
       m=$(date -u +%-M); s=$(( ((77 - m) % 60) * 60 )); [ "$s" -eq 0 ] && s=3600
       sleep "$s"
