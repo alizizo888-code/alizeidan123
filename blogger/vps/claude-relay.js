@@ -61,7 +61,7 @@ const server = http.createServer((req, res) => {
     if (!SECRET) return send(res, 503, { ok: false, error: 'not_configured' })
     const sig = String(req.headers['x-mq-sig'] || '')
     const want = crypto.createHmac('sha256', SECRET).update(raw).digest('hex')
-    if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return send(res, 403, { ok: false, error: 'bad_signature' })
+    if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) { console.log(`[claude-relay] ${new Date().toISOString()} 403 bad signature from ${req.headers['x-forwarded-for'] || req.socket.remoteAddress}`); return send(res, 403, { ok: false, error: 'bad_signature' }) }
     let b; try { b = JSON.parse(raw) } catch { return send(res, 400, { ok: false, error: 'bad_json' }) }
     if (Math.abs(Date.now() / 1000 - (+b.ts || 0)) > 300) return send(res, 403, { ok: false, error: 'stale' })
     const prompt = typeof b.prompt === 'string' ? b.prompt : ''
@@ -78,7 +78,10 @@ const server = http.createServer((req, res) => {
     if (!r.ok) { const k = load(); k.fail++; save(k) }
     // a usage limit of the subscription reads like this: the site cools the relay off instead of asking again at once
     const limited = !r.ok && /usage limit|rate limit|quota|429|overloaded/i.test(r.error || '')
-    send(res, r.ok ? 200 : (limited ? 429 : 502), { ...r, model, ms: Date.now() - t0, ...(limited ? { retryAfter: 1800 } : {}) })
+    const code = r.ok ? 200 : (limited ? 429 : 502)
+    // one line per answer for the logs — status, time, model, the day's count; never the customer's words
+    console.log(`[claude-relay] ${new Date().toISOString()} ${code} ${model} ${Date.now() - t0}ms today=${load().n}/${CAP}${r.ok ? '' : ' err=' + String(r.error || '').slice(0, 80)}`)
+    send(res, code, { ...r, model, ms: Date.now() - t0, ...(limited ? { retryAfter: 1800 } : {}) })
   })
 })
 server.listen(PORT, () => console.log(`[claude-relay] listening on ${PORT} (par ${PAR}, cap ${CAP}/day, model ${MODEL})`))
