@@ -71,6 +71,20 @@
 - تخطّي (قصير): oxygen: cooling off today (Blogger 429)
 - تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
 - تخطّي (قصير): motakhases: cooling off today (Blogger 429)
+- raad: POST /blogs/8806802594842501644/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- khabeer: POST /blogs/5575605521494614665/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- homeservice: POST /blogs/6595945845302491823/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- تخطّي (قصير): baroda: cooling off today (Blogger 429)
+- تخطّي (قصير): taqa: cooling off today (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off today (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- تخطّي (قصير): motakhases: cooling off today (Blogger 429)
+- تخطّي (قصير): muhandis: cooling off today (Blogger 429)
+- تخطّي (قصير): aqsa: cooling off today (Blogger 429)
+- تخطّي (قصير): mutamakkin: 50% like https://blog-mutamakkin.oxygen11.com/2026/12/blog-post_03.html (شركة تنظيف خزانات وصيانة مبردات المياه ف)
 
 ## الإجمالي
 
@@ -83,6 +97,8 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-05 | 01:25Z | api-retag | 0 | 0 |
+| 2026-12-05 | 01:24Z | api-publish | 0 | 6 |
 | 2026-12-05 | 00:22Z | api-retag | 0 | 0 |
 | 2026-12-05 | 00:22Z | api-publish | 0 | 3 |
 | 2026-12-05 | 23:24Z | api-retag | 0 | 0 |
@@ -93,5 +109,3 @@
 | 2026-12-05 | 21:17Z | api-publish | 0 | 1 |
 | 2026-12-04 | 20:19Z | api-retag | 0 | 0 |
 | 2026-12-04 | 20:19Z | api-publish | 0 | 1 |
-| 2026-12-04 | 19:19Z | api-retag | 0 | 0 |
-| 2026-12-04 | 19:19Z | api-publish | 0 | 1 |

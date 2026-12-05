@@ -25129,6 +25129,45 @@
    "task": "api-retag",
    "done": [],
    "errors": []
+  },
+  {
+   "date": "2026-12-05",
+   "time": "01:24Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "baroda: cooling off today (Blogger 429)",
+    "taqa: cooling off today (Blogger 429)",
+    "oxygen: cooling off today (Blogger 429)",
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)",
+    "motakhases: cooling off today (Blogger 429)",
+    "muhandis: cooling off today (Blogger 429)",
+    "aqsa: cooling off today (Blogger 429)",
+    "mutamakkin: 50% like https://blog-mutamakkin.oxygen11.com/2026/12/blog-post_03.html (شركة تنظيف خزانات وصيانة مبردات المياه ف)"
+   ],
+   "blocked": true,
+   "errors": [
+    "raad: POST /blogs/8806802594842501644/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).",
+    "ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf",
+    "khabeer: POST /blogs/5575605521494614665/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).",
+    "homeservice: POST /blogs/6595945845302491823/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "time": "01:25Z",
+   "task": "api-retag",
+   "done": [],
+   "errors": []
   }
  ],
  "max_posts_per_pass": 15,
@@ -26353,7 +26392,10 @@
    "motakhases": 1,
    "baroda": 1,
    "muhandis": 1,
-   "aqsa": 1
+   "aqsa": 1,
+   "raad": 1,
+   "khabeer": 1,
+   "homeservice": 1
   }
  }
 }
