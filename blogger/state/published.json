@@ -25168,6 +25168,41 @@
    "task": "api-retag",
    "done": [],
    "errors": []
+  },
+  {
+   "date": "2026-12-05",
+   "time": "02:17Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "baroda: cooling off until 08:00Z (Blogger 429)",
+    "taqa: cooling off until 08:00Z (Blogger 429)",
+    "oxygen: cooling off until 08:00Z (Blogger 429)",
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)",
+    "motakhases: cooling off until 08:00Z (Blogger 429)",
+    "muhandis: cooling off until 08:00Z (Blogger 429)",
+    "aqsa: cooling off until 08:00Z (Blogger 429)",
+    "raad: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": false,
+   "errors": [
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai groq#1: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` ser"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "time": "02:18Z",
+   "task": "api-retag",
+   "done": [],
+   "errors": []
   }
  ],
  "max_posts_per_pass": 15,
@@ -26016,7 +26051,7 @@
   "fridge": 0,
   "mk": 0,
   "target": 600,
-  "blocked": true
+  "blocked": false
  },
  "ramp": {
   "start": "2026-11-28",
@@ -26387,15 +26422,15 @@
  "cool": {
   "date": "2026-12-05",
   "ids": {
-   "taqa": 1,
-   "oxygen": 1,
-   "motakhases": 1,
-   "baroda": 1,
-   "muhandis": 1,
-   "aqsa": 1,
-   "raad": 1,
-   "khabeer": 1,
-   "homeservice": 1
+   "taqa": 1796457600754,
+   "oxygen": 1796457600801,
+   "motakhases": 1796457600801,
+   "baroda": 1796457600801,
+   "muhandis": 1796457600801,
+   "aqsa": 1796457600801,
+   "raad": 1796457600801,
+   "khabeer": 1796457600801,
+   "homeservice": 1796457600801
   }
  }
 }

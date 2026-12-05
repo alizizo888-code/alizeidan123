@@ -85,6 +85,16 @@
 - تخطّي (قصير): muhandis: cooling off today (Blogger 429)
 - تخطّي (قصير): aqsa: cooling off today (Blogger 429)
 - تخطّي (قصير): mutamakkin: 50% like https://blog-mutamakkin.oxygen11.com/2026/12/blog-post_03.html (شركة تنظيف خزانات وصيانة مبردات المياه ف)
+- تخطّي (قصير): baroda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): taqa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- تخطّي (قصير): motakhases: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): muhandis: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): aqsa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+
+- أخطاء AI (المقال اتنشر من غيرها): 2
 
 ## الإجمالي
 
@@ -97,6 +107,8 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-05 | 02:18Z | api-retag | 0 | 0 |
+| 2026-12-05 | 02:17Z | api-publish | 0 | 2 |
 | 2026-12-05 | 01:25Z | api-retag | 0 | 0 |
 | 2026-12-05 | 01:24Z | api-publish | 0 | 6 |
 | 2026-12-05 | 00:22Z | api-retag | 0 | 0 |
@@ -107,5 +119,3 @@
 | 2026-12-05 | 22:18Z | api-publish | 0 | 1 |
 | 2026-12-05 | 21:18Z | api-retag | 0 | 0 |
 | 2026-12-05 | 21:17Z | api-publish | 0 | 1 |
-| 2026-12-04 | 20:19Z | api-retag | 0 | 0 |
-| 2026-12-04 | 20:19Z | api-publish | 0 | 1 |
