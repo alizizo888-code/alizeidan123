@@ -64,6 +64,13 @@
 - motakhases: POST /blogs/391427769394449046/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
 - تخطّي (قصير): baroda: 41% like https://blog-jawda.oxygen11.com/2026/11/blog-post_849.html (مكتب تركيب سبليت في حي النسيم بمكة المكر)
 - تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- baroda: POST /blogs/636179877425336737/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- muhandis: POST /blogs/7081285325132302655/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).
+- تخطّي (قصير): taqa: cooling off today (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off today (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- تخطّي (قصير): motakhases: cooling off today (Blogger 429)
 
 ## الإجمالي
 
@@ -76,6 +83,8 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-05 | 00:22Z | api-retag | 0 | 0 |
+| 2026-12-05 | 00:22Z | api-publish | 0 | 3 |
 | 2026-12-05 | 23:24Z | api-retag | 0 | 0 |
 | 2026-12-05 | 23:23Z | api-publish | 0 | 7 |
 | 2026-12-05 | 22:19Z | api-retag | 0 | 0 |
@@ -86,5 +95,3 @@
 | 2026-12-04 | 20:19Z | api-publish | 0 | 1 |
 | 2026-12-04 | 19:19Z | api-retag | 0 | 0 |
 | 2026-12-04 | 19:19Z | api-publish | 0 | 1 |
-| 2026-12-04 | 18:26Z | api-retag | 0 | 0 |
-| 2026-12-04 | 18:26Z | api-publish | 0 | 1 |

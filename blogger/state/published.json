@@ -25097,6 +25097,38 @@
    "task": "api-retag",
    "done": [],
    "errors": []
+  },
+  {
+   "date": "2026-12-05",
+   "time": "00:22Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "taqa: cooling off today (Blogger 429)",
+    "oxygen: cooling off today (Blogger 429)",
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)",
+    "motakhases: cooling off today (Blogger 429)"
+   ],
+   "blocked": true,
+   "errors": [
+    "baroda: POST /blogs/636179877425336737/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).",
+    "muhandis: POST /blogs/7081285325132302655/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota).",
+    "aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 429 Resource has been exhausted (e.g. check quota)."
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "time": "00:22Z",
+   "task": "api-retag",
+   "done": [],
+   "errors": []
   }
  ],
  "max_posts_per_pass": 15,
@@ -26318,7 +26350,10 @@
   "ids": {
    "taqa": 1,
    "oxygen": 1,
-   "motakhases": 1
+   "motakhases": 1,
+   "baroda": 1,
+   "muhandis": 1,
+   "aqsa": 1
   }
  }
 }
