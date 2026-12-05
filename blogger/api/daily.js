@@ -51,6 +51,13 @@ function target() {
   return { total: Math.min(R.max, base + R.step * Math.floor(clean / R.every_days)), R }
 }
 
+// Blogger's API quota day turns at midnight Pacific time (08:00 UTC in winter, 07:00 in summer)
+function quotaReset(now) {
+  const la = new Date(new Date(now).toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }))
+  const ms = (24 - la.getHours()) * 3600e3 - la.getMinutes() * 60e3 - la.getSeconds() * 1e3
+  return now + Math.max(60e3, ms)
+}
+
 async function publish(nArg) {
   const day = (st.api_day = st.api_day && st.api_day.date === today ? st.api_day : { date: today, counts: {}, cursor: 0, n: 0, new: 0, old: 0, ac: 0, fridge: 0, mk: 0 })
   const { total, R } = target()
@@ -60,7 +67,11 @@ async function publish(nArg) {
   // A Blogger 429 is not a whole-day verdict: on 2026-11-20 the quota came back at 15:18 UTC while the old rule kept
   // articles off until midnight. Each hourly run now tries again; if Blogger still refuses, the first insert 429s and the
   // run stops after that one call. Pages answering again (loop.sh runs them first) is the sign it is back.
-  if (day.blocked) { console.log('Blogger refused earlier today — trying again this hour'); day.blocked = false; delete day.blockedUntil }
+  // Still refused last hour: this run is a probe — ONE article (one AI call) goes first, and the run stops if Blogger refuses it,
+  // instead of writing article after article with the AI only for Blogger to turn each one down (2026-12-05: every hour of a
+  // blocked night spent the AI quota too).
+  const probing = !!day.blocked
+  if (day.blocked) { console.log('Blogger refused earlier — this hour starts with one probe article'); day.blocked = false; delete day.blockedUntil }
   if (!live.length) return console.log('no live blogs')
   const runsLeft = Math.max(1, RUN_HOURS.filter((h) => h >= hourRiyadh).length)
   const left = Math.max(0, total - day.n)
@@ -106,10 +117,16 @@ async function publish(nArg) {
   const done = [], errors = [], skipped = []
   // owner order 2026-12-05: one blog's Blogger 429 must not stop the whole network. A blog that answers 429 cools off for today
   // and the run goes on with the others; only three different blogs refusing in one run counts as a real block of the account.
-  if (!st.cool || st.cool.date !== today) st.cool = { date: today, ids: {} }
-  let blogFails = 0
+  // A refused blog cools off until Blogger's quota day turns (midnight Pacific), not until midnight Makkah: a blog refused at
+  // 04:00 Makkah is back at ~11:00, not the next day. Old ledgers kept «1» per blog for the day: read as «until the reset».
+  if (!st.cool || typeof st.cool !== 'object') st.cool = { ids: {} }
+  st.cool.ids = st.cool.ids || {}
+  for (const k of Object.keys(st.cool.ids)) { const u = st.cool.ids[k]; if (u === 1 || u === true) st.cool.ids[k] = quotaReset(Date.now()); else if (+u <= Date.now()) delete st.cool.ids[k] }
+  let blogFails = 0, tried = 0
   for (const x of info) {
-    if (st.cool.ids[x.id]) { skipped.push(x.id + ': cooling off today (Blogger 429)'); continue }
+    if (st.cool.ids[x.id] && +st.cool.ids[x.id] > Date.now()) { skipped.push(x.id + ': cooling off until ' + new Date(+st.cool.ids[x.id]).toISOString().slice(11, 16) + 'Z (Blogger 429)'); continue }
+    if (probing && tried >= 1 && !done.length) break   // the probe was refused (handled below) or produced nothing to post: stop here
+    tried++
     const b = NET.find((y) => y.id === x.id); let [title, labels, html] = q[x.id][x.qi || 0]
     // AI: three extra unique sections (keeps two posts of the network from reading alike); required for short old articles
     let ai = null
@@ -154,8 +171,8 @@ async function publish(nArg) {
     } catch (e) {
       errors.push(x.id + ': ' + e.message)
       if (e.status === 403 || e.status === 429) {
-        st.cool.ids[x.id] = 1; blogFails++
-        if (blogFails < 3) continue   // this blog only: try the next one
+        st.cool.ids[x.id] = quotaReset(Date.now()); blogFails++
+        if (blogFails < 3 && !(probing && !done.length)) continue   // this blog only: try the next one (a refused probe ends the run)
         day.blocked = true; R.last_block = today; R.after_block = Math.max(R.base, total - R.step)
         break
       }
