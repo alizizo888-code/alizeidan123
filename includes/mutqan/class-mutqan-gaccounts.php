@@ -431,6 +431,15 @@ final class Mutqan_GAccounts {
             update_option('mutqan_gaccounts_hosts', $h, false);
             return ['ok' => true, 'n' => count($h)];
         }
+        if (($b['op'] ?? '') === 'daily') {   // the publishing server's end-of-day report → the owner's reports (same signed channel, no n8n secret needed)
+            $text = mb_substr(trim((string) ($b['text'] ?? '')), 0, 3500);
+            if ($text === '') { throw new Mutqan_Error('bad_input', 'التقرير فاضي.', 400); }
+            $day = preg_replace('/[^0-9-]/', '', (string) ($b['day'] ?? gmdate('Y-m-d')));
+            if (get_transient('mq_blogger_daily_' . $day)) { return ['ok' => true, 'dup' => true]; }
+            set_transient('mq_blogger_daily_' . $day, 1, 2 * DAY_IN_SECONDS);
+            $n = class_exists('Mutqan_WA_Central') ? Mutqan_WA_Central::to_master($text, 'daily-blogger-' . $day) : 0;
+            return ['ok' => true, 'sent' => (int) $n];
+        }
         if (($b['op'] ?? '') === 'report') {
             $id = (string) ($b['id'] ?? ''); $st = in_array($b['status'] ?? '', ['ok', 'revoked', 'limited', 'error'], true) ? $b['status'] : 'error';
             foreach ($list as $a) {
