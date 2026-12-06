@@ -195,8 +195,57 @@
 - تخطّي (قصير): homeservice: cooling off until 08:00Z (Blogger 429)
 - تخطّي (قصير): wahat: cooling off until 08:00Z (Blogger 429)
 - oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): kafaa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- تخطّي (قصير): misriya: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): jawda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): motakhases: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nukhba: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nasim: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): muhandis: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): riyada: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): qimma: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): aqsa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baraa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baroda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): safwa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): taqa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): tamayuz: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): khabeer: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nasmat: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): homeservice: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): wahat: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): kafaa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- تخطّي (قصير): misriya: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): jawda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): motakhases: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nukhba: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nasim: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): muhandis: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): riyada: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): qimma: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): aqsa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baraa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baroda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): safwa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): taqa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): tamayuz: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): khabeer: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nasmat: cooling off until 08:00Z (Blogger 429)
+- oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
 
-- أخطاء AI (المقال اتنشر من غيرها): 8
+- أخطاء AI (المقال اتنشر من غيرها): 11
 
 ## الإجمالي
 
@@ -209,15 +258,15 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-06 | 05:18Z | api-retag | 0 | 1 |
+| 2026-12-06 | 05:18Z | api-publish | 0 | 0 |
+| 2026-12-06 | 05:18Z | api-publish | 0 | 0 |
+| 2026-12-06 | 05:18Z | api-publish | 0 | 2 |
+| 2026-12-06 | 05:17Z | api-publish | 0 | 0 |
+| 2026-12-06 | 05:17Z | api-publish | 0 | 0 |
+| 2026-12-06 | 05:17Z | api-publish | 0 | 1 |
 | 2026-12-06 | 04:18Z | api-retag | 0 | 1 |
 | 2026-12-06 | 04:18Z | api-publish | 0 | 0 |
 | 2026-12-06 | 04:18Z | api-publish | 0 | 0 |
 | 2026-12-06 | 04:18Z | api-publish | 0 | 2 |
 | 2026-12-06 | 04:18Z | api-publish | 0 | 0 |
-| 2026-12-06 | 04:18Z | api-publish | 0 | 0 |
-| 2026-12-06 | 04:18Z | api-publish | 0 | 0 |
-| 2026-12-06 | 03:17Z | api-retag | 0 | 1 |
-| 2026-12-06 | 03:17Z | api-publish | 0 | 2 |
-| 2026-12-06 | 03:17Z | api-publish | 0 | 0 |
-| 2026-12-06 | 03:17Z | api-publish | 0 | 0 |
-| 2026-12-06 | 03:17Z | api-publish | 0 | 2 |
