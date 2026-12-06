@@ -810,6 +810,56 @@
 - تخطّي (قصير): misriya: title already used in the network (متى تحتاج مهندس صيانة منشآت وتكييف في مكة المكرمة؟)
 - تخطّي (قصير): jawda: cooling off until 08:00Z (Blogger 429)
 - oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 403 The caller does not have permission
+- qimma: POST /blogs/979230315894542650/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): motakhases: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nukhba: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nasim: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): muhandis: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): aqsa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baraa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baroda: cooling off until 08:00Z (Blogger 429)
+- taqa: POST /blogs/2484485203461654234/posts?isDraft=false → 403 The caller does not have permission
+- khabeer: POST /blogs/5575605521494614665/posts?isDraft=false → 403 The caller does not have permission
+- nasmat: POST /blogs/6053901441667179276/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): safwa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): tamayuz: cooling off until 08:00Z (Blogger 429)
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): kafaa: 45% like https://blog-baroda.oxygen11.com/2026/11/blog-post.html (متى تحتاج عقود صيانة ثلاجات وغرف تجميد ل)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- تخطّي (قصير): misriya: title already used in the network (متى تحتاج مهندس صيانة منشآت وتكييف في مكة المكرمة؟)
+- تخطّي (قصير): jawda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): motakhases: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nukhba: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nasim: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): muhandis: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): riyada: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): qimma: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): aqsa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baraa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baroda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): safwa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): taqa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): tamayuz: cooling off until 08:00Z (Blogger 429)
+- homeservice: POST /blogs/6595945845302491823/posts?isDraft=false → 403 The caller does not have permission
+- wahat: POST /blogs/1073049671923440530/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): khabeer: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nasmat: cooling off until 08:00Z (Blogger 429)
+- oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
 
 - أخطاء AI (المقال اتنشر من غيرها): 285
 
@@ -824,15 +874,15 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-06 | 14:30Z | api-retag | 0 | 1 |
+| 2026-12-06 | 14:30Z | api-publish | 0 | 2 |
+| 2026-12-06 | 14:27Z | api-publish | 0 | 0 |
+| 2026-12-06 | 14:27Z | api-publish | 0 | 0 |
+| 2026-12-06 | 14:26Z | api-publish | 0 | 5 |
+| 2026-12-06 | 14:24Z | api-publish | 0 | 3 |
+| 2026-12-06 | 14:20Z | api-publish | 0 | 2 |
 | 2026-12-06 | 13:22Z | api-retag | 0 | 1 |
 | 2026-12-06 | 13:22Z | api-publish | 0 | 16 |
 | 2026-12-06 | 13:22Z | api-publish | 0 | 23 |
 | 2026-12-06 | 13:20Z | api-publish | 0 | 17 |
 | 2026-12-06 | 13:20Z | api-publish | 0 | 19 |
-| 2026-12-06 | 13:19Z | api-publish | 0 | 20 |
-| 2026-12-06 | 13:18Z | api-publish | 0 | 11 |
-| 2026-12-06 | 12:23Z | api-retag | 0 | 1 |
-| 2026-12-06 | 12:23Z | api-publish | 0 | 18 |
-| 2026-12-06 | 12:22Z | api-publish | 0 | 20 |
-| 2026-12-06 | 12:22Z | api-publish | 0 | 20 |
-| 2026-12-06 | 12:21Z | api-publish | 0 | 16 |
