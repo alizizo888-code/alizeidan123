@@ -83,6 +83,14 @@
 - تخطّي (قصير): khabeer: cooling off until 08:00Z (Blogger 429)
 - تخطّي (قصير): nasmat: cooling off until 08:00Z (Blogger 429)
 - oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): kafaa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): homeservice: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): wahat: cooling off until 08:00Z (Blogger 429)
+- oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
 
 - أخطاء AI (المقال اتنشر من غيرها): 1
 
@@ -97,6 +105,8 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-06 | 01:17Z | api-retag | 0 | 1 |
+| 2026-12-06 | 01:17Z | api-publish | 0 | 0 |
 | 2026-12-06 | 00:17Z | api-retag | 0 | 1 |
 | 2026-12-06 | 00:17Z | api-publish | 0 | 0 |
 | 2026-12-06 | 23:17Z | api-retag | 0 | 1 |
@@ -107,5 +117,3 @@
 | 2026-12-06 | 21:17Z | api-publish | 0 | 0 |
 | 2026-12-05 | 20:17Z | api-retag | 0 | 1 |
 | 2026-12-05 | 20:17Z | api-publish | 0 | 0 |
-| 2026-12-05 | 19:17Z | api-retag | 0 | 1 |
-| 2026-12-05 | 19:17Z | api-publish | 0 | 0 |
