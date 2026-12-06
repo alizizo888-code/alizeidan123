@@ -29753,6 +29753,157 @@
    "errors": [
     "oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission"
    ]
+  },
+  {
+   "date": "2026-12-06",
+   "time": "08:23Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai-rewrite claude-code: claude-code exit 1 ",
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre",
+    "aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 403 The caller does not have permission",
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai-rewrite claude-code: claude-code exit 1 ",
+    "ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98",
+    "ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae",
+    "baraa: POST /blogs/6937297817724431846/posts?isDraft=false → 403 The caller does not have permission",
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai-rewrite claude-code: claude-code exit 1 ",
+    "ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3",
+    "baroda: POST /blogs/636179877425336737/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "time": "08:25Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai groq#1: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` ser",
+    "ai-rewrite claude-code: claude-code exit 1 ",
+    "ibtikar: POST /blogs/3449695580708303588/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "time": "08:28Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai-rewrite claude-code: claude-code exit 1 ",
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre",
+    "oxygen: POST /blogs/6391057821086543844/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "time": "08:29Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai groq#1: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` ser",
+    "ai-rewrite claude-code: claude-code exit 1 ",
+    "ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98",
+    "ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae",
+    "muhandis: POST /blogs/7081285325132302655/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "time": "08:34Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai groq#1: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` ser",
+    "ai groq#1 qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98cxvb3t9zqbc` service",
+    "ai-rewrite claude-code: claude-code exit 1 ",
+    "ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae",
+    "ai-rewrite gemini: The operation was aborted due to timeout",
+    "mutamakkin: POST /blogs/5745164860808994352/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "time": "08:36Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "ibtikar: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": true,
+   "errors": [
+    "ai claude-code#1: claude-code exit 1 ",
+    "ai-rewrite claude-code: claude-code exit 1 ",
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre",
+    "amaan: POST /blogs/6735222793717406359/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "time": "08:36Z",
+   "task": "api-retag",
+   "done": [],
+   "errors": [
+    "oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission"
+   ]
   }
  ],
  "max_posts_per_pass": 15,
@@ -30600,7 +30751,8 @@
   "ac": 0,
   "fridge": 0,
   "mk": 0,
-  "target": 600
+  "target": 600,
+  "blocked": true
  },
  "ramp": {
   "start": "2026-11-28",
@@ -30608,7 +30760,7 @@
   "step": 5,
   "max": 120,
   "every_days": 7,
-  "last_block": "2026-12-05",
+  "last_block": "2026-12-06",
   "after_block": 595,
   "new_share": 0.9,
   "v2": "2026-11-17",
@@ -30967,35 +31119,18 @@
   "تبحث عن شركه تنظيف خزانات وصيانه مبردات المياه في حي الصحيفه بجده",
   "تبحث عن مهندس صيانه منشات وتكييف في مكه المكرمه"
  ],
- "acct_cursor": 5,
+ "acct_cursor": 3,
  "cool": {
   "date": "2026-12-05",
   "ids": {
-   "baraa": 1796544000166,
-   "baroda": 1796544000701,
-   "raad": 1796544000825,
-   "ibtikar": 1796544000939,
-   "oxygen": 1796544000006,
-   "riyada": 1796544000389,
-   "tamayuz": 1796544000287,
-   "amaan": 1796544000158,
-   "motakhases": 1796544000771,
-   "safwa": 1796544000793,
-   "mutamad": 1796544000753,
-   "taqa": 1796544000357,
-   "mutamakkin": 1796544000094,
-   "aqsa": 1796544000632,
-   "khabeer": 1796544000773,
-   "kafaa": 1796544000458,
-   "qimma": 1796544000339,
-   "nasmat": 1796544000563,
-   "muhandis": 1796544000036,
-   "homeservice": 1796544000829,
-   "wahat": 1796544000227,
-   "jawda": 1796544000837,
-   "nukhba": 1796544000103,
-   "nasim": 1796544000568,
-   "misriya": 1796544000785
+   "aqsa": 1796630400116,
+   "baraa": 1796630400908,
+   "baroda": 1796630400036,
+   "ibtikar": 1796630400928,
+   "oxygen": 1796630400662,
+   "muhandis": 1796630400460,
+   "mutamakkin": 1796630400814,
+   "amaan": 1796630400865
   }
  }
 }

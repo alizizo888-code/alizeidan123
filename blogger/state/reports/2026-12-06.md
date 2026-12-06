@@ -11,7 +11,7 @@
 | جديد / قديم | 0 / 0 (الهدف ثلثين جديد وثلث قديم) |
 | مكيفات / غرف تبريد وتجميد | 0 (—) / 0 (—) — الهدف 60% / 40% |
 | في مكة | 0 (—) — الهدف 70% |
-| حالة بلوجر | سليم |
+| حالة بلوجر | ⛔ حظر مؤقت — النشر واقف لحد بكرة والهدف بينزل 20 |
 | الذكاء الاصطناعي | غير مفعّل أو لم يُستخدم |
 
 ## المواقع
@@ -340,29 +340,57 @@
 - تخطّي (قصير): riyada: cooling off until 08:00Z (Blogger 429)
 - تخطّي (قصير): qimma: cooling off until 08:00Z (Blogger 429)
 - oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae
+- baraa: POST /blogs/6937297817724431846/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3
+- baroda: POST /blogs/636179877425336737/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- ibtikar: POST /blogs/3449695580708303588/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- oxygen: POST /blogs/6391057821086543844/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae
+- muhandis: POST /blogs/7081285325132302655/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae
+- ai-rewrite gemini: The operation was aborted due to timeout
+- mutamakkin: POST /blogs/5745164860808994352/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- amaan: POST /blogs/6735222793717406359/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
 
-- أخطاء AI (المقال اتنشر من غيرها): 19
+- أخطاء AI (المقال اتنشر من غيرها): 31
 
 ## الإجمالي
 
 - كل المنشور على الشبكة: **595** (منهم 45 في دفعة 2026-11-02 بدون تفاصيل)
 - مقالات قديمة من المولّد لسه مستنية: 199
 - عناوين جديدة جاهزة للمواقع الشغالة: 8766
-- آخر حظر من بلوجر: 2026-12-05
+- آخر حظر من بلوجر: 2026-12-06
 
 ## آخر الدفعات
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-06 | 08:36Z | api-retag | 0 | 1 |
+| 2026-12-06 | 08:36Z | api-publish | 0 | 4 |
+| 2026-12-06 | 08:34Z | api-publish | 0 | 7 |
+| 2026-12-06 | 08:29Z | api-publish | 0 | 6 |
+| 2026-12-06 | 08:28Z | api-publish | 0 | 4 |
+| 2026-12-06 | 08:25Z | api-publish | 0 | 4 |
+| 2026-12-06 | 08:23Z | api-publish | 0 | 13 |
 | 2026-12-06 | 07:18Z | api-retag | 0 | 1 |
 | 2026-12-06 | 07:18Z | api-publish | 0 | 3 |
 | 2026-12-06 | 07:18Z | api-publish | 0 | 0 |
 | 2026-12-06 | 07:18Z | api-publish | 0 | 0 |
 | 2026-12-06 | 07:18Z | api-publish | 0 | 0 |
-| 2026-12-06 | 07:18Z | api-publish | 0 | 2 |
-| 2026-12-06 | 07:17Z | api-publish | 0 | 0 |
-| 2026-12-06 | 06:17Z | api-retag | 0 | 1 |
-| 2026-12-06 | 06:17Z | api-publish | 0 | 0 |
-| 2026-12-06 | 06:17Z | api-publish | 0 | 2 |
-| 2026-12-06 | 06:17Z | api-publish | 0 | 0 |
-| 2026-12-06 | 06:17Z | api-publish | 0 | 0 |
