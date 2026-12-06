@@ -368,8 +368,55 @@
 - amaan: POST /blogs/6735222793717406359/posts?isDraft=false → 403 The caller does not have permission
 - تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
 - oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
+- motakhases: POST /blogs/391427769394449046/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite gemini: The operation was aborted due to timeout
+- ai-rewrite gemini gemini-3.7-flash: The operation was aborted due to timeout
+- raad: POST /blogs/8806802594842501644/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98
+- ai-rewrite gemini: The operation was aborted due to timeout
+- ai-rewrite gemini gemini-3.7-flash: The operation was aborted due to timeout
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: 41% like https://blog-nukhba.oxygen11.com/2026/11/blog-post_19.html (معلم صيانة منازل ومكيفات في حي الفيصلية )
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett9
+- ai-rewrite gemini: The operation was aborted due to timeout
+- jawda: POST /blogs/2966088684235176775/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite gemini: The operation was aborted due to timeout
+- ai-rewrite gemini gemini-3.7-flash: The operation was aborted due to timeout
+- nukhba: POST /blogs/6005650554120043710/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- nasim: POST /blogs/1059386775864990090/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- تخطّي (قصير): misriya: title already used in the network (متى تحتاج مهندس صيانة منشآت وتكييف في مكة المكرمة؟)
+- تخطّي (قصير): motakhases: cooling off until 08:00Z (Blogger 429)
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret
+- ai-rewrite gemini: The operation was aborted due to timeout
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- safwa: POST /blogs/685772535500331242/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): aqsa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baraa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baroda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- ai-rewrite claude-code: claude-code exit 1 
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf
+- ai-rewrite gemini gemini-3.6-flash: The operation was aborted due to timeout
+- ai-rewrite gemini gemini-3.5-flash: The operation was aborted due to timeout
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): khabeer: 44% like https://blog-raad.oxygen11.com/2026/11/blog-post_29.html (شركة صيانة ثلاجات منزلية في حي العزيزية )
+- oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
 
-- أخطاء AI (المقال اتنشر من غيرها): 31
+- أخطاء AI (المقال اتنشر من غيرها): 48
 
 ## الإجمالي
 
@@ -382,15 +429,15 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-06 | 09:52Z | api-retag | 0 | 1 |
+| 2026-12-06 | 09:52Z | api-publish | 0 | 9 |
+| 2026-12-06 | 09:47Z | api-publish | 0 | 7 |
+| 2026-12-06 | 09:43Z | api-publish | 0 | 18 |
+| 2026-12-06 | 09:31Z | api-publish | 0 | 6 |
+| 2026-12-06 | 09:24Z | api-publish | 0 | 6 |
+| 2026-12-06 | 09:18Z | api-publish | 0 | 3 |
 | 2026-12-06 | 08:36Z | api-retag | 0 | 1 |
 | 2026-12-06 | 08:36Z | api-publish | 0 | 4 |
 | 2026-12-06 | 08:34Z | api-publish | 0 | 7 |
 | 2026-12-06 | 08:29Z | api-publish | 0 | 6 |
 | 2026-12-06 | 08:28Z | api-publish | 0 | 4 |
-| 2026-12-06 | 08:25Z | api-publish | 0 | 4 |
-| 2026-12-06 | 08:23Z | api-publish | 0 | 13 |
-| 2026-12-06 | 07:18Z | api-retag | 0 | 1 |
-| 2026-12-06 | 07:18Z | api-publish | 0 | 3 |
-| 2026-12-06 | 07:18Z | api-publish | 0 | 0 |
-| 2026-12-06 | 07:18Z | api-publish | 0 | 0 |
-| 2026-12-06 | 07:18Z | api-publish | 0 | 0 |
