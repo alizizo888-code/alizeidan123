@@ -32209,6 +32209,41 @@
    "errors": [
     "oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission"
    ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "02:17Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "motakhases: cooling off until 08:00Z (Blogger 429)",
+    "nukhba: cooling off until 08:00Z (Blogger 429)",
+    "nasim: cooling off until 08:00Z (Blogger 429)",
+    "muhandis: cooling off until 08:00Z (Blogger 429)",
+    "riyada: cooling off until 08:00Z (Blogger 429)",
+    "qimma: cooling off until 08:00Z (Blogger 429)",
+    "aqsa: cooling off until 08:00Z (Blogger 429)",
+    "baraa: cooling off until 08:00Z (Blogger 429)",
+    "baroda: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": false,
+   "errors": []
+  },
+  {
+   "date": "2026-12-07",
+   "time": "02:17Z",
+   "task": "api-retag",
+   "done": [],
+   "errors": [
+    "oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission"
+   ]
   }
  ],
  "max_posts_per_pass": 15,
@@ -33423,7 +33458,7 @@
   "تبحث عن شركه تنظيف خزانات وصيانه مبردات المياه في حي الصحيفه بجده",
   "تبحث عن مهندس صيانه منشات وتكييف في مكه المكرمه"
  ],
- "acct_cursor": 3,
+ "acct_cursor": 6,
  "cool": {
   "date": "2026-12-05",
   "ids": {
