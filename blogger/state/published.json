@@ -33207,6 +33207,137 @@
    "errors": [
     "oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission"
    ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "09:19Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "muhandis: POST /blogs/7081285325132302655/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "09:21Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "mutamakkin: POST /blogs/5745164860808994352/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "09:22Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "ibtikar: cooling off until 08:00Z (Blogger 429)",
+    "amaan: cooling off until 08:00Z (Blogger 429)",
+    "oxygen: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": true,
+   "errors": [
+    "mutamad: POST /blogs/3078737633547325251/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "09:24Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "motakhases: POST /blogs/391427769394449046/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "09:25Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "raad: cooling off until 08:00Z (Blogger 429)",
+    "safwa: cooling off until 08:00Z (Blogger 429)",
+    "taqa: cooling off until 08:00Z (Blogger 429)",
+    "mutamakkin: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": true,
+   "errors": [
+    "tamayuz: POST /blogs/7152048217809635529/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "09:26Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "ibtikar: cooling off until 08:00Z (Blogger 429)",
+    "amaan: cooling off until 08:00Z (Blogger 429)",
+    "oxygen: cooling off until 08:00Z (Blogger 429)",
+    "mutamad: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": true,
+   "errors": [
+    "kafaa: POST /blogs/5859310876443974745/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "09:26Z",
+   "task": "api-retag",
+   "done": [],
+   "errors": [
+    "oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission"
+   ]
   }
  ],
  "max_posts_per_pass": 15,
@@ -34422,7 +34553,7 @@
   "تبحث عن شركه تنظيف خزانات وصيانه مبردات المياه في حي الصحيفه بجده",
   "تبحث عن مهندس صيانه منشات وتكييف في مكه المكرمه"
  ],
- "acct_cursor": 4,
+ "acct_cursor": 2,
  "cool": {
   "date": "2026-12-05",
   "ids": {
@@ -34434,7 +34565,13 @@
    "baraa": 1796716800102,
    "baroda": 1796716800580,
    "amaan": 1796716800152,
-   "oxygen": 1796716800667
+   "oxygen": 1796716800667,
+   "muhandis": 1796716800590,
+   "mutamakkin": 1796716800066,
+   "mutamad": 1796716800852,
+   "motakhases": 1796716800377,
+   "tamayuz": 1796716800831,
+   "kafaa": 1796716800246
   }
  }
 }

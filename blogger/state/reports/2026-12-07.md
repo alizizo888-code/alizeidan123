@@ -355,6 +355,24 @@
 - تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
 - oxygen: POST /blogs/6391057821086543844/posts?isDraft=false → 403 The caller does not have permission
 - oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
+- muhandis: POST /blogs/7081285325132302655/posts?isDraft=false → 403 The caller does not have permission
+- mutamakkin: POST /blogs/5745164860808994352/posts?isDraft=false → 403 The caller does not have permission
+- mutamad: POST /blogs/3078737633547325251/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- motakhases: POST /blogs/391427769394449046/posts?isDraft=false → 403 The caller does not have permission
+- tamayuz: POST /blogs/7152048217809635529/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): safwa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): taqa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
+- kafaa: POST /blogs/5859310876443974745/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
 
 ## الإجمالي
 
@@ -367,15 +385,15 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-07 | 09:26Z | api-retag | 0 | 1 |
+| 2026-12-07 | 09:26Z | api-publish | 0 | 1 |
+| 2026-12-07 | 09:25Z | api-publish | 0 | 1 |
+| 2026-12-07 | 09:24Z | api-publish | 0 | 1 |
+| 2026-12-07 | 09:22Z | api-publish | 0 | 1 |
+| 2026-12-07 | 09:21Z | api-publish | 0 | 1 |
+| 2026-12-07 | 09:19Z | api-publish | 0 | 1 |
 | 2026-12-07 | 08:30Z | api-retag | 0 | 1 |
 | 2026-12-07 | 08:30Z | api-publish | 0 | 1 |
 | 2026-12-07 | 08:30Z | api-publish | 0 | 1 |
 | 2026-12-07 | 08:28Z | api-publish | 0 | 3 |
 | 2026-12-07 | 08:23Z | api-publish | 0 | 0 |
-| 2026-12-07 | 08:23Z | api-publish | 0 | 1 |
-| 2026-12-07 | 08:22Z | api-publish | 0 | 3 |
-| 2026-12-07 | 07:18Z | api-retag | 0 | 1 |
-| 2026-12-07 | 07:18Z | api-publish | 0 | 0 |
-| 2026-12-07 | 07:18Z | api-publish | 0 | 0 |
-| 2026-12-07 | 07:18Z | api-publish | 0 | 0 |
-| 2026-12-07 | 07:18Z | api-publish | 0 | 0 |
