@@ -85,6 +85,15 @@
 - تخطّي (قصير): homeservice: cooling off until 08:00Z (Blogger 429)
 - تخطّي (قصير): wahat: cooling off until 08:00Z (Blogger 429)
 - oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): kafaa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- تخطّي (قصير): misriya: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): jawda: cooling off until 08:00Z (Blogger 429)
+- oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
 
 ## الإجمالي
 
@@ -97,6 +106,8 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-07 | 01:17Z | api-retag | 0 | 1 |
+| 2026-12-07 | 01:17Z | api-publish | 0 | 0 |
 | 2026-12-07 | 00:17Z | api-retag | 0 | 1 |
 | 2026-12-07 | 00:17Z | api-publish | 0 | 0 |
 | 2026-12-07 | 23:17Z | api-retag | 0 | 1 |
@@ -107,5 +118,3 @@
 | 2026-12-07 | 21:17Z | api-publish | 0 | 0 |
 | 2026-12-06 | 20:17Z | api-retag | 0 | 1 |
 | 2026-12-06 | 20:17Z | api-publish | 0 | 0 |
-| 2026-12-06 | 19:17Z | api-retag | 0 | 1 |
-| 2026-12-06 | 19:17Z | api-publish | 0 | 0 |
