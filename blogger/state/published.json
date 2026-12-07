@@ -33084,6 +33084,129 @@
    "errors": [
     "oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission"
    ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "08:22Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "raad: POST /blogs/8806802594842501644/posts?isDraft=false → 403 The caller does not have permission",
+    "safwa: POST /blogs/685772535500331242/posts?isDraft=false → 403 The caller does not have permission",
+    "taqa: POST /blogs/2484485203461654234/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "08:23Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "ibtikar: POST /blogs/3449695580708303588/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "08:23Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)"
+   ],
+   "blocked": false,
+   "errors": []
+  },
+  {
+   "date": "2026-12-07",
+   "time": "08:28Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 403 The caller does not have permission",
+    "baraa: POST /blogs/6937297817724431846/posts?isDraft=false → 403 The caller does not have permission",
+    "baroda: POST /blogs/636179877425336737/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "08:30Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "ibtikar: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": true,
+   "errors": [
+    "amaan: POST /blogs/6735222793717406359/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "08:30Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "oxygen: POST /blogs/6391057821086543844/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "08:30Z",
+   "task": "api-retag",
+   "done": [],
+   "errors": [
+    "oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission"
+   ]
   }
  ],
  "max_posts_per_pass": 15,
@@ -33931,7 +34054,8 @@
   "ac": 0,
   "fridge": 0,
   "mk": 0,
-  "target": 600
+  "target": 600,
+  "blocked": true
  },
  "ramp": {
   "start": "2026-11-28",
@@ -33939,7 +34063,7 @@
   "step": 5,
   "max": 120,
   "every_days": 7,
-  "last_block": "2026-12-06",
+  "last_block": "2026-12-07",
   "after_block": 595,
   "new_share": 0.9,
   "v2": "2026-11-17",
@@ -34298,35 +34422,19 @@
   "تبحث عن شركه تنظيف خزانات وصيانه مبردات المياه في حي الصحيفه بجده",
   "تبحث عن مهندس صيانه منشات وتكييف في مكه المكرمه"
  ],
- "acct_cursor": 6,
+ "acct_cursor": 4,
  "cool": {
   "date": "2026-12-05",
   "ids": {
-   "aqsa": 1796630400116,
-   "baraa": 1796630400908,
-   "baroda": 1796630400036,
-   "ibtikar": 1796630400928,
-   "oxygen": 1796630400662,
-   "muhandis": 1796630400460,
-   "mutamakkin": 1796630400814,
-   "amaan": 1796630400865,
-   "motakhases": 1796630400961,
-   "raad": 1796630400078,
-   "jawda": 1796630400026,
-   "nukhba": 1796630400683,
-   "nasim": 1796630400014,
-   "safwa": 1796630400625,
-   "mutamad": 1796630400237,
-   "tamayuz": 1796630400649,
-   "riyada": 1796630400250,
-   "qimma": 1796630400267,
-   "taqa": 1796630400619,
-   "khabeer": 1796630400467,
-   "nasmat": 1796630400922,
-   "homeservice": 1796630400935,
-   "wahat": 1796630400323,
-   "kafaa": 1796630400336,
-   "misriya": 1796630400019
+   "raad": 1796716800327,
+   "safwa": 1796716800640,
+   "taqa": 1796716800058,
+   "ibtikar": 1796716800632,
+   "aqsa": 1796716800826,
+   "baraa": 1796716800102,
+   "baroda": 1796716800580,
+   "amaan": 1796716800152,
+   "oxygen": 1796716800667
   }
  }
 }
