@@ -797,6 +797,13 @@
 - تخطّي (قصير): safwa: cooling off until 08:00Z (Blogger 429)
 - تخطّي (قصير): taqa: cooling off until 08:00Z (Blogger 429)
 - oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
+- تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): tamayuz: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): khabeer: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nasmat: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): homeservice: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): wahat: cooling off until 08:00Z (Blogger 429)
+- oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
 
 ## الإجمالي
 
@@ -809,6 +816,8 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-07 | 20:17Z | api-retag | 0 | 1 |
+| 2026-12-07 | 20:17Z | api-publish | 0 | 0 |
 | 2026-12-07 | 19:17Z | api-retag | 0 | 1 |
 | 2026-12-07 | 19:17Z | api-publish | 0 | 0 |
 | 2026-12-07 | 18:18Z | api-retag | 0 | 1 |
@@ -819,5 +828,3 @@
 | 2026-12-07 | 18:17Z | api-publish | 0 | 0 |
 | 2026-12-07 | 18:17Z | api-publish | 0 | 0 |
 | 2026-12-07 | 17:17Z | api-retag | 0 | 1 |
-| 2026-12-07 | 17:17Z | api-publish | 0 | 0 |
-| 2026-12-07 | 17:17Z | api-publish | 0 | 0 |
