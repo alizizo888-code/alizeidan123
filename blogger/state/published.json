@@ -33485,6 +33485,164 @@
    "errors": [
     "oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission"
    ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "11:19Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "ibtikar: cooling off until 08:00Z (Blogger 429)",
+    "amaan: cooling off until 08:00Z (Blogger 429)",
+    "oxygen: cooling off until 08:00Z (Blogger 429)",
+    "mutamad: cooling off until 08:00Z (Blogger 429)",
+    "kafaa: cooling off until 08:00Z (Blogger 429)",
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)",
+    "misriya: title already used in the network (متى تحتاج مهندس صيانة منشآت وتكييف في مكة المكرمة؟)"
+   ],
+   "blocked": false,
+   "errors": [
+    "jawda: POST /blogs/2966088684235176775/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "11:23Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "motakhases: cooling off until 08:00Z (Blogger 429)",
+    "muhandis: cooling off until 08:00Z (Blogger 429)",
+    "riyada: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": true,
+   "errors": [
+    "nukhba: POST /blogs/6005650554120043710/posts?isDraft=false → 403 The caller does not have permission",
+    "nasim: POST /blogs/1059386775864990090/posts?isDraft=false → 403 The caller does not have permission",
+    "qimma: POST /blogs/979230315894542650/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "time": "11:23Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "raad: cooling off until 08:00Z (Blogger 429)",
+    "safwa: cooling off until 08:00Z (Blogger 429)",
+    "taqa: cooling off until 08:00Z (Blogger 429)",
+    "mutamakkin: cooling off until 08:00Z (Blogger 429)",
+    "tamayuz: cooling off until 08:00Z (Blogger 429)",
+    "khabeer: cooling off until 08:00Z (Blogger 429)",
+    "nasmat: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": false,
+   "errors": []
+  },
+  {
+   "date": "2026-12-07",
+   "time": "11:23Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "ibtikar: cooling off until 08:00Z (Blogger 429)",
+    "amaan: cooling off until 08:00Z (Blogger 429)",
+    "oxygen: cooling off until 08:00Z (Blogger 429)",
+    "mutamad: cooling off until 08:00Z (Blogger 429)",
+    "kafaa: cooling off until 08:00Z (Blogger 429)",
+    "homeservice: cooling off until 08:00Z (Blogger 429)",
+    "wahat: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": false,
+   "errors": []
+  },
+  {
+   "date": "2026-12-07",
+   "time": "11:24Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)",
+    "misriya: title already used in the network (متى تحتاج مهندس صيانة منشآت وتكييف في مكة المكرمة؟)",
+    "jawda: cooling off until 08:00Z (Blogger 429)",
+    "motakhases: cooling off until 08:00Z (Blogger 429)",
+    "nukhba: cooling off until 08:00Z (Blogger 429)",
+    "nasim: cooling off until 08:00Z (Blogger 429)",
+    "muhandis: cooling off until 08:00Z (Blogger 429)",
+    "riyada: cooling off until 08:00Z (Blogger 429)",
+    "qimma: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": false,
+   "errors": []
+  },
+  {
+   "date": "2026-12-07",
+   "time": "11:24Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "aqsa: cooling off until 08:00Z (Blogger 429)",
+    "baraa: cooling off until 08:00Z (Blogger 429)",
+    "baroda: cooling off until 08:00Z (Blogger 429)",
+    "raad: cooling off until 08:00Z (Blogger 429)",
+    "safwa: cooling off until 08:00Z (Blogger 429)",
+    "taqa: cooling off until 08:00Z (Blogger 429)",
+    "mutamakkin: cooling off until 08:00Z (Blogger 429)",
+    "tamayuz: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": false,
+   "errors": []
+  },
+  {
+   "date": "2026-12-07",
+   "time": "11:24Z",
+   "task": "api-retag",
+   "done": [],
+   "errors": [
+    "oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission"
+   ]
   }
  ],
  "max_posts_per_pass": 15,
@@ -34700,7 +34858,7 @@
   "تبحث عن شركه تنظيف خزانات وصيانه مبردات المياه في حي الصحيفه بجده",
   "تبحث عن مهندس صيانه منشات وتكييف في مكه المكرمه"
  ],
- "acct_cursor": 0,
+ "acct_cursor": 8,
  "cool": {
   "date": "2026-12-05",
   "ids": {
@@ -34723,7 +34881,11 @@
    "nasmat": 1796716800577,
    "homeservice": 1796716800797,
    "riyada": 1796716800017,
-   "wahat": 1796716800312
+   "wahat": 1796716800312,
+   "jawda": 1796716800879,
+   "nukhba": 1796716800856,
+   "nasim": 1796716800851,
+   "qimma": 1796716800887
   }
  }
 }
