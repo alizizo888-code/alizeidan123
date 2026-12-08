@@ -35982,6 +35982,140 @@
    "errors": [
     "oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission"
    ]
+  },
+  {
+   "date": "2026-12-08",
+   "time": "09:19Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "raad: POST /blogs/8806802594842501644/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "time": "09:23Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "ibtikar: cooling off until 08:00Z (Blogger 429)",
+    "amaan: cooling off until 08:00Z (Blogger 429)",
+    "oxygen: cooling off until 08:00Z (Blogger 429)",
+    "mutamad: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": true,
+   "errors": [
+    "ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre",
+    "ai-rewrite gemini: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.",
+    "kafaa: POST /blogs/5859310876443974745/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "time": "09:24Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)"
+   ],
+   "blocked": false,
+   "errors": []
+  },
+  {
+   "date": "2026-12-08",
+   "time": "09:28Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [],
+   "blocked": true,
+   "errors": [
+    "aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 403 The caller does not have permission",
+    "baraa: POST /blogs/6937297817724431846/posts?isDraft=false → 403 The caller does not have permission",
+    "baroda: POST /blogs/636179877425336737/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "time": "09:30Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "ibtikar: cooling off until 08:00Z (Blogger 429)",
+    "amaan: cooling off until 08:00Z (Blogger 429)",
+    "khabeer: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": true,
+   "errors": [
+    "nasmat: POST /blogs/6053901441667179276/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "time": "09:30Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "oxygen: cooling off until 08:00Z (Blogger 429)",
+    "mutamad: cooling off until 08:00Z (Blogger 429)",
+    "kafaa: cooling off until 08:00Z (Blogger 429)",
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)"
+   ],
+   "blocked": false,
+   "errors": []
+  },
+  {
+   "date": "2026-12-08",
+   "time": "09:30Z",
+   "task": "api-retag",
+   "done": [],
+   "errors": [
+    "oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission"
+   ]
   }
  ],
  "max_posts_per_pass": 15,
@@ -36830,7 +36964,7 @@
   "fridge": 0,
   "mk": 0,
   "target": 600,
-  "blocked": true
+  "blocked": false
  },
  "ramp": {
   "start": "2026-11-28",
@@ -37197,7 +37331,7 @@
   "تبحث عن شركه تنظيف خزانات وصيانه مبردات المياه في حي الصحيفه بجده",
   "تبحث عن مهندس صيانه منشات وتكييف في مكه المكرمه"
  ],
- "acct_cursor": 6,
+ "acct_cursor": 4,
  "cool": {
   "date": "2026-12-05",
   "ids": {
@@ -37208,7 +37342,13 @@
    "muhandis": 1796803200049,
    "mutamakkin": 1796803200152,
    "mutamad": 1796803200470,
-   "motakhases": 1796803200694
+   "motakhases": 1796803200694,
+   "raad": 1796803200527,
+   "kafaa": 1796803200683,
+   "aqsa": 1796803200374,
+   "baraa": 1796803200793,
+   "baroda": 1796803200261,
+   "nasmat": 1796803200560
   }
  }
 }

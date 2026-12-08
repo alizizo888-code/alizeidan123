@@ -358,6 +358,28 @@
 - تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
 - motakhases: POST /blogs/391427769394449046/posts?isDraft=false → 403 The caller does not have permission
 - oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
+- raad: POST /blogs/8806802594842501644/posts?isDraft=false → 403 The caller does not have permission
+- ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre
+- ai-rewrite gemini: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.
+- ai-rewrite gemini gemini-3.7-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.
+- kafaa: POST /blogs/5859310876443974745/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- aqsa: POST /blogs/1802546498472066184/posts?isDraft=false → 403 The caller does not have permission
+- baraa: POST /blogs/6937297817724431846/posts?isDraft=false → 403 The caller does not have permission
+- baroda: POST /blogs/636179877425336737/posts?isDraft=false → 403 The caller does not have permission
+- nasmat: POST /blogs/6053901441667179276/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): khabeer: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): kafaa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
 
 ## الإجمالي
 
@@ -370,15 +392,15 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-08 | 09:30Z | api-retag | 0 | 1 |
+| 2026-12-08 | 09:30Z | api-publish | 0 | 0 |
+| 2026-12-08 | 09:30Z | api-publish | 0 | 1 |
+| 2026-12-08 | 09:28Z | api-publish | 0 | 3 |
+| 2026-12-08 | 09:24Z | api-publish | 0 | 0 |
+| 2026-12-08 | 09:23Z | api-publish | 0 | 4 |
+| 2026-12-08 | 09:19Z | api-publish | 0 | 1 |
 | 2026-12-08 | 08:29Z | api-retag | 0 | 1 |
 | 2026-12-08 | 08:29Z | api-publish | 0 | 1 |
 | 2026-12-08 | 08:28Z | api-publish | 0 | 1 |
 | 2026-12-08 | 08:26Z | api-publish | 0 | 1 |
 | 2026-12-08 | 08:24Z | api-publish | 0 | 1 |
-| 2026-12-08 | 08:23Z | api-publish | 0 | 1 |
-| 2026-12-08 | 08:22Z | api-publish | 0 | 3 |
-| 2026-12-08 | 07:18Z | api-retag | 0 | 1 |
-| 2026-12-08 | 07:18Z | api-publish | 0 | 0 |
-| 2026-12-08 | 07:18Z | api-publish | 0 | 0 |
-| 2026-12-08 | 07:17Z | api-publish | 0 | 0 |
-| 2026-12-08 | 07:17Z | api-publish | 0 | 0 |
