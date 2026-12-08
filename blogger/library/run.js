@@ -11,24 +11,49 @@ function contact(b) {
     + `<p><a href="whatsapp://send?phone=966536554731">واتساب مباشر</a></p><p><a href="${cold}">اطلب فني غرف تبريد وتجميد</a> · <a href="https://oxygen11.com/">الموقع الرئيسي</a></p>`
 }
 
-// real count: Gmails whose key works AND that own at least one blog
-async function countGmails() {
+// every linked Gmail key (desk pool + environment), once
+function keys() {
   const pool = read(path.join(DATA, 'pool.json'), { accounts: [] })
   const env = [...String(process.env.BLOGGER_REFRESH_TOKEN || '').split(','), process.env.BLOGGER_REFRESH_TOKEN_2 || ''].map((t) => t.trim()).filter(Boolean)
   const list = [
     ...(pool.accounts || []).map((a) => ({ rt: a.refresh_token, id: a.client_id || pool.client_id || process.env.BLOGGER_CLIENT_ID, secret: a.client_secret || pool.client_secret || process.env.BLOGGER_CLIENT_SECRET })),
     ...env.map((rt) => ({ rt, id: process.env.BLOGGER_CLIENT_ID, secret: process.env.BLOGGER_CLIENT_SECRET })),
   ].filter((a, i, all) => a.rt && all.findIndex((x) => x.rt === a.rt) === i)
+  return list
+}
+async function blogsOf(a) {
+  try {
+    const t = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', body: new URLSearchParams({ client_id: a.id, client_secret: a.secret, refresh_token: a.rt, grant_type: 'refresh_token' }), signal: AbortSignal.timeout(20000) })).json()
+    if (!t.access_token) return null
+    const j = await (await fetch('https://www.googleapis.com/blogger/v3/users/self/blogs', { headers: { authorization: 'Bearer ' + t.access_token }, signal: AbortSignal.timeout(20000) })).json()
+    return { token: t.access_token, ids: (j.items || []).map((x) => x.id).sort() }
+  } catch { return null }
+}
+
+// publish with a Gmail that really has this blog (not the one the desk merely assigned it to)
+async function insertAsOwner(blogId, title, content, labels) {
+  let last = new Error('no linked Gmail has this blog')
+  for (const a of keys()) {
+    const g = await blogsOf(a)
+    if (!g || !g.ids.includes(blogId)) continue
+    const r = await fetch(`https://www.googleapis.com/blogger/v3/blogs/${blogId}/posts?isDraft=false`, { method: 'POST', headers: { authorization: 'Bearer ' + g.token, 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'blogger#post', title, content, labels }), signal: AbortSignal.timeout(30000) })
+    const j = await r.json().catch(() => ({}))
+    if (r.ok) return j
+    last = new Error(`${r.status} ${(j.error && j.error.message) || ''}`)
+    if (r.status === 429) break   // Blogger asks to wait: next hour
+  }
+  throw last
+}
+
+// real count: Gmails whose key works AND that have at least one blog
+async function countGmails() {
+  const list = keys()
   let alive = 0; const owners = new Set()
   for (const a of list) {
-    try {
-      const t = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', body: new URLSearchParams({ client_id: a.id, client_secret: a.secret, refresh_token: a.rt, grant_type: 'refresh_token' }), signal: AbortSignal.timeout(20000) })).json()
-      if (!t.access_token) continue
-      alive++
-      const j = await (await fetch('https://www.googleapis.com/blogger/v3/users/self/blogs', { headers: { authorization: 'Bearer ' + t.access_token }, signal: AbortSignal.timeout(20000) })).json()
-      const ids = (j.items || []).map((x) => x.id).sort()
-      if (ids.length) owners.add(ids.join())   // the same account linked twice counts once
-    } catch { /* counted as not working */ }
+    const g = await blogsOf(a)
+    if (!g) continue
+    alive++
+    if (g.ids.length) owners.add(g.ids.join())   // the same account linked twice counts once
   }
   return { linked: list.length, alive, withBlog: owners.size, dailyTarget: owners.size * cfg.perGmail }
 }
@@ -68,7 +93,7 @@ async function tick(deps = {}) {
   }
   const { wrap } = require('../storefront')
   try {
-    const r = await (deps.insert || require('../api/blogger').insert)(b.blog_id, plan.title, wrap(b, plan.title, s.draft.html + contact(b)), plan.labels)
+    const r = await (deps.insert || insertAsOwner)(b.blog_id, plan.title, wrap(b, plan.title, s.draft.html + contact(b)), plan.labels)
     s.done.push({ n: plan.n, title: plan.title, url: r.url, words: s.draft.words, ai: s.draft.ai, html: s.draft.html })
     const st = read(deps.ledger || LEDGER, null)
     if (st) {
