@@ -36116,6 +36116,161 @@
    "errors": [
     "oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission"
    ]
+  },
+  {
+   "date": "2026-12-08",
+   "time": "10:27Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "muhandis: cooling off until 08:00Z (Blogger 429)",
+    "qimma: title already used in the network (متى تحتاج صيانة ثلاجات عرض في حي الرصيفة بمكة المك)",
+    "aqsa: cooling off until 08:00Z (Blogger 429)",
+    "baraa: cooling off until 08:00Z (Blogger 429)",
+    "baroda: cooling off until 08:00Z (Blogger 429)",
+    "raad: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": true,
+   "errors": [
+    "ai-rewrite gemini: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.",
+    "ai-rewrite gemini gemini-3.7-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.",
+    "ai-rewrite gemini gemini-3.6-flash: The operation was aborted due to timeout",
+    "riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 403 The caller does not have permission",
+    "safwa: POST /blogs/685772535500331242/posts?isDraft=false → 403 The caller does not have permission",
+    "taqa: POST /blogs/2484485203461654234/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "time": "10:28Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "mutamakkin: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": true,
+   "errors": [
+    "tamayuz: POST /blogs/7152048217809635529/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "time": "10:29Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "ibtikar: cooling off until 08:00Z (Blogger 429)",
+    "amaan: cooling off until 08:00Z (Blogger 429)",
+    "oxygen: cooling off until 08:00Z (Blogger 429)",
+    "mutamad: cooling off until 08:00Z (Blogger 429)",
+    "kafaa: cooling off until 08:00Z (Blogger 429)",
+    "mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)"
+   ],
+   "blocked": false,
+   "errors": []
+  },
+  {
+   "date": "2026-12-08",
+   "time": "10:33Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "motakhases: cooling off until 08:00Z (Blogger 429)",
+    "muhandis: cooling off until 08:00Z (Blogger 429)",
+    "riyada: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": true,
+   "errors": [
+    "nukhba: POST /blogs/6005650554120043710/posts?isDraft=false → 403 The caller does not have permission",
+    "nasim: POST /blogs/1059386775864990090/posts?isDraft=false → 403 The caller does not have permission",
+    "qimma: POST /blogs/979230315894542650/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "time": "10:33Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "raad: cooling off until 08:00Z (Blogger 429)",
+    "safwa: cooling off until 08:00Z (Blogger 429)",
+    "taqa: cooling off until 08:00Z (Blogger 429)",
+    "mutamakkin: cooling off until 08:00Z (Blogger 429)",
+    "tamayuz: cooling off until 08:00Z (Blogger 429)",
+    "khabeer: cooling off until 08:00Z (Blogger 429)",
+    "nasmat: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": false,
+   "errors": []
+  },
+  {
+   "date": "2026-12-08",
+   "time": "10:36Z",
+   "task": "api-publish",
+   "target": 600,
+   "published": [],
+   "mix": {
+    "n": 0,
+    "ac": 0,
+    "fridge": 0,
+    "makkah": 0
+   },
+   "skipped": [
+    "ibtikar: cooling off until 08:00Z (Blogger 429)",
+    "amaan: cooling off until 08:00Z (Blogger 429)",
+    "oxygen: cooling off until 08:00Z (Blogger 429)",
+    "mutamad: cooling off until 08:00Z (Blogger 429)",
+    "kafaa: cooling off until 08:00Z (Blogger 429)"
+   ],
+   "blocked": false,
+   "errors": [
+    "homeservice: POST /blogs/6595945845302491823/posts?isDraft=false → 403 The caller does not have permission",
+    "wahat: POST /blogs/1073049671923440530/posts?isDraft=false → 403 The caller does not have permission"
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "time": "10:36Z",
+   "task": "api-retag",
+   "done": [],
+   "errors": [
+    "oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission"
+   ]
   }
  ],
  "max_posts_per_pass": 15,
@@ -37331,7 +37486,7 @@
   "تبحث عن شركه تنظيف خزانات وصيانه مبردات المياه في حي الصحيفه بجده",
   "تبحث عن مهندس صيانه منشات وتكييف في مكه المكرمه"
  ],
- "acct_cursor": 4,
+ "acct_cursor": 2,
  "cool": {
   "date": "2026-12-05",
   "ids": {
@@ -37348,7 +37503,16 @@
    "aqsa": 1796803200374,
    "baraa": 1796803200793,
    "baroda": 1796803200261,
-   "nasmat": 1796803200560
+   "nasmat": 1796803200560,
+   "riyada": 1796803200732,
+   "safwa": 1796803200614,
+   "taqa": 1796803200550,
+   "tamayuz": 1796803200481,
+   "nukhba": 1796803200977,
+   "nasim": 1796803200102,
+   "qimma": 1796803200767,
+   "homeservice": 1796803200026,
+   "wahat": 1796803200707
   }
  }
 }

@@ -380,6 +380,47 @@
 - تخطّي (قصير): kafaa: cooling off until 08:00Z (Blogger 429)
 - تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
 - oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
+- ai-rewrite gemini: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.
+- ai-rewrite gemini gemini-3.7-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.
+- ai-rewrite gemini gemini-3.6-flash: The operation was aborted due to timeout
+- riyada: POST /blogs/7075762763040302889/posts?isDraft=false → 403 The caller does not have permission
+- safwa: POST /blogs/685772535500331242/posts?isDraft=false → 403 The caller does not have permission
+- taqa: POST /blogs/2484485203461654234/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): muhandis: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): qimma: title already used in the network (متى تحتاج صيانة ثلاجات عرض في حي الرصيفة بمكة المك)
+- تخطّي (قصير): aqsa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baraa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baroda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- tamayuz: POST /blogs/7152048217809635529/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): kafaa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutqan: title already used in the network (تبحث عن فني تصليح مكيفات في حي التيسير بمكة المكرم)
+- nukhba: POST /blogs/6005650554120043710/posts?isDraft=false → 403 The caller does not have permission
+- nasim: POST /blogs/1059386775864990090/posts?isDraft=false → 403 The caller does not have permission
+- qimma: POST /blogs/979230315894542650/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): motakhases: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): muhandis: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): riyada: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): safwa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): taqa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): tamayuz: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): khabeer: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): nasmat: cooling off until 08:00Z (Blogger 429)
+- homeservice: POST /blogs/6595945845302491823/posts?isDraft=false → 403 The caller does not have permission
+- wahat: POST /blogs/1073049671923440530/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): kafaa: cooling off until 08:00Z (Blogger 429)
+- oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
 
 ## الإجمالي
 
@@ -392,15 +433,15 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-08 | 10:36Z | api-retag | 0 | 1 |
+| 2026-12-08 | 10:36Z | api-publish | 0 | 2 |
+| 2026-12-08 | 10:33Z | api-publish | 0 | 0 |
+| 2026-12-08 | 10:33Z | api-publish | 0 | 3 |
+| 2026-12-08 | 10:29Z | api-publish | 0 | 0 |
+| 2026-12-08 | 10:28Z | api-publish | 0 | 1 |
+| 2026-12-08 | 10:27Z | api-publish | 0 | 6 |
 | 2026-12-08 | 09:30Z | api-retag | 0 | 1 |
 | 2026-12-08 | 09:30Z | api-publish | 0 | 0 |
 | 2026-12-08 | 09:30Z | api-publish | 0 | 1 |
 | 2026-12-08 | 09:28Z | api-publish | 0 | 3 |
 | 2026-12-08 | 09:24Z | api-publish | 0 | 0 |
-| 2026-12-08 | 09:23Z | api-publish | 0 | 4 |
-| 2026-12-08 | 09:19Z | api-publish | 0 | 1 |
-| 2026-12-08 | 08:29Z | api-retag | 0 | 1 |
-| 2026-12-08 | 08:29Z | api-publish | 0 | 1 |
-| 2026-12-08 | 08:28Z | api-publish | 0 | 1 |
-| 2026-12-08 | 08:26Z | api-publish | 0 | 1 |
-| 2026-12-08 | 08:24Z | api-publish | 0 | 1 |
