@@ -11,3 +11,4 @@
 - 2026-12-08 18:18 publish failed, draft kept for next hour: POST /blogs/979230315894542650/posts?isDraft=false → 403 The caller does not have permission
 - 2026-12-08 19:17 published 1: https://blog-qimma.oxygen11.com/2026/12/blog-post_08.html
 - 2026-12-08 20:17 published 2: https://blog-qimma.oxygen11.com/2026/12/blog-post_176.html
+- 2026-12-08 21:17 plan 3 rejected: short: 1195 words
