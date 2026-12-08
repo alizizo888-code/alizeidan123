@@ -37044,6 +37044,15 @@
    "errors": [
     "oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission"
    ]
+  },
+  {
+   "date": "2026-12-09",
+   "time": "23:18Z",
+   "task": "api-retag",
+   "done": [],
+   "errors": [
+    "oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission"
+   ]
   }
  ],
  "max_posts_per_pass": 15,
