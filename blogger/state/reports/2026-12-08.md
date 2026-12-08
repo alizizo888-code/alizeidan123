@@ -621,6 +621,7 @@
 - oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
 - oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
 - oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
+- oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
 
 ## الإجمالي
 
@@ -633,6 +634,7 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-08 | 19:18Z | api-retag | 0 | 1 |
 | 2026-12-08 | 18:18Z | api-retag | 0 | 1 |
 | 2026-12-08 | 17:19Z | api-retag | 0 | 1 |
 | 2026-12-08 |  | pass  | 1 | 0 |
@@ -640,7 +642,6 @@
 | 2026-12-08 |  | pass  | 1 | 0 |
 | 2026-12-08 | 15:19Z | api-retag | 0 | 1 |
 | 2026-12-08 | 14:17Z | api-retag | 0 | 1 |
-| 2026-12-08 | 14:17Z | api-publish | 0 | 0 |
 | 2026-12-08 | 14:17Z | api-publish | 0 | 0 |
 | 2026-12-08 | 14:17Z | api-publish | 0 | 0 |
 | 2026-12-08 | 14:17Z | api-publish | 0 | 0 |
