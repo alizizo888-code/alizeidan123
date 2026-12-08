@@ -11,7 +11,7 @@
 | جديد / قديم | 0 / 0 (الهدف ثلثين جديد وثلث قديم) |
 | مكيفات / غرف تبريد وتجميد | 0 (—) / 0 (—) — الهدف 60% / 40% |
 | في مكة | 0 (—) — الهدف 70% |
-| حالة بلوجر | سليم |
+| حالة بلوجر | ⛔ حظر مؤقت — النشر واقف لحد بكرة والهدف بينزل 20 |
 | الذكاء الاصطناعي | غير مفعّل أو لم يُستخدم |
 
 ## المواقع
@@ -346,27 +346,39 @@
 - تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
 - تخطّي (قصير): tamayuz: cooling off until 08:00Z (Blogger 429)
 - oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
+- ibtikar: POST /blogs/3449695580708303588/posts?isDraft=false → 403 The caller does not have permission
+- amaan: POST /blogs/6735222793717406359/posts?isDraft=false → 403 The caller does not have permission
+- khabeer: POST /blogs/5575605521494614665/posts?isDraft=false → 403 The caller does not have permission
+- oxygen: POST /blogs/6391057821086543844/posts?isDraft=false → 403 The caller does not have permission
+- muhandis: POST /blogs/7081285325132302655/posts?isDraft=false → 403 The caller does not have permission
+- mutamakkin: POST /blogs/5745164860808994352/posts?isDraft=false → 403 The caller does not have permission
+- mutamad: POST /blogs/3078737633547325251/posts?isDraft=false → 403 The caller does not have permission
+- تخطّي (قصير): ibtikar: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): amaan: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): oxygen: cooling off until 08:00Z (Blogger 429)
+- motakhases: POST /blogs/391427769394449046/posts?isDraft=false → 403 The caller does not have permission
+- oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
 
 ## الإجمالي
 
 - كل المنشور على الشبكة: **595** (منهم 45 في دفعة 2026-11-02 بدون تفاصيل)
 - مقالات قديمة من المولّد لسه مستنية: 199
 - عناوين جديدة جاهزة للمواقع الشغالة: 8766
-- آخر حظر من بلوجر: 2026-12-07
+- آخر حظر من بلوجر: 2026-12-08
 
 ## آخر الدفعات
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-08 | 08:29Z | api-retag | 0 | 1 |
+| 2026-12-08 | 08:29Z | api-publish | 0 | 1 |
+| 2026-12-08 | 08:28Z | api-publish | 0 | 1 |
+| 2026-12-08 | 08:26Z | api-publish | 0 | 1 |
+| 2026-12-08 | 08:24Z | api-publish | 0 | 1 |
+| 2026-12-08 | 08:23Z | api-publish | 0 | 1 |
+| 2026-12-08 | 08:22Z | api-publish | 0 | 3 |
 | 2026-12-08 | 07:18Z | api-retag | 0 | 1 |
 | 2026-12-08 | 07:18Z | api-publish | 0 | 0 |
 | 2026-12-08 | 07:18Z | api-publish | 0 | 0 |
 | 2026-12-08 | 07:17Z | api-publish | 0 | 0 |
 | 2026-12-08 | 07:17Z | api-publish | 0 | 0 |
-| 2026-12-08 | 07:17Z | api-publish | 0 | 0 |
-| 2026-12-08 | 07:17Z | api-publish | 0 | 0 |
-| 2026-12-08 | 06:19Z | api-retag | 0 | 1 |
-| 2026-12-08 | 06:19Z | api-publish | 0 | 0 |
-| 2026-12-08 | 06:19Z | api-publish | 0 | 0 |
-| 2026-12-08 | 06:19Z | api-publish | 0 | 0 |
-| 2026-12-08 | 06:19Z | api-publish | 0 | 0 |
