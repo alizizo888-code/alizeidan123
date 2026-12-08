@@ -98,6 +98,15 @@
 - تخطّي (قصير): riyada: cooling off until 08:00Z (Blogger 429)
 - تخطّي (قصير): qimma: cooling off until 08:00Z (Blogger 429)
 - oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
+- تخطّي (قصير): aqsa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baraa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): baroda: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): raad: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): safwa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): taqa: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): mutamakkin: cooling off until 08:00Z (Blogger 429)
+- تخطّي (قصير): tamayuz: cooling off until 08:00Z (Blogger 429)
+- oxygen: PATCH /blogs/6391057821086543844/posts/6268874121006397465 → 403 The caller does not have permission
 
 ## الإجمالي
 
@@ -110,6 +119,8 @@
 
 | التاريخ | الوقت | النوع | منشور | أخطاء |
 |---|---|---|---|---|
+| 2026-12-08 | 02:17Z | api-retag | 0 | 1 |
+| 2026-12-08 | 02:17Z | api-publish | 0 | 0 |
 | 2026-12-08 | 01:17Z | api-retag | 0 | 1 |
 | 2026-12-08 | 01:17Z | api-publish | 0 | 0 |
 | 2026-12-08 | 00:17Z | api-retag | 0 | 1 |
@@ -120,5 +131,3 @@
 | 2026-12-08 | 22:18Z | api-publish | 0 | 0 |
 | 2026-12-08 | 21:17Z | api-retag | 0 | 1 |
 | 2026-12-08 | 21:17Z | api-publish | 0 | 0 |
-| 2026-12-07 | 20:17Z | api-retag | 0 | 1 |
-| 2026-12-07 | 20:17Z | api-publish | 0 | 0 |
