@@ -48,4 +48,5 @@ async function main(max) {
   if (done.length || errors.length) st.log.push({ date: today, time: new Date().toISOString().slice(11, 16) + 'Z', task: 'api-pages', created: done, blocked, errors })
   save(); console.log(JSON.stringify({ pages: done.length, blocked, errors }))
 }
-main(+process.argv[2] || 5).catch((e) => { console.error(e.message); process.exit(1) })
+if (require('../library/config.json').enabled) console.log(JSON.stringify({ pages: 0, blocked: false, errors: [] }))
+else main(+process.argv[2] || 5).catch((e) => { console.error(e.message); process.exit(1) })

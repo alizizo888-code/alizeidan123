@@ -271,5 +271,7 @@ async function fix(max) {
 }
 
 const [mode, arg] = process.argv.slice(2)
-;(mode === 'publish' ? publish(+arg || 0) : mode === 'relayout' ? relayout(+arg || 15) : mode === 'retag' ? retag(+arg || 2) : mode === 'fix' ? fix(+arg || 10) : mode === 'status' ? Promise.resolve(status()) : Promise.reject(new Error('usage: daily.js publish|relayout|retag|fix|status [N]')))
+// library trial (owner order 2026-12-08): while it is on, the old publisher stays off. Off again: library/config.json → enabled:false
+const LIB = require('../library/config.json').enabled
+;(mode === 'publish' ? (LIB ? require('../library/run').tick() : publish(+arg || 0)) : mode === 'relayout' ? relayout(+arg || 15) : mode === 'retag' ? retag(+arg || 2) : mode === 'fix' ? fix(+arg || 10) : mode === 'status' ? Promise.resolve(status()) : Promise.reject(new Error('usage: daily.js publish|relayout|retag|fix|status [N]')))
   .catch((e) => { console.error(e.message); process.exit(1) })
