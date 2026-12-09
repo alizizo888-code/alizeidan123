@@ -1,8 +1,10 @@
 # مكتبة fakhama
 
-المنشور: 1 · المعاد تدويره: 0
+المنشور: 2 · المعاد تدويره: 0
 
 - 1. [عقود صيانة المكيفات السنوية: استهلاك الكهرباء المرتفع وكيف تخفضه في الفنادق والشقق المفروشة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post.html) — 1525 كلمة — gemini — mistakes — 2026-12-09
+- 2. [عقود صيانة المكيفات السنوية: جدول صيانة دورية على مدار السنة في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1208 كلمة — claude-code — compare — 2026-12-09
 
 ## آخر الأحداث
 - 2026-12-09 09:18 published 1: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post.html
+- 2026-12-09 11:39 published 2: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_09.html
