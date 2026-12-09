@@ -1,8 +1,10 @@
 # مكتبة hawaa
 
-المنشور: 1 · المعاد تدويره: 0
+المنشور: 2 · المعاد تدويره: 0
 
 - 1. [غسيل وتنظيف المكيفات: جدول صيانة دورية على مدار السنة في الفنادق والشقق المفروشة | مكة المكرمة](https://nesmat-alhawaa-ac.blogspot.com/2026/12/blog-post.html) — 1473 كلمة — claude-code — checklist — 2026-12-09
+- 2. [غسيل وتنظيف المكيفات: المكيف يعمل ولا يبرد كما ينبغي في الفنادق والشقق المفروشة | مكة المكرمة](https://nesmat-alhawaa-ac.blogspot.com/2026/12/blog-post_09.html) — 1253 كلمة — claude-code — story — 2026-12-09
 
 ## آخر الأحداث
 - 2026-12-09 09:24 published 1: https://nesmat-alhawaa-ac.blogspot.com/2026/12/blog-post.html
+- 2026-12-09 14:24 published 2: https://nesmat-alhawaa-ac.blogspot.com/2026/12/blog-post_09.html
