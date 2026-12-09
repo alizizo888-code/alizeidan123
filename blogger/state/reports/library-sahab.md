@@ -1,12 +1,14 @@
 # مكتبة sahab
 
-المنشور: 3 · المعاد تدويره: 0
+المنشور: 4 · المعاد تدويره: 0
 
 - 1. [تنظيف دكت المكيفات: ضعف التبريد في غرفة دون أخرى في المدارس والمعاهد | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post.html) — 1268 كلمة — claude-code — story — 2026-12-09
 - 2. [تنظيف دكت المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المدارس والمعاهد | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1388 كلمة — claude-code — checklist — 2026-12-09
 - 3. [تنظيف دكت المكيفات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المدارس والمعاهد | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_316.html) — 1220 كلمة — claude-code — qa — 2026-12-09
+- 4. [تنظيف دكت المكيفات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المدارس والمعاهد | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_529.html) — 1329 كلمة — claude-code — guide — 2026-12-09
 
 ## آخر الأحداث
 - 2026-12-09 10:31 published 1: https://alsahab-ac-care.blogspot.com/2026/12/blog-post.html
 - 2026-12-09 13:31 published 2: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 16:20 published 3: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_316.html
+- 2026-12-09 19:25 published 4: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_529.html

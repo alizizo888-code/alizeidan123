@@ -13,3 +13,4 @@
 - 2026-12-09 10:33 published 2: https://alshamal-albared.blogspot.com/2026/12/blog-post_08.html
 - 2026-12-09 13:34 published 3: https://alshamal-albared.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 16:22 published 4: https://alshamal-albared.blogspot.com/2026/12/blog-post_824.html
+- 2026-12-09 19:27 plan 5: no article (ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
