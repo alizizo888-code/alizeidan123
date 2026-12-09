@@ -1,7 +1,7 @@
 # تجربة المكتبة — 2026-12-09
 
 الجيميلات: 18 مفتاح · 18 صالح · 4 عنده مدونة
-المنشور: 8 من 10
+المنشور: 9 من 10
 
 - 1. [غرفة التبريد لا تصل لدرجتها: ماذا تفحص قبل طلب الفني؟ | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_08.html) — 1489 كلمة — claude-code
 - 2. [تراكم الثلج على المبخر في غرف التجميد: الأسباب والعلاج | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_176.html) — 1492 كلمة — claude-code
@@ -11,9 +11,9 @@
 - 6. [صوت كمبروسر غرفة التبريد تغير: علامات لا تؤجلها | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_266.html) — 1220 كلمة — claude-code
 - 7. [انقطاع الكهرباء عن غرفة التجميد: كيف تحمي البضاعة؟ | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_335.html) — 1203 كلمة — claude-code
 - 8. [تجهيز غرفة تبريد جديدة لمحل: أسئلة تحسمها قبل التركيب | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_980.html) — 1258 كلمة — claude-code
+- 9. [جدول صيانة وقائية لغرف تبريد المطاعم قبل موسم الزحام | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_537.html) — 1314 كلمة — claude-code
 
 ## آخر الأحداث
-- 2026-12-08 20:17 published 2: https://blog-qimma.oxygen11.com/2026/12/blog-post_176.html
 - 2026-12-08 21:17 plan 3 rejected: short: 1195 words
 - 2026-12-08 22:17 plan 3 rejected: short: 1183 words
 - 2026-12-08 23:17 published 3: https://blog-qimma.oxygen11.com/2026/12/blog-post_41.html
@@ -25,3 +25,4 @@
 - 2026-12-09 04:17 published 6: https://blog-qimma.oxygen11.com/2026/12/blog-post_266.html
 - 2026-12-09 05:17 published 7: https://blog-qimma.oxygen11.com/2026/12/blog-post_335.html
 - 2026-12-09 06:17 published 8: https://blog-qimma.oxygen11.com/2026/12/blog-post_980.html
+- 2026-12-09 07:17 published 9: https://blog-qimma.oxygen11.com/2026/12/blog-post_537.html
