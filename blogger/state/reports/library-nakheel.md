@@ -16,3 +16,4 @@
 - 2026-12-09 18:29 published 4: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_176.html
 - 2026-12-09 20:35 published 5: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_188.html
 - 2026-12-09 23:31 published 6: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_669.html
+- 2026-12-10 00:37 plan 7: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98)

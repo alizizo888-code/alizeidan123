@@ -22,3 +22,4 @@
 - 2026-12-09 21:38 plan 6: no article (ai-rewrite claude-code: claude-code timeout)
 - 2026-12-09 22:35 published 6: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_466.html
 - 2026-12-09 23:36 published 7: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_836.html
+- 2026-12-10 00:26 plan 8 rejected: short: 1159 words

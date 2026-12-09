@@ -1,6 +1,6 @@
 # مكتبة marwa
 
-المنشور: 6 · المعاد تدويره: 0
+المنشور: 7 · المعاد تدويره: 0
 
 - 1. [صيانة مكيفات جدة: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المدارس والمعاهد | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post.html) — 1418 كلمة — claude-code — guide — 2026-12-09
 - 2. [صيانة مكيفات جدة: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_09.html) — 1285 كلمة — gemini — story — 2026-12-09
@@ -8,6 +8,7 @@
 - 4. [صيانة مكيفات جدة: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_126.html) — 1295 كلمة — claude-code — qa — 2026-12-09
 - 5. [صيانة مكيفات جدة: صيانة ما قبل الصيف في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_569.html) — 1217 كلمة — claude-code — checklist — 2026-12-09
 - 6. [صيانة مكيفات جدة: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_813.html) — 1300 كلمة — claude-code — mistakes — 2026-12-09
+- 7. [صيانة مكيفات جدة: رائحة كريهة أو صوت غريب من المكيف في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_682.html) — 1407 كلمة — claude-code — guide — 2026-12-10
 
 ## آخر الأحداث
 - 2026-12-09 09:32 published 1: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post.html
@@ -21,3 +22,4 @@
 - 2026-12-09 21:20 published 4: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_126.html
 - 2026-12-09 22:27 published 5: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_569.html
 - 2026-12-09 23:29 published 6: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_813.html
+- 2026-12-10 00:32 published 7: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_682.html

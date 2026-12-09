@@ -17,3 +17,4 @@
 - 2026-12-09 21:25 plan 4: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-09 22:19 published 4: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_781.html
 - 2026-12-09 23:25 published 5: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_59.html
+- 2026-12-10 00:39 plan 6: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)

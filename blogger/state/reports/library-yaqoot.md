@@ -1,6 +1,6 @@
 # مكتبة yaqoot
 
-المنشور: 7 · المعاد تدويره: 0
+المنشور: 8 · المعاد تدويره: 0
 
 - 1. [مكيفات المطاعم والمحلات: ضعف التبريد في غرفة دون أخرى مع الأجواء الرطبة قرب البحر | جدة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post.html) — 1265 كلمة — claude-code — mistakes — 2026-12-09
 - 2. [مكيفات المطاعم والمحلات: أعطال الكهرباء واللوحة الإلكترونية في المكيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_09.html) — 1293 كلمة — claude-code — compare — 2026-12-09
@@ -9,6 +9,7 @@
 - 5. [مكيفات المطاعم والمحلات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_148.html) — 1328 كلمة — claude-code — qa — 2026-12-09
 - 6. [مكيفات المطاعم والمحلات: أسباب تسرب الماء من الوحدة الداخلية في الفلل والبيوت المستقلة | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_916.html) — 1274 كلمة — claude-code — guide — 2026-12-09
 - 7. [مكيفات المطاعم والمحلات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في الفلل والبيوت المستقلة | جدة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_864.html) — 1355 كلمة — claude-code — mistakes — 2026-12-09
+- 8. [مكيفات المطاعم والمحلات: صيانة ما قبل الصيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_367.html) — 1219 كلمة — claude-code — compare — 2026-12-10
 
 ## آخر الأحداث
 - 2026-12-09 10:35 published 1: https://alyaqoot-ac.blogspot.com/2026/12/blog-post.html
@@ -21,3 +22,4 @@
 - 2026-12-09 21:46 published 6: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_916.html
 - 2026-12-09 22:42 published 7: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_864.html
 - 2026-12-09 23:42 plan 8 rejected: short: 1152 words
+- 2026-12-10 00:22 published 8: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_367.html
