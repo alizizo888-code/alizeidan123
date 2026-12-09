@@ -1,0 +1,28 @@
+# مكتبة qimma
+
+المنشور: 10 · المعاد تدويره: 0
+
+- 1. [غرفة التبريد لا تصل لدرجتها: ماذا تفحص قبل طلب الفني؟ | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_08.html) — 1489 كلمة — claude-code —  — 
+- 2. [تراكم الثلج على المبخر في غرف التجميد: الأسباب والعلاج | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_176.html) — 1492 كلمة — claude-code —  — 
+- 3. [باب غرفة التبريد والجوانات: متى يكون التسريب سبب ضعف البرودة؟ | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_41.html) — 1296 كلمة — claude-code —  — 
+- 4. [صيانة وحدة التكثيف لمطعم يعمل في حرارة الصيف | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_405.html) — 1554 كلمة — gemini —  — 
+- 5. [الرطوبة وتآكل مكونات غرف التبريد قرب البحر | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_882.html) — 1286 كلمة — claude-code —  — 
+- 6. [صوت كمبروسر غرفة التبريد تغير: علامات لا تؤجلها | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_266.html) — 1220 كلمة — claude-code —  — 
+- 7. [انقطاع الكهرباء عن غرفة التجميد: كيف تحمي البضاعة؟ | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_335.html) — 1203 كلمة — claude-code —  — 
+- 8. [تجهيز غرفة تبريد جديدة لمحل: أسئلة تحسمها قبل التركيب | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_980.html) — 1258 كلمة — claude-code —  — 
+- 9. [جدول صيانة وقائية لغرف تبريد المطاعم قبل موسم الزحام | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_537.html) — 1314 كلمة — claude-code —  — 
+- 10. [إصلاح غرفة التبريد أم استبدال وحدتها: كيف تقرر؟ في المخابز والحلويات | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_345.html) — 1318 كلمة — claude-code — story — 2026-12-09
+
+## آخر الأحداث
+- 2026-12-08 22:17 plan 3 rejected: short: 1183 words
+- 2026-12-08 23:17 published 3: https://blog-qimma.oxygen11.com/2026/12/blog-post_41.html
+- 2026-12-09 00:17 gmails {"linked":18,"alive":18,"withBlog":4,"dailyTarget":40}
+- 2026-12-09 00:17 published 4: https://blog-qimma.oxygen11.com/2026/12/blog-post_405.html
+- 2026-12-09 01:17 published 5: https://blog-qimma.oxygen11.com/2026/12/blog-post_882.html
+- 2026-12-09 02:17 plan 6 rejected: short: 1170 words
+- 2026-12-09 03:17 plan 6 rejected: short: 1152 words
+- 2026-12-09 04:17 published 6: https://blog-qimma.oxygen11.com/2026/12/blog-post_266.html
+- 2026-12-09 05:17 published 7: https://blog-qimma.oxygen11.com/2026/12/blog-post_335.html
+- 2026-12-09 06:17 published 8: https://blog-qimma.oxygen11.com/2026/12/blog-post_980.html
+- 2026-12-09 07:17 published 9: https://blog-qimma.oxygen11.com/2026/12/blog-post_537.html
+- 2026-12-09 10:19 published 10: https://blog-qimma.oxygen11.com/2026/12/blog-post_345.html
