@@ -1,10 +1,11 @@
 # مكتبة jood
 
-المنشور: 3 · المعاد تدويره: 0
+المنشور: 4 · المعاد تدويره: 0
 
 - 1. [باقات صيانة المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المدارس والمعاهد | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post.html) — 1216 كلمة — claude-code — compare — 2026-12-09
 - 2. [باقات صيانة المكيفات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المدارس والمعاهد | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_09.html) — 1223 كلمة — claude-code — mistakes — 2026-12-09
 - 3. [باقات صيانة المكيفات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المدارس والمعاهد | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_981.html) — 1354 كلمة — claude-code — guide — 2026-12-09
+- 4. [باقات صيانة المكيفات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في العيادات والمراكز الطبية | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_361.html) — 1677 كلمة — gemini — mistakes — 2026-12-09
 
 ## آخر الأحداث
 - 2026-12-09 09:30 published 1: https://aljood-ac-wash.blogspot.com/2026/12/blog-post.html
@@ -12,3 +13,4 @@
 - 2026-12-09 14:28 plan 2 rejected: short: 1169 words
 - 2026-12-09 15:17 published 2: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 17:32 published 3: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_981.html
+- 2026-12-09 20:23 published 4: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_361.html

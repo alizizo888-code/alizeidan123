@@ -1,11 +1,12 @@
 # مكتبة yaqoot
 
-المنشور: 4 · المعاد تدويره: 0
+المنشور: 5 · المعاد تدويره: 0
 
 - 1. [مكيفات المطاعم والمحلات: ضعف التبريد في غرفة دون أخرى مع الأجواء الرطبة قرب البحر | جدة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post.html) — 1265 كلمة — claude-code — mistakes — 2026-12-09
 - 2. [مكيفات المطاعم والمحلات: أعطال الكهرباء واللوحة الإلكترونية في المكيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_09.html) — 1293 كلمة — claude-code — compare — 2026-12-09
 - 3. [مكيفات المطاعم والمحلات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_270.html) — 1304 كلمة — claude-code — story — 2026-12-09
 - 4. [مكيفات المطاعم والمحلات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ مع الأجواء الرطبة قرب البحر | جدة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_368.html) — 1225 كلمة — claude-code — checklist — 2026-12-09
+- 5. [مكيفات المطاعم والمحلات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_148.html) — 1328 كلمة — claude-code — qa — 2026-12-09
 
 ## آخر الأحداث
 - 2026-12-09 10:35 published 1: https://alyaqoot-ac.blogspot.com/2026/12/blog-post.html
@@ -14,3 +15,4 @@
 - 2026-12-09 17:34 plan 3: no article (ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-09 18:27 published 3: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_270.html
 - 2026-12-09 19:31 published 4: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_368.html
+- 2026-12-09 20:42 published 5: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_148.html

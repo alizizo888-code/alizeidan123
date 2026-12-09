@@ -14,3 +14,4 @@
 - 2026-12-09 16:18 plan 2 rejected: short: 1162 words
 - 2026-12-09 17:17 published 2: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 18:22 published 3: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_600.html
+- 2026-12-09 20:26 plan 4: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
