@@ -1,10 +1,12 @@
 # مكتبة nasaem
 
-المنشور: 2 · المعاد تدويره: 0
+المنشور: 3 · المعاد تدويره: 0
 
 - 1. [صيانة مكيفات مكة المكرمة: أخطاء شائعة في التشغيل تقصر عمر المكيف في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post.html) — 1348 كلمة — gemini — story — 2026-12-09
 - 2. [صيانة مكيفات مكة المكرمة: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_09.html) — 1419 كلمة — claude-code — guide — 2026-12-09
+- 3. [صيانة مكيفات مكة المكرمة: استهلاك الكهرباء المرتفع وكيف تخفضه في الاستراحات والمخيمات | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_614.html) — 1261 كلمة — claude-code — mistakes — 2026-12-09
 
 ## آخر الأحداث
 - 2026-12-09 11:30 published 1: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post.html
 - 2026-12-09 12:34 published 2: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_09.html
+- 2026-12-09 15:27 published 3: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_614.html
