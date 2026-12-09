@@ -30,10 +30,10 @@
     "fakhama",
     "nadaac"
   ],
-  "perAccount": 10,
   "recycleDays": 120,
   "slots": {
-    "day": 5,
-    "night": 8
-  }
+    "day": 8,
+    "night": 14
+  },
+  "perBlog": 10
 }

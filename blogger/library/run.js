@@ -1,6 +1,6 @@
 // The article library, run by the server loop once an hour.
 // Owner orders 2026-12-08/09: articles are prepared ahead (ONE AI request each, 1200+ words, sections with 3 wordings, six structural templates),
-// checked for similarity (<= 38 % on Blogger), and every linked Gmail ACCOUNT publishes up to 10 clean articles a day over all its blogs
+// checked for similarity (<= 38 % on Blogger), and every BLOG publishes up to 10 clean articles a day (accounts with several blogs publish 10 on each)
 // (daytime several accounts in turn, 8 pm - 6 am more of them, never two in the same minute). After 120 days a saved article is RECYCLED:
 // rewritten from scratch under the same title and the same post is updated in place (no duplicate post, fresh date).
 const fs = require('fs'), path = require('path')
@@ -83,7 +83,7 @@ async function ownersMap() {
   }
   return { linked, alive, accounts: [...seen.values()] }
 }
-async function countGmails() { const o = await ownersMap(); return { linked: o.linked, alive: o.alive, withBlog: o.accounts.length, dailyTarget: o.accounts.length * cfg.perAccount } }
+async function countGmails() { const o = await ownersMap(); return { linked: o.linked, alive: o.alive, withBlog: o.accounts.length, dailyTarget: o.accounts.reduce((n, a) => n + a.blogs.length, 0) * cfg.perBlog } }
 
 // ---- per-blog state: a small json; the article texts live in files
 function load(blogId) {
@@ -167,7 +167,7 @@ async function tickOne(blogId, deps = {}) {
 }
 
 // Every hour: pick some ACCOUNTS (the fewest articles today first), one article each from the account's emptiest blog, a minute apart.
-// Day: cfg.slots.day accounts, night (Riyadh 20:00-06:00): cfg.slots.night. An account never goes past cfg.perAccount a day.
+// Day: cfg.slots.day accounts, night (Riyadh 20:00-06:00): cfg.slots.night. An account never goes past cfg.perBlog a day.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 async function tick(deps = {}) {
   const now = deps.now || Date.now(), riyadh = new Date(now + 3 * 3600e3), hourKey = riyadh.toISOString().slice(0, 13), date = riyadh.toISOString().slice(0, 10)
@@ -176,17 +176,20 @@ async function tick(deps = {}) {
   fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(G, JSON.stringify({ hour: hourKey }))
   const h = riyadh.getUTCHours(), k = h >= 20 || h < 6 ? cfg.slots.night : cfg.slots.day
   const own = await (deps.owners || ownersMap)()
-  const info = own.accounts.map((a) => { const st = a.blogs.map((id) => ({ id, s: load(id) })); return { ...a, st, today: st.reduce((n, x) => n + countOn(x.s, date), 0) } })
-  const room = info.filter((a) => a.today < cfg.perAccount).sort((x, y) => x.key.localeCompare(y.key))
+  const blogs = own.accounts.flatMap((a) => a.blogs.map((id) => ({ id, acc: a.key, s: load(id) }))).map((x) => ({ ...x, today: countOn(x.s, date) }))
+  const room = blogs.filter((x) => x.today < cfg.perBlog).sort((x, y) => x.today - y.today || x.id.localeCompare(y.id))
   const start = room.length ? Math.floor(now / 3600e3) % room.length : 0
-  const pick = [...room.slice(start), ...room.slice(0, start)].sort((x, y) => x.today - y.today).slice(0, k)   // rotate first, then the emptiest accounts win (stable sort)
-  const lines = [`# مكتبة المقالات — ${date}`, '', `الجيميلات: ${own.linked} مفتاح · ${own.alive} صالح · ${own.accounts.length} حساب عليه مدونات المكتبة`, `الهدف اليومي: ${own.accounts.length * cfg.perAccount} مقالة (${cfg.perAccount} لكل حساب)`, '',
-    ...info.map((a) => `- حساب ${a.key}: ${a.today}/${cfg.perAccount} اليوم — ${a.blogs.join('، ')}`)]
+  const rot = [...room.slice(start), ...room.slice(0, start)].sort((x, y) => x.today - y.today)   // rotate first, then the emptiest blogs win (stable sort)
+  const pick = [], used = new Set()
+  for (const x of rot) if (pick.length < k && !used.has(x.acc)) { pick.push(x); used.add(x.acc) }   // one blog per account first: spreads the hour over accounts
+  for (const x of rot) if (pick.length < k && !pick.includes(x)) pick.push(x)
+  const lines = [`# مكتبة المقالات — ${date}`, '', `الجيميلات: ${own.linked} مفتاح · ${own.alive} صالح · ${own.accounts.length} حساب · ${blogs.length} مدونة`, `الهدف اليومي: ${blogs.length * cfg.perBlog} مقالة (${cfg.perBlog} لكل مدونة)`, '',
+    ...blogs.map((x) => `- ${x.id} (حساب ${x.acc}): ${x.today}/${cfg.perBlog} اليوم`)]
   fs.mkdirSync(path.join(DATA, 'reports'), { recursive: true }); fs.writeFileSync(path.join(DATA, 'reports', 'library.md'), lines.join('\n') + '\n')
-  console.log(`library: hour ${hourKey}, ${pick.length} accounts of ${room.length} with room (${info.length} accounts)`)
+  console.log(`library: hour ${hourKey}, ${pick.length} blogs of ${room.length} with room (${blogs.length} blogs)`)
   for (let i = 0; i < pick.length; i++) {
     if (i) await sleep(deps.gap == null ? 60000 : deps.gap)
-    const a = pick[i], blog = a.st.slice().sort((x, y) => countOn(x.s, date) - countOn(y.s, date) || x.s.done.length - y.s.done.length)[0]
+    const blog = pick[i]
     try { await tickOne(blog.id, deps) } catch (e) { console.log(`library ${blog.id}: ${String(e.message).slice(0, 160)}`) }
   }
 }
