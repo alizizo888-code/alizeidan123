@@ -1,12 +1,13 @@
 # مكتبة barq
 
-المنشور: 5 · المعاد تدويره: 0
+المنشور: 6 · المعاد تدويره: 0
 
 - 1. [صيانة المكيفات السبليت: جدول صيانة دورية على مدار السنة في الفنادق والشقق المفروشة | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post.html) — 1220 كلمة — claude-code — checklist — 2026-12-09
 - 2. [صيانة المكيفات السبليت: المكيف يعمل ولا يبرد كما ينبغي في الفنادق والشقق المفروشة | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1548 كلمة — gemini — story — 2026-12-09
 - 3. [صيانة المكيفات السبليت: تجمد ملف التبريد وخروج الثلج في الفنادق والشقق المفروشة | جدة](https://barq-ac-care.blogspot.com/2026/12/blog-post_63.html) — 1236 كلمة — claude-code — compare — 2026-12-09
 - 4. [صيانة المكيفات السبليت: المكيف يفصل ويشتغل كل بضع دقائق في الفنادق والشقق المفروشة | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_715.html) — 1216 كلمة — claude-code — mistakes — 2026-12-09
 - 5. [صيانة المكيفات السبليت: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_163.html) — 1220 كلمة — claude-code — guide — 2026-12-09
+- 6. [صيانة المكيفات السبليت: الريموت والحساسات ومشاكل التحكم في الفنادق والشقق المفروشة | جدة](https://barq-ac-care.blogspot.com/2026/12/blog-post_297.html) — 1263 كلمة — claude-code — qa — 2026-12-10
 
 ## آخر الأحداث
 - 2026-12-09 11:28 published 1: https://barq-ac-care.blogspot.com/2026/12/blog-post.html
@@ -15,3 +16,4 @@
 - 2026-12-09 20:20 published 4: https://barq-ac-care.blogspot.com/2026/12/blog-post_715.html
 - 2026-12-09 22:25 published 5: https://barq-ac-care.blogspot.com/2026/12/blog-post_163.html
 - 2026-12-10 00:28 plan 6 rejected: short: 1165 words
+- 2026-12-10 01:19 published 6: https://barq-ac-care.blogspot.com/2026/12/blog-post_297.html

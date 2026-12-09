@@ -18,3 +18,4 @@
 - 2026-12-09 22:19 published 4: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_781.html
 - 2026-12-09 23:25 published 5: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_59.html
 - 2026-12-10 00:39 plan 6: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
+- 2026-12-10 01:39 plan 6: no article (ai-rewrite groq openai/gpt-oss-20b: fetch failed | ai-rewrite groq: fetch failed)
