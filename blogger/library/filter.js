@@ -4,7 +4,7 @@ const norm = (t) => String(t || '').replace(/<[^>]+>/g, ' ').replace(/[ًٌٍَ�
 const words = (t) => norm(t).split(' ').filter(Boolean)
 const shingles = (t) => { const w = words(t), s = new Set(); for (let i = 0; i + 4 <= w.length; i++) s.add(w.slice(i, i + 4).join(' ')); return s }
 const similarity = (a, b) => { const x = shingles(a), y = shingles(b); if (!x.size || !y.size) return 0; let n = 0; for (const k of x) if (y.has(k)) n++; return n / x.size }
-const titleKey = (t) => norm(t).slice(0, 80)
+const titleKey = (t) => norm(t).slice(0, 160)
 
 // others = explanation html of drafts already accepted; seen = Set of used title keys;
 // network = similarity (0..1) from the hub's article memory, or null when it did not answer (then the draft waits)

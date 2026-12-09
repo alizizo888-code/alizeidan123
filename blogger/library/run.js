@@ -1,9 +1,19 @@
-// One calm step per hour on the test blog: write one approved plan (one AI request), check it, publish it.
+// The article library, run by the server loop once an hour.
+// Owner orders 2026-12-08/09: articles are prepared ahead (ONE AI request each, 1200+ words, sections with 3 wordings, six structural templates),
+// checked for similarity (<= 38 % on Blogger), and every linked Gmail ACCOUNT publishes up to 10 clean articles a day over all its blogs
+// (daytime several accounts in turn, 8 pm - 6 am more of them, never two in the same minute). After 120 days a saved article is RECYCLED:
+// rewritten from scratch under the same title and the same post is updated in place (no duplicate post, fresh date).
 const fs = require('fs'), path = require('path')
-const cfg = require('./config.json'), { plans } = require('./plan'), F = require('./filter')
+const cfg = require('./config.json'), { planAt, STRUCT, STYLES } = require('./plan'), F = require('./filter')
 const ROOT = path.join(__dirname, '..'), LEDGER = path.join(ROOT, 'state', 'published.json')
 const DATA = process.env.DATA || '/data'
+const DAY = 86400e3
 const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch { return d } }
+const stateFile = (id) => path.join(DATA, id === cfg.testBlog ? 'library.json' : `library-${id}.json`)
+const htmlFile = (id, n) => path.join(DATA, 'library-html', id, `${n}.html`)
+const readHtml = (id, n) => { try { return fs.readFileSync(htmlFile(id, n), 'utf8') } catch { return '' } }
+const writeHtml = (id, n, html) => { fs.mkdirSync(path.dirname(htmlFile(id, n)), { recursive: true }); fs.writeFileSync(htmlFile(id, n), html) }
+const FP = () => process.env.FP_URL || 'https://oxygen11.com/wp-json/mutqan/v1/fp'
 
 function contact(b) {
   const ac = b.angle === 'ac'
@@ -31,13 +41,13 @@ async function blogsOf(a) {
   } catch { return null }
 }
 
-// publish with a Gmail that really has this blog (not the one the desk merely assigned it to)
-async function insertAsOwner(blogId, title, content, labels) {
+// publish / update with a Gmail that really has this blog (not the one the desk merely assigned it to)
+async function asOwner(blogId, call) {
   let last = new Error('no linked Gmail has this blog')
   for (const a of keys()) {
     const g = await blogsOf(a)
     if (!g || !g.ids.includes(blogId)) continue
-    const r = await fetch(`https://www.googleapis.com/blogger/v3/blogs/${blogId}/posts?isDraft=false`, { method: 'POST', headers: { authorization: 'Bearer ' + g.token, 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'blogger#post', title, content, labels }), signal: AbortSignal.timeout(30000) })
+    const r = await call(g.token)
     const j = await r.json().catch(() => ({}))
     if (r.ok) return j
     last = new Error(`${r.status} ${(j.error && j.error.message) || ''}`)
@@ -45,83 +55,139 @@ async function insertAsOwner(blogId, title, content, labels) {
   }
   throw last
 }
+const H = (t) => ({ authorization: 'Bearer ' + t, 'content-type': 'application/json' })
+const insertAsOwner = (blogId, title, content, labels) => asOwner(blogId, (t) => fetch(`https://www.googleapis.com/blogger/v3/blogs/${blogId}/posts?isDraft=false`, { method: 'POST', headers: H(t), body: JSON.stringify({ kind: 'blogger#post', title, content, labels }), signal: AbortSignal.timeout(30000) }))
+// recycling: the SAME post gets the new text and a fresh publish date (older entries only know their url, so the id is looked up by path)
+async function updateAsOwner(blogId, post, title, content, labels) {
+  return asOwner(blogId, async (t) => {
+    let id = post.id
+    if (!id && post.url) {
+      const f = await fetch(`https://www.googleapis.com/blogger/v3/blogs/${blogId}/posts/bypath?path=${encodeURIComponent(new URL(post.url).pathname)}`, { headers: H(t), signal: AbortSignal.timeout(20000) })
+      id = (await f.json().catch(() => ({}))).id
+    }
+    if (!id) return new Response(JSON.stringify({ error: { message: 'post id not found' } }), { status: 404 })
+    return fetch(`https://www.googleapis.com/blogger/v3/blogs/${blogId}/posts/${id}`, { method: 'PATCH', headers: H(t), body: JSON.stringify({ title, content, labels, published: new Date().toISOString() }), signal: AbortSignal.timeout(30000) })
+  })
+}
 
-// real count: Gmails whose key works AND that have at least one blog
-async function countGmails() {
-  const list = keys()
-  let alive = 0; const owners = new Set()
-  for (const a of list) {
-    const g = await blogsOf(a)
-    if (!g) continue
+// who owns what: one entry per linked Gmail ACCOUNT, with the library blogs it owns
+async function ownersMap() {
+  const NET = require('../network.json'), byId = new Map(NET.filter((b) => b.blog_id).map((b) => [String(b.blog_id), b.id])), want = new Set(cfg.blogs)
+  const seen = new Map(); let linked = 0, alive = 0
+  for (const a of keys()) {
+    linked++
+    const g = await blogsOf(a); if (!g) continue
     alive++
-    if (g.ids.length) owners.add(g.ids.join())   // the same account linked twice counts once
+    const mine = g.ids.map((i) => byId.get(String(i))).filter((id) => id && want.has(id))
+    if (mine.length && !seen.has(g.ids.join())) seen.set(g.ids.join(), { key: g.ids[0].slice(-6), blogs: mine })
   }
-  return { linked: list.length, alive, withBlog: owners.size, dailyTarget: owners.size * cfg.perGmail }
+  return { linked, alive, accounts: [...seen.values()] }
 }
+async function countGmails() { const o = await ownersMap(); return { linked: o.linked, alive: o.alive, withBlog: o.accounts.length, dailyTarget: o.accounts.length * cfg.perAccount } }
 
-function report(s, id = cfg.testBlog) {
-  const lines = [`# تجربة المكتبة — ${s.date}`, '', `الجيميلات: ${s.count ? `${s.count.linked} مفتاح · ${s.count.alive} صالح · ${s.count.withBlog} عنده مدونة` : 'لم تُعد'}`,
-    `المنشور: ${s.done.length} من ${plans(id).length}`, '', ...s.done.map((d) => `- ${d.n}. [${d.title}](${d.url}) — ${d.words} كلمة — ${d.ai}`), '', '## آخر الأحداث', ...s.events.slice(-12).map((e) => '- ' + e)]
+// ---- per-blog state: a small json; the article texts live in files
+function load(blogId) {
+  const s = Object.assign({ done: [], events: [], draft: null, next: 1 }, read(stateFile(blogId), {}))
+  for (const d of s.done) if (d.html) { writeHtml(blogId, d.n, d.html); delete d.html }   // old format: the text was inside the json
+  if (s.next === 1 && s.done.length) s.next = Math.max(...s.done.map((d) => d.n), ...Object.keys(s.failed || {}).map(Number)) + 1
+  return s
+}
+const countOn = (s, date) => s.done.filter((d) => d.date === date).length + ((s.recycled || {})[date] || 0)
+const recentHtml = (id, s, n = 12) => s.done.slice(-n).map((d) => readHtml(id, d.n)).filter(Boolean)
+const dueForRecycle = (s, now) => s.done.filter((d) => d.date && (d.url || d.id) && now - Date.parse(d.recycled || d.date) >= cfg.recycleDays * DAY).sort((a, b) => Date.parse(a.recycled || a.date) - Date.parse(b.recycled || b.date))[0]
+
+function report(id, s) {
+  const lines = [`# مكتبة ${id}`, '', `المنشور: ${s.done.length} · المعاد تدويره: ${s.done.filter((d) => d.recycled).length}`, '',
+    ...s.done.slice(-15).map((d) => `- ${d.n}. [${d.title}](${d.url}) — ${d.words} كلمة — ${d.ai} — ${d.style || ''} — ${d.date || ''}${d.recycled ? ' ↻' + d.recycled : ''}`), '', '## آخر الأحداث', ...s.events.slice(-12).map((e) => '- ' + e)]
   fs.mkdirSync(path.join(DATA, 'reports'), { recursive: true })
-  fs.writeFileSync(path.join(DATA, 'reports', id === cfg.testBlog ? 'library.md' : `library-${id}.md`), lines.join('\n') + '\n')
+  fs.writeFileSync(path.join(DATA, 'reports', `library-${id}.md`), lines.join('\n') + '\n')
 }
 
+// One step for one blog: recycle an old article when one is 120+ days old, otherwise write the next new one.
 async function tickOne(blogId, deps = {}) {
   const now = deps.now || Date.now(), stamp = new Date(now + 3 * 3600e3).toISOString(), date = stamp.slice(0, 10), hour = stamp.slice(0, 13)
-  const SF = path.join(DATA, blogId === cfg.testBlog ? 'library.json' : `library-${blogId}.json`)
-  const s = Object.assign({ done: [], events: [], draft: null }, read(SF, {}))
+  const s = load(blogId)
   if (s.hour === hour) return   // the server loop calls this several times an hour; only the first one works
   s.hour = hour
-  const note = (t) => { s.events.push(`${stamp.slice(0, 16).replace('T', ' ')} ${t}`); s.events = s.events.slice(-40); console.log('library: ' + t) }
-  const save = () => { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(SF, JSON.stringify(s)); report(s, blogId) }
-  if (s.date !== date || !s.count) { s.date = date; s.count = await (deps.count || countGmails)(); note('gmails ' + JSON.stringify(s.count)) }
+  const note = (t) => { s.events.push(`${stamp.slice(0, 16).replace('T', ' ')} ${t}`); s.events = s.events.slice(-40); console.log(`library ${blogId}: ${t}`) }
+  const save = () => { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(stateFile(blogId), JSON.stringify(s)); report(blogId, s) }
   const b = require('../network.json').find((x) => x.id === blogId)
-  const plan = plans(blogId).find((p) => !s.done.some((d) => d.n === p.n) && !(s.failed || {})[p.n])
-  if (!plan) { note('no plan left: waiting for new approved plans'); return save() }
   const { networkSim, usedTitles } = require('./build')
-  const sim = deps.sim || networkSim, seen = usedTitles()
+  const sim = deps.sim || networkSim, write = deps.write || require('../api/ai').rewrite
+  const { wrap } = require('../storefront')
+  const old = dueForRecycle(s, now)
+
+  if (old) {   // ---- recycle
+    const plan = planAt(blogId, old.n), oldHtml = readHtml(blogId, old.n), others = [oldHtml, ...recentHtml(blogId, s).filter((h) => h !== oldHtml)].filter(Boolean)
+    const style = STYLES[(STYLES.indexOf(old.style || plan.style) + 1) % STYLES.length], errors = []
+    const a = await write({ title: old.title, kind: plan.kind, where: plan.city, brand: plan.brand, outline: STRUCT[style].map((v, i) => v[(old.n + i + 1) % 3]), styleHint: style, refresh: true, errors })
+    if (!a) { note(`recycle ${old.n}: no article (${errors.slice(-2).join(' | ') || 'rejected answer'})`); return save() }
+    const res = F.check({ title: old.title, html: a.html }, { others, seen: new Set(), network: 0 })   // the hub's memory still holds this very post, so only the local check applies
+    if (!res.ok) { note(`recycle ${old.n} rejected: ${res.reasons.join(' · ')}`); return save() }
+    try {
+      await (deps.update || updateAsOwner)(b.blog_id, old, old.title, wrap(b, old.title, a.html + contact(b), plan.variant), plan.labels)
+      writeHtml(blogId, old.n, a.html); old.recycled = date; old.words = res.words; old.ai = a.provider; old.style = style
+      s.recycled = Object.assign({}, s.recycled, { [date]: ((s.recycled || {})[date] || 0) + 1 })
+      for (const k of Object.keys(s.recycled)) if (k < date.slice(0, 8) + '01') delete s.recycled[k]
+      if (!deps.update && old.id) await fetch(FP(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'add', site: b.id, url: String(old.url).replace(/^http:/, 'https:'), key: 'b:' + old.id, text: a.html }), signal: AbortSignal.timeout(20000) }).catch(() => {})
+      note(`recycled ${old.n}: ${old.url}`)
+    } catch (e) { note(`recycle failed: ${String(e.message).slice(0, 160)}`) }
+    return save()
+  }
+
+  // ---- a new article
+  const plan = planAt(blogId, s.next), seen = usedTitles()
   if (!s.draft || s.draft.n !== plan.n) {
     const errors = []
-    const a = await (deps.write || require('../api/ai').rewrite)({ title: plan.title, kind: plan.kind, where: plan.city, brand: plan.brand, outline: plan.outline, errors })
+    const a = await write({ title: plan.title, kind: plan.kind, where: plan.city, brand: plan.brand, outline: plan.outline, styleHint: plan.styleHint, errors })
     if (!a) { note(`plan ${plan.n}: no article (${errors.slice(-2).join(' | ') || 'rejected answer'})`); return save() }
-    const res = F.check({ title: plan.title, html: a.html }, { others: s.done.map((d) => d.html), seen, network: await sim(a.html) })
+    const res = F.check({ title: plan.title, html: a.html }, { others: recentHtml(blogId, s), seen, network: await sim(a.html) })
     if (!res.ok) {
       s.tries = s.tries || {}; s.tries[plan.n] = (s.tries[plan.n] || 0) + 1
-      if (s.tries[plan.n] >= 3) { s.failed = s.failed || {}; s.failed[plan.n] = res.reasons }
+      if (s.tries[plan.n] >= 3) { (s.failed = s.failed || {})[plan.n] = res.reasons; s.next = plan.n + 1 }   // a topic that keeps failing is skipped: the next one is always new
       note(`plan ${plan.n} rejected: ${res.reasons.join(' · ')}`); return save()
     }
     s.draft = { n: plan.n, html: a.html, words: res.words, ai: a.provider }
   }
-  const { wrap } = require('../storefront')
   try {
-    const r = await (deps.insert || insertAsOwner)(b.blog_id, plan.title, wrap(b, plan.title, s.draft.html + contact(b)), plan.labels)
-    s.done.push({ n: plan.n, title: plan.title, url: r.url, words: s.draft.words, ai: s.draft.ai, html: s.draft.html })
+    const r = await (deps.insert || insertAsOwner)(b.blog_id, plan.title, wrap(b, plan.title, s.draft.html + contact(b), plan.variant), plan.labels)
+    writeHtml(blogId, plan.n, s.draft.html)
+    s.done.push({ n: plan.n, title: plan.title, url: r.url, id: r.id, words: s.draft.words, ai: s.draft.ai, style: plan.style, date })
+    s.next = plan.n + 1
     const st = read(deps.ledger || LEDGER, null)
     if (st) {
       (st.log = st.log || []).push({ date, published: [{ brand: b.id, title: plan.title, url: r.url, kind: plan.kind, words: s.draft.words, ai: s.draft.ai }] });
       (st.titles_all = st.titles_all || []).push(F.titleKey(plan.title))
       fs.writeFileSync(deps.ledger || LEDGER, JSON.stringify(st, null, 1))
     }
-    if (!deps.insert) await fetch(process.env.FP_URL || 'https://oxygen11.com/wp-json/mutqan/v1/fp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'add', site: b.id, url: String(r.url).replace(/^http:/, 'https:'), key: 'b:' + r.id, text: s.draft.html }), signal: AbortSignal.timeout(20000) }).catch(() => {})
+    if (!deps.insert) await fetch(FP(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'add', site: b.id, url: String(r.url).replace(/^http:/, 'https:'), key: 'b:' + r.id, text: s.draft.html }), signal: AbortSignal.timeout(20000) }).catch(() => {})
     note(`published ${plan.n}: ${r.url}`); s.draft = null
   } catch (e) { note(`publish failed, draft kept for next hour: ${String(e.message).slice(0, 160)}`) }   // 429/403 → one hour of silence by design
   save()
 }
-// Several blogs: each hour a few of them publish one article each — 2 by day, 4 at night (Riyadh 20:00-06:00),
-// walking the list so neighbours belong to different Gmails, a minute apart (never all in the same minute).
+
+// Every hour: pick some ACCOUNTS (the fewest articles today first), one article each from the account's emptiest blog, a minute apart.
+// Day: cfg.slots.day accounts, night (Riyadh 20:00-06:00): cfg.slots.night. An account never goes past cfg.perAccount a day.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 async function tick(deps = {}) {
-  const ids = cfg.blogs && cfg.blogs.length ? cfg.blogs : [cfg.testBlog]
-  if (ids.length === 1) return tickOne(ids[0], deps)
-  const now = deps.now || Date.now(), riyadh = new Date(now + 3 * 3600e3), hourKey = riyadh.toISOString().slice(0, 13)
+  const now = deps.now || Date.now(), riyadh = new Date(now + 3 * 3600e3), hourKey = riyadh.toISOString().slice(0, 13), date = riyadh.toISOString().slice(0, 10)
   const G = path.join(DATA, 'library-run.json')
   if (read(G, {}).hour === hourKey) return   // the server loop calls this several times an hour; only the first one works
   fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(G, JSON.stringify({ hour: hourKey }))
-  const h = riyadh.getUTCHours(), k = h >= 20 || h < 6 ? 4 : 2
-  const left = (id) => { const s = read(path.join(DATA, id === cfg.testBlog ? 'library.json' : `library-${id}.json`), {}); return plans(id).some((p) => !(s.done || []).some((d) => d.n === p.n) && !(s.failed || {})[p.n]) }
-  const open = ids.filter(left)
-  const start = Math.floor(now / 3600e3) * k
-  const pick = open.length ? Array.from({ length: Math.min(k, open.length) }, (_, i) => open[(start + i) % open.length]) : [ids[0]]
-  for (let i = 0; i < pick.length; i++) { if (i) await sleep(deps.gap == null ? 60000 : deps.gap); await tickOne(pick[i], deps) }
+  const h = riyadh.getUTCHours(), k = h >= 20 || h < 6 ? cfg.slots.night : cfg.slots.day
+  const own = await (deps.owners || ownersMap)()
+  const info = own.accounts.map((a) => { const st = a.blogs.map((id) => ({ id, s: load(id) })); return { ...a, st, today: st.reduce((n, x) => n + countOn(x.s, date), 0) } })
+  const room = info.filter((a) => a.today < cfg.perAccount).sort((x, y) => x.key.localeCompare(y.key))
+  const start = room.length ? Math.floor(now / 3600e3) % room.length : 0
+  const pick = [...room.slice(start), ...room.slice(0, start)].sort((x, y) => x.today - y.today).slice(0, k)   // rotate first, then the emptiest accounts win (stable sort)
+  const lines = [`# مكتبة المقالات — ${date}`, '', `الجيميلات: ${own.linked} مفتاح · ${own.alive} صالح · ${own.accounts.length} حساب عليه مدونات المكتبة`, `الهدف اليومي: ${own.accounts.length * cfg.perAccount} مقالة (${cfg.perAccount} لكل حساب)`, '',
+    ...info.map((a) => `- حساب ${a.key}: ${a.today}/${cfg.perAccount} اليوم — ${a.blogs.join('، ')}`)]
+  fs.mkdirSync(path.join(DATA, 'reports'), { recursive: true }); fs.writeFileSync(path.join(DATA, 'reports', 'library.md'), lines.join('\n') + '\n')
+  console.log(`library: hour ${hourKey}, ${pick.length} accounts of ${room.length} with room (${info.length} accounts)`)
+  for (let i = 0; i < pick.length; i++) {
+    if (i) await sleep(deps.gap == null ? 60000 : deps.gap)
+    const a = pick[i], blog = a.st.slice().sort((x, y) => countOn(x.s, date) - countOn(y.s, date) || x.s.done.length - y.s.done.length)[0]
+    try { await tickOne(blog.id, deps) } catch (e) { console.log(`library ${blog.id}: ${String(e.message).slice(0, 160)}`) }
+  }
 }
-module.exports = { tick, tickOne, countGmails, contact }
+module.exports = { tick, tickOne, countGmails, ownersMap, contact, countOn, dueForRecycle }

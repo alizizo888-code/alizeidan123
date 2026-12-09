@@ -29,5 +29,11 @@
     "sahab",
     "fakhama",
     "nadaac"
-  ]
+  ],
+  "perAccount": 10,
+  "recycleDays": 120,
+  "slots": {
+    "day": 5,
+    "night": 8
+  }
 }
