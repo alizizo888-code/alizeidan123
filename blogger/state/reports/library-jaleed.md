@@ -8,3 +8,4 @@
 ## آخر الأحداث
 - 2026-12-09 09:26 published 1: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post.html
 - 2026-12-09 14:26 published 2: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_09.html
+- 2026-12-09 18:20 plan 3: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)

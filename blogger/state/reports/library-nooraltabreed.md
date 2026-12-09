@@ -1,13 +1,15 @@
 # مكتبة nooraltabreed
 
-المنشور: 3 · المعاد تدويره: 0
+المنشور: 4 · المعاد تدويره: 0
 
 - 1. [إصلاح كمبروسر المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post.html) — 1568 كلمة — claude-code — guide — 2026-12-09
 - 2. [إصلاح كمبروسر المكيفات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_09.html) — 1555 كلمة — claude-code — qa — 2026-12-09
 - 3. [إصلاح كمبروسر المكيفات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ مع الأجواء الرطبة قرب البحر | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_971.html) — 1305 كلمة — claude-code — checklist — 2026-12-09
+- 4. [إصلاح كمبروسر المكيفات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_376.html) — 1267 كلمة — claude-code — qa — 2026-12-09
 
 ## آخر الأحداث
 - 2026-12-09 10:17 plan 1 rejected: short: 1197 words
 - 2026-12-09 11:37 published 1: https://noor-altabreed-85.blogspot.com/2026/12/blog-post.html
 - 2026-12-09 12:36 published 2: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 15:30 published 3: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_971.html
+- 2026-12-09 18:34 published 4: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_376.html
