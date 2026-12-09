@@ -1,28 +1,26 @@
-# تجربة المكتبة — 2026-12-09
+# مكتبة المقالات — 2026-12-09
 
-الجيميلات: 18 مفتاح · 18 صالح · 4 عنده مدونة
-المنشور: 9 من 10
+الجيميلات: 18 مفتاح · 18 صالح · 13 حساب · 21 مدونة
+الهدف اليومي: 210 مقالة (10 لكل مدونة)
 
-- 1. [غرفة التبريد لا تصل لدرجتها: ماذا تفحص قبل طلب الفني؟ | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_08.html) — 1489 كلمة — claude-code
-- 2. [تراكم الثلج على المبخر في غرف التجميد: الأسباب والعلاج | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_176.html) — 1492 كلمة — claude-code
-- 3. [باب غرفة التبريد والجوانات: متى يكون التسريب سبب ضعف البرودة؟ | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_41.html) — 1296 كلمة — claude-code
-- 4. [صيانة وحدة التكثيف لمطعم يعمل في حرارة الصيف | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_405.html) — 1554 كلمة — gemini
-- 5. [الرطوبة وتآكل مكونات غرف التبريد قرب البحر | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_882.html) — 1286 كلمة — claude-code
-- 6. [صوت كمبروسر غرفة التبريد تغير: علامات لا تؤجلها | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_266.html) — 1220 كلمة — claude-code
-- 7. [انقطاع الكهرباء عن غرفة التجميد: كيف تحمي البضاعة؟ | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_335.html) — 1203 كلمة — claude-code
-- 8. [تجهيز غرفة تبريد جديدة لمحل: أسئلة تحسمها قبل التركيب | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_980.html) — 1258 كلمة — claude-code
-- 9. [جدول صيانة وقائية لغرف تبريد المطاعم قبل موسم الزحام | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_537.html) — 1314 كلمة — claude-code
-
-## آخر الأحداث
-- 2026-12-08 21:17 plan 3 rejected: short: 1195 words
-- 2026-12-08 22:17 plan 3 rejected: short: 1183 words
-- 2026-12-08 23:17 published 3: https://blog-qimma.oxygen11.com/2026/12/blog-post_41.html
-- 2026-12-09 00:17 gmails {"linked":18,"alive":18,"withBlog":4,"dailyTarget":40}
-- 2026-12-09 00:17 published 4: https://blog-qimma.oxygen11.com/2026/12/blog-post_405.html
-- 2026-12-09 01:17 published 5: https://blog-qimma.oxygen11.com/2026/12/blog-post_882.html
-- 2026-12-09 02:17 plan 6 rejected: short: 1170 words
-- 2026-12-09 03:17 plan 6 rejected: short: 1152 words
-- 2026-12-09 04:17 published 6: https://blog-qimma.oxygen11.com/2026/12/blog-post_266.html
-- 2026-12-09 05:17 published 7: https://blog-qimma.oxygen11.com/2026/12/blog-post_335.html
-- 2026-12-09 06:17 published 8: https://blog-qimma.oxygen11.com/2026/12/blog-post_980.html
-- 2026-12-09 07:17 published 9: https://blog-qimma.oxygen11.com/2026/12/blog-post_537.html
+- rabee (حساب 368092): 0/10 اليوم
+- nakheel (حساب 368092): 0/10 اليوم
+- jood (حساب 398227): 0/10 اليوم
+- shamal (حساب 398227): 0/10 اليوم
+- nadeem (حساب 234955): 0/10 اليوم
+- sahab (حساب 234955): 0/10 اليوم
+- barq (حساب 234955): 0/10 اليوم
+- aseel (حساب 739972): 0/10 اليوم
+- jaleed (حساب 739972): 0/10 اليوم
+- hawaa (حساب 835265): 0/10 اليوم
+- wahaa (حساب 835265): 0/10 اليوم
+- safir (حساب 835265): 0/10 اليوم
+- nooraltabreed (حساب 627364): 0/10 اليوم
+- aziz (حساب 824339): 0/10 اليوم
+- marwa (حساب 922308): 0/10 اليوم
+- ruqi (حساب 108116): 0/10 اليوم
+- nasaem (حساب 813894): 0/10 اليوم
+- yaqoot (حساب 439255): 0/10 اليوم
+- nadaac (حساب 990090): 0/10 اليوم
+- qimma (حساب 990090): 0/10 اليوم
+- fakhama (حساب 781060): 0/10 اليوم

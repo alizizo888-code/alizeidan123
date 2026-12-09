@@ -1,0 +1,8 @@
+# مكتبة marwa
+
+المنشور: 1 · المعاد تدويره: 0
+
+- 1. [صيانة مكيفات جدة: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المدارس والمعاهد | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post.html) — 1418 كلمة — claude-code — guide — 2026-12-09
+
+## آخر الأحداث
+- 2026-12-09 09:32 published 1: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post.html

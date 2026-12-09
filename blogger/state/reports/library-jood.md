@@ -1,0 +1,8 @@
+# مكتبة jood
+
+المنشور: 1 · المعاد تدويره: 0
+
+- 1. [باقات صيانة المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المدارس والمعاهد | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post.html) — 1216 كلمة — claude-code — compare — 2026-12-09
+
+## آخر الأحداث
+- 2026-12-09 09:30 published 1: https://aljood-ac-wash.blogspot.com/2026/12/blog-post.html
