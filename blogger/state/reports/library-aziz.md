@@ -17,3 +17,4 @@
 - 2026-12-09 17:23 published 3: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_76.html
 - 2026-12-09 19:33 published 4: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_120.html
 - 2026-12-09 20:44 published 5: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_153.html
+- 2026-12-09 21:38 plan 6: no article (ai-rewrite claude-code: claude-code timeout)

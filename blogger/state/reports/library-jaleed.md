@@ -1,13 +1,15 @@
 # مكتبة jaleed
 
-المنشور: 3 · المعاد تدويره: 0
+المنشور: 4 · المعاد تدويره: 0
 
 - 1. [تعبئة الفريون وكشف التسريب: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المكاتب والشركات | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post.html) — 1320 كلمة — gemini — story — 2026-12-09
 - 2. [تعبئة الفريون وكشف التسريب: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المكاتب والشركات | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_09.html) — 1378 كلمة — claude-code — guide — 2026-12-09
 - 3. [تعبئة الفريون وكشف التسريب: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_450.html) — 1403 كلمة — claude-code — mistakes — 2026-12-09
+- 4. [تعبئة الفريون وكشف التسريب: أسباب تسرب الماء من الوحدة الداخلية في المحلات التجارية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_548.html) — 1394 كلمة — claude-code — checklist — 2026-12-09
 
 ## آخر الأحداث
 - 2026-12-09 09:26 published 1: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post.html
 - 2026-12-09 14:26 published 2: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 18:20 plan 3: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-09 19:18 published 3: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_450.html
+- 2026-12-09 21:18 published 4: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_548.html
