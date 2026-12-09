@@ -1,12 +1,13 @@
 # مكتبة nakheel
 
-المنشور: 5 · المعاد تدويره: 0
+المنشور: 6 · المعاد تدويره: 0
 
 - 1. [المكيفات المركزية والباكج: صيانة ما قبل الصيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post.html) — 1362 كلمة — claude-code — checklist — 2026-12-09
 - 2. [المكيفات المركزية والباكج: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_09.html) — 1227 كلمة — claude-code — mistakes — 2026-12-09
 - 3. [المكيفات المركزية والباكج: رائحة كريهة أو صوت غريب من المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_164.html) — 1408 كلمة — claude-code — guide — 2026-12-09
 - 4. [المكيفات المركزية والباكج: أخطاء شائعة في التشغيل تقصر عمر المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_176.html) — 1211 كلمة — claude-code — mistakes — 2026-12-09
 - 5. [المكيفات المركزية والباكج: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_188.html) — 1522 كلمة — claude-code — guide — 2026-12-09
+- 6. [المكيفات المركزية والباكج: استهلاك الكهرباء المرتفع وكيف تخفضه في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_669.html) — 1238 كلمة — claude-code — story — 2026-12-09
 
 ## آخر الأحداث
 - 2026-12-09 09:38 published 1: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post.html
@@ -14,3 +15,4 @@
 - 2026-12-09 15:25 published 3: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_164.html
 - 2026-12-09 18:29 published 4: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_176.html
 - 2026-12-09 20:35 published 5: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_188.html
+- 2026-12-09 23:31 published 6: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_669.html

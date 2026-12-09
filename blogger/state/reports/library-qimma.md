@@ -17,7 +17,6 @@
 - 13. [استهلاك الكهرباء في غرف التبريد وكيف يخف في المخابز والحلويات | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_492.html) — 1425 كلمة — claude-code — guide — 2026-12-09
 
 ## آخر الأحداث
-- 2026-12-09 00:17 published 4: https://blog-qimma.oxygen11.com/2026/12/blog-post_405.html
 - 2026-12-09 01:17 published 5: https://blog-qimma.oxygen11.com/2026/12/blog-post_882.html
 - 2026-12-09 02:17 plan 6 rejected: short: 1170 words
 - 2026-12-09 03:17 plan 6 rejected: short: 1152 words
@@ -29,3 +28,4 @@
 - 2026-12-09 13:17 published 11: https://blog-qimma.oxygen11.com/2026/12/blog-post_09.html
 - 2026-12-09 15:32 published 12: https://blog-qimma.oxygen11.com/2026/12/blog-post_381.html
 - 2026-12-09 21:28 published 13: https://blog-qimma.oxygen11.com/2026/12/blog-post_492.html
+- 2026-12-09 23:27 plan 14 rejected: short: 1171 words

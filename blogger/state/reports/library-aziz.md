@@ -1,6 +1,6 @@
 # مكتبة aziz
 
-المنشور: 6 · المعاد تدويره: 0
+المنشور: 7 · المعاد تدويره: 0
 
 - 1. [مكيفات المنازل والفلل: أسباب تسرب الماء من الوحدة الداخلية في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post.html) — 1252 كلمة — claude-code — checklist — 2026-12-09
 - 2. [مكيفات المنازل والفلل: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1335 كلمة — claude-code — story — 2026-12-09
@@ -8,6 +8,7 @@
 - 4. [مكيفات المنازل والفلل: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_120.html) — 1220 كلمة — claude-code — mistakes — 2026-12-09
 - 5. [مكيفات المنازل والفلل: رائحة كريهة أو صوت غريب من المكيف في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_153.html) — 1321 كلمة — claude-code — guide — 2026-12-09
 - 6. [مكيفات المنازل والفلل: أخطاء شائعة في التشغيل تقصر عمر المكيف في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_466.html) — 1277 كلمة — claude-code — qa — 2026-12-09
+- 7. [مكيفات المنازل والفلل: اختيار الفني وأسئلة تطرحها قبل الاتفاق في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_836.html) — 1451 كلمة — claude-code — checklist — 2026-12-09
 
 ## آخر الأحداث
 - 2026-12-09 11:26 plan 1 rejected: short: 1175 words
@@ -20,3 +21,4 @@
 - 2026-12-09 20:44 published 5: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_153.html
 - 2026-12-09 21:38 plan 6: no article (ai-rewrite claude-code: claude-code timeout)
 - 2026-12-09 22:35 published 6: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_466.html
+- 2026-12-09 23:36 published 7: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_836.html
