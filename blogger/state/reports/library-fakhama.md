@@ -1,12 +1,13 @@
 # مكتبة fakhama
 
-المنشور: 5 · المعاد تدويره: 0
+المنشور: 6 · المعاد تدويره: 0
 
 - 1. [عقود صيانة المكيفات السنوية: استهلاك الكهرباء المرتفع وكيف تخفضه في الفنادق والشقق المفروشة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post.html) — 1525 كلمة — gemini — mistakes — 2026-12-09
 - 2. [عقود صيانة المكيفات السنوية: جدول صيانة دورية على مدار السنة في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1208 كلمة — claude-code — compare — 2026-12-09
 - 3. [عقود صيانة المكيفات السنوية: المكيف يعمل ولا يبرد كما ينبغي في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_46.html) — 1601 كلمة — gemini — story — 2026-12-09
 - 4. [عقود صيانة المكيفات السنوية: تجمد ملف التبريد وخروج الثلج في الفنادق والشقق المفروشة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_874.html) — 1363 كلمة — claude-code — compare — 2026-12-09
 - 5. [عقود صيانة المكيفات السنوية: المكيف يفصل ويشتغل كل بضع دقائق في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_975.html) — 1316 كلمة — claude-code — story — 2026-12-09
+- 6. [عقود صيانة المكيفات السنوية: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_663.html) — 1211 كلمة — claude-code — checklist — 2026-12-09
 
 ## آخر الأحداث
 - 2026-12-09 09:18 published 1: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post.html
@@ -15,3 +16,4 @@
 - 2026-12-09 17:37 published 4: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_874.html
 - 2026-12-09 20:33 published 5: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_975.html
 - 2026-12-09 21:41 plan 6 rejected: short: 1178 words
+- 2026-12-09 22:37 published 6: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_663.html

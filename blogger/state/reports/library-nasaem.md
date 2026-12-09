@@ -1,10 +1,11 @@
 # مكتبة nasaem
 
-المنشور: 3 · المعاد تدويره: 0
+المنشور: 4 · المعاد تدويره: 0
 
 - 1. [صيانة مكيفات مكة المكرمة: أخطاء شائعة في التشغيل تقصر عمر المكيف في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post.html) — 1348 كلمة — gemini — story — 2026-12-09
 - 2. [صيانة مكيفات مكة المكرمة: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_09.html) — 1419 كلمة — claude-code — guide — 2026-12-09
 - 3. [صيانة مكيفات مكة المكرمة: استهلاك الكهرباء المرتفع وكيف تخفضه في الاستراحات والمخيمات | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_614.html) — 1261 كلمة — claude-code — mistakes — 2026-12-09
+- 4. [صيانة مكيفات مكة المكرمة: جدول صيانة دورية على مدار السنة في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_781.html) — 1329 كلمة — claude-code — checklist — 2026-12-09
 
 ## آخر الأحداث
 - 2026-12-09 11:30 published 1: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post.html
@@ -13,3 +14,4 @@
 - 2026-12-09 18:31 plan 4: no article (rejected answer)
 - 2026-12-09 20:31 plan 4 rejected: short: 1194 words
 - 2026-12-09 21:25 plan 4: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
+- 2026-12-09 22:19 published 4: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_781.html

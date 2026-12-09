@@ -1,11 +1,12 @@
 # مكتبة aseel
 
-المنشور: 4 · المعاد تدويره: 0
+المنشور: 5 · المعاد تدويره: 0
 
 - 1. [تركيب ونقل المكيفات: جدول صيانة دورية على مدار السنة في الفنادق والشقق المفروشة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post.html) — 1350 كلمة — claude-code — guide — 2026-12-09
 - 2. [تركيب ونقل المكيفات: المكيف يعمل ولا يبرد كما ينبغي في الفنادق والشقق المفروشة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1367 كلمة — claude-code — qa — 2026-12-09
 - 3. [تركيب ونقل المكيفات: تجمد ملف التبريد وخروج الثلج في الفنادق والشقق المفروشة | جدة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_584.html) — 1201 كلمة — claude-code — checklist — 2026-12-09
 - 4. [تركيب ونقل المكيفات: المكيف يفصل ويشتغل كل بضع دقائق في الفنادق والشقق المفروشة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_340.html) — 1251 كلمة — claude-code — story — 2026-12-09
+- 5. [تركيب ونقل المكيفات: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_671.html) — 1254 كلمة — claude-code — compare — 2026-12-09
 
 ## آخر الأحداث
 - 2026-12-09 11:24 published 1: https://alaseel-ac-care.blogspot.com/2026/12/blog-post.html
@@ -13,3 +14,4 @@
 - 2026-12-09 16:31 plan 3 rejected: short: 1166 words
 - 2026-12-09 17:21 published 3: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_584.html
 - 2026-12-09 20:18 published 4: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_340.html
+- 2026-12-09 22:22 published 5: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_671.html
