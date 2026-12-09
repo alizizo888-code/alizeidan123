@@ -1,6 +1,6 @@
 # مكتبة ruqi
 
-المنشور: 9 · المعاد تدويره: 0
+المنشور: 10 · المعاد تدويره: 0
 
 - 1. [مكيفات المكاتب والشركات: الريموت والحساسات ومشاكل التحكم في المساجد والقاعات | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post.html) — 1397 كلمة — gemini — mistakes — 2026-12-09
 - 2. [مكيفات المكاتب والشركات: اختيار قدرة المكيف المناسبة للمساحة في المساجد والقاعات | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_09.html) — 1535 كلمة — gemini — checklist — 2026-12-09
@@ -11,6 +11,7 @@
 - 7. [مكيفات المكاتب والشركات: ضعف التبريد في غرفة دون أخرى في المساجد والقاعات | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_722.html) — 1301 كلمة — claude-code — mistakes — 2026-12-09
 - 8. [مكيفات المكاتب والشركات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المساجد والقاعات | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_625.html) — 1483 كلمة — claude-code — compare — 2026-12-09
 - 9. [مكيفات المكاتب والشركات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المساجد والقاعات | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_313.html) — 1285 كلمة — claude-code — story — 2026-12-10
+- 10. [مكيفات المكاتب والشركات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المساجد والقاعات | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_435.html) — 1373 كلمة — claude-code — mistakes — 2026-12-10
 
 ## آخر الأحداث
 - 2026-12-09 10:24 published 1: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post.html
@@ -23,3 +24,4 @@
 - 2026-12-09 23:40 published 8: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_625.html
 - 2026-12-10 00:43 published 9: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_313.html
 - 2026-12-10 01:53 plan 10 rejected: short: 843 words
+- 2026-12-10 02:39 published 10: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_435.html

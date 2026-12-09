@@ -1,6 +1,6 @@
 # مكتبة nooraltabreed
 
-المنشور: 6 · المعاد تدويره: 0
+المنشور: 7 · المعاد تدويره: 0
 
 - 1. [إصلاح كمبروسر المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post.html) — 1568 كلمة — claude-code — guide — 2026-12-09
 - 2. [إصلاح كمبروسر المكيفات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_09.html) — 1555 كلمة — claude-code — qa — 2026-12-09
@@ -8,6 +8,7 @@
 - 4. [إصلاح كمبروسر المكيفات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_376.html) — 1267 كلمة — claude-code — qa — 2026-12-09
 - 5. [إصلاح كمبروسر المكيفات: أسباب تسرب الماء من الوحدة الداخلية في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_496.html) — 1306 كلمة — claude-code — checklist — 2026-12-09
 - 6. [إصلاح كمبروسر المكيفات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في الفلل والبيوت المستقلة | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_332.html) — 1327 كلمة — claude-code — story — 2026-12-09
+- 7. [إصلاح كمبروسر المكيفات: صيانة ما قبل الصيف في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_698.html) — 1262 كلمة — claude-code — compare — 2026-12-10
 
 ## آخر الأحداث
 - 2026-12-09 10:17 plan 1 rejected: short: 1197 words
@@ -21,3 +22,4 @@
 - 2026-12-09 23:33 published 6: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_332.html
 - 2026-12-10 00:42 plan 7 rejected: short: 1151 words
 - 2026-12-10 01:44 plan 7 rejected: short: 914 words
+- 2026-12-10 02:27 published 7: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_698.html
