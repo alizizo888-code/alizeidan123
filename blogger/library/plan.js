@@ -30,15 +30,44 @@ const SECTIONS = [
 ]
 const LABELS = [['غرف تبريد', 'أعطال'], ['غرف تجميد', 'صيانة وقائية'], ['تبريد المطاعم', 'إرشادات'], ['تبريد المحلات', 'قرارات الشراء']]
 
+// air-conditioning blogs: ten questions, each carrying the blog's own angle so titles never repeat across blogs
+const AC_Q = [
+  (L) => `${L}: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟`,
+  (L) => `${L}: أسباب تسرب الماء من الوحدة الداخلية وطرق التعامل معها`,
+  (L) => `${L}: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟`,
+  (L) => `${L}: صيانة ما قبل الصيف في أجواء الحرارة والرطوبة`,
+  (L) => `${L}: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟`,
+  (L) => `${L}: رائحة كريهة أو صوت غريب من المكيف، ماذا يعني؟`,
+  (L) => `${L}: أخطاء شائعة في التشغيل تقصر عمر المكيف`,
+  (L) => `${L}: اختيار الفني، أسئلة تطرحها قبل الاتفاق`,
+  (L) => `${L}: استهلاك الكهرباء المرتفع وكيف تخفضه`,
+  (L) => `${L}: جدول صيانة دورية للمنزل والمحل على مدار السنة`,
+]
+const AC_CITY = ['مكة المكرمة', 'جدة', 'مكة المكرمة']
+const SECTIONS_AC = [
+  ['كيف تظهر المشكلة', 'العلامات التي يلاحظها صاحب المكيف أولاً', 'موقف افتراضي يوضح المشكلة'],
+  ['الأسباب الأكثر احتمالاً', 'من أين يبدأ الخلل', 'سبب ونتيجة لكل عطل'],
+  ['فحوصات آمنة قبل الاتصال', 'ما تلاحظه دون فتح أي جزء', 'قائمة تحقق لأهل البيت'],
+  ['خطوات الفني في الموقع', 'ماذا تتوقع أثناء الزيارة', 'كيف يتم التشخيص'],
+  ['أثر مناخ المدينة ونوع المبنى', 'ما يختلف في هذه المدينة', 'ظروف التشغيل المحلية'],
+  ['أخطاء تزيد العطل', 'تصرفات يجب تجنبها', 'حلول مؤقتة تكلف أكثر لاحقاً'],
+  ['الوقاية بعد الإصلاح', 'روتين شهري وموسمي', 'سجل متابعة بسيط للمكيف'],
+  ['أسئلة شائعة', 'أسئلة أصحاب المنازل والمحلات', 'أسئلة قبل طلب الخدمة'],
+]
+const LABELS_AC = [['صيانة مكيفات', 'أعطال'], ['تنظيف مكيفات', 'صيانة وقائية'], ['تكييف', 'إرشادات'], ['مكيفات', 'قرارات الشراء']]
+
 function plans(blogId = cfg.testBlog, n = cfg.perGmail) {
   const b = NET.find((x) => x.id === blogId)
-  const topics = b && TOPICS[b.angle]
+  if (!b) throw new Error('unknown blog ' + blogId)
+  const ac = b.angle === 'ac'
+  const topics = ac ? AC_Q.map((q, i) => [q(b.angle_label), AC_CITY[i % 3]]) : TOPICS[b.angle]
   if (!topics) throw new Error('no topics for blog ' + blogId)
+  const secs = ac ? SECTIONS_AC : SECTIONS, labs = ac ? LABELS_AC : LABELS
   return topics.slice(0, n).map(([topic, city], i) => ({
     n: i + 1, blog: b.id, kind: b.angle, city, brand: b.name,
     title: `${topic} | ${city}`,
-    labels: LABELS[i % LABELS.length],
-    outline: SECTIONS.map((v, s) => v[(i + s) % 3]),
+    labels: labs[i % labs.length],
+    outline: secs.map((v, s) => v[(i + s) % 3]),
   }))
 }
 module.exports = { plans, SECTIONS }

@@ -6,9 +6,10 @@ const DATA = process.env.DATA || '/data'
 const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch { return d } }
 
 function contact(b) {
-  const cold = `https://mutqan.oxygen11.com/cold/?via=${b.id}&amp;utm_source=article&amp;utm_medium=blogger&amp;utm_content=${b.id}`
+  const ac = b.angle === 'ac'
+  const cold = `https://mutqan.oxygen11.com/${ac ? 'ac' : 'cold'}/?via=${b.id}&amp;utm_source=article&amp;utm_medium=blogger&amp;utm_content=${b.id}`
   return `<h2>تواصل معنا</h2><p><a href="tel:0536554731">اتصال: 0536554731</a> · <a href="tel:0549423050">0549423050</a></p>`
-    + `<p><a href="whatsapp://send?phone=966536554731">واتساب مباشر</a></p><p><a href="${cold}">اطلب فني غرف تبريد وتجميد</a> · <a href="https://oxygen11.com/">الموقع الرئيسي</a></p>`
+    + `<p><a href="whatsapp://send?phone=966536554731">واتساب مباشر</a></p><p><a href="${cold}">${ac ? 'اطلب فني تكييف' : 'اطلب فني غرف تبريد وتجميد'}</a> · <a href="https://oxygen11.com/">الموقع الرئيسي</a></p>`
 }
 
 // every linked Gmail key (desk pool + environment), once
@@ -58,24 +59,24 @@ async function countGmails() {
   return { linked: list.length, alive, withBlog: owners.size, dailyTarget: owners.size * cfg.perGmail }
 }
 
-function report(s) {
+function report(s, id = cfg.testBlog) {
   const lines = [`# تجربة المكتبة — ${s.date}`, '', `الجيميلات: ${s.count ? `${s.count.linked} مفتاح · ${s.count.alive} صالح · ${s.count.withBlog} عنده مدونة` : 'لم تُعد'}`,
-    `المنشور: ${s.done.length} من ${plans().length}`, '', ...s.done.map((d) => `- ${d.n}. [${d.title}](${d.url}) — ${d.words} كلمة — ${d.ai}`), '', '## آخر الأحداث', ...s.events.slice(-12).map((e) => '- ' + e)]
+    `المنشور: ${s.done.length} من ${plans(id).length}`, '', ...s.done.map((d) => `- ${d.n}. [${d.title}](${d.url}) — ${d.words} كلمة — ${d.ai}`), '', '## آخر الأحداث', ...s.events.slice(-12).map((e) => '- ' + e)]
   fs.mkdirSync(path.join(DATA, 'reports'), { recursive: true })
-  fs.writeFileSync(path.join(DATA, 'reports', 'library.md'), lines.join('\n') + '\n')
+  fs.writeFileSync(path.join(DATA, 'reports', id === cfg.testBlog ? 'library.md' : `library-${id}.md`), lines.join('\n') + '\n')
 }
 
-async function tick(deps = {}) {
+async function tickOne(blogId, deps = {}) {
   const now = deps.now || Date.now(), stamp = new Date(now + 3 * 3600e3).toISOString(), date = stamp.slice(0, 10), hour = stamp.slice(0, 13)
-  const SF = path.join(DATA, 'library.json')
+  const SF = path.join(DATA, blogId === cfg.testBlog ? 'library.json' : `library-${blogId}.json`)
   const s = Object.assign({ done: [], events: [], draft: null }, read(SF, {}))
   if (s.hour === hour) return   // the server loop calls this several times an hour; only the first one works
   s.hour = hour
   const note = (t) => { s.events.push(`${stamp.slice(0, 16).replace('T', ' ')} ${t}`); s.events = s.events.slice(-40); console.log('library: ' + t) }
-  const save = () => { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(SF, JSON.stringify(s)); report(s) }
+  const save = () => { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(SF, JSON.stringify(s)); report(s, blogId) }
   if (s.date !== date || !s.count) { s.date = date; s.count = await (deps.count || countGmails)(); note('gmails ' + JSON.stringify(s.count)) }
-  const b = require('../network.json').find((x) => x.id === cfg.testBlog)
-  const plan = plans().find((p) => !s.done.some((d) => d.n === p.n) && !(s.failed || {})[p.n])
+  const b = require('../network.json').find((x) => x.id === blogId)
+  const plan = plans(blogId).find((p) => !s.done.some((d) => d.n === p.n) && !(s.failed || {})[p.n])
   if (!plan) { note('no plan left: waiting for new approved plans'); return save() }
   const { networkSim, usedTitles } = require('./build')
   const sim = deps.sim || networkSim, seen = usedTitles()
@@ -106,4 +107,21 @@ async function tick(deps = {}) {
   } catch (e) { note(`publish failed, draft kept for next hour: ${String(e.message).slice(0, 160)}`) }   // 429/403 → one hour of silence by design
   save()
 }
-module.exports = { tick, countGmails, contact }
+// Several blogs: each hour a few of them publish one article each — 2 by day, 4 at night (Riyadh 20:00-06:00),
+// walking the list so neighbours belong to different Gmails, a minute apart (never all in the same minute).
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+async function tick(deps = {}) {
+  const ids = cfg.blogs && cfg.blogs.length ? cfg.blogs : [cfg.testBlog]
+  if (ids.length === 1) return tickOne(ids[0], deps)
+  const now = deps.now || Date.now(), riyadh = new Date(now + 3 * 3600e3), hourKey = riyadh.toISOString().slice(0, 13)
+  const G = path.join(DATA, 'library-run.json')
+  if (read(G, {}).hour === hourKey) return   // the server loop calls this several times an hour; only the first one works
+  fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(G, JSON.stringify({ hour: hourKey }))
+  const h = riyadh.getUTCHours(), k = h >= 20 || h < 6 ? 4 : 2
+  const left = (id) => { const s = read(path.join(DATA, id === cfg.testBlog ? 'library.json' : `library-${id}.json`), {}); return plans(id).some((p) => !(s.done || []).some((d) => d.n === p.n) && !(s.failed || {})[p.n]) }
+  const open = ids.filter(left)
+  const start = Math.floor(now / 3600e3) * k
+  const pick = open.length ? Array.from({ length: Math.min(k, open.length) }, (_, i) => open[(start + i) % open.length]) : [ids[0]]
+  for (let i = 0; i < pick.length; i++) { if (i) await sleep(deps.gap == null ? 60000 : deps.gap); await tickOne(pick[i], deps) }
+}
+module.exports = { tick, tickOne, countGmails, contact }
