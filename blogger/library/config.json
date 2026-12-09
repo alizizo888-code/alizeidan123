@@ -1,20 +1,23 @@
 {
- "enabled": true,
- "testBlog": "qimma",
- "perGmail": 10,
- "minWords": 1200,
- "maxSimilarity": {
-  "blogger": 0.38,
-  "wordpress": 0.3
- },
- "blogs": [
-  "qimma",
-  "barq",
-  "hawaa",
-  "jaleed",
-  "rabee",
-  "shamal",
-  "nadeem",
-  "safir"
- ]
+  "enabled": true,
+  "testBlog": "qimma",
+  "perGmail": 10,
+  "minWords": 1200,
+  "maxSimilarity": {
+    "blogger": 0.38,
+    "wordpress": 0.3
+  },
+  "blogs": [
+    "qimma",
+    "barq",
+    "hawaa",
+    "jaleed",
+    "rabee",
+    "shamal",
+    "nadeem",
+    "safir",
+    "marwa",
+    "nasaem",
+    "aziz"
+  ]
 }
