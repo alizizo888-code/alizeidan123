@@ -1,6 +1,6 @@
 # مكتبة shamal
 
-المنشور: 10 · المعاد تدويره: 0
+المنشور: 11 · المعاد تدويره: 0
 
 - 1. [مكيفات الشباك: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post.html) — 1627 كلمة — claude-code —  — 
 - 2. [مكيفات الشباك: الريموت والحساسات ومشاكل التحكم في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_08.html) — 1265 كلمة — claude-code — mistakes — 2026-12-09
@@ -12,9 +12,9 @@
 - 8. [مكيفات الشباك: ضعف التبريد في غرفة دون أخرى في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_173.html) — 1546 كلمة — claude-code — qa — 2026-12-10
 - 9. [مكيفات الشباك: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_10.html) — 1759 كلمة — claude-code — checklist — 2026-12-10
 - 10. [مكيفات الشباك: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الشقق والعمائر السكنية | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_74.html) — 1795 كلمة — claude-code — compare — 2026-12-10
+- 11. [مكيفات الشباك: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_446.html) — 2008 كلمة — claude-code — story — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-09 08:20 published 1: https://alshamal-albared.blogspot.com/2026/12/blog-post.html
 - 2026-12-09 10:33 published 2: https://alshamal-albared.blogspot.com/2026/12/blog-post_08.html
 - 2026-12-09 13:34 published 3: https://alshamal-albared.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 16:22 published 4: https://alshamal-albared.blogspot.com/2026/12/blog-post_824.html
@@ -26,3 +26,4 @@
 - 2026-12-10 09:25 published 8: https://alshamal-albared.blogspot.com/2026/12/blog-post_173.html
 - 2026-12-10 12:23 published 9: https://alshamal-albared.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-10 14:18 published 10: https://alshamal-albared.blogspot.com/2026/12/blog-post_74.html
+- 2026-12-11 00:27 published 11: https://alshamal-albared.blogspot.com/2026/12/blog-post_446.html
