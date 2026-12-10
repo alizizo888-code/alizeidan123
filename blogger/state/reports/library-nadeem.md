@@ -19,3 +19,5 @@
 - 2026-12-10 04:25 plan 6: no article (rejected answer)
 - 2026-12-10 05:26 published 6: https://alnadeem-ac.blogspot.com/2026/12/blog-post_363.html
 - 2026-12-10 08:27 publish failed, draft kept for next hour: 403 The caller does not have permission [keys listing this blog: 1, forbidden]
+- 2026-12-10 09:18 publish failed, draft kept: 403 The caller does not have permission [keys listing this blog: 1, forbidden]
+- 2026-12-10 09:18 403 from Google: this blog and its whole Gmail account are paused for 7 days (policy block risk)
