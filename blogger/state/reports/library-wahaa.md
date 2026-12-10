@@ -10,3 +10,4 @@
 - 2026-12-09 15:23 published 2: https://alwaha-ac-care.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 16:25 plan 3: no article (ai-rewrite gemini: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-10 00:19 publish failed, draft kept for next hour: 403 The caller does not have permission
+- 2026-12-10 04:45 publish failed, draft kept for next hour: 403 The caller does not have permission

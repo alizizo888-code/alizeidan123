@@ -21,3 +21,4 @@
 - 2026-12-10 01:33 plan 7: no article (rejected answer)
 - 2026-12-10 02:23 plan 7 rejected: short: 1178 words
 - 2026-12-10 03:20 published 7: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_719.html
+- 2026-12-10 04:28 plan 8: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
