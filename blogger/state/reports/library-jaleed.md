@@ -1,6 +1,6 @@
 # مكتبة jaleed
 
-المنشور: 10 · المعاد تدويره: 0
+المنشور: 11 · المعاد تدويره: 0
 
 - 1. [تعبئة الفريون وكشف التسريب: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المكاتب والشركات | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post.html) — 1320 كلمة — gemini — story — 2026-12-09
 - 2. [تعبئة الفريون وكشف التسريب: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المكاتب والشركات | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_09.html) — 1378 كلمة — claude-code — guide — 2026-12-09
@@ -12,9 +12,9 @@
 - 8. [تعبئة الفريون وكشف التسريب: رائحة كريهة أو صوت غريب من المكيف في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_471.html) — 1664 كلمة — claude-code — guide — 2026-12-10
 - 9. [تعبئة الفريون وكشف التسريب: أخطاء شائعة في التشغيل تقصر عمر المكيف في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_10.html) — 1241 كلمة — claude-code — mistakes — 2026-12-10
 - 10. [تعبئة الفريون وكشف التسريب: اختيار الفني وأسئلة تطرحها قبل الاتفاق في المحلات التجارية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_950.html) — 1488 كلمة — claude-code — story — 2026-12-10
+- 11. [تعبئة الفريون وكشف التسريب: استهلاك الكهرباء المرتفع وكيف تخفضه في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_753.html) — 1591 كلمة — claude-code — compare — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-09 09:26 published 1: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post.html
 - 2026-12-09 14:26 published 2: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 18:20 plan 3: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-09 19:18 published 3: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_450.html
@@ -26,3 +26,4 @@
 - 2026-12-10 09:27 published 8: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_471.html
 - 2026-12-10 11:17 published 9: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-10 13:20 published 10: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_950.html
+- 2026-12-11 01:20 published 11: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_753.html

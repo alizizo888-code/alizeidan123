@@ -1,6 +1,6 @@
 # مكتبة ruqi
 
-المنشور: 14 · المعاد تدويره: 0
+المنشور: 15 · المعاد تدويره: 0
 
 - 1. [مكيفات المكاتب والشركات: الريموت والحساسات ومشاكل التحكم في المساجد والقاعات | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post.html) — 1397 كلمة — gemini — mistakes — 2026-12-09
 - 2. [مكيفات المكاتب والشركات: اختيار قدرة المكيف المناسبة للمساحة في المساجد والقاعات | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_09.html) — 1535 كلمة — gemini — checklist — 2026-12-09
@@ -16,9 +16,9 @@
 - 12. [مكيفات المكاتب والشركات: أسباب تسرب الماء من الوحدة الداخلية في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_10.html) — 1727 كلمة — claude-code — story — 2026-12-10
 - 13. [مكيفات المكاتب والشركات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_396.html) — 1715 كلمة — claude-code — compare — 2026-12-10
 - 14. [مكيفات المكاتب والشركات: صيانة ما قبل الصيف في المستودعات والورش | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_591.html) — 1821 كلمة — claude-code — story — 2026-12-11
+- 15. [مكيفات المكاتب والشركات: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_75.html) — 1962 كلمة — claude-code — compare — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-09 21:43 published 6: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_247.html
 - 2026-12-09 22:40 published 7: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_722.html
 - 2026-12-09 23:40 published 8: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_625.html
 - 2026-12-10 00:43 published 9: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_313.html
@@ -30,3 +30,4 @@
 - 2026-12-10 11:27 published 12: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-10 12:30 published 13: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_396.html
 - 2026-12-11 00:24 published 14: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_591.html
+- 2026-12-11 01:36 published 15: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_75.html
