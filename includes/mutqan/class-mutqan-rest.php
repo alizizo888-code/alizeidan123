@@ -1076,12 +1076,12 @@ final class Mutqan_Rest {
             if (get_option('mutqan_root_app2', '1') === '0') { return; }
             if (!empty($_GET['site']) || (defined('REST_REQUEST') && REST_REQUEST) || (function_exists('is_admin') && is_admin())) { return; }
             // Only a clean front-page visit (tracking params allowed) opens the app; any other query (rest_route, cron, preview, search…) is left to WordPress.
-            foreach (array_keys($_GET) as $k) { if (!preg_match('/^(utm_[a-z_]+|fbclid|gclid|ref|source|v|pwa)$/i', (string) $k)) { return; } }
+            foreach (array_keys($_GET) as $k) { if (!preg_match('/^(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|gad_source|gad_campaignid|city|land|via|ref|source|v|pwa)$/i', (string) $k)) { return; } }
             if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'HEAD') { return; }
         } elseif (in_array($rel, ['/ac', '/ac/', '/cold', '/cold/'], true)) {
             // Paid-ads landing for AC services (own crawlable URL, so Google reports / indexes it apart from the rest of the site). Only a clean GET (tracking params allowed).
             if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'HEAD') { return; }
-            foreach (array_keys($_GET) as $k) { if (!preg_match('/^(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|ref|source|v|pwa)$/i', (string) $k)) { return; } }
+            foreach (array_keys($_GET) as $k) { if (!preg_match('/^(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|gad_source|gad_campaignid|city|land|via|ref|source|v|pwa)$/i', (string) $k)) { return; } }
             if ($rel === '/ac' || $rel === '/cold') { wp_safe_redirect(home_url($rel . '/') . (isset($_SERVER['QUERY_STRING']) && $_SERVER['QUERY_STRING'] !== '' ? '?' . $_SERVER['QUERY_STRING'] : '')); exit; }
         } elseif ($rel === '/app/ops/') { wp_safe_redirect(home_url('/app/ops')); exit; }
         elseif ($rel !== '/app' && $rel !== '/app/' && $rel !== '/app/index.html' && $rel !== '/app/ops') { return; }
