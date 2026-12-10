@@ -1,6 +1,6 @@
 # مكتبة nooraltabreed
 
-المنشور: 8 · المعاد تدويره: 0
+المنشور: 9 · المعاد تدويره: 0
 
 - 1. [إصلاح كمبروسر المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post.html) — 1568 كلمة — claude-code — guide — 2026-12-09
 - 2. [إصلاح كمبروسر المكيفات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_09.html) — 1555 كلمة — claude-code — qa — 2026-12-09
@@ -10,9 +10,9 @@
 - 6. [إصلاح كمبروسر المكيفات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في الفلل والبيوت المستقلة | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_332.html) — 1327 كلمة — claude-code — story — 2026-12-09
 - 7. [إصلاح كمبروسر المكيفات: صيانة ما قبل الصيف في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_698.html) — 1262 كلمة — claude-code — compare — 2026-12-10
 - 8. [إصلاح كمبروسر المكيفات: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_142.html) — 1238 كلمة — claude-code — story — 2026-12-10
+- 9. [إصلاح كمبروسر المكيفات: رائحة كريهة أو صوت غريب من المكيف في الفلل والبيوت المستقلة | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_826.html) — 1213 كلمة — claude-code — compare — 2026-12-10
 
 ## آخر الأحداث
-- 2026-12-09 12:36 published 2: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 15:30 published 3: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_971.html
 - 2026-12-09 18:34 published 4: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_376.html
 - 2026-12-09 20:37 plan 5: no article (rejected answer)
@@ -24,3 +24,4 @@
 - 2026-12-10 02:27 published 7: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_698.html
 - 2026-12-10 03:33 published 8: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_142.html
 - 2026-12-10 04:34 plan 9: no article (rejected answer)
+- 2026-12-10 05:35 published 9: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_826.html

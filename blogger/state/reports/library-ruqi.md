@@ -15,7 +15,6 @@
 - 11. [مكيفات المكاتب والشركات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المستودعات والورش | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_267.html) — 1277 كلمة — claude-code — guide — 2026-12-10
 
 ## آخر الأحداث
-- 2026-12-09 12:38 published 2: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 15:36 published 3: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_855.html
 - 2026-12-09 19:23 published 4: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_988.html
 - 2026-12-09 20:40 published 5: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_764.html
@@ -27,3 +26,4 @@
 - 2026-12-10 02:39 published 10: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_435.html
 - 2026-12-10 03:41 plan 11: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-10 04:37 published 11: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_267.html
+- 2026-12-10 05:42 plan 12: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98)
