@@ -74,7 +74,21 @@ final class Oxygen_Orders_Chat {
     }
 
     private static function is_ready($s) {
-        return !empty($s['enabled']) && self::engine($s) !== '';
+        // Enabled is enough: with no AI line the in-house offices answer (see offices_reply).
+        return !empty($s['enabled']);
+    }
+
+    /** The in-house answer to the customer's last message, for the moment every AI line is out. */
+    public static function offices_reply($messages) {
+        $last = '';
+        foreach ((array) $messages as $m) { if (($m['role'] ?? '') === 'user' && is_string($m['content'] ?? null)) { $last = $m['content']; } }
+        $hold = 'وصلت رسالتك 🌷 حد من فريقنا هيرد عليك حالًا. لو مستعجل كلمنا واتساب ونخدمك فورًا.';
+        if ($last === '' || !class_exists('Mutqan_Offices')) { return $hold; }
+        try {
+            $a = Mutqan_Offices::reply_or_hold($last, ['channel' => 'site', 'phone' => self::customer_phone($messages)]);
+            $r = is_array($a) ? trim((string) ($a['reply'] ?? '')) : '';
+            return $r !== '' ? $r : $hold;
+        } catch (Throwable $e) { error_log('[oxygen-chat] offices: ' . $e->getMessage()); return $hold; }
     }
 
     /** The complete, ready-to-use instructions (sales playbook). The owner can edit them; "reset" restores this text. */
@@ -354,7 +368,7 @@ final class Oxygen_Orders_Chat {
         if ($engine === 'free') {
             $r = self::run_free($s, $system, $messages, $loc, $services);
             if ($r === null && $s['claude_key'] !== '') { $engine = 'claude'; $provider = 'claude (fallback)'; }
-            elseif ($r === null) { self::log_turn($sid, $messages, '', ['provider' => 'error']); return new WP_REST_Response(['reply' => 'حصل خلل بسيط عندنا. جرّب مرة ثانية بعد لحظات.'], 502); }
+            elseif ($r === null) { $engine = 'offices'; }
             else { $reply = $r['reply']; $order_id = $r['order']; $provider = $r['provider']; }
         }
         if ($engine === 'claude') {
@@ -388,6 +402,11 @@ final class Oxygen_Orders_Chat {
                 $convo[] = ['role' => 'assistant', 'content' => $content];
                 $convo[] = ['role' => 'user', 'content' => [['type' => 'tool_result', 'tool_use_id' => (string) $tool['id'], 'is_error' => true, 'content' => $result['error']]]];
             }
+        }
+        // Every AI line is out (owner, 2026-12-11): the customer still gets the in-house offices' answer (prices, services,
+        // his orders) or the holding line with a person called — never «حصل خلل».
+        if ($engine === 'offices' || $engine === '') {
+            $reply = self::offices_reply($messages); $provider = 'offices';
         }
         if ($reply === '') { $reply = 'ممكن توضح لي أكثر؟'; }
         self::log_turn($sid, $messages, $reply, ['provider' => $provider, 'order' => $order_id]);
