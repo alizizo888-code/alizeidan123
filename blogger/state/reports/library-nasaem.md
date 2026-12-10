@@ -11,7 +11,6 @@
 - 7. [صيانة مكيفات مكة المكرمة: المكيف يفصل ويشتغل كل بضع دقائق في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_181.html) — 1221 كلمة — claude-code — story — 2026-12-10
 
 ## آخر الأحداث
-- 2026-12-09 15:27 published 3: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_614.html
 - 2026-12-09 18:31 plan 4: no article (rejected answer)
 - 2026-12-09 20:31 plan 4 rejected: short: 1194 words
 - 2026-12-09 21:25 plan 4: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
@@ -23,3 +22,4 @@
 - 2026-12-10 03:31 plan 7 rejected: short: 1178 words
 - 2026-12-10 04:30 plan 7: no article (ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
 - 2026-12-10 05:31 published 7: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_181.html
+- 2026-12-10 06:31 plan 8 rejected: short: 1164 words

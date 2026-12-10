@@ -12,3 +12,4 @@
 - 2026-12-10 00:19 publish failed, draft kept for next hour: 403 The caller does not have permission
 - 2026-12-10 04:45 publish failed, draft kept for next hour: 403 The caller does not have permission
 - 2026-12-10 05:46 publish failed, draft kept for next hour: 403 The caller does not have permission
+- 2026-12-10 06:17 publish failed, draft kept for next hour: 403 The caller does not have permission

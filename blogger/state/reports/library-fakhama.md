@@ -1,6 +1,6 @@
 # مكتبة fakhama
 
-المنشور: 8 · المعاد تدويره: 0
+المنشور: 9 · المعاد تدويره: 0
 
 - 1. [عقود صيانة المكيفات السنوية: استهلاك الكهرباء المرتفع وكيف تخفضه في الفنادق والشقق المفروشة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post.html) — 1525 كلمة — gemini — mistakes — 2026-12-09
 - 2. [عقود صيانة المكيفات السنوية: جدول صيانة دورية على مدار السنة في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1208 كلمة — claude-code — compare — 2026-12-09
@@ -10,9 +10,9 @@
 - 6. [عقود صيانة المكيفات السنوية: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_663.html) — 1211 كلمة — claude-code — checklist — 2026-12-09
 - 7. [عقود صيانة المكيفات السنوية: الريموت والحساسات ومشاكل التحكم في الفنادق والشقق المفروشة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_427.html) — 1219 كلمة — claude-code — qa — 2026-12-10
 - 8. [عقود صيانة المكيفات السنوية: اختيار قدرة المكيف المناسبة للمساحة في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_637.html) — 1203 كلمة — claude-code — compare — 2026-12-10
+- 9. [عقود صيانة المكيفات السنوية: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_302.html) — 1286 كلمة — claude-code — story — 2026-12-10
 
 ## آخر الأحداث
-- 2026-12-09 14:36 published 3: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_46.html
 - 2026-12-09 17:37 published 4: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_874.html
 - 2026-12-09 20:33 published 5: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_975.html
 - 2026-12-09 21:41 plan 6 rejected: short: 1178 words
@@ -24,3 +24,4 @@
 - 2026-12-10 03:27 published 8: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_637.html
 - 2026-12-10 04:32 plan 9: no article (rejected answer)
 - 2026-12-10 05:33 plan 9: no article (rejected answer)
+- 2026-12-10 06:29 published 9: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_302.html
