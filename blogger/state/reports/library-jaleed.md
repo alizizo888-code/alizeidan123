@@ -1,6 +1,6 @@
 # مكتبة jaleed
 
-المنشور: 9 · المعاد تدويره: 0
+المنشور: 10 · المعاد تدويره: 0
 
 - 1. [تعبئة الفريون وكشف التسريب: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المكاتب والشركات | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post.html) — 1320 كلمة — gemini — story — 2026-12-09
 - 2. [تعبئة الفريون وكشف التسريب: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المكاتب والشركات | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_09.html) — 1378 كلمة — claude-code — guide — 2026-12-09
@@ -11,6 +11,7 @@
 - 7. [تعبئة الفريون وكشف التسريب: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المحلات التجارية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_518.html) — 1535 كلمة — claude-code — story — 2026-12-10
 - 8. [تعبئة الفريون وكشف التسريب: رائحة كريهة أو صوت غريب من المكيف في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_471.html) — 1664 كلمة — claude-code — guide — 2026-12-10
 - 9. [تعبئة الفريون وكشف التسريب: أخطاء شائعة في التشغيل تقصر عمر المكيف في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_10.html) — 1241 كلمة — claude-code — mistakes — 2026-12-10
+- 10. [تعبئة الفريون وكشف التسريب: اختيار الفني وأسئلة تطرحها قبل الاتفاق في المحلات التجارية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_950.html) — 1488 كلمة — claude-code — story — 2026-12-10
 
 ## آخر الأحداث
 - 2026-12-09 09:26 published 1: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post.html
@@ -24,3 +25,4 @@
 - 2026-12-10 07:26 published 7: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_518.html
 - 2026-12-10 09:27 published 8: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_471.html
 - 2026-12-10 11:17 published 9: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_10.html
+- 2026-12-10 13:20 published 10: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_950.html
