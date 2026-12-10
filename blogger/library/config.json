@@ -32,8 +32,10 @@
   ],
   "recycleDays": 120,
   "slots": {
-    "day": 8,
-    "night": 14
+    "day": 6,
+    "night": 8
   },
-  "perBlog": 10
+  "perBlog": 5,
+  "perAccountMax": 15,
+  "blockDays": 7
 }

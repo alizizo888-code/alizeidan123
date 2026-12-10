@@ -116,6 +116,7 @@ async function tickOne(blogId, deps = {}) {
   const { networkSim, usedTitles } = require('./build')
   const sim = deps.sim || networkSim, write = deps.write || require('../api/ai').rewrite
   const { wrap } = require('../storefront')
+  const block = () => { s.blockedUntil = now + cfg.blockDays * DAY; note(`403 from Google: this blog and its whole Gmail account are paused for ${cfg.blockDays} days (policy block risk)`) }
   const old = dueForRecycle(s, now)
 
   if (old) {   // ---- recycle
@@ -132,7 +133,7 @@ async function tickOne(blogId, deps = {}) {
       for (const k of Object.keys(s.recycled)) if (k < date.slice(0, 8) + '01') delete s.recycled[k]
       if (!deps.update && old.id) await fetch(FP(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'add', site: b.id, url: String(old.url).replace(/^http:/, 'https:'), key: 'b:' + old.id, text: a.html }), signal: AbortSignal.timeout(20000) }).catch(() => {})
       note(`recycled ${old.n}: ${old.url}`)
-    } catch (e) { note(`recycle failed: ${String(e.message).slice(0, 160)}`) }
+    } catch (e) { note(`recycle failed: ${String(e.message).slice(0, 160)}`); if (/^403|\b403\b/.test(e.message)) block() }
     return save()
   }
 
@@ -163,7 +164,7 @@ async function tickOne(blogId, deps = {}) {
     }
     if (!deps.insert) await fetch(FP(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'add', site: b.id, url: String(r.url).replace(/^http:/, 'https:'), key: 'b:' + r.id, text: s.draft.html }), signal: AbortSignal.timeout(20000) }).catch(() => {})
     note(`published ${plan.n}: ${r.url}`); s.draft = null
-  } catch (e) { note(`publish failed, draft kept for next hour: ${String(e.message).slice(0, 160)}`) }   // 429/403 → one hour of silence by design
+  } catch (e) { note(`publish failed, draft kept: ${String(e.message).slice(0, 160)}`); if (/\b403\b/.test(e.message)) block() }   // 429/403 → one hour of silence by design
   save()
 }
 
@@ -178,18 +179,20 @@ async function tick(deps = {}) {
   const h = riyadh.getUTCHours(), k = h >= 20 || h < 6 ? cfg.slots.night : cfg.slots.day
   const own = await (deps.owners || ownersMap)()
   const blogs = own.accounts.flatMap((a) => a.blogs.map((id) => ({ id, acc: a.key, s: load(id) }))).map((x) => ({ ...x, today: countOn(x.s, date) }))
-  const room = blogs.filter((x) => x.today < cfg.perBlog).sort((x, y) => x.today - y.today || x.id.localeCompare(y.id))
+  const paused = new Set(blogs.filter((x) => (x.s.blockedUntil || 0) > now).map((x) => x.acc))   // a 403 on one blog pauses the whole Gmail account: Google blocks per account
+  const accToday = {}; for (const x of blogs) accToday[x.acc] = (accToday[x.acc] || 0) + x.today
+  const room = blogs.filter((x) => x.today < cfg.perBlog && !paused.has(x.acc) && accToday[x.acc] < cfg.perAccountMax).sort((x, y) => x.today - y.today || x.id.localeCompare(y.id))
   const start = room.length ? Math.floor(now / 3600e3) % room.length : 0
   const rot = [...room.slice(start), ...room.slice(0, start)].sort((x, y) => x.today - y.today)   // rotate first, then the emptiest blogs win (stable sort)
   const pick = [], used = new Set()
   for (const x of rot) if (pick.length < k && !used.has(x.acc)) { pick.push(x); used.add(x.acc) }   // one blog per account first: spreads the hour over accounts
   for (const x of rot) if (pick.length < k && !pick.includes(x)) pick.push(x)
-  const lines = [`# مكتبة المقالات — ${date}`, '', `الجيميلات: ${own.linked} مفتاح · ${own.alive} صالح · ${own.accounts.length} حساب · ${blogs.length} مدونة`, `الهدف اليومي: ${blogs.length * cfg.perBlog} مقالة (${cfg.perBlog} لكل مدونة)`, '',
+  const lines = [`# مكتبة المقالات — ${date}`, '', `الجيميلات: ${own.linked} مفتاح · ${own.alive} صالح · ${own.accounts.length} حساب · ${blogs.length} مدونة`, `الهدف اليومي: ${blogs.length * cfg.perBlog} مقالة (${cfg.perBlog} لكل مدونة، وحد أعلى ${cfg.perAccountMax} للحساب) · حسابات موقوفة: ${[...paused].join('، ') || 'لا شيء'}`, '',
     ...blogs.map((x) => `- ${x.id} (حساب ${x.acc}): ${x.today}/${cfg.perBlog} اليوم`)]
   fs.mkdirSync(path.join(DATA, 'reports'), { recursive: true }); fs.writeFileSync(path.join(DATA, 'reports', 'library.md'), lines.join('\n') + '\n')
   console.log(`library: hour ${hourKey}, ${pick.length} blogs of ${room.length} with room (${blogs.length} blogs)`)
   for (let i = 0; i < pick.length; i++) {
-    if (i) await sleep(deps.gap == null ? 60000 : deps.gap)
+    if (i) await sleep(deps.gap == null ? 20000 + Math.floor(Math.random() * 70000) : deps.gap)   // random 20-90 s, never a fixed rhythm
     const blog = pick[i]
     try { await tickOne(blog.id, deps) } catch (e) { console.log(`library ${blog.id}: ${String(e.message).slice(0, 160)}`) }
   }
