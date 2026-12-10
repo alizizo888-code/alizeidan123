@@ -18,3 +18,4 @@
 - 2026-12-10 01:56 published 5: https://alnadeem-ac.blogspot.com/2026/12/blog-post_873.html
 - 2026-12-10 04:25 plan 6: no article (rejected answer)
 - 2026-12-10 05:26 published 6: https://alnadeem-ac.blogspot.com/2026/12/blog-post_363.html
+- 2026-12-10 08:27 publish failed, draft kept for next hour: 403 The caller does not have permission [keys listing this blog: 1, forbidden]
