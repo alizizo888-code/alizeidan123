@@ -1,6 +1,6 @@
 # مكتبة rabee
 
-المنشور: 10 · المعاد تدويره: 0
+المنشور: 11 · المعاد تدويره: 0
 
 - 1. [المكيفات المركزية: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post.html) — 1497 كلمة — claude-code —  — 
 - 2. [المكيفات المركزية: أسباب تسرب الماء من الوحدة الداخلية في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_08.html) — 1489 كلمة — claude-code — guide — 2026-12-09
@@ -12,9 +12,9 @@
 - 8. [المكيفات المركزية: اختيار الفني وأسئلة تطرحها قبل الاتفاق في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_703.html) — 1490 كلمة — claude-code — compare — 2026-12-10
 - 9. [المكيفات المركزية: استهلاك الكهرباء المرتفع وكيف تخفضه في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_630.html) — 1845 كلمة — claude-code — story — 2026-12-10
 - 10. [المكيفات المركزية: جدول صيانة دورية على مدار السنة في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_10.html) — 1453 كلمة — claude-code — qa — 2026-12-10
+- 11. [المكيفات المركزية: المكيف يعمل ولا يبرد كما ينبغي في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_268.html) — 1684 كلمة — claude-code — checklist — 2026-12-10
 
 ## آخر الأحداث
-- 2026-12-09 08:18 gmails {"linked":18,"alive":18,"withBlog":13,"dailyTarget":130}
 - 2026-12-09 08:18 published 1: https://alrabee-hvac.blogspot.com/2026/12/blog-post.html
 - 2026-12-09 10:21 published 2: https://alrabee-hvac.blogspot.com/2026/12/blog-post_08.html
 - 2026-12-09 13:19 published 3: https://alrabee-hvac.blogspot.com/2026/12/blog-post_09.html
@@ -26,3 +26,4 @@
 - 2026-12-10 08:23 published 8: https://alrabee-hvac.blogspot.com/2026/12/blog-post_703.html
 - 2026-12-10 10:22 published 9: https://alrabee-hvac.blogspot.com/2026/12/blog-post_630.html
 - 2026-12-10 12:20 published 10: https://alrabee-hvac.blogspot.com/2026/12/blog-post_10.html
+- 2026-12-10 14:28 published 11: https://alrabee-hvac.blogspot.com/2026/12/blog-post_268.html

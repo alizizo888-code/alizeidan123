@@ -1,6 +1,6 @@
 # مكتبة aseel
 
-المنشور: 9 · المعاد تدويره: 0
+المنشور: 10 · المعاد تدويره: 0
 
 - 1. [تركيب ونقل المكيفات: جدول صيانة دورية على مدار السنة في الفنادق والشقق المفروشة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post.html) — 1350 كلمة — claude-code — guide — 2026-12-09
 - 2. [تركيب ونقل المكيفات: المكيف يعمل ولا يبرد كما ينبغي في الفنادق والشقق المفروشة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1367 كلمة — claude-code — qa — 2026-12-09
@@ -11,9 +11,9 @@
 - 8. [تركيب ونقل المكيفات: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الفنادق والشقق المفروشة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_872.html) — 1499 كلمة — claude-code — story — 2026-12-10
 - 9. [تركيب ونقل المكيفات: صوت اهتزاز من الوحدة الخارجية في الفنادق والشقق المفروشة | جدة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_44.html) — 1816 كلمة — claude-code — compare — 2026-12-10
 - 10. [تركيب ونقل المكيفات: تأثير الغبار والرطوبة على أداء المكيف في الفنادق والشقق المفروشة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_753.html) — 1610 كلمة — claude-code — guide — 2026-12-10
+- 11. [تركيب ونقل المكيفات: متى يكون الاستبدال أوفر من الإصلاح؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_10.html) — 1694 كلمة — claude-code — mistakes — 2026-12-10
 
 ## آخر الأحداث
-- 2026-12-09 13:38 published 2: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 16:31 plan 3 rejected: short: 1166 words
 - 2026-12-09 17:21 published 3: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_584.html
 - 2026-12-09 20:18 published 4: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_340.html
@@ -25,3 +25,4 @@
 - 2026-12-10 06:20 published 8: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_872.html
 - 2026-12-10 08:25 published 9: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_44.html
 - 2026-12-10 10:26 published 10: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_753.html
+- 2026-12-10 14:20 published 11: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_10.html

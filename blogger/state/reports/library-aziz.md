@@ -1,6 +1,6 @@
 # مكتبة aziz
 
-المنشور: 11 · المعاد تدويره: 0
+المنشور: 12 · المعاد تدويره: 0
 
 - 1. [مكيفات المنازل والفلل: أسباب تسرب الماء من الوحدة الداخلية في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post.html) — 1252 كلمة — claude-code — checklist — 2026-12-09
 - 2. [مكيفات المنازل والفلل: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1335 كلمة — claude-code — story — 2026-12-09
@@ -13,9 +13,9 @@
 - 9. [مكيفات المنازل والفلل: جدول صيانة دورية على مدار السنة في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_53.html) — 1213 كلمة — claude-code — guide — 2026-12-10
 - 10. [مكيفات المنازل والفلل: المكيف يعمل ولا يبرد كما ينبغي في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_923.html) — 1345 كلمة — claude-code — compare — 2026-12-10
 - 11. [مكيفات المنازل والفلل: تجمد ملف التبريد وخروج الثلج في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_710.html) — 1205 كلمة — claude-code — story — 2026-12-10
+- 12. [مكيفات المنازل والفلل: المكيف يفصل ويشتغل كل بضع دقائق في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_10.html) — 1414 كلمة — claude-code — guide — 2026-12-10
 
 ## آخر الأحداث
-- 2026-12-09 17:23 published 3: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_76.html
 - 2026-12-09 19:33 published 4: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_120.html
 - 2026-12-09 20:44 published 5: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_153.html
 - 2026-12-09 21:38 plan 6: no article (ai-rewrite claude-code: claude-code timeout)
@@ -27,3 +27,4 @@
 - 2026-12-10 03:35 published 10: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_923.html
 - 2026-12-10 04:41 published 11: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_710.html
 - 2026-12-10 05:44 plan 12: no article (rejected answer)
+- 2026-12-10 14:23 published 12: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_10.html
