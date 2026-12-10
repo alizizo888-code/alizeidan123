@@ -1,6 +1,6 @@
 # مكتبة fakhama
 
-المنشور: 12 · المعاد تدويره: 0
+المنشور: 13 · المعاد تدويره: 0
 
 - 1. [عقود صيانة المكيفات السنوية: استهلاك الكهرباء المرتفع وكيف تخفضه في الفنادق والشقق المفروشة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post.html) — 1525 كلمة — gemini — mistakes — 2026-12-09
 - 2. [عقود صيانة المكيفات السنوية: جدول صيانة دورية على مدار السنة في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1208 كلمة — claude-code — compare — 2026-12-09
@@ -14,9 +14,9 @@
 - 10. [عقود صيانة المكيفات السنوية: صوت اهتزاز من الوحدة الخارجية في الفنادق والشقق المفروشة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_721.html) — 1850 كلمة — claude-code — mistakes — 2026-12-10
 - 11. [عقود صيانة المكيفات السنوية: تأثير الغبار والرطوبة على أداء المكيف في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_10.html) — 1607 كلمة — claude-code — guide — 2026-12-10
 - 12. [عقود صيانة المكيفات السنوية: متى يكون الاستبدال أوفر من الإصلاح؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_190.html) — 1895 كلمة — claude-code — qa — 2026-12-11
+- 13. [عقود صيانة المكيفات السنوية: ضعف التبريد في غرفة دون أخرى في الفنادق والشقق المفروشة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_61.html) — 1586 كلمة — claude-code — checklist — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-09 22:37 published 6: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_663.html
 - 2026-12-09 23:38 plan 7 rejected: short: 1187 words
 - 2026-12-10 00:30 plan 7 rejected: short: 1157 words
 - 2026-12-10 01:22 published 7: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_427.html
@@ -28,3 +28,4 @@
 - 2026-12-10 08:30 published 10: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_721.html
 - 2026-12-10 13:17 published 11: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-11 01:18 published 12: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_190.html
+- 2026-12-11 02:30 published 13: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_61.html

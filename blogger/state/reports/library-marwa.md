@@ -1,6 +1,6 @@
 # مكتبة marwa
 
-المنشور: 12 · المعاد تدويره: 0
+المنشور: 13 · المعاد تدويره: 0
 
 - 1. [صيانة مكيفات جدة: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المدارس والمعاهد | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post.html) — 1418 كلمة — claude-code — guide — 2026-12-09
 - 2. [صيانة مكيفات جدة: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_09.html) — 1285 كلمة — gemini — story — 2026-12-09
@@ -14,9 +14,9 @@
 - 10. [صيانة مكيفات جدة: استهلاك الكهرباء المرتفع وكيف تخفضه في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_325.html) — 1208 كلمة — claude-code — guide — 2026-12-10
 - 11. [صيانة مكيفات جدة: جدول صيانة دورية على مدار السنة في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_10.html) — 1515 كلمة — claude-code — mistakes — 2026-12-10
 - 12. [صيانة مكيفات جدة: المكيف يعمل ولا يبرد كما ينبغي في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_980.html) — 1950 كلمة — claude-code — compare — 2026-12-11
+- 13. [صيانة مكيفات جدة: تجمد ملف التبريد وخروج الثلج في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_650.html) — 1664 كلمة — claude-code — story — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-09 20:26 plan 4: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-09 21:20 published 4: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_126.html
 - 2026-12-09 22:27 published 5: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_569.html
 - 2026-12-09 23:29 published 6: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_813.html
@@ -28,3 +28,4 @@
 - 2026-12-10 05:40 published 10: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_325.html
 - 2026-12-10 11:29 published 11: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-11 01:25 published 12: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_980.html
+- 2026-12-11 02:32 published 13: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_650.html
