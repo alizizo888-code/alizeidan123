@@ -25,3 +25,4 @@
 - 2026-12-10 00:43 published 9: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_313.html
 - 2026-12-10 01:53 plan 10 rejected: short: 843 words
 - 2026-12-10 02:39 published 10: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_435.html
+- 2026-12-10 03:41 plan 11: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)

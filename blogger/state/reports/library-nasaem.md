@@ -21,3 +21,4 @@
 - 2026-12-10 00:39 plan 6: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-10 01:39 plan 6: no article (ai-rewrite groq openai/gpt-oss-20b: fetch failed | ai-rewrite groq: fetch failed)
 - 2026-12-10 02:25 published 6: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_187.html
+- 2026-12-10 03:31 plan 7 rejected: short: 1178 words

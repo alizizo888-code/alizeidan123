@@ -1,6 +1,6 @@
 # مكتبة aziz
 
-المنشور: 9 · المعاد تدويره: 0
+المنشور: 10 · المعاد تدويره: 0
 
 - 1. [مكيفات المنازل والفلل: أسباب تسرب الماء من الوحدة الداخلية في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post.html) — 1252 كلمة — claude-code — checklist — 2026-12-09
 - 2. [مكيفات المنازل والفلل: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1335 كلمة — claude-code — story — 2026-12-09
@@ -11,9 +11,9 @@
 - 7. [مكيفات المنازل والفلل: اختيار الفني وأسئلة تطرحها قبل الاتفاق في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_836.html) — 1451 كلمة — claude-code — checklist — 2026-12-09
 - 8. [مكيفات المنازل والفلل: استهلاك الكهرباء المرتفع وكيف تخفضه في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_434.html) — 1262 كلمة — claude-code — mistakes — 2026-12-10
 - 9. [مكيفات المنازل والفلل: جدول صيانة دورية على مدار السنة في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_53.html) — 1213 كلمة — claude-code — guide — 2026-12-10
+- 10. [مكيفات المنازل والفلل: المكيف يعمل ولا يبرد كما ينبغي في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_923.html) — 1345 كلمة — claude-code — compare — 2026-12-10
 
 ## آخر الأحداث
-- 2026-12-09 13:40 plan 2 rejected: short: 1194 words
 - 2026-12-09 14:17 published 2: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 16:33 plan 3 rejected: short: 1169 words
 - 2026-12-09 17:23 published 3: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_76.html
@@ -25,3 +25,4 @@
 - 2026-12-10 00:26 plan 8 rejected: short: 1159 words
 - 2026-12-10 01:17 published 8: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_434.html
 - 2026-12-10 02:31 published 9: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_53.html
+- 2026-12-10 03:35 published 10: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_923.html

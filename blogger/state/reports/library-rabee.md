@@ -1,6 +1,6 @@
 # مكتبة rabee
 
-المنشور: 6 · المعاد تدويره: 0
+المنشور: 7 · المعاد تدويره: 0
 
 - 1. [المكيفات المركزية: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post.html) — 1497 كلمة — claude-code —  — 
 - 2. [المكيفات المركزية: أسباب تسرب الماء من الوحدة الداخلية في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_08.html) — 1489 كلمة — claude-code — guide — 2026-12-09
@@ -8,6 +8,7 @@
 - 4. [المكيفات المركزية: صيانة ما قبل الصيف في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_610.html) — 1277 كلمة — claude-code — guide — 2026-12-09
 - 5. [المكيفات المركزية: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_438.html) — 1232 كلمة — claude-code — mistakes — 2026-12-09
 - 6. [المكيفات المركزية: رائحة كريهة أو صوت غريب من المكيف في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_622.html) — 1214 كلمة — claude-code — compare — 2026-12-09
+- 7. [المكيفات المركزية: أخطاء شائعة في التشغيل تقصر عمر المكيف في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_915.html) — 1229 كلمة — claude-code — story — 2026-12-10
 
 ## آخر الأحداث
 - 2026-12-09 08:18 gmails {"linked":18,"alive":18,"withBlog":13,"dailyTarget":130}
@@ -18,3 +19,4 @@
 - 2026-12-09 19:21 published 5: https://alrabee-hvac.blogspot.com/2026/12/blog-post_438.html
 - 2026-12-09 21:36 plan 6 rejected: short: 1180 words
 - 2026-12-09 22:33 published 6: https://alrabee-hvac.blogspot.com/2026/12/blog-post_622.html
+- 2026-12-10 03:45 published 7: https://alrabee-hvac.blogspot.com/2026/12/blog-post_915.html
