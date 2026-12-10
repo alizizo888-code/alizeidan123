@@ -1,6 +1,6 @@
 # مكتبة shamal
 
-المنشور: 8 · المعاد تدويره: 0
+المنشور: 9 · المعاد تدويره: 0
 
 - 1. [مكيفات الشباك: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post.html) — 1627 كلمة — claude-code —  — 
 - 2. [مكيفات الشباك: الريموت والحساسات ومشاكل التحكم في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_08.html) — 1265 كلمة — claude-code — mistakes — 2026-12-09
@@ -10,6 +10,7 @@
 - 6. [مكيفات الشباك: تأثير الغبار والرطوبة على أداء المكيف في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_798.html) — 1395 كلمة — claude-code — qa — 2026-12-10
 - 7. [مكيفات الشباك: متى يكون الاستبدال أوفر من الإصلاح؟ في الشقق والعمائر السكنية | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_876.html) — 1814 كلمة — claude-code — checklist — 2026-12-10
 - 8. [مكيفات الشباك: ضعف التبريد في غرفة دون أخرى في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_173.html) — 1546 كلمة — claude-code — qa — 2026-12-10
+- 9. [مكيفات الشباك: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_10.html) — 1759 كلمة — claude-code — checklist — 2026-12-10
 
 ## آخر الأحداث
 - 2026-12-09 08:20 gmails {"linked":18,"alive":18,"withBlog":13,"dailyTarget":130}
@@ -23,3 +24,4 @@
 - 2026-12-10 00:17 published 6: https://alshamal-albared.blogspot.com/2026/12/blog-post_798.html
 - 2026-12-10 08:18 published 7: https://alshamal-albared.blogspot.com/2026/12/blog-post_876.html
 - 2026-12-10 09:25 published 8: https://alshamal-albared.blogspot.com/2026/12/blog-post_173.html
+- 2026-12-10 12:23 published 9: https://alshamal-albared.blogspot.com/2026/12/blog-post_10.html

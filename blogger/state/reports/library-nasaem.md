@@ -1,6 +1,6 @@
 # مكتبة nasaem
 
-المنشور: 9 · المعاد تدويره: 0
+المنشور: 10 · المعاد تدويره: 0
 
 - 1. [صيانة مكيفات مكة المكرمة: أخطاء شائعة في التشغيل تقصر عمر المكيف في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post.html) — 1348 كلمة — gemini — story — 2026-12-09
 - 2. [صيانة مكيفات مكة المكرمة: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_09.html) — 1419 كلمة — claude-code — guide — 2026-12-09
@@ -11,9 +11,9 @@
 - 7. [صيانة مكيفات مكة المكرمة: المكيف يفصل ويشتغل كل بضع دقائق في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_181.html) — 1221 كلمة — claude-code — story — 2026-12-10
 - 8. [صيانة مكيفات مكة المكرمة: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_419.html) — 1825 كلمة — claude-code — checklist — 2026-12-10
 - 9. [صيانة مكيفات مكة المكرمة: الريموت والحساسات ومشاكل التحكم في الاستراحات والمخيمات | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_596.html) — 1685 كلمة — claude-code — qa — 2026-12-10
+- 10. [صيانة مكيفات مكة المكرمة: اختيار قدرة المكيف المناسبة للمساحة في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_10.html) — 1400 كلمة — claude-code — story — 2026-12-10
 
 ## آخر الأحداث
-- 2026-12-09 21:25 plan 4: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-09 22:19 published 4: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_781.html
 - 2026-12-09 23:25 published 5: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_59.html
 - 2026-12-10 00:39 plan 6: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
@@ -25,3 +25,4 @@
 - 2026-12-10 06:31 plan 8 rejected: short: 1164 words
 - 2026-12-10 07:30 published 8: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_419.html
 - 2026-12-10 08:32 published 9: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_596.html
+- 2026-12-10 12:25 published 10: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_10.html
