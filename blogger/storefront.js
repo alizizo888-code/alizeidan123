@@ -49,10 +49,50 @@ function front(b, title, v = 0) {
   return h + '</div>'
 }
 
+// ---- landing-page layouts (owner order 2026-12-10: templates like engazmakkah.com — hero with dual CTA, service cards, trust bar, numbered steps, FAQ, CTA band, districts, closing CTA)
+// The article text sits in the middle under «شرح المقال». Wording is picked per blog/post from pools so no two posts share one wrapper.
+const TEL = '0536554731', WA = 'https://wa.me/966536554731'
+const SERV = { ac: [['🧼', 'غسيل المكيفات', 'غسيل داخلي وخارجي للسبليت والشباك والمخفي بمواد مناسبة لنوع الوحدة.'], ['🔧', 'صيانة وإصلاح الأعطال', 'فحص التبريد والمراوح والمكثف وتحديد العطل قبل أي استبدال.'], ['🛠️', 'تركيب ونقل وفك', 'تركيب وفك ونقل الوحدات مع اختبار التشغيل بعد التركيب.'], ['❄️', 'فحص الغاز والتبريد', 'قياس الضغط والتأكد من كفاءة التبريد وكشف أي تسريب.']],
+  cold: [['🧊', 'صيانة غرف التبريد', 'فحص الوحدة والتحكم والعزل لضمان ثبات درجة الحرارة.'], ['🥶', 'غرف التجميد', 'متابعة المبخر وإذابة الثلج ومعالجة أسبابه.'], ['⚙️', 'الكمبروسر والتكثيف', 'فحص الكمبروسر ووحدة التكثيف وأصوات التشغيل.'], ['📋', 'صيانة وقائية', 'زيارات دورية تقلل الأعطال المفاجئة قبل موسم الزحام.']] }
+const TRUST = [['⚡', 'حجز مباشر بلا تسجيل'], ['✅', 'تأكيد فوري للطلب'], ['👷', 'فنيون مختصون'], ['📍', 'تغطية مكة وجدة'], ['📞', 'تواصل هاتفي وواتساب'], ['🧾', 'تقرير واضح بما تم']]
+const STEPS = [['استلام الطلب', 'ترسل الخدمة والموقع ونتواصل معك لتأكيد الموعد.'], ['المعاينة', 'يفحص الفني الوحدة ويحدد المشكلة ويشرحها لك.'], ['التنفيذ', 'يتم الإصلاح أو الغسيل أو التركيب بحسب ما اتفقنا عليه.'], ['الاختبار والتسليم', 'نجرب التشغيل معك ونسلمك ملخصًا بما تم.']]
+const WHY = [['👷', 'فنيون يعرفون المناخ', 'خبرة في حرارة مكة ورطوبة جدة وأثرها على الأجهزة.'], ['💬', 'تواصل واضح', 'تعرف ما سيتم قبل البدء وتتابع طلبك خطوة بخطوة.'], ['🧰', 'عدة وقطع مناسبة', 'نستخدم أدوات ومواد مناسبة لنوع الجهاز.'], ['🕒', 'التزام بالموعد', 'نحدد وقتًا ونتواصل معك عند الوصول.']]
+const FAQ = { ac: [['كم يستغرق غسيل المكيف؟', 'يختلف بحسب نوع الوحدة وحالتها، وغالبًا يحدد الفني المدة بعد المعاينة.'], ['هل أحتاج فني إذا كان المكيف يبرد ضعيفًا؟', 'نعم، لأن ضعف التبريد له أسباب متعددة (فلاتر، غاز، مكثف) ولا تُعرف إلا بالفحص.'], ['هل يمكن حجز الزيارة في اليوم نفسه؟', 'نحاول ذلك بحسب جدول الفنيين في منطقتك، وتأكد من التوفر عند التواصل.'], ['هل تخدمون مكة وجدة؟', 'نعم، نغطي أحياء مكة المكرمة وجدة، وسنؤكد لك تغطية حيك عند الطلب.'], ['ماذا أجهز قبل وصول الفني؟', 'أخلِ المساحة حول الوحدة وتأكد من توفر الكهرباء ومكان الصعود للوحدة الخارجية.'], ['هل تركبون المكيفات الجديدة؟', 'نعم، تركيب ونقل وفك مع اختبار التشغيل بعد التركيب.']],
+  cold: [['متى أطلب فني لغرفة التبريد؟', 'عند ارتفاع الحرارة عن المعتاد أو تراكم ثلج أو تغيّر صوت الكمبروسر.'], ['هل تفحصون غرف التجميد؟', 'نعم، نفحص المبخر والتحكم والعزل وأسباب تراكم الثلج.'], ['هل توجد صيانة دورية؟', 'نعم، تُرتب زيارات وقائية حسب نوع النشاط وحجم الغرفة.'], ['هل تخدمون المطاعم والمحلات؟', 'نعم، ونتابع المواعيد بما يقلل تأثير التوقف على العمل.'], ['ماذا أفعل عند انقطاع الكهرباء؟', 'أبقِ الأبواب مغلقة قدر الإمكان واتصل بنا لتقييم الوحدة قبل إعادة التشغيل.'], ['هل تخدمون مكة وجدة؟', 'نعم، ونؤكد التغطية عند الطلب.']] }
+const pick = (arr, seed, n) => { const a = arr.slice(), out = []; let h = hash(seed); while (out.length < n && a.length) { const i = h % a.length; out.push(a.splice(i, 1)[0]); h = hash(String(h) + out.length) } return out }
+function landing(b, title, v) {
+  const P = pal(v), H2 = h2(v), cold = b.angle !== 'ac', k = cold ? 'cold' : 'ac', seed = b.id + '|' + title
+  const app = `${HUB}/app/?via=${b.id}${title ? '&amp;src=' + encodeURIComponent(String(title).slice(0, 70)) : ''}#/`, blog = (b.live_url || b.blogspot || '/').replace(/\/?$/, '/')
+  const A = (href, bg, t) => `<a href="${href}" style="display:inline-block;background:${bg};color:#fff;text-decoration:none;border-radius:99px;padding:10px 22px;font-weight:800;font-size:14px;margin:4px">${t}</a>`
+  const card = (c) => `<div style="flex:1 1 44%;min-width:140px;background:#fff;border:1px solid #bae6fd;border-radius:14px;padding:12px;box-sizing:border-box"><span style="font-size:24px">${c[0]}</span><br><b style="color:${P.h}">${e(c[1])}</b><br><span style="font-size:13px;color:#334155">${e(c[2])}</span></div>`
+  let h = '<!--oxf--><div dir="rtl" style="font-family:inherit;line-height:1.9">'
+  h += `<div style="background:linear-gradient(135deg,${P.g});color:#fff;border-radius:18px;padding:22px 16px;text-align:center"><span style="display:inline-block;background:#fbbf24;color:#4a2c00;font-weight:800;font-size:12px;border-radius:99px;padding:2px 12px">${e(b.name)} · مكة وجدة</span>`
+    + `<h1 style="font-size:22px;font-weight:900;line-height:1.5;margin:8px 0 6px;color:#fff">${e(title)}</h1><p style="font-size:14px;margin:0 0 10px;color:#e0f2fe">${e(HERO[hash(seed) % HERO.length].replace('@', b.angle_label || b.name))}</p>`
+    + A('tel:' + TEL, 'linear-gradient(135deg,#f43f5e,#db2777)', '📞 اتصل الآن') + A(app + 'new', 'linear-gradient(135deg,#0ea5e9,#2563eb)', '🛠️ احجز موعدًا') + A(WA, 'linear-gradient(135deg,#10b981,#16a34a)', '💬 واتساب') + `<p style="margin:6px 0 0;font-size:13px;color:#e0f2fe">${TEL}</p></div>`
+  h += `<h2 style="${H2}">خدماتنا</h2><div style="display:flex;flex-wrap:wrap;gap:8px">${SERV[k].map(card).join('')}</div>`
+  h += `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:14px 0">${pick(TRUST, seed + 't', 4).map((t) => `<span style="flex:1 1 22%;min-width:120px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:8px 4px;text-align:center;font-weight:700;font-size:12px;color:${P.h}">${t[0]}<br>${e(t[1])}</span>`).join('')}</div>`
+  h += `<h2 style="${h2(v)};border-top:3px dashed #bae6fd;padding-top:16px;margin-top:24px">شرح المقال: ${e(title)}</h2>`
+  const after = `<!--oxf-after--><div dir="rtl" style="font-family:inherit;line-height:1.9">`
+    + `<h2 style="${H2}">خطوات الخدمة</h2><div>${STEPS.map((s, i) => `<div style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><span style="flex:0 0 34px;height:34px;border-radius:50%;background:${P.b};color:#fff;font-weight:900;text-align:center;line-height:34px">${i + 1}</span><div><b style="color:${P.h}">${e(s[0])}</b><br><span style="font-size:14px;color:#334155">${e(s[1])}</span></div></div>`).join('')}</div>`
+    + `<h2 style="${H2}">لماذا تختارنا</h2><div style="display:flex;flex-wrap:wrap;gap:8px">${pick(WHY, seed + 'w', 3).map(card).join('')}</div>`
+    + `<div style="background:linear-gradient(120deg,${P.o});color:#fff;border-radius:16px;padding:16px;text-align:center;margin:16px 0"><b style="font-size:17px">جاهزون لخدمتك في مكة وجدة</b><br>${A(WA, 'linear-gradient(135deg,#10b981,#16a34a)', '💬 تواصل واتساب')}${A('tel:' + TEL, 'linear-gradient(135deg,#f43f5e,#db2777)', '📞 اتصل الآن')}</div>`
+    + `<h2 style="${H2}">أسئلة سريعة</h2>${pick(FAQ[k], seed + 'f', 4).map((q) => `<details style="border:1px solid #bae6fd;border-radius:12px;padding:8px 12px;margin:6px 0"><summary style="font-weight:800;color:${P.h};cursor:pointer">${e(q[0])}</summary><p style="margin:6px 0 0;font-size:14px;color:#334155">${e(q[1])}</p></details>`).join('')}`
+    + `<h2 style="${H2}">الأحياء التي نخدمها</h2><div>${D.makkah.slice(0, 12).map((d) => chipL(blog, 'حي ' + d, d, P, 1)).join('')}${D.jeddah.slice(0, 5).map((d) => chipL(blog, 'حي ' + d, d, P, 0)).join('')}</div></div>`
+  return { head: h, after }
+}
+const chipL = (blog, txt, q, P, mk) => `<a href="${blog}search?q=${encodeURIComponent(q)}" style="display:inline-block;margin:3px;padding:5px 13px;border-radius:99px;font-size:13px;font-weight:700;text-decoration:none;${mk ? `background:${P.b};color:#fff` : 'background:#f0f9ff;border:1px solid #bae6fd;color:#075985'}">${e(txt)}</a>`
+// variant 0,3 = classic shop front; 1,4 = landing page (hero, service cards, trust bar, article, steps, why-us, CTA band, FAQ, districts); 2,5 = landing page with a compact hero first and the steps before the article
+const LAYOUT = (v) => [0, 1, 2, 0, 1, 2][(v | 0) % 6]
+
 /** wrap one article: shop front first, the explanation (the article itself) last */
 function wrap(b, title, html, v = 0) {
   if (String(html).includes('<!--oxf-->')) return html
-  return front(b, title, v) + `<h2 style="${h2(v)};border-top:3px dashed #bae6fd;padding-top:16px;margin-top:28px">شرح المقال: ${e(title)}</h2>` + html
+  const L = LAYOUT(v)
+  if (L === 0) return front(b, title, v) + `<h2 style="${h2(v)};border-top:3px dashed #bae6fd;padding-top:16px;margin-top:28px">شرح المقال: ${e(title)}</h2>` + html
+  const l = landing(b, title, v)
+  if (L === 1) return l.head + html + l.after
+  // layout 2: classic shop front on top (tiles + destinations), article, then the landing tail
+  return front(b, title, v) + `<h2 style="${h2(v)};border-top:3px dashed #bae6fd;padding-top:16px;margin-top:28px">شرح المقال: ${e(title)}</h2>` + html + l.after
 }
 // Owner order 2026-11-03: no article under MIN_WORDS, counted on the explanation only (the shop front does not count).
 const MIN_WORDS = 1200
