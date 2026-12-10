@@ -1,6 +1,6 @@
 # مكتبة marwa
 
-المنشور: 10 · المعاد تدويره: 0
+المنشور: 11 · المعاد تدويره: 0
 
 - 1. [صيانة مكيفات جدة: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المدارس والمعاهد | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post.html) — 1418 كلمة — claude-code — guide — 2026-12-09
 - 2. [صيانة مكيفات جدة: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_09.html) — 1285 كلمة — gemini — story — 2026-12-09
@@ -12,9 +12,9 @@
 - 8. [صيانة مكيفات جدة: أخطاء شائعة في التشغيل تقصر عمر المكيف في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_930.html) — 1349 كلمة — claude-code — qa — 2026-12-10
 - 9. [صيانة مكيفات جدة: اختيار الفني وأسئلة تطرحها قبل الاتفاق في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_428.html) — 1740 كلمة — gemini — checklist — 2026-12-10
 - 10. [صيانة مكيفات جدة: استهلاك الكهرباء المرتفع وكيف تخفضه في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_325.html) — 1208 كلمة — claude-code — guide — 2026-12-10
+- 11. [صيانة مكيفات جدة: جدول صيانة دورية على مدار السنة في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_10.html) — 1515 كلمة — claude-code — mistakes — 2026-12-10
 
 ## آخر الأحداث
-- 2026-12-09 17:17 published 2: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 18:22 published 3: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_600.html
 - 2026-12-09 20:26 plan 4: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-09 21:20 published 4: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_126.html
@@ -26,3 +26,4 @@
 - 2026-12-10 03:37 published 9: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_428.html
 - 2026-12-10 04:43 plan 10 rejected: short: 1195 words
 - 2026-12-10 05:40 published 10: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_325.html
+- 2026-12-10 11:29 published 11: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_10.html

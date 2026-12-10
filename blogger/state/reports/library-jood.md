@@ -1,6 +1,6 @@
 # مكتبة jood
 
-المنشور: 8 · المعاد تدويره: 0
+المنشور: 9 · المعاد تدويره: 0
 
 - 1. [باقات صيانة المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المدارس والمعاهد | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post.html) — 1216 كلمة — claude-code — compare — 2026-12-09
 - 2. [باقات صيانة المكيفات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المدارس والمعاهد | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_09.html) — 1223 كلمة — claude-code — mistakes — 2026-12-09
@@ -10,9 +10,9 @@
 - 6. [باقات صيانة المكيفات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_263.html) — 1304 كلمة — claude-code — qa — 2026-12-10
 - 8. [باقات صيانة المكيفات: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_148.html) — 1609 كلمة — claude-code — qa — 2026-12-10
 - 9. [باقات صيانة المكيفات: رائحة كريهة أو صوت غريب من المكيف في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_876.html) — 1919 كلمة — claude-code — checklist — 2026-12-10
+- 10. [باقات صيانة المكيفات: أخطاء شائعة في التشغيل تقصر عمر المكيف في العيادات والمراكز الطبية | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_10.html) — 1582 كلمة — claude-code — guide — 2026-12-10
 
 ## آخر الأحداث
-- 2026-12-09 15:17 published 2: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 17:32 published 3: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_981.html
 - 2026-12-09 20:23 published 4: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_361.html
 - 2026-12-09 23:20 published 5: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_628.html
@@ -24,3 +24,4 @@
 - 2026-12-10 06:23 plan 7 rejected: short: 1156 words
 - 2026-12-10 07:19 published 8: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_148.html
 - 2026-12-10 10:17 published 9: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_876.html
+- 2026-12-10 11:19 published 10: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_10.html

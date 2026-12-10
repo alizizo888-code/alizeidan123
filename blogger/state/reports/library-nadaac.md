@@ -1,6 +1,6 @@
 # مكتبة nadaac
 
-المنشور: 8 · المعاد تدويره: 0
+المنشور: 9 · المعاد تدويره: 0
 
 - 1. [مكيفات الشقق والعمائر: صيانة ما قبل الصيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post.html) — 1357 كلمة — claude-code — guide — 2026-12-09
 - 2. [مكيفات الشقق والعمائر: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1280 كلمة — claude-code — story — 2026-12-09
@@ -10,9 +10,9 @@
 - 7. [مكيفات الشقق والعمائر: جدول صيانة دورية على مدار السنة في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_971.html) — 1338 كلمة — claude-code — checklist — 2026-12-10
 - 8. [مكيفات الشقق والعمائر: المكيف يعمل ولا يبرد كما ينبغي في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_782.html) — 1871 كلمة — claude-code — qa — 2026-12-10
 - 9. [مكيفات الشقق والعمائر: تجمد ملف التبريد وخروج الثلج في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_125.html) — 1712 كلمة — claude-code — checklist — 2026-12-10
+- 10. [مكيفات الشقق والعمائر: المكيف يفصل ويشتغل كل بضع دقائق في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_10.html) — 2169 كلمة — claude-code — compare — 2026-12-10
 
 ## آخر الأحداث
-- 2026-12-09 14:42 published 3: https://alnada-ac-care.blogspot.com/2026/12/blog-post_331.html
 - 2026-12-09 20:28 published 4: https://alnada-ac-care.blogspot.com/2026/12/blog-post_500.html
 - 2026-12-09 22:29 published 5: https://alnada-ac-care.blogspot.com/2026/12/blog-post_934.html
 - 2026-12-10 00:34 plan 6: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
@@ -24,3 +24,4 @@
 - 2026-12-10 06:18 published 7: https://alnada-ac-care.blogspot.com/2026/12/blog-post_971.html
 - 2026-12-10 07:21 published 8: https://alnada-ac-care.blogspot.com/2026/12/blog-post_782.html
 - 2026-12-10 10:19 published 9: https://alnada-ac-care.blogspot.com/2026/12/blog-post_125.html
+- 2026-12-10 11:22 published 10: https://alnada-ac-care.blogspot.com/2026/12/blog-post_10.html
