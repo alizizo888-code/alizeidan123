@@ -1,6 +1,6 @@
 # مكتبة nadaac
 
-المنشور: 6 · المعاد تدويره: 0
+المنشور: 7 · المعاد تدويره: 0
 
 - 1. [مكيفات الشقق والعمائر: صيانة ما قبل الصيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post.html) — 1357 كلمة — claude-code — guide — 2026-12-09
 - 2. [مكيفات الشقق والعمائر: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1280 كلمة — claude-code — story — 2026-12-09
@@ -8,9 +8,9 @@
 - 4. [مكيفات الشقق والعمائر: أخطاء شائعة في التشغيل تقصر عمر المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_500.html) — 1353 كلمة — claude-code — story — 2026-12-09
 - 5. [مكيفات الشقق والعمائر: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_934.html) — 1409 كلمة — claude-code — compare — 2026-12-09
 - 7. [مكيفات الشقق والعمائر: جدول صيانة دورية على مدار السنة في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_971.html) — 1338 كلمة — claude-code — checklist — 2026-12-10
+- 8. [مكيفات الشقق والعمائر: المكيف يعمل ولا يبرد كما ينبغي في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_782.html) — 1871 كلمة — claude-code — qa — 2026-12-10
 
 ## آخر الأحداث
-- 2026-12-09 09:34 published 1: https://alnada-ac-care.blogspot.com/2026/12/blog-post.html
 - 2026-12-09 12:27 published 2: https://alnada-ac-care.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 14:42 published 3: https://alnada-ac-care.blogspot.com/2026/12/blog-post_331.html
 - 2026-12-09 20:28 published 4: https://alnada-ac-care.blogspot.com/2026/12/blog-post_500.html
@@ -22,3 +22,4 @@
 - 2026-12-10 04:17 plan 6 rejected: short: 1191 words
 - 2026-12-10 05:20 plan 7: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-10 06:18 published 7: https://alnada-ac-care.blogspot.com/2026/12/blog-post_971.html
+- 2026-12-10 07:21 published 8: https://alnada-ac-care.blogspot.com/2026/12/blog-post_782.html

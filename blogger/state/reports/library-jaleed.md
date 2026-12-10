@@ -1,6 +1,6 @@
 # مكتبة jaleed
 
-المنشور: 6 · المعاد تدويره: 0
+المنشور: 7 · المعاد تدويره: 0
 
 - 1. [تعبئة الفريون وكشف التسريب: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المكاتب والشركات | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post.html) — 1320 كلمة — gemini — story — 2026-12-09
 - 2. [تعبئة الفريون وكشف التسريب: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المكاتب والشركات | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_09.html) — 1378 كلمة — claude-code — guide — 2026-12-09
@@ -8,6 +8,7 @@
 - 4. [تعبئة الفريون وكشف التسريب: أسباب تسرب الماء من الوحدة الداخلية في المحلات التجارية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_548.html) — 1394 كلمة — claude-code — checklist — 2026-12-09
 - 5. [تعبئة الفريون وكشف التسريب: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_316.html) — 1212 كلمة — claude-code — qa — 2026-12-09
 - 6. [تعبئة الفريون وكشف التسريب: صيانة ما قبل الصيف في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_398.html) — 1204 كلمة — claude-code — compare — 2026-12-10
+- 7. [تعبئة الفريون وكشف التسريب: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المحلات التجارية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_518.html) — 1535 كلمة — claude-code — story — 2026-12-10
 
 ## آخر الأحداث
 - 2026-12-09 09:26 published 1: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post.html
@@ -18,3 +19,4 @@
 - 2026-12-09 23:18 published 5: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_316.html
 - 2026-12-10 01:25 plan 6: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-10 02:19 published 6: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_398.html
+- 2026-12-10 07:26 published 7: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_518.html

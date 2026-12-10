@@ -1,6 +1,6 @@
 # مكتبة nasaem
 
-المنشور: 7 · المعاد تدويره: 0
+المنشور: 8 · المعاد تدويره: 0
 
 - 1. [صيانة مكيفات مكة المكرمة: أخطاء شائعة في التشغيل تقصر عمر المكيف في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post.html) — 1348 كلمة — gemini — story — 2026-12-09
 - 2. [صيانة مكيفات مكة المكرمة: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_09.html) — 1419 كلمة — claude-code — guide — 2026-12-09
@@ -9,9 +9,9 @@
 - 5. [صيانة مكيفات مكة المكرمة: المكيف يعمل ولا يبرد كما ينبغي في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_59.html) — 1225 كلمة — claude-code — qa — 2026-12-09
 - 6. [صيانة مكيفات مكة المكرمة: تجمد ملف التبريد وخروج الثلج في الاستراحات والمخيمات | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_187.html) — 1253 كلمة — claude-code — compare — 2026-12-10
 - 7. [صيانة مكيفات مكة المكرمة: المكيف يفصل ويشتغل كل بضع دقائق في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_181.html) — 1221 كلمة — claude-code — story — 2026-12-10
+- 8. [صيانة مكيفات مكة المكرمة: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_419.html) — 1825 كلمة — claude-code — checklist — 2026-12-10
 
 ## آخر الأحداث
-- 2026-12-09 18:31 plan 4: no article (rejected answer)
 - 2026-12-09 20:31 plan 4 rejected: short: 1194 words
 - 2026-12-09 21:25 plan 4: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-09 22:19 published 4: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_781.html
@@ -23,3 +23,4 @@
 - 2026-12-10 04:30 plan 7: no article (ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
 - 2026-12-10 05:31 published 7: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_181.html
 - 2026-12-10 06:31 plan 8 rejected: short: 1164 words
+- 2026-12-10 07:30 published 8: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_419.html

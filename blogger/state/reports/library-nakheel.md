@@ -1,6 +1,6 @@
 # مكتبة nakheel
 
-المنشور: 7 · المعاد تدويره: 0
+المنشور: 8 · المعاد تدويره: 0
 
 - 1. [المكيفات المركزية والباكج: صيانة ما قبل الصيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post.html) — 1362 كلمة — claude-code — checklist — 2026-12-09
 - 2. [المكيفات المركزية والباكج: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_09.html) — 1227 كلمة — claude-code — mistakes — 2026-12-09
@@ -9,9 +9,9 @@
 - 5. [المكيفات المركزية والباكج: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_188.html) — 1522 كلمة — claude-code — guide — 2026-12-09
 - 6. [المكيفات المركزية والباكج: استهلاك الكهرباء المرتفع وكيف تخفضه في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_669.html) — 1238 كلمة — claude-code — story — 2026-12-09
 - 7. [المكيفات المركزية والباكج: جدول صيانة دورية على مدار السنة في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_719.html) — 1343 كلمة — claude-code — compare — 2026-12-10
+- 8. [المكيفات المركزية والباكج: المكيف يعمل ولا يبرد كما ينبغي في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_212.html) — 1843 كلمة — claude-code — story — 2026-12-10
 
 ## آخر الأحداث
-- 2026-12-09 12:32 published 2: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 15:25 published 3: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_164.html
 - 2026-12-09 18:29 published 4: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_176.html
 - 2026-12-09 20:35 published 5: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_188.html
@@ -23,3 +23,4 @@
 - 2026-12-10 04:28 plan 8: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-10 05:29 plan 8 rejected: short: 1156 words
 - 2026-12-10 06:25 plan 8: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
+- 2026-12-10 07:23 published 8: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_212.html
