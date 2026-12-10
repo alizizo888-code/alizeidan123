@@ -1071,17 +1071,21 @@ final class Mutqan_Rest {
             echo $x . '</urlset>'; exit;
         }
         $is_root = ($rel === '' || $rel === '/');
+        if ($is_root && isset($_GET['utm_campaign']) && preg_match('/_(ac|cold)$/i', (string) $_GET['utm_campaign'], $lm) && (!isset($_SERVER['REQUEST_METHOD']) || in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true))) {
+            // Ad clicks whose final URL is the domain root (AC campaigns makkah_ac / jeddah_ac) land on their own ad page, query kept (owner 2026-12-10).
+            wp_safe_redirect(home_url('/' . strtolower($lm[1]) . '/') . '?' . (string) $_SERVER['QUERY_STRING'], 302); exit;
+        }
         if ($is_root) {
             // Domain front page opens the app (owner can switch it off in the Mutqan settings; ?site=wp bypasses it).
             if (get_option('mutqan_root_app2', '1') === '0') { return; }
             if (!empty($_GET['site']) || (defined('REST_REQUEST') && REST_REQUEST) || (function_exists('is_admin') && is_admin())) { return; }
             // Only a clean front-page visit (tracking params allowed) opens the app; any other query (rest_route, cron, preview, search…) is left to WordPress.
-            foreach (array_keys($_GET) as $k) { if (!preg_match('/^(utm_[a-z_]+|fbclid|gclid|ref|source|v|pwa)$/i', (string) $k)) { return; } }
+            foreach (array_keys($_GET) as $k) { if (!preg_match('/^(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|gad_source|gad_campaignid|city|land|via|ref|source|v|pwa)$/i', (string) $k)) { return; } }
             if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'HEAD') { return; }
         } elseif (in_array($rel, ['/ac', '/ac/', '/cold', '/cold/'], true)) {
             // Paid-ads landing for AC services (own crawlable URL, so Google reports / indexes it apart from the rest of the site). Only a clean GET (tracking params allowed).
             if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'HEAD') { return; }
-            foreach (array_keys($_GET) as $k) { if (!preg_match('/^(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|ref|source|v|pwa)$/i', (string) $k)) { return; } }
+            foreach (array_keys($_GET) as $k) { if (!preg_match('/^(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|gad_source|gad_campaignid|city|land|via|ref|source|v|pwa)$/i', (string) $k)) { return; } }
             if ($rel === '/ac' || $rel === '/cold') { wp_safe_redirect(home_url($rel . '/') . (isset($_SERVER['QUERY_STRING']) && $_SERVER['QUERY_STRING'] !== '' ? '?' . $_SERVER['QUERY_STRING'] : '')); exit; }
         } elseif ($rel === '/app/ops/') { wp_safe_redirect(home_url('/app/ops')); exit; }
         elseif ($rel !== '/app' && $rel !== '/app/' && $rel !== '/app/index.html' && $rel !== '/app/ops') { return; }
@@ -1095,6 +1099,7 @@ final class Mutqan_Rest {
         header('X-LiteSpeed-Cache-Control: no-cache');
         header('CDN-Cache-Control: no-store');
         do_action('litespeed_control_set_nocache', 'mutqan app shell');
+        if (class_exists('Oxygen_Https')) { Oxygen_Https::headers(); }   // the app page leaves before send_headers
         header('Content-Type: text/html; charset=utf-8');
         header('X-Content-Type-Options: nosniff');
         header('Referrer-Policy: strict-origin-when-cross-origin');

@@ -18,7 +18,21 @@ final class Oxygen_Https {
         if (is_array($v)) { foreach ($v as $k => $x) { $v[$k] = self::fix_deep($x); } return $v; }
         return self::fix($v);
     }
+    /**
+     * Security headers on every page (2026-12-05 security pass): no framing by other sites (clickjacking) — the sites
+     * of the network may still frame each other —, no PHP version leak, and the browser powers the app really uses.
+     */
+    public static function headers() {
+        if (headers_sent()) { return; }
+        if (function_exists('header_remove')) { header_remove('X-Powered-By'); }
+        header("Content-Security-Policy: frame-ancestors 'self' https://oxygen11.com https://*.oxygen11.com", false);
+        header('X-Frame-Options: SAMEORIGIN');
+        header('Permissions-Policy: geolocation=(self), microphone=(self), camera=(self), payment=(self), usb=(), interest-cohort=()');
+        header('X-Content-Type-Options: nosniff');
+    }
     public static function boot() {
+        add_action('send_headers', [__CLASS__, 'headers'], 5);
+        add_filter('rest_pre_serve_request', function ($served) { if (!headers_sent() && function_exists('header_remove')) { header_remove('X-Powered-By'); } return $served; });
         if (!self::secure()) { return; }
         foreach (['option_home', 'option_siteurl', 'home_url', 'site_url', 'plugins_url', 'content_url', 'includes_url', 'wp_get_attachment_url', 'rest_url', 'admin_url', 'login_url', 'script_loader_src', 'style_loader_src', 'stylesheet_directory_uri', 'template_directory_uri', 'theme_file_uri'] as $f) {
             add_filter($f, [__CLASS__, 'fix'], 1);
