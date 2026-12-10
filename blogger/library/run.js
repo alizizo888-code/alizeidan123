@@ -43,14 +43,15 @@ async function blogsOf(a) {
 
 // publish / update with a Gmail that really has this blog (not the one the desk merely assigned it to)
 async function asOwner(blogId, call) {
-  let last = new Error('no linked Gmail has this blog')
+  let last = new Error('no linked Gmail has this blog'), tried = 0
   for (const a of keys()) {
     const g = await blogsOf(a)
     if (!g || !g.ids.includes(blogId)) continue
+    tried++
     const r = await call(g.token)
     const j = await r.json().catch(() => ({}))
     if (r.ok) return j
-    last = new Error(`${r.status} ${(j.error && j.error.message) || ''}`)
+    last = new Error(`${r.status} ${(j.error && j.error.message) || ''} [keys listing this blog: ${tried}, ${(j.error && j.error.errors && j.error.errors[0] && j.error.errors[0].reason) || ''}]`)
     if (r.status === 429) break   // Blogger asks to wait: next hour
   }
   throw last
