@@ -1071,6 +1071,10 @@ final class Mutqan_Rest {
             echo $x . '</urlset>'; exit;
         }
         $is_root = ($rel === '' || $rel === '/');
+        if ($is_root && isset($_GET['utm_campaign']) && preg_match('/_(ac|cold)$/i', (string) $_GET['utm_campaign'], $lm) && (!isset($_SERVER['REQUEST_METHOD']) || in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true))) {
+            // Ad clicks whose final URL is the domain root (AC campaigns makkah_ac / jeddah_ac) land on their own ad page, query kept (owner 2026-12-10).
+            wp_safe_redirect(home_url('/' . strtolower($lm[1]) . '/') . '?' . (string) $_SERVER['QUERY_STRING'], 302); exit;
+        }
         if ($is_root) {
             // Domain front page opens the app (owner can switch it off in the Mutqan settings; ?site=wp bypasses it).
             if (get_option('mutqan_root_app2', '1') === '0') { return; }
