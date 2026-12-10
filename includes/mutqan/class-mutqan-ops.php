@@ -51,6 +51,9 @@ final class Mutqan_Ops {
         if ($op === 'fleet') { return Mutqan_Route::fleet(); }
         // «التوأم الرقمي»: the real visitors on the sites right now + today's count by source (owner, 2026-11-28).
         if ($op === 'presence') { return class_exists('Mutqan_Presence') ? Mutqan_Presence::now() : ['visitors' => [], 'today' => []]; }
+        // «الرد الصوتي» settings + «جرّب الصوت» (restored 2026-12-05): owner and operations
+        if ($op === 'voice_reply') { return class_exists('Mutqan_VoiceReply') ? (array_intersect_key($in, ['mode' => 1, 'dialect' => 1, 'english' => 1]) ? Mutqan_VoiceReply::set($in, $p) : Mutqan_VoiceReply::cfg()) : null; }
+        if ($op === 'voice_test') { if (!class_exists('Mutqan_VoiceReply')) { throw new Mutqan_Error('unavailable', 'الرد الصوتي مش متحمّل.', 503); } return Mutqan_VoiceReply::test($in, $p); }
         // «زوار المواقع»: who is on the sites now + 30 days of daily numbers (restored 2026-12-05)
         if ($op === 'visitors') { return class_exists('Mutqan_Presence') ? Mutqan_Presence::visitors() : ['visitors' => [], 'days' => []]; }
         // «محادثات الذكاء مع العملاء»: the site assistant's conversations, by visit (restored 2026-12-05)

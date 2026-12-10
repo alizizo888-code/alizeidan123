@@ -191,7 +191,19 @@ final class Mutqan_Hub {
 
     private static function need($in) { $o = self::order_by($in); if (!$o) { throw new Mutqan_Error('not_found', 'الطلب مش موجود.', 404); } return $o; }
 
+    /** Fields a WhatsApp chat sends as plain text: a wrong type becomes empty instead of «Array» (security pass 2026-12-05). */
+    const TEXT_FIELDS = ['id', 'phone', 'text', 'url', 'lang', 'why', 'brand', 'name', 'title', 'body', 'mime', 'job', 'kind', 'status', 'reason', 'note', 'code', 'line', 'n', 'stars', 'pick', 'method', 'account', 'ref', 'source', 'svc', 'service', 'area', 'city', 'time', 'date', 'tech', 'number'];
+
     public static function op($op, $in) {
+        $in = is_array($in) ? $in : [];
+        foreach (self::TEXT_FIELDS as $k) { if (array_key_exists($k, $in) && !is_scalar($in[$k]) && $in[$k] !== null) { $in[$k] = ''; } }
+        foreach (['id', 'phone', 'text', 'url'] as $k) { if (isset($in[$k]) && is_string($in[$k]) && strlen($in[$k]) > 8000) { $in[$k] = mb_substr($in[$k], 0, 4000); } }
+        // the safety net: whatever is left turns into a clean «bad input», never a warning that leaks into a reply
+        set_error_handler(function ($no, $str) { if (strpos($str, 'Array to string') !== false || strpos($str, 'must be of type') !== false) { throw new Mutqan_Error('bad_input', 'مدخل غير صالح.', 400); } return false; }, E_WARNING | E_NOTICE);
+        try { return self::op_inner((string) $op, $in); } finally { restore_error_handler(); }
+    }
+
+    private static function op_inner($op, $in) {
         switch ($op) {
             case 'order': { $o = self::order_by($in); return $o ? self::view($o) : null; }
             // «جلب العملاء» (Mutqan_Growth): what follows a good rating (Google review, referral link), and a referral code seen in a message.
@@ -310,6 +322,28 @@ final class Mutqan_Hub {
             }
             case 'create': return self::create($in);
             case 'eta_ask': { $o = self::need($in); return ['result' => class_exists('Mutqan_OrderBot') ? Mutqan_OrderBot::ask_eta($o) : false]; }
+            // «رحت للعميل؟» (restored 2026-12-05 — the live hub calls it when a customer says the technician never came):
+            // the TECHNICIAN is asked, never the customer; his answer reaches operations through the order's chat.
+            case 'checkin': {
+                $o = self::need($in);
+                if (empty($o['technicianId'])) { return ['ok' => false]; }
+                $why = is_scalar($in['why'] ?? null) ? mb_substr(trim((string) $in['why']), 0, 160) : '';
+                $q = '📍 طلب #' . self::num($o) . ' — ' . (string) ($o['clientName'] ?? 'العميل') . ': رحت للعميل؟ رد بـ «وصلت» أو «في الطريق» أو قول المشكلة.' . ($why !== '' ? "\n" . $why : '');
+                return ['ok' => class_exists('Mutqan_OrderBot') ? (bool) Mutqan_OrderBot::tell_tech($o, $q) : false];
+            }
+            // «الرد الصوتي» (restored 2026-12-05): the hub asks for every customer reply it is about to send — the text in his
+            // language and, when it should be spoken, a voice file. Anything failing → the hub sends the plain text.
+            case 'voice_prep': {
+                $text = is_scalar($in['text'] ?? null) ? mb_substr((string) $in['text'], 0, 2000) : '';
+                if ($text === '' || !class_exists('Mutqan_VoiceReply')) { return ['text' => $text, 'url' => '', 'lang' => 'ar']; }
+                return Mutqan_VoiceReply::prep($text, ($in['lang'] ?? '') === 'en' ? 'en' : 'ar', !empty($in['voice']));
+            }
+            // an English-speaking customer's words → Arabic, so the assistant (which thinks in Arabic) understands him
+            case 'to_arabic': {
+                $text = is_scalar($in['text'] ?? null) ? mb_substr((string) $in['text'], 0, 1500) : '';
+                if ($text === '' || !class_exists('Mutqan_VoiceReply') || !Mutqan_VoiceReply::cfg()['english']) { return ['text' => '']; }
+                return ['text' => Mutqan_VoiceReply::to_arabic($text)];
+            }
             case 'tell_tech': { $o = self::need($in); return ['ok' => class_exists('Mutqan_OrderBot') ? Mutqan_OrderBot::tell_tech($o, mb_substr((string) ($in['text'] ?? ''), 0, 600)) : false]; }
             case 'alert': { $o = self::need($in); if (class_exists('Mutqan_Rest')) { Mutqan_Rest::admin_alert(mb_substr((string) ($in['title'] ?? 'تنبيه'), 0, 80) . ' #' . self::num($o), mb_substr((string) ($in['body'] ?? ''), 0, 300), '#/staff/order/' . $o['id'], 'order_bot', 'high', $o['id']); } return ['ok' => true]; }
             // A WhatsApp chat that needs a person (no order yet): it rings on the phones (the apps' notification service),
@@ -353,7 +387,7 @@ final class Mutqan_Hub {
             case 'ai_keys': return self::save_ai_keys(['providers' => (array) ($in['providers'] ?? [])]);
             // «رقم التجربة» set on the site (one phone that is both a customer and the room) is the hub's too.
             // The owner's hours (2026-11-20) — the VPS hub follows the site, not its own panel.
-            case 'config': return ['testCustomer' => (string) get_option('mutqan_test_customer', ''), 'site' => home_url('/'), 'hoursFrom' => 7, 'hoursTo' => 23]
+            case 'config': return ['testCustomer' => (string) get_option('mutqan_test_customer', ''), 'site' => home_url('/'), 'hoursFrom' => 7, 'hoursTo' => 23, 'voiceReply' => class_exists('Mutqan_VoiceReply') ? Mutqan_VoiceReply::cfg() : ['mode' => 'off', 'dialect' => 'saudi', 'english' => 0]]
                 + (class_exists('Mutqan_Lines') ? Mutqan_Lines::hub_config() : [])
                 + (class_exists('Mutqan_Kit') ? ['washVideos' => array_map(function ($v) { return ['label' => (string) $v['label'], 'url' => (string) $v['url']]; }, (array) Mutqan_Kit::get()['washVideos'])] : []);
             // One procedure for both lines (Mutqan_Deal::cancel): before a technician accepted, cancelled at once.
@@ -384,7 +418,8 @@ final class Mutqan_Hub {
                 if ($url === '' || strpos($url, $base) !== 0 || strpos($url, '..') !== false) { return ['text' => '']; }
                 $path = trailingslashit((string) $up['basedir']) . substr($url, strlen($base));
                 if (!is_file($path) || filesize($path) > 15 * 1024 * 1024) { return ['text' => '']; }
-                return ['text' => class_exists('Mutqan_AI') ? Mutqan_AI::transcribe((string) file_get_contents($path), (string) ($in['mime'] ?? '')) : ''];
+                $heard = class_exists('Mutqan_AI') ? (string) Mutqan_AI::transcribe((string) file_get_contents($path), (string) ($in['mime'] ?? '')) : '';
+                return ['text' => $heard, 'lang' => class_exists('Mutqan_VoiceReply') ? Mutqan_VoiceReply::lang_of($heard) : 'ar'];
             }
             case 'tech_ask': {
                 $q = trim((string) ($in['text'] ?? ''));

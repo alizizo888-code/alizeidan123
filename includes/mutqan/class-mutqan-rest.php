@@ -1099,6 +1099,7 @@ final class Mutqan_Rest {
         header('X-LiteSpeed-Cache-Control: no-cache');
         header('CDN-Cache-Control: no-store');
         do_action('litespeed_control_set_nocache', 'mutqan app shell');
+        if (class_exists('Oxygen_Https')) { Oxygen_Https::headers(); }   // the app page leaves before send_headers
         header('Content-Type: text/html; charset=utf-8');
         header('X-Content-Type-Options: nosniff');
         header('Referrer-Policy: strict-origin-when-cross-origin');

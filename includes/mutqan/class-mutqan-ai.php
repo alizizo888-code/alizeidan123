@@ -494,9 +494,14 @@ final class Mutqan_AI {
         $text = trim(mb_substr(preg_replace('/[*_#`]/u', '', (string) $text), 0, 700));
         if ($text === '') { return ['ok' => false, 'error' => 'empty']; }
         // The same sentence is spoken the same way every time, and a repeated one costs no quota.
-        $dir = ''; $file = '';
-        if (function_exists('wp_upload_dir')) { $u = wp_upload_dir(); $dir = rtrim((string) ($u['basedir'] ?? ''), '/') . '/mutqan-tts'; $file = $dir . '/' . md5($voice . '|' . $text . ($style ? '|' . $style : '')) . '.wav'; }
-        if ($file !== '' && is_readable($file)) { return ['ok' => true, 'wav' => base64_encode((string) file_get_contents($file)), 'cached' => true]; }
+        $dir = ''; $file = ''; $href = '';
+        if (function_exists('wp_upload_dir')) {
+            $u = wp_upload_dir(); $name = md5($voice . '|' . $text . ($style ? '|' . $style : '')) . '.wav';
+            $dir = rtrim((string) ($u['basedir'] ?? ''), '/') . '/mutqan-tts'; $file = $dir . '/' . $name;
+            // the file's public address: a WhatsApp voice note is sent from a link (Mutqan_VoiceReply, restored 2026-12-05)
+            $href = rtrim((string) ($u['baseurl'] ?? ''), '/') . '/mutqan-tts/' . $name;
+        }
+        if ($file !== '' && is_readable($file)) { return ['ok' => true, 'wav' => base64_encode((string) file_get_contents($file)), 'cached' => true, 'url' => $href]; }
         if (!self::usable('gemini', $c)) { return ['ok' => false, 'error' => 'no_gemini']; }
         $why = '';
         foreach (['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'] as $m) {
@@ -514,8 +519,8 @@ final class Mutqan_AI {
         if ($b64 === '') { return ['ok' => false, 'error' => $why]; }
         $pcm = base64_decode($b64); $n = strlen($pcm);
         $wav = 'RIFF' . pack('V', 36 + $n) . 'WAVEfmt ' . pack('VvvVVvv', 16, 1, 1, 24000, 48000, 2, 16) . 'data' . pack('V', $n) . $pcm;
-        if ($file !== '' && (is_dir($dir) || @wp_mkdir_p($dir))) { @file_put_contents($file, $wav); }
-        return ['ok' => true, 'wav' => base64_encode($wav)];
+        $kept = $file !== '' && (is_dir($dir) || @wp_mkdir_p($dir)) && @file_put_contents($file, $wav) !== false;
+        return ['ok' => true, 'wav' => base64_encode($wav), 'url' => $kept ? $href : ''];
     }
 
     private static function call_gemini($c, $prompt, $json, $temp) {
