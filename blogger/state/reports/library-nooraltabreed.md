@@ -1,8 +1,7 @@
 # مكتبة nooraltabreed
 
-المنشور: 17 · المعاد تدويره: 0
+المنشور: 18 · المعاد تدويره: 0
 
-- 3. [إصلاح كمبروسر المكيفات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ مع الأجواء الرطبة قرب البحر | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_971.html) — 1305 كلمة — claude-code — checklist — 2026-12-09
 - 4. [إصلاح كمبروسر المكيفات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_376.html) — 1267 كلمة — claude-code — qa — 2026-12-09
 - 5. [إصلاح كمبروسر المكيفات: أسباب تسرب الماء من الوحدة الداخلية في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_496.html) — 1306 كلمة — claude-code — checklist — 2026-12-09
 - 6. [إصلاح كمبروسر المكيفات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في الفلل والبيوت المستقلة | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_332.html) — 1327 كلمة — claude-code — story — 2026-12-09
@@ -17,9 +16,9 @@
 - 15. [إصلاح كمبروسر المكيفات: تجمد ملف التبريد وخروج الثلج في الفلل والبيوت المستقلة | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_151.html) — 1613 كلمة — claude-code — story — 2026-12-11
 - 16. [إصلاح كمبروسر المكيفات: المكيف يفصل ويشتغل كل بضع دقائق في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_253.html) — 1876 كلمة — claude-code — guide — 2026-12-11
 - 17. [إصلاح كمبروسر المكيفات: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_11.html) — 2297 كلمة — gemini — mistakes — 2026-12-12
+- 18. [إصلاح كمبروسر المكيفات: الريموت والحساسات ومشاكل التحكم في الفلل والبيوت المستقلة | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_345.html) — 2296 كلمة — gemini — compare — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 02:27 published 7: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_698.html
 - 2026-12-10 03:33 published 8: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_142.html
 - 2026-12-10 04:34 plan 9: no article (rejected answer)
 - 2026-12-10 05:35 published 9: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_826.html
@@ -31,3 +30,4 @@
 - 2026-12-11 07:21 published 15: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_151.html
 - 2026-12-11 09:28 published 16: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_253.html
 - 2026-12-12 00:31 published 17: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_11.html
+- 2026-12-12 02:32 published 18: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_345.html
