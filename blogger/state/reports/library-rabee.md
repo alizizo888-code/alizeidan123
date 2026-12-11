@@ -1,6 +1,6 @@
 # مكتبة rabee
 
-المنشور: 13 · المعاد تدويره: 0
+المنشور: 14 · المعاد تدويره: 0
 
 - 1. [المكيفات المركزية: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post.html) — 1497 كلمة — claude-code —  — 
 - 2. [المكيفات المركزية: أسباب تسرب الماء من الوحدة الداخلية في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_08.html) — 1489 كلمة — claude-code — guide — 2026-12-09
@@ -15,9 +15,9 @@
 - 11. [المكيفات المركزية: المكيف يعمل ولا يبرد كما ينبغي في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_268.html) — 1684 كلمة — claude-code — checklist — 2026-12-10
 - 12. [المكيفات المركزية: تجمد ملف التبريد وخروج الثلج في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_101.html) — 1805 كلمة — claude-code — story — 2026-12-11
 - 13. [المكيفات المركزية: المكيف يفصل ويشتغل كل بضع دقائق في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_589.html) — 1619 كلمة — claude-code — compare — 2026-12-11
+- 14. [المكيفات المركزية: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_903.html) — 1753 كلمة — claude-code — mistakes — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-09 13:19 published 3: https://alrabee-hvac.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 16:35 published 4: https://alrabee-hvac.blogspot.com/2026/12/blog-post_610.html
 - 2026-12-09 19:21 published 5: https://alrabee-hvac.blogspot.com/2026/12/blog-post_438.html
 - 2026-12-09 21:36 plan 6 rejected: short: 1180 words
@@ -29,3 +29,4 @@
 - 2026-12-10 14:28 published 11: https://alrabee-hvac.blogspot.com/2026/12/blog-post_268.html
 - 2026-12-11 00:22 published 12: https://alrabee-hvac.blogspot.com/2026/12/blog-post_101.html
 - 2026-12-11 02:18 published 13: https://alrabee-hvac.blogspot.com/2026/12/blog-post_589.html
+- 2026-12-11 05:24 published 14: https://alrabee-hvac.blogspot.com/2026/12/blog-post_903.html
