@@ -11,6 +11,12 @@ if (!defined('ABSPATH')) { exit; }
  *   hboob   — corporate HVAC: top bar, solution blocks, sectors, brand strip, quote CTA, articles
  *   app     — app promo: phone mockup, value props, service rows, "order from the app" CTAs
  *   siantak — fast local: badge «وصول سريع», trust badges, request builder (WhatsApp), Makkah + Jeddah districts
+ *   frost   — cold rooms first (B2B): dark steel hero, room types, what we check, emergency line, then the A/C side
+ *   guide   — content-first: hero with a search-like box, "دليل" guide cards per problem, then services
+ *   pack    — periodic-maintenance packages (no prices): home / building / restaurant plans, each ordering in the app
+ *   areas   — area-first: city tabs (Makkah / Jeddah), district grid, every specialty per city
+ * Every page carries the AI assistant (the hub's chat, oxygen11.com/wp-json/oxygen/v1/chat) and every order button opens
+ * the app's new-order screen with the specialty already chosen (#/new?specialty=…&kind=…&note=…&land=<site>).
  *
  * Pages served (no rewrite rules — matched on the path at init, before the app takes the root):
  *   /                          the site's home in its skin
@@ -22,7 +28,7 @@ if (!defined('ABSPATH')) { exit; }
  */
 final class Oxygen_Landing_Kit {
 
-    const SKINS = ['engaz', 'hboob', 'app', 'siantak'];
+    const SKINS = ['engaz', 'hboob', 'app', 'siantak', 'frost', 'guide', 'pack', 'areas'];
     const CITIES = ['makkah' => 'مكة المكرمة', 'jeddah' => 'جدة'];
     /** what each site offers, in the order the owner listed it: A/C (install, wash, repair, buy & sell, cleaning) then cold rooms */
     const ORDER = ['ac-install', 'ac-wash', 'ac-repair', 'ac-buysell', 'ac-clean', 'ac-maint', 'ac-central', 'cold-room', 'cold-repair', 'cold-install', 'freezer-room'];
@@ -140,12 +146,13 @@ final class Oxygen_Landing_Kit {
         $o .= '</head><body class="sk-' . $skin . '">';
         $o .= self::{'skin_' . $skin}($ctx, $e, $faq);
         $o .= self::float_bar($ctx, $e);
+        $o .= self::assistant($ctx);
         $o .= '</body></html>';
         return $o;
     }
 
     private static function font($skin) {
-        return ['engaz' => 'Cairo:wght@400;700;900', 'hboob' => 'Tajawal:wght@400;500;800', 'app' => 'Almarai:wght@400;700;800', 'siantak' => 'IBM+Plex+Sans+Arabic:wght@400;600;700'][$skin];
+        return ['engaz' => 'Cairo:wght@400;700;900', 'hboob' => 'Tajawal:wght@400;500;800', 'app' => 'Almarai:wght@400;700;800', 'siantak' => 'IBM+Plex+Sans+Arabic:wght@400;600;700', 'frost' => 'Readex+Pro:wght@400;600;700', 'guide' => 'Noto+Kufi+Arabic:wght@400;600;800', 'pack' => 'Changa:wght@400;600;800', 'areas' => 'El+Messiri:wght@400;600;700'][$skin];
     }
 
     private static function home_faq() {
@@ -160,13 +167,25 @@ final class Oxygen_Landing_Kit {
 
     /* ------------------------------------------------------------------ shared blocks */
 
+    /** The app's new-order screen with this service already chosen, tagged with the site it came from. */
+    public static function order_link($sid, $city = '', $id = '') {
+        $map = ['ac-install' => ['ac', 'install'], 'ac-wash' => ['ac', 'wash'], 'ac-clean' => ['ac', 'wash'], 'ac-repair' => ['ac', 'maintenance'], 'ac-maint' => ['ac', 'maintenance'],
+            'ac-central' => ['ac', 'maintenance'], 'ac-buysell' => ['ac', ''], 'cold-room' => ['fridge', 'maintenance'], 'cold-repair' => ['fridge', 'maintenance'], 'cold-install' => ['fridge', 'install'], 'freezer-room' => ['fridge', 'maintenance']];
+        $sv = self::services(); $m = $map[$sid] ?? ['ac', ''];
+        $q = ['specialty' => $m[0]];
+        if ($m[1] !== '') { $q['kind'] = $m[1]; }
+        if (isset($sv[$sid])) { $q['note'] = $sv[$sid]['n'] . ($city !== '' ? ' — ' . self::CITIES[$city] : ''); }
+        $q['land'] = $id ?: (class_exists('Oxygen_Network') ? Oxygen_Network::current_id() : '');
+        return home_url('/app/') . '#/new?' . http_build_query($q);
+    }
+
     private static function link_svc($sid, $city = '') { return home_url('/khidma/' . $sid . '/' . ($city !== '' ? $city . '/' : '')); }
 
     private static function btns($x, $e, $cls = '') {
         $b = '<div class="btns ' . $cls . '">';
         if ($x['wa']) { $b .= '<a class="b wa" href="' . $e($x['wa']) . '" rel="noopener">واتساب</a>'; }
         if ($x['tel']) { $b .= '<a class="b call" href="' . $e($x['tel']) . '">اتصل الآن ' . $e($x['c']['phone']) . '</a>'; }
-        $b .= '<a class="b app" href="' . $e(home_url('/app/')) . '">اطلب من التطبيق</a></div>';
+        $b .= '<a class="b app" href="' . $e(self::order_link($x['sid'] ?: 'ac-maint', $x['city'], $x['id'])) . '">اطلب من التطبيق</a></div>';
         return $b;
     }
 
@@ -242,6 +261,16 @@ final class Oxygen_Landing_Kit {
         if ($x['tel']) { $h .= '<a class="fc" href="' . $e($x['tel']) . '">📞 اتصال</a>'; }
         if ($x['wa']) { $h .= '<a class="fw" href="' . $e($x['wa']) . '" rel="noopener">واتساب</a>'; }
         return $h . '</nav>';
+    }
+
+    /** The AI assistant on every page: the same chat widget as the hub, talking to the hub's chat (one brain, one order flow). */
+    public static function assistant($x) {
+        $file = dirname(__DIR__) . '/assets/oxygen-chat-widget.html';
+        $tpl = is_readable($file) ? (string) file_get_contents($file) : '';
+        if ($tpl === '') { return ''; }
+        $hub = 'https://' . (class_exists('Oxygen_Network') ? Oxygen_Network::HUB_HOST : 'oxygen11.com');
+        $cfg = json_encode(['endpoint' => $hub . '/wp-json/oxygen/v1/chat', 'hub' => $hub . '/wp-json/mutqan/v1', 'botName' => 'مساعد ' . $x['brand'], 'whatsapp' => $x['c']['wa']], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        return str_replace('/*OXC_CONFIG*/{}', $cfg, $tpl);
     }
 
     private static function icon($sid) {
@@ -325,8 +354,75 @@ final class Oxygen_Landing_Kit {
         return $h . '</main>' . self::footer($x, $e);
     }
 
+
+    /** cold rooms first, B2B: dark steel hero, room types, inspection list, emergency line, then the A/C side. */
+    private static function skin_frost($x, $e, $faq) {
+        $h = '<header class="top">' . self::nav($x, $e) . '<div class="w hero"><div><span class="pill">❄️ طوارئ غرف التبريد — البضاعة ما تستنى</span><h1>' . $e($x['h1']) . '</h1><p class="lead">' . $e($x['intro']) . '</p>' . self::btns($x, $e) . '</div><div class="art">' . self::art('frost') . '</div></div></header><main>';
+        $h .= self::service_detail($x, $e);
+        $h .= '<section class="w"><h2>غرف التبريد والتجميد</h2><div class="types"><div><b>+2 إلى +8°م</b><span>غرف تبريد الخضار والألبان والمشروبات</span></div><div><b>-18 إلى -25°م</b><span>غرف تجميد اللحوم والدواجن والآيس كريم</span></div><div><b>مخابز ومطاعم</b><span>غرف صغيرة وثلاجات عرض وفريزرات تجارية</span></div><div><b>مستودعات</b><span>غرف كبيرة بأنظمة تبريد مزدوجة</span></div></div>' . self::cards($x, $e, ['fridge']) . '</section>';
+        $h .= '<section class="band"><div class="w"><h2>بنفحص في كل زيارة</h2><ul class="ticks cols">' . '<li>الحرارة الفعلية مقابل المضبوطة</li><li>الكمبروسر والمكثف والمبخر</li><li>ضغط الغاز وكشف التسريب</li><li>الأبواب والجوانات والعزل</li><li>دورات إذابة الثلج والثرموستات</li><li>اللوحة الكهربائية والحساسات</li></ul></div></section>';
+        $h .= '<section class="w" id="svc"><h2>وكمان المكيفات</h2>' . self::cards($x, $e, ['ac']) . '</section>';
+        $h .= '<section class="w" id="how"><h2>طريقة العمل</h2>' . self::steps($e) . '</section><section class="w"><h2>أسئلة شائعة</h2>' . self::faq_block($faq, $e) . '</section>';
+        $h .= '<section class="cta"><div class="w"><h2>غرفتك وقفت؟ كلمنا دلوقتي</h2>' . self::btns($x, $e) . '</div></section>';
+        return $h . '</main>' . self::footer($x, $e);
+    }
+
+    /** content-first: a «what is your problem» box that opens the assistant, guide cards per problem, services after. */
+    private static function skin_guide($x, $e, $faq) {
+        $probs = [['المكيف ما يبرد', 'ac-repair'], ['المكيف يطلع مويه', 'ac-repair'], ['ريحة من المكيف', 'ac-clean'], ['أبي أنقل مكيفي', 'ac-install'], ['أبي أبيع مكيف قديم', 'ac-buysell'], ['غرفة التبريد حرارتها عالية', 'cold-repair'], ['ثلج كثير في غرفة التجميد', 'cold-repair'], ['أبي غرفة تبريد جديدة', 'cold-install']];
+        $h = '<header class="top">' . self::nav($x, $e) . '<div class="w hero center"><h1>' . $e($x['h1']) . '</h1><p class="lead">' . $e($x['intro']) . '</p><button class="ask" type="button" onclick="var b=document.getElementById(\'oxc-fab\');if(b){b.click()}">اكتب مشكلتك… المساعد الذكي يرد عليك حالًا</button>' . self::btns($x, $e) . '</div></header><main>';
+        $h .= self::service_detail($x, $e);
+        $h .= '<section class="w"><h2>دليل المشاكل الشائعة</h2><div class="guide">';
+        foreach ($probs as $pr) { $h .= '<a href="' . $e(self::link_svc($pr[1], $x['city'])) . '"><b>' . $e($pr[0]) . '</b><span>' . $e($x['sv'][$pr[1]]['n'] ?? '') . ' ←</span></a>'; }
+        $h .= '</div></section>';
+        if ($p = self::posts($e, 6)) { $h .= '<section class="w"><h2>اقرأ قبل ما تطلب</h2>' . $p . '</section>'; }
+        $h .= '<section class="w" id="svc"><h2>الخدمات</h2>' . self::cards($x, $e) . '</section>';
+        $h .= '<section class="w" id="how"><h2>طريقة العمل</h2>' . self::steps($e) . '</section><section class="w"><h2>أسئلة شائعة</h2>' . self::faq_block($faq, $e) . '</section>';
+        return $h . '</main>' . self::footer($x, $e);
+    }
+
+    /** periodic-maintenance packages without prices: each plan orders in the app with its note. */
+    private static function skin_pack($x, $e, $faq) {
+        $packs = [
+            ['للبيوت والشقق', ['غسيل كل المكيفات', 'فحص الفريون والكهرباء', 'تنظيف التصريف والصينية', 'تذكير بالموعد الجاي'], 'ac-wash'],
+            ['للعمائر والمكاتب', ['جدول زيارات دوري', 'صيانة سبليت ومركزي', 'تقرير بعد كل زيارة', 'أولوية في الأعطال'], 'ac-maint'],
+            ['للمطاعم والمحلات', ['صيانة غرف التبريد والتجميد', 'فحص الكمبروسر والغاز', 'طوارئ لحماية البضاعة', 'تقرير حرارة ومتابعة'], 'cold-room'],
+        ];
+        $h = '<header class="top">' . self::nav($x, $e) . '<div class="w hero"><div><p class="kick">عقود وباقات صيانة دورية</p><h1>' . $e($x['h1']) . '</h1><p class="lead">' . $e($x['intro']) . '</p>' . self::btns($x, $e) . '</div><div class="art">' . self::art('engaz') . '</div></div></header><main>';
+        $h .= self::service_detail($x, $e);
+        $h .= '<section class="w"><h2>اختار الباقة اللي تناسبك</h2><div class="packs">';
+        foreach ($packs as $i => $pk) {
+            $h .= '<div class="pk' . ($i === 1 ? ' hot' : '') . '"><h3>' . $e($pk[0]) . '</h3><ul class="ticks">';
+            foreach ($pk[1] as $li) { $h .= '<li>' . $e($li) . '</li>'; }
+            $h .= '</ul><a class="b app" href="' . $e(self::order_link($pk[2], $x['city'], $x['id'])) . '">اطلب الباقة</a><small>السعر حسب العدد والنوع بعد المعاينة</small></div>';
+        }
+        $h .= '</div></section><section class="w" id="svc"><h2>أو اطلب خدمة واحدة</h2>' . self::cards($x, $e) . '</section>';
+        $h .= '<section class="w" id="how"><h2>طريقة العمل</h2>' . self::steps($e) . '</section><section class="w"><h2>أسئلة شائعة</h2>' . self::faq_block($faq, $e) . '</section>';
+        return $h . '</main>' . self::footer($x, $e);
+    }
+
+    /** area-first: city tabs, districts, every specialty per city. */
+    private static function skin_areas($x, $e, $faq) {
+        $h = '<header class="top">' . self::nav($x, $e) . '<div class="w hero center"><span class="pill">📍 نغطي كل أحياء مكة المكرمة وجدة</span><h1>' . $e($x['h1']) . '</h1><p class="lead">' . $e($x['intro']) . '</p>' . self::btns($x, $e) . '</div></header><main>';
+        $h .= self::service_detail($x, $e);
+        $h .= '<section class="w"><div class="tabs">';
+        foreach (self::CITIES as $ck => $cn) {
+            if ($x['city'] !== '' && $x['city'] !== $ck) { continue; }
+            $h .= '<div class="city"><h2>' . $e($cn) . '</h2><div class="cl">';
+            foreach ($x['sv'] as $sid => $sv) { $h .= '<a href="' . $e(self::link_svc($sid, $ck)) . '">' . $e($sv['n']) . '</a>'; }
+            $d = array_slice(self::data($ck === 'makkah' ? 'districts' : 'districts-jeddah'), 0, 48);
+            $h .= '</div><div class="dg">';
+            foreach ($d as $dn) { $h .= '<span>' . $e($dn) . '</span>'; }
+            $h .= '</div></div>';
+        }
+        $h .= '</div></section><section class="w" id="svc"><h2>الخدمات</h2>' . self::cards($x, $e) . '</section>';
+        $h .= '<section class="w" id="how"><h2>طريقة العمل</h2>' . self::steps($e) . '</section><section class="w"><h2>أسئلة شائعة</h2>' . self::faq_block($faq, $e) . '</section>';
+        return $h . '</main>' . self::footer($x, $e);
+    }
+
     /** a light illustration per skin (inline SVG, no external image) */
     private static function art($skin) {
+        if ($skin === 'frost') { return '<svg viewBox="0 0 320 240" role="img" aria-label="غرفة تبريد"><rect x="40" y="30" width="240" height="190" rx="12" fill="#fff" opacity=".1" stroke="#fff" stroke-opacity=".5"/><rect x="70" y="60" width="90" height="160" rx="6" fill="#fff" opacity=".9"/><circle cx="148" cy="140" r="5" fill="currentColor"/><path d="M230 80v80M195 100l70 40M265 100l-70 40" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>'; }
         if ($skin === 'hboob') { return '<svg viewBox="0 0 320 220" role="img" aria-label="وحدة تكييف"><rect x="20" y="30" width="280" height="90" rx="14" fill="#fff" opacity=".95"/><rect x="40" y="95" width="240" height="8" rx="4" fill="currentColor" opacity=".35"/><circle cx="270" cy="55" r="6" fill="currentColor"/><path d="M70 140c0 30 20 40 20 60M160 140c0 30 20 40 20 60M250 140c0 30-20 40-20 60" stroke="#fff" stroke-width="5" fill="none" opacity=".7" stroke-linecap="round"/></svg>'; }
         return '<svg viewBox="0 0 320 240" role="img" aria-label="مكيف وغرفة تبريد"><rect x="30" y="20" width="200" height="70" rx="12" fill="#fff"/><rect x="45" y="70" width="170" height="6" rx="3" fill="currentColor" opacity=".4"/><path d="M70 100v30M130 100v40M190 100v30" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/><rect x="180" y="120" width="110" height="110" rx="10" fill="#fff" opacity=".9"/><path d="M235 140v70M205 155l60 40M265 155l-60 40" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>';
     }
@@ -334,7 +430,7 @@ final class Oxygen_Landing_Kit {
     /* ------------------------------------------------------------------ styles */
 
     private static function css($skin, $c) {
-        $font = ['engaz' => 'Cairo', 'hboob' => 'Tajawal', 'app' => 'Almarai', 'siantak' => 'IBM Plex Sans Arabic'][$skin];
+        $font = ['engaz' => 'Cairo', 'hboob' => 'Tajawal', 'app' => 'Almarai', 'siantak' => 'IBM Plex Sans Arabic', 'frost' => 'Readex Pro', 'guide' => 'Noto Kufi Arabic', 'pack' => 'Changa', 'areas' => 'El Messiri'][$skin];
         $base = ':root{--c:' . $c . ';--ink:#0f172a;--mut:#475569;--bg:#f8fafc;--card:#fff;--line:#e2e8f0}*{box-sizing:border-box}body{margin:0;font-family:"' . $font . '",system-ui,Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.8;padding-bottom:64px}a{color:inherit}img{max-width:100%}.w{max-width:1120px;margin:0 auto;padding:0 16px}h1{font-size:clamp(26px,5vw,44px);line-height:1.35;margin:.2em 0}h2{font-size:clamp(21px,3.4vw,28px);margin:44px 0 16px}h3{margin:6px 0}section{scroll-margin-top:70px}'
             . '.nav{display:flex;align-items:center;gap:16px;padding:14px 16px}.logo{font-weight:900;font-size:22px;text-decoration:none;display:flex;align-items:center;gap:8px}.dot{width:14px;height:14px;border-radius:50%;background:var(--c);display:inline-block}.links{display:flex;gap:18px;margin-inline-start:auto}.links a{text-decoration:none;font-weight:600;opacity:.85}.navcall{text-decoration:none;font-weight:800;padding:8px 14px;border-radius:10px;background:var(--c);color:#fff}@media(max-width:760px){.links{display:none}.navcall{margin-inline-start:auto}}'
             . '.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;padding:28px 16px 56px}.hero.center{display:block;text-align:center}.art{color:var(--c)}@media(max-width:760px){.hero{grid-template-columns:1fr}.art,.phone{display:none}}.lead{font-size:17px;opacity:.92;max-width:640px}.center .lead{margin:0 auto}.kick{font-weight:800;opacity:.9;margin:0}'
@@ -348,11 +444,15 @@ final class Oxygen_Landing_Kit {
             . '.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.post{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none}.post img,.post .ph{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:linear-gradient(135deg,var(--c),#0f172a)}.post span{display:block;padding:10px 12px;font-weight:700;font-size:15px}'
             . '.cta{background:var(--c);color:#fff;text-align:center;padding:30px 0;margin-top:44px}.cta .btns{justify-content:center}.cta .b.app{background:#0f172a}'
             . 'footer{background:#0f172a;color:#cbd5e1;margin-top:48px;padding:30px 0 10px}.fcols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:20px}@media(max-width:760px){.fcols{grid-template-columns:1fr}}footer a{display:block;text-decoration:none;color:#e2e8f0;margin:4px 0}footer b{color:#fff}.copy{text-align:center;font-size:13px;opacity:.7}'
-            . '.fbar{position:fixed;inset-inline:0;bottom:0;display:flex;z-index:50;box-shadow:0 -4px 14px rgba(0,0,0,.12)}.fbar a{flex:1;text-align:center;padding:14px;font-weight:800;text-decoration:none;color:#fff}.fc{background:var(--c)}.fw{background:#25d366}@media(min-width:900px){.fbar{inset-inline:auto 18px;bottom:18px;border-radius:16px;overflow:hidden;flex-direction:column}.fbar a{padding:12px 20px}}';
+            . '.fbar{position:fixed;inset-inline:0;bottom:0;display:flex;z-index:50;box-shadow:0 -4px 14px rgba(0,0,0,.12)}.fbar a{flex:1;text-align:center;padding:14px;font-weight:800;text-decoration:none;color:#fff}.fc{background:var(--c)}.fw{background:#25d366}#oxc-root,#oxc-fab,#oxc-panel{--oxc-main:var(--c)!important}@media(min-width:900px){.fbar{inset-inline:18px auto;bottom:18px;border-radius:16px;overflow:hidden;flex-direction:column}.fbar a{padding:12px 20px}}';
         $sk = [
             'engaz' => '.top{background:linear-gradient(135deg,#0b1d33,var(--c));color:#fff}.top .navcall{background:#fff;color:var(--ink)}',
             'hboob' => 'body{background:#f5f5f5}.tbar{background:#0f172a;color:#e2e8f0;font-size:14px}.tbar .w{display:flex;gap:16px;padding:7px 16px}.tbar a{text-decoration:none}.top{background:#fff;border-bottom:4px solid var(--c)}.top .hero{background:linear-gradient(120deg,var(--c),#0f172a);color:#fff;border-radius:22px;margin-bottom:24px}.sol{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}@media(max-width:760px){.sol{grid-template-columns:1fr}}.solb{background:#fff;border-radius:16px;padding:22px;border-top:5px solid var(--c)}.solb a{font-weight:800;color:var(--c);text-decoration:none}.brands span{background:#fff}',
             'app' => '.top{background:radial-gradient(circle at 20% 20%,var(--c),#0f172a 70%);color:#fff}.phone{justify-self:center;width:250px;height:470px;border-radius:38px;background:#0f172a;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.35)}.scr{background:#f8fafc;color:var(--ink);border-radius:28px;height:100%;overflow:hidden}.sbar{background:var(--c);color:#fff;font-weight:800;padding:14px;text-align:center}.srow{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);text-decoration:none}.srow .ic{color:var(--c)}.srow small{display:block;color:var(--mut);font-size:11px;line-height:1.5}.srow b{font-size:13px}.feat{columns:2;padding-inline-start:18px}@media(max-width:760px){.feat{columns:1}}',
+            'frost' => '.top{background:linear-gradient(160deg,#0b1220,#1e293b 60%,var(--c));color:#fff}.pill{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:999px;font-weight:700}.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}.types div{background:#0f172a;color:#e2e8f0;border-radius:14px;padding:16px}.types b{display:block;font-size:20px;color:#fff}.ticks.cols{columns:2}@media(max-width:760px){.ticks.cols{columns:1}}',
+            'guide' => '.top{background:linear-gradient(135deg,#f1f5f9,#fff);border-bottom:1px solid var(--line)}.top .navcall{background:var(--c)}.ask{display:block;width:min(640px,100%);margin:18px auto 0;padding:16px 20px;border-radius:16px;border:2px solid var(--c);background:#fff;font:inherit;font-weight:700;color:var(--mut);text-align:start;cursor:pointer;box-shadow:0 8px 24px rgba(15,23,42,.06)}.guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.guide a{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-inline-start:5px solid var(--c);border-radius:12px;padding:14px;text-decoration:none}.guide span{color:var(--c);font-weight:700;font-size:14px}',
+            'pack' => '.top{background:linear-gradient(135deg,var(--c),#111827);color:#fff}.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.pk{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:6px}.pk.hot{border:2px solid var(--c);box-shadow:0 14px 30px rgba(15,23,42,.1)}.pk small{color:var(--mut)}.pk .b{justify-content:center}',
+            'areas' => '.top{background:linear-gradient(180deg,#fff,#eef2f7);border-bottom:1px solid var(--line)}.top .navcall{background:var(--c)}.pill{display:inline-block;background:var(--c);color:#fff;font-weight:700;padding:6px 14px;border-radius:999px}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.tabs{grid-template-columns:1fr}}.city{background:#fff;border:1px solid var(--line);border-radius:18px;padding:4px 18px 18px}.cl{display:flex;flex-wrap:wrap;gap:6px}.cl a{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-decoration:none;font-weight:700;font-size:14px}.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-top:12px}.dg span{font-size:13px;color:var(--mut);background:var(--bg);border-radius:8px;padding:5px 8px;text-align:center}',
             'siantak' => '.top{background:linear-gradient(180deg,var(--c),#0b3b3b);color:#fff}.pill{display:inline-block;background:#fff;color:var(--c);font-weight:800;padding:7px 16px;border-radius:999px;margin-top:10px}.rb{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;background:var(--bg);padding:18px;border-radius:18px}.rb label{display:flex;flex-direction:column;font-weight:700;gap:4px}.rb input,.rb select{font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:#fff}.rb .note{grid-column:1/-1;margin:0;color:var(--mut);font-size:13px}',
         ];
         return $base . $sk[$skin];
