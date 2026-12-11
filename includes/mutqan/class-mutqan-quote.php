@@ -113,7 +113,9 @@ final class Mutqan_Quote {
         if (!$items) { throw new Mutqan_Error('bad_input', 'ضيف صنف واحد على الأقل.', 400); }
         if (count($items) > 80) { throw new Mutqan_Error('bad_input', 'أقصى عدد 80 صنف.', 400); }
         $inclusive = array_key_exists('inclusive', $in) ? (bool) $in['inclusive'] : (bool) $c['inclusive'];
-        $calc = Mutqan_Invoice::calc($items, true, (float) $c['vatRate'], $inclusive);
+        // «بضريبة / بدون ضريبة» (owner, 2026-12-08): a quote without VAT shows the item, the count, the unit price and the total only
+        $tax = array_key_exists('tax', $in) ? (bool) $in['tax'] : true;
+        $calc = Mutqan_Invoice::calc($items, $tax, (float) $c['vatRate'], $inclusive);
         foreach ($calc['rows'] as $i => $r) { $calc['rows'][$i]['specs'] = $items[$i]['specs']; }
         $issue = !empty($in['issueDate']) && strtotime((string) $in['issueDate']) ? gmdate('Y-m-d', strtotime((string) $in['issueDate'])) : wp_date('Y-m-d');
         $valid = !empty($in['validTill']) && strtotime((string) $in['validTill']) ? gmdate('Y-m-d', strtotime((string) $in['validTill'])) : gmdate('Y-m-d', strtotime($issue . ' +' . (int) $c['validDays'] . ' days'));
@@ -121,9 +123,9 @@ final class Mutqan_Quote {
         $staff = (array) ($in['staff'] ?? []);
         $doc = [
             'issueDate' => $issue, 'validTill' => $valid, 'client' => $client, 'remark' => self::ml($in['remark'] ?? '', 600), 'intro' => self::ml($in['intro'] ?? '', 1500),
-            'rows' => $calc['rows'], 'totals' => $calc['totals'], 'vatRate' => (float) $c['vatRate'], 'inclusive' => $inclusive,
+            'rows' => $calc['rows'], 'totals' => $calc['totals'], 'vatRate' => (float) $c['vatRate'], 'inclusive' => $inclusive, 'tax' => $tax,
             'terms' => array_values(array_filter(array_map(function ($x) { return self::ml($x, 600); }, (array) ($in['terms'] ?? $c['terms'])))),
-            'extraNote' => self::ml($in['extraNote'] ?? '', 800), 'showBanks' => array_key_exists('showBanks', $in) ? (bool) $in['showBanks'] : true,
+            'qtyLabel' => self::s($in['qtyLabel'] ?? '', 20), 'extraNote' => self::ml($in['extraNote'] ?? '', 800), 'showBanks' => array_key_exists('showBanks', $in) ? (bool) $in['showBanks'] : true,
             'staff' => ['name' => self::s($staff['name'] ?? ($p['name'] ?? ''), 80), 'title' => self::s($staff['title'] ?? $c['staffTitle']['ar'], 40), 'titleEn' => self::s($staff['titleEn'] ?? $c['staffTitle']['en'], 40)],
             'stamped' => !empty($in['stamped']), 'signed' => !empty($in['signed']), 'orderId' => self::s($in['orderId'] ?? '', 64),
             'branch' => preg_replace('/[^a-z0-9]/', '', strtolower((string) ($in['branch'] ?? ''))),
@@ -137,13 +139,15 @@ final class Mutqan_Quote {
         if ($id !== '') {
             $old = Mutqan_Store::get_raw(self::COLL, $id);
             if (!$old) { throw new Mutqan_Error('not_found', 'العرض مش موجود.', 404); }
-            if (in_array($old['status'] ?? '', ['accepted'], true)) { throw new Mutqan_Error('locked', 'العرض اتقبل من العميل — اعمل نسخة جديدة بدل التعديل.', 409); }
-            $doc['status'] = 'draft'; $doc['editedBy'] = (string) ($p['name'] ?? ''); $doc['editedAt'] = gmdate('c');
+            // 2026-12-06 (owner): any quote can be edited, and it keeps its status — no going back to «Draft»
+            $was = (string) ($old['status'] ?? 'draft');
+            $doc['status'] = $was === 'draft' ? 'approved' : $was; $doc['company'] = self::company($doc['branch']); $doc['editedBy'] = (string) ($p['name'] ?? ''); $doc['editedAt'] = gmdate('c');
             Mutqan_Store::update(self::COLL, $id, $doc, self::sys());
             return self::get($id);
         }
         list($seq, $num) = self::take_number();
-        $doc += ['seq' => $seq, 'number' => $num, 'status' => 'draft', 'createdAt' => gmdate('c'), 'by' => ['id' => (string) ($p['id'] ?? ''), 'name' => (string) ($p['name'] ?? '')],
+        // no «Draft» step any more (owner, 2026-12-06): a saved quote is official at once
+        $doc += ['seq' => $seq, 'number' => $num, 'status' => 'approved', 'approvedBy' => (string) ($p['name'] ?? ''), 'approvedAt' => gmdate('c'), 'createdAt' => gmdate('c'), 'by' => ['id' => (string) ($p['id'] ?? ''), 'name' => (string) ($p['name'] ?? '')],
             'company' => self::company($doc['branch'])];
         $saved = Mutqan_Store::insert(self::COLL, $doc, null, ['groupId' => 'main', 'visibleTo' => 'group', 'writableBy' => 'admins'], self::sys());
         return self::get((string) $saved['id']);
@@ -191,13 +195,21 @@ final class Mutqan_Quote {
         return self::get($id);
     }
 
+    /** «حذف» (owner, 2026-12-06): owner and operations; the row goes to the trash, so it can be brought back. */
+    public static function delete($id, $p) {
+        if (!self::can_write($p)) { throw new Mutqan_Error('forbidden', 'للمالك والعمليات.', 403); }
+        self::get($id);
+        Mutqan_Store::delete(self::COLL, (string) $id, self::sys());
+        return ['ok' => true];
+    }
+
     /** An accepted (or approved) quote becomes a tax invoice with the same customer and items. */
     public static function to_invoice($id, $in, $p) {
         $q = self::get($id);
         if (!in_array($q['status'] ?? '', ['approved', 'sent', 'accepted'], true)) { throw new Mutqan_Error('not_approved', 'اعتمد العرض الأول.', 409); }
         if (!empty($q['invoice']['id'])) { throw new Mutqan_Error('exists', 'العرض ده اتعمل له فاتورة رقم ' . $q['invoice']['number'] . ' قبل كده.', 409); }
         $cl = $q['client'];
-        $inv = Mutqan_Invoice::save(['type' => in_array($in['type'] ?? 'tax', ['tax', 'normal'], true) ? ($in['type'] ?? 'tax') : 'tax', 'inclusive' => (bool) ($q['inclusive'] ?? false),
+        $inv = Mutqan_Invoice::save(['type' => (($q['tax'] ?? true) === false) ? 'normal' : (in_array($in['type'] ?? 'tax', ['tax', 'normal'], true) ? ($in['type'] ?? 'tax') : 'tax'), 'inclusive' => (bool) ($q['inclusive'] ?? false),
             'clientId' => $q['clientId'] ?? '', 'client' => ['name' => $cl['name'], 'phone' => $cl['phone'], 'vatNo' => $cl['vatNo'], 'city' => $cl['city'], 'district' => $cl['district'], 'street' => $cl['street'], 'building' => $cl['building'], 'zip' => $cl['zip'], 'addNo' => $cl['addNo']],
             'items' => array_map(function ($r) { return ['code' => $r['code'] ?? '', 'name' => $r['name'], 'unit' => $r['unit'], 'qty' => $r['qty'], 'price' => $r['price'], 'discount' => $r['discount'] ?? 0]; }, $q['rows']),
             'note' => 'بناءً على عرض السعر ' . $q['number'], 'branch' => (string) ($q['branch'] ?? ''), 'stamped' => !empty($in['stamped']), 'signed' => !empty($in['signed']), 'orderId' => $q['orderId'] ?? ''], $p);
@@ -232,6 +244,17 @@ final class Mutqan_Quote {
      * Writes the wording from what he explains: item names (formal, with specs), the scope, the terms. Prices are his:
      * the AI keeps the ones he gave and never invents one (a missing price stays 0 and is flagged).
      */
+    private static function adigits($t) { return strtr((string) $t, ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9', '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9']); }
+
+    /** Every number he wrote or said in the brief: Arabic/Persian digits, thousands separators, and «ألف / آلاف» after a number. */
+    public static function said_numbers($t) {
+        $t = self::adigits((string) $t);
+        preg_match_all('/(\d[\d,٬]*(?:[.٫]\d+)?)\s*(ألف|الف|آلاف|الاف)?/u', $t, $m, PREG_SET_ORDER);
+        $out = [];
+        foreach ($m as $x) { $n = (float) str_replace([',', '٬', '٫'], ['', '', '.'], $x[1]); if ($n <= 0) { continue; } $out[] = $n; if (!empty($x[2])) { $out[] = $n * 1000; } }
+        return $out;
+    }
+
     public static function ai_write($in, $p) {
         if (!self::can_write($p)) { throw new Mutqan_Error('forbidden', 'للمالك والعمليات.', 403); }
         $brief = self::ml($in['brief'] ?? '', 3000);
@@ -240,24 +263,38 @@ final class Mutqan_Quote {
         $c = self::cfg();
         $style = array_slice(array_map(function ($s) { return '- (' . (self::KINDS[$s['kind']] ?? $s['kind']) . ') ' . mb_substr($s['text'], 0, 400); }, self::snippets()), 0, 12);
         $have = array_map(function ($it) { return ['name' => self::s($it['name'] ?? '', 200), 'specs' => self::s($it['specs'] ?? '', 400), 'qty' => (float) ($it['qty'] ?? 1), 'price' => (float) ($it['price'] ?? 0)]; }, $items);
+        $cl = array_filter(array_map(function ($v) { return self::s($v, 200); }, array_intersect_key((array) ($in['client'] ?? []), array_flip(['name', 'responsible', 'phone', 'vatNo', 'crNo', 'city']))));
         $prompt = "أنت كاتب عروض أسعار رسمية لمؤسسة مقاولات وصيانة سعودية (تكييف، غرف تبريد، مضخات، كهرباء، سباكة). اكتب بالعربية الفصحى الرسمية المختصرة، مع اسم إنجليزي تقني للصنف عند اللزوم.\n"
             . "المطلوب كما شرحه صاحب المؤسسة:\n«" . $brief . "»\n\n"
-            . "الأصناف التي كتبها (لا تغيّر الكميات ولا الأسعار، ولا تخترع سعراً؛ إن لم يكتب سعراً اترك price = 0 وأضف تنبيهاً في warnings):\n" . wp_json_encode($have, JSON_UNESCAPED_UNICODE) . "\n\n"
+            . ($cl ? "بيانات العميل المكتوبة في النموذج:\n" . wp_json_encode($cl, JSON_UNESCAPED_UNICODE) . "\n\n" : '')
+            . "استخرج من كلامه: اسم العميل أو الشركة وبياناتها إن ذكرها، وكل صنف بعدده وسعره. السعر خذه من كلامه فقط كما قاله (52 ألف = 52000) ولا تخترع سعراً؛ إن لم يذكر سعراً لصنف اترك price = 0 وأضف تنبيهاً في warnings. "
+            . "إن قال «شامل الضريبة» فـ inclusive = true، وإن قال «قبل الضريبة» أو «غير شامل» فـ inclusive = false، وإن قال «بدون ضريبة» فـ tax = false؛ وإن لم يقل شيئاً اتركهما null.\n"
+            . "الأصناف التي كتبها في النموذج (لا تغيّر كمياتها ولا أسعارها):\n" . wp_json_encode($have, JSON_UNESCAPED_UNICODE) . "\n\n"
             . "الشروط الافتراضية للمؤسسة:\n- " . implode("\n- ", $c['terms']) . "\n"
             . ($style ? "\nصيغ محفوظة يفضّلها (التزم بأسلوبها):\n" . implode("\n", $style) . "\n" : '')
-            . "\nأعد JSON فقط بالشكل:\n{\"items\":[{\"name\":\"اسم الصنف الرسمي\",\"specs\":\"المواصفات في سطور قصيرة\",\"unit\":\"عدد\",\"qty\":1,\"price\":0}],\"intro\":\"سطر أو سطران يقدمان العرض للعميل\",\"terms\":[\"الدفع : ...\",\"مدة التنفيذ : ...\",\"نطاق العمل : ...\",\"الضمان : ...\"],\"extraNote\":\"ملاحظة مهمة إن وجدت أو فارغة\",\"warnings\":[\"ما يحتاج مراجعة من المؤسسة\"]}\n"
+            . "\nأعد JSON فقط بالشكل:\n{\"client\":{\"name\":\"\",\"responsible\":\"\",\"phone\":\"\",\"vatNo\":\"\",\"crNo\":\"\",\"city\":\"\"},\"tax\":null,\"inclusive\":null,\"items\":[{\"name\":\"اسم الصنف الرسمي\",\"specs\":\"المواصفات في سطور قصيرة\",\"unit\":\"عدد\",\"qty\":1,\"price\":0}],\"intro\":\"سطر أو سطران يقدمان العرض للعميل\",\"terms\":[\"الدفع : ...\",\"مدة التنفيذ : ...\",\"نطاق العمل : ...\",\"الضمان : ...\"],\"extraNote\":\"ملاحظة مهمة إن وجدت أو فارغة\",\"warnings\":[\"ما يحتاج مراجعة من المؤسسة\"]}\n"
             . "قواعد: المواصفات حقيقية ومعروفة لهذا النوع فقط (سعة، قدرة، جهد، ماركة إن ذكرها)، لا تعد بشيء لم يذكره، والضمان والمدة من كلامه أو من الشروط الافتراضية.";
         $r = Mutqan_AI::run($prompt, ['json' => true, 'feature' => 'quote_write', 'tier' => 'high', 'long' => true, 'budget' => 60, 'max_tokens' => 3000, 'temperature' => 0.3], $p);
         $j = is_array($r['json'] ?? null) ? $r['json'] : Mutqan_AI::extract_json((string) ($r['text'] ?? ''));
         if (!is_array($j)) { throw new Mutqan_Error('ai_failed', 'الذكاء الاصطناعي ما رجعش صيغة مفهومة — جرّب تاني.', 502); }
         $out = ['items' => [], 'intro' => self::ml($j['intro'] ?? '', 1500), 'terms' => array_values(array_filter(array_map(function ($x) { return self::ml($x, 600); }, (array) ($j['terms'] ?? [])))),
             'extraNote' => self::ml($j['extraNote'] ?? '', 800), 'warnings' => array_values(array_filter(array_map(function ($x) { return self::s($x, 200); }, (array) ($j['warnings'] ?? [])))), 'provider' => (string) ($r['provider'] ?? '')];
+        // a price the model gives is kept only when he said that number (digits in any script, «52 ألف» = 52000)
+        $said = self::said_numbers($brief);
         foreach ((array) ($j['items'] ?? []) as $i => $it) {
             // his prices and quantities win over anything the model wrote
             $mine = $have[$i] ?? null;
+            $mp = (float) ($it['price'] ?? 0);
+            $ok = $mp > 0 && array_filter($said, function ($n) use ($mp) { return abs($n - $mp) <= max(0.01, $mp * 0.001); });
             $out['items'][] = ['name' => self::s($it['name'] ?? ($mine['name'] ?? ''), 300), 'specs' => self::ml($it['specs'] ?? '', 1500), 'unit' => self::s($it['unit'] ?? 'عدد', 20) ?: 'عدد',
-                'qty' => $mine ? $mine['qty'] : max(1, (float) ($it['qty'] ?? 1)), 'price' => $mine && $mine['price'] > 0 ? $mine['price'] : 0];
+                'qty' => $mine ? $mine['qty'] : max(1, (float) ($it['qty'] ?? 1)), 'price' => $mine && $mine['price'] > 0 ? $mine['price'] : ($ok ? $mp : 0)];
         }
+        $jc = is_array($j['client'] ?? null) ? $j['client'] : [];
+        $out['client'] = array_filter([
+            'name' => self::s($jc['name'] ?? '', 200), 'responsible' => self::s($jc['responsible'] ?? '', 120), 'phone' => self::s($jc['phone'] ?? '', 30),
+            'vatNo' => substr(preg_replace('/\D/', '', self::adigits((string) ($jc['vatNo'] ?? ''))), 0, 15), 'crNo' => substr(preg_replace('/\D/', '', self::adigits((string) ($jc['crNo'] ?? ''))), 0, 10), 'city' => self::s($jc['city'] ?? '', 60)]);
+        if (isset($j['tax']) && is_bool($j['tax'])) { $out['tax'] = $j['tax']; }
+        if (isset($j['inclusive']) && is_bool($j['inclusive'])) { $out['inclusive'] = $j['inclusive']; }
         if (array_filter($out['items'], function ($x) { return $x['price'] <= 0; })) { $out['warnings'][] = 'فيه أصناف من غير سعر — اكتب السعر قبل الحفظ.'; }
         return $out;
     }
@@ -301,6 +338,7 @@ final class Mutqan_Quote {
             case 'quote_status': return self::status($in['id'] ?? '', (string) ($in['to'] ?? ''), $p);
             case 'quote_invoice': return self::to_invoice($in['id'] ?? '', $in, $p);
             case 'quote_ai': return self::ai_write($in, $p);
+            case 'quote_delete': return self::delete($in['id'] ?? '', $p);
             case 'quote_snippets': return ['items' => self::snippets()];
             case 'quote_snippet_save': return self::snippet_save($in, $p);
             case 'quote_snippet_del': return self::snippet_del($in['id'] ?? '', $p);
