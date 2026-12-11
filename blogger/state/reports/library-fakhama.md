@@ -1,8 +1,7 @@
 # مكتبة fakhama
 
-المنشور: 16 · المعاد تدويره: 0
+المنشور: 17 · المعاد تدويره: 0
 
-- 2. [عقود صيانة المكيفات السنوية: جدول صيانة دورية على مدار السنة في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1208 كلمة — claude-code — compare — 2026-12-09
 - 3. [عقود صيانة المكيفات السنوية: المكيف يعمل ولا يبرد كما ينبغي في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_46.html) — 1601 كلمة — gemini — story — 2026-12-09
 - 4. [عقود صيانة المكيفات السنوية: تجمد ملف التبريد وخروج الثلج في الفنادق والشقق المفروشة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_874.html) — 1363 كلمة — claude-code — compare — 2026-12-09
 - 5. [عقود صيانة المكيفات السنوية: المكيف يفصل ويشتغل كل بضع دقائق في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_975.html) — 1316 كلمة — claude-code — story — 2026-12-09
@@ -17,9 +16,9 @@
 - 14. [عقود صيانة المكيفات السنوية: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_993.html) — 1716 كلمة — claude-code — story — 2026-12-11
 - 15. [عقود صيانة المكيفات السنوية: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_712.html) — 1836 كلمة — claude-code — compare — 2026-12-11
 - 16. [عقود صيانة المكيفات السنوية: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الفنادق والشقق المفروشة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_509.html) — 1572 كلمة — claude-code — mistakes — 2026-12-11
+- 17. [عقود صيانة المكيفات السنوية: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_11.html) — 2004 كلمة — gemini — guide — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 02:33 plan 8: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-10 03:27 published 8: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_637.html
 - 2026-12-10 04:32 plan 9: no article (rejected answer)
 - 2026-12-10 05:33 plan 9: no article (rejected answer)
@@ -31,3 +30,4 @@
 - 2026-12-11 04:22 published 14: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_993.html
 - 2026-12-11 05:32 published 15: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_712.html
 - 2026-12-11 08:22 published 16: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_509.html
+- 2026-12-12 01:32 published 17: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_11.html

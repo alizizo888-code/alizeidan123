@@ -19,7 +19,6 @@
 - 16. [المكيفات المركزية: اختيار قدرة المكيف المناسبة للمساحة في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_997.html) — 1817 كلمة — claude-code — qa — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-09 21:36 plan 6 rejected: short: 1180 words
 - 2026-12-09 22:33 published 6: https://alrabee-hvac.blogspot.com/2026/12/blog-post_622.html
 - 2026-12-10 03:45 published 7: https://alrabee-hvac.blogspot.com/2026/12/blog-post_915.html
 - 2026-12-10 08:23 published 8: https://alrabee-hvac.blogspot.com/2026/12/blog-post_703.html
@@ -31,3 +30,4 @@
 - 2026-12-11 05:24 published 14: https://alrabee-hvac.blogspot.com/2026/12/blog-post_903.html
 - 2026-12-11 08:18 published 15: https://alrabee-hvac.blogspot.com/2026/12/blog-post_9766.html
 - 2026-12-11 10:21 published 16: https://alrabee-hvac.blogspot.com/2026/12/blog-post_997.html
+- 2026-12-12 01:21 plan 17 rejected: short: 1149 words
