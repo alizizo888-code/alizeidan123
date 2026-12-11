@@ -1,8 +1,7 @@
 # مكتبة ruqi
 
-المنشور: 16 · المعاد تدويره: 0
+المنشور: 17 · المعاد تدويره: 0
 
-- 2. [مكيفات المكاتب والشركات: اختيار قدرة المكيف المناسبة للمساحة في المساجد والقاعات | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_09.html) — 1535 كلمة — gemini — checklist — 2026-12-09
 - 3. [مكيفات المكاتب والشركات: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في المساجد والقاعات | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_855.html) — 1256 كلمة — claude-code — qa — 2026-12-09
 - 4. [مكيفات المكاتب والشركات: صوت اهتزاز من الوحدة الخارجية في المساجد والقاعات | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_988.html) — 1267 كلمة — claude-code — compare — 2026-12-09
 - 5. [مكيفات المكاتب والشركات: تأثير الغبار والرطوبة على أداء المكيف في المساجد والقاعات | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_764.html) — 1225 كلمة — claude-code — story — 2026-12-09
@@ -17,9 +16,9 @@
 - 14. [مكيفات المكاتب والشركات: صيانة ما قبل الصيف في المستودعات والورش | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_591.html) — 1821 كلمة — claude-code — story — 2026-12-11
 - 15. [مكيفات المكاتب والشركات: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_75.html) — 1962 كلمة — claude-code — compare — 2026-12-11
 - 16. [مكيفات المكاتب والشركات: رائحة كريهة أو صوت غريب من المكيف في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_115.html) — 1490 كلمة — claude-code — qa — 2026-12-11
+- 17. [مكيفات المكاتب والشركات: أخطاء شائعة في التشغيل تقصر عمر المكيف في المستودعات والورش | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_406.html) — 1694 كلمة — claude-code — checklist — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-09 23:40 published 8: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_625.html
 - 2026-12-10 00:43 published 9: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_313.html
 - 2026-12-10 01:53 plan 10 rejected: short: 843 words
 - 2026-12-10 02:39 published 10: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_435.html
@@ -31,3 +30,4 @@
 - 2026-12-11 00:24 published 14: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_591.html
 - 2026-12-11 01:36 published 15: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_75.html
 - 2026-12-11 03:36 published 16: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_115.html
+- 2026-12-11 07:25 published 17: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_406.html
