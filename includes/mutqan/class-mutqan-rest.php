@@ -119,6 +119,9 @@ final class Mutqan_Rest {
             }]);
         register_rest_route(self::NS, '/upload', ['methods' => 'POST', 'permission_callback' => '__return_true',
             'callback' => function ($req) { return self::guard($req, [__CLASS__, 'h_upload']); }]);
+        // «مكتبة الأعمال»: photos and videos of real work into their folder (owner and operations)
+        register_rest_route(self::NS, '/works/upload', ['methods' => 'POST', 'permission_callback' => '__return_true',
+            'callback' => function ($req) { return self::guard($req, ['Mutqan_Library', 'h_upload']); }]);
         // The whole operation in one small answer, for any screen that redraws itself.
         register_rest_route(self::NS, '/live', ['methods' => 'GET', 'permission_callback' => '__return_true',
             'callback' => function ($req) { return self::guard($req, [__CLASS__, 'h_live']); }]);

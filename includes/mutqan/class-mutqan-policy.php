@@ -62,6 +62,8 @@ final class Mutqan_Policy {
                 // Customers & companies (Mutqan_Accounts) and their papers (Mutqan_Vault): through the server only.
                 'accounts' => ['read', 'owner', 'owner', 'owner'],
                 'vault_files' => ['owner', 'owner', 'owner', 'owner'],
+                // The company's photos and videos of real work (Mutqan_Library): through the server only.
+                'works' => ['read', 'owner', 'owner', 'owner'],
                 // Pins the owner and operations drop on the map: a customer, an old customer, a technician, a shop…
                 'client_pins' => ['read', 'write', 'write', 'write'],
                 'wa_leads' => ['read', 'anon_ok', 'write', 'write'],

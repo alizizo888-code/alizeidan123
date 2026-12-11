@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) { exit; }
 
 final class Mutqan_Trash {
     const DBV = 'mutqan_trash_db';
-    const KEEP = ['orders', 'tech_profiles', 'customers', 'customer_profiles', 'warranties', 'warranty_claims', 'invoices', 'quotes', 'settlements', 'tech_wallet', 'shops', 'stock_items', 'payment_methods', 'pay_links', 'expenses', 'client_pins', 'vault_files', 'tech_applications', 'accounts', 'order_msgs', 'payout_requests', 'quote_snippets', 'services', 'specialties', 'pricing_internal'];
+    const KEEP = ['orders', 'tech_profiles', 'customers', 'customer_profiles', 'warranties', 'warranty_claims', 'invoices', 'quotes', 'settlements', 'tech_wallet', 'shops', 'stock_items', 'payment_methods', 'pay_links', 'expenses', 'client_pins', 'vault_files', 'tech_applications', 'accounts', 'order_msgs', 'payout_requests', 'quote_snippets', 'services', 'specialties', 'pricing_internal', 'works'];
 
     public static function table() { global $wpdb; return $wpdb->prefix . 'mutqan_trash'; }
 
@@ -55,7 +55,7 @@ final class Mutqan_Trash {
     }
 
     public static function names() {
-        return ['orders' => 'طلب', 'tech_profiles' => 'فني', 'customers' => 'عميل', 'customer_profiles' => 'ملف عميل', 'warranties' => 'ضمان', 'warranty_claims' => 'ملف ضمان', 'invoices' => 'فاتورة', 'quotes' => 'عرض سعر', 'settlements' => 'حركة مالية', 'tech_wallet' => 'إعدادات فني', 'shops' => 'محل', 'stock_items' => 'صنف مخزن', 'payment_methods' => 'طريقة دفع', 'pay_links' => 'رابط دفع', 'expenses' => 'مصروف', 'client_pins' => 'دبوس', 'vault_files' => 'ملف', 'tech_applications' => 'طلب توظيف', 'accounts' => 'حساب', 'order_msgs' => 'رسالة طلب', 'payout_requests' => 'طلب تحويل', 'quote_snippets' => 'نص جاهز', 'services' => 'خدمة', 'specialties' => 'تخصص', 'pricing_internal' => 'تسعير'];
+        return ['works' => 'صورة / فيديو من أعمالنا', 'orders' => 'طلب', 'tech_profiles' => 'فني', 'customers' => 'عميل', 'customer_profiles' => 'ملف عميل', 'warranties' => 'ضمان', 'warranty_claims' => 'ملف ضمان', 'invoices' => 'فاتورة', 'quotes' => 'عرض سعر', 'settlements' => 'حركة مالية', 'tech_wallet' => 'إعدادات فني', 'shops' => 'محل', 'stock_items' => 'صنف مخزن', 'payment_methods' => 'طريقة دفع', 'pay_links' => 'رابط دفع', 'expenses' => 'مصروف', 'client_pins' => 'دبوس', 'vault_files' => 'ملف', 'tech_applications' => 'طلب توظيف', 'accounts' => 'حساب', 'order_msgs' => 'رسالة طلب', 'payout_requests' => 'طلب تحويل', 'quote_snippets' => 'نص جاهز', 'services' => 'خدمة', 'specialties' => 'تخصص', 'pricing_internal' => 'تسعير'];
     }
 
     public static function list($q = '') {

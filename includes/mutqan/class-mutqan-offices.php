@@ -151,6 +151,7 @@ final class Mutqan_Offices {
             $reply = (string) $e['a'];
             if (!empty($e['next'])) { $reply .= "\n" . $e['next']; }
             if (!empty($e['read']) && ($a = self::article($e['read']))) { $reply .= "\n📖 اقرأ أكتر: " . $a['title'] . "\n" . $a['url']; }
+            $reply = self::with_works($reply, $text);
             self::count_use($o['id'], $d['id']);
             return ['reply' => $reply, 'source' => 'office', 'office' => (string) $o['id'], 'desk' => (string) $d['id'], 'handoff' => !empty($e['handoff']) || !empty($o['handoff']), 'next' => (string) ($e['next'] ?? '')];
         }
@@ -166,10 +167,21 @@ final class Mutqan_Offices {
         // the encyclopedia only when the message names one of our fields: on «تركيب مظلة سيارات» it answered about fitting an
         // AC because of the word «تركيب» — a wrong answer is worse than a person called
         if ($said === '' && class_exists('Mutqan_Lore') && self::spec_of(' ' . $n . ' ') !== '') { $said = (string) Mutqan_Lore::answer($text); }
-        if ($said !== '') { return ['reply' => $said, 'source' => 'memory', 'office' => '', 'desk' => '', 'handoff' => false, 'next' => '']; }
-        // 5. nothing knows: keep it as a gap to learn
+        if ($said !== '') { return ['reply' => self::with_works($said, $text), 'source' => 'memory', 'office' => '', 'desk' => '', 'handoff' => false, 'next' => '']; }
+        // 5. «إنتو مين / شغلكم إيه»: our work and the company file (Mutqan_Library)
+        $w = class_exists('Mutqan_Library') ? Mutqan_Library::links_for($text) : null;
+        if ($w && $w['folder'] === '') { return ['reply' => 'إحنا فريق صيانة تكييف وغرف تبريد وتجميد.' . "\n" . $w['text'], 'source' => 'works', 'office' => 'works', 'desk' => '', 'handoff' => false, 'next' => '']; }
+        // 6. nothing knows: keep it as a gap to learn
         self::gap($text, $n);
         return null;
+    }
+
+    /** The folder of real work that shows what he asked about («بتغسلوا إزاي» → مكيفات/غسيل), when it has something in it. */
+    private static function with_works($reply, $text) {
+        if (!class_exists('Mutqan_Library')) { return $reply; }
+        try { $w = Mutqan_Library::links_for($text); } catch (Throwable $e) { return $reply; }
+        if (!$w || ($w['folder'] !== '' && $w['count'] < 1) || strpos($reply, '/a3malna/') !== false) { return $reply; }
+        return $reply . "\n🖼 " . $w['text'];
     }
 
     /** answer(), or the holding line with a person called — what a door says when lines 1 and 2 are out. */
