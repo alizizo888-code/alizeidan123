@@ -1,6 +1,6 @@
 # مكتبة marwa
 
-المنشور: 14 · المعاد تدويره: 0
+المنشور: 15 · المعاد تدويره: 0
 
 - 1. [صيانة مكيفات جدة: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المدارس والمعاهد | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post.html) — 1418 كلمة — claude-code — guide — 2026-12-09
 - 2. [صيانة مكيفات جدة: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_09.html) — 1285 كلمة — gemini — story — 2026-12-09
@@ -16,9 +16,9 @@
 - 12. [صيانة مكيفات جدة: المكيف يعمل ولا يبرد كما ينبغي في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_980.html) — 1950 كلمة — claude-code — compare — 2026-12-11
 - 13. [صيانة مكيفات جدة: تجمد ملف التبريد وخروج الثلج في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_650.html) — 1664 كلمة — claude-code — story — 2026-12-11
 - 14. [صيانة مكيفات جدة: المكيف يفصل ويشتغل كل بضع دقائق في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_876.html) — 1330 كلمة — claude-code — checklist — 2026-12-11
+- 15. [صيانة مكيفات جدة: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_130.html) — 1426 كلمة — claude-code — qa — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-09 22:27 published 5: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_569.html
 - 2026-12-09 23:29 published 6: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_813.html
 - 2026-12-10 00:32 published 7: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_682.html
 - 2026-12-10 01:51 published 8: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_930.html
@@ -30,3 +30,4 @@
 - 2026-12-11 01:25 published 12: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_980.html
 - 2026-12-11 02:32 published 13: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_650.html
 - 2026-12-11 04:27 published 14: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_876.html
+- 2026-12-11 06:22 published 15: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_130.html

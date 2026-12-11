@@ -18,7 +18,6 @@
 - 14. [المكيفات المركزية والباكج: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_645.html) — 1722 كلمة — claude-code — compare — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-10 02:23 plan 7 rejected: short: 1178 words
 - 2026-12-10 03:20 published 7: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_719.html
 - 2026-12-10 04:28 plan 8: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-10 05:29 plan 8 rejected: short: 1156 words
@@ -30,3 +29,4 @@
 - 2026-12-11 01:30 published 12: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_983.html
 - 2026-12-11 03:27 published 13: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_818.html
 - 2026-12-11 04:32 published 14: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_645.html
+- 2026-12-11 06:27 plan 15 rejected: short: 1194 words
