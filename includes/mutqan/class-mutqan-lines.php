@@ -39,7 +39,10 @@ final class Mutqan_Lines {
         // («علي (فني تجربة)»), so it is kept in reserve: the technician flow on it keeps working, it is never a sales line.
         ['phone' => '966549648890', 'role' => 'reserve',  'label' => 'فني التجربة (علي)', 'status' => 'active', 'note' => 'رقم فني التجربة — احتياطي، مش بيظهر للعملاء'],
     ];
-    const ROTATE_DAYS = 7;
+    const ROTATE_DAYS = 7;          // kept for old readers; the live period is ROTATE_HOURS
+    /** Owner 2026-12-11: every site's call / WhatsApp number moves every 12 hours, on every site and article, old and new. */
+    const ROTATE_HOURS = 12;
+    const REFRESH_HOOK = 'mutqan_lines_refresh';
     /** The services the WhatsApp menu offers (its sections, in order). The owner can stop any of them from the desk. */
     const SECTIONS = [1 => ['ac', 'المكيفات'], 2 => ['fridge', 'غرف التبريد والتجميد'], 3 => ['plumbing', 'السباكة'], 4 => ['electric', 'الكهرباء'], 5 => ['carpentry', 'النجارة'], 6 => ['cameras', 'الكاميرات والدش'], 7 => ['other', 'خدمات تانية']];
     /** The site's own specialties behind each WhatsApp section: a service the owner switched off in «تحكمات المالك ← الخدمات»
@@ -122,7 +125,7 @@ final class Mutqan_Lines {
             }
         }
         if (is_array($o) && isset($o['rotate']) && !$o['rotate']) { $t = 0; }
-        $week = (int) floor((($t === null ? time() : (int) $t)) / (self::ROTATE_DAYS * 86400));
+        $week = (int) floor((($t === null ? time() : (int) $t)) / (self::ROTATE_HOURS * 3600));
         $n = count($pool);
         $i = (int) ((sprintf('%u', crc32((string) $site . '|' . (int) $post)) + $week) % $n);
         $a = $pool[$i]; $b = $n > 1 ? $pool[($i + 1) % $n] : null;
@@ -224,12 +227,16 @@ final class Mutqan_Lines {
     public static function view() {
         $o = get_option(self::OPT, []);
         $sec = []; foreach (self::SECTIONS as $n => $x) { $sec[] = ['n' => $n, 'key' => $x[0], 'label' => $x[1], 'on' => !in_array($n, self::off_sections(), true)]; }
-        return ['numbers' => self::all(), 'roles' => self::ROLES, 'sections' => $sec, 'rotate' => !(is_array($o) && isset($o['rotate']) && !$o['rotate']), 'rotateDays' => self::ROTATE_DAYS, 'pin' => is_array($o) ? self::norm($o['pin'] ?? '') : ''];
+        return ['numbers' => self::all(), 'roles' => self::ROLES, 'sections' => $sec, 'rotate' => !(is_array($o) && isset($o['rotate']) && !$o['rotate']), 'rotateDays' => self::ROTATE_HOURS / 24, 'rotateHours' => self::ROTATE_HOURS, 'pin' => is_array($o) ? self::norm($o['pin'] ?? '') : ''];
     }
 
     /* ------------------------------------------------------------------ REST */
 
     public static function boot() {
+        // At every 12-hour turn the page caches are cleared, so each site and each article shows its new number at once.
+        add_filter('cron_schedules', function ($x) { $x['mutqan_12h'] = ['interval' => self::ROTATE_HOURS * 3600, 'display' => 'every 12 hours']; return $x; });
+        add_action('init', function () { if (!wp_next_scheduled(self::REFRESH_HOOK)) { $p = self::ROTATE_HOURS * 3600; wp_schedule_event((int) (floor(time() / $p) + 1) * $p + 60, 'mutqan_12h', self::REFRESH_HOOK); } }, 5);
+        add_action(self::REFRESH_HOOK, [__CLASS__, 'refresh']);
         add_action('rest_api_init', function () {
             // Public: the number a page or a Blogger post should show (sales numbers only — the same ones printed on the sites).
             register_rest_route('mutqan/v1', '/lines/public', ['methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => function ($req) {
@@ -237,5 +244,12 @@ final class Mutqan_Lines {
                 return rest_ensure_response(self::public_for($site, (int) $req->get_param('post'), preg_replace('/[^a-z]/', '', (string) $req->get_param('channel'))));
             }]);
         });
+    }
+
+    /** The 12-hour turn: clear this site's caches so pages and articles are served again with the new number. */
+    public static function refresh() {
+        update_option('mutqan_lines_turn', gmdate('c'), false);
+        if (class_exists('Oxygen_Network') && method_exists('Oxygen_Network', 'purge_local')) { try { Oxygen_Network::purge_local(); } catch (Throwable $e) { error_log('[mutqan] lines refresh ' . $e->getMessage()); } }
+        return true;
     }
 }

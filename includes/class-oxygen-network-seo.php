@@ -13,7 +13,8 @@ final class Oxygen_Network_SEO {
     const OPT = 'oxygen_net_seo';
     const TOTAL = 3000;        // plan length per site (6 burst days + months of steady publishing)
 
-    const FOCUS = ['ac-maint', 'ac-wash', 'cold-room', 'ac-install', 'freezer-room', 'ac-central', 'ac-wash', 'ac-maint', 'fridge', 'cold-room'];
+    // owner 2026-12-11: no site is a specialist — every site carries every A/C and cold-room specialty (maintenance, repair, wash, cleaning, install, used buy & sell; cold rooms: maintenance, repair, install)
+    const FOCUS = ['ac-maint', 'ac-wash', 'ac-repair', 'cold-room', 'ac-install', 'ac-buysell', 'ac-clean', 'cold-repair', 'freezer-room', 'cold-install', 'ac-central', 'ac-wash', 'ac-maint', 'fridge', 'cold-room'];
     /** the A/C + cold-room-only sites (registry 'only' => 'cooling', owner 2026-12-11): every article from this list */
     const COOLING = ['ac-maint', 'ac-wash', 'ac-repair', 'ac-install', 'ac-clean', 'ac-buysell', 'ac-central', 'cold-room', 'cold-install', 'cold-repair', 'freezer-room', 'ac-repair', 'ac-wash', 'cold-room'];
     const OTHER = ['plumbing', 'electric', 'appliances', 'pest', 'tanks', 'locks', 'cameras', 'solar', 'paint', 'tiling', 'cleaning', 'moving', 'corporate', 'general', 'contracting'];
