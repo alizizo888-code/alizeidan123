@@ -1,8 +1,7 @@
 # مكتبة jood
 
-المنشور: 15 · المعاد تدويره: 0
+المنشور: 16 · المعاد تدويره: 0
 
-- 1. [باقات صيانة المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المدارس والمعاهد | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post.html) — 1216 كلمة — claude-code — compare — 2026-12-09
 - 2. [باقات صيانة المكيفات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المدارس والمعاهد | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_09.html) — 1223 كلمة — claude-code — mistakes — 2026-12-09
 - 3. [باقات صيانة المكيفات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المدارس والمعاهد | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_981.html) — 1354 كلمة — claude-code — guide — 2026-12-09
 - 4. [باقات صيانة المكيفات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في العيادات والمراكز الطبية | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_361.html) — 1677 كلمة — gemini — mistakes — 2026-12-09
@@ -17,9 +16,9 @@
 - 14. [باقات صيانة المكيفات: المكيف يعمل ولا يبرد كما ينبغي في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_6960.html) — 1585 كلمة — claude-code — compare — 2026-12-11
 - 15. [باقات صيانة المكيفات: تجمد ملف التبريد وخروج الثلج في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_484.html) — 1864 كلمة — claude-code — story — 2026-12-11
 - 16. [باقات صيانة المكيفات: المكيف يفصل ويشتغل كل بضع دقائق في العيادات والمراكز الطبية | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_640.html) — 1854 كلمة — claude-code — guide — 2026-12-11
+- 17. [باقات صيانة المكيفات: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_11.html) — 1753 كلمة — claude-code — mistakes — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 05:24 plan 7 rejected: short: 1148 words
 - 2026-12-10 06:23 plan 7 rejected: short: 1156 words
 - 2026-12-10 07:19 published 8: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_148.html
 - 2026-12-10 10:17 published 9: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_876.html
@@ -31,3 +30,4 @@
 - 2026-12-11 06:20 published 15: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_484.html
 - 2026-12-11 08:26 plan 16 rejected: short: 1185 words
 - 2026-12-11 09:19 published 16: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_640.html
+- 2026-12-12 00:20 published 17: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_11.html
