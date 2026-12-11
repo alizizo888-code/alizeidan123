@@ -1,8 +1,7 @@
 # مكتبة nakheel
 
-المنشور: 15 · المعاد تدويره: 0
+المنشور: 16 · المعاد تدويره: 0
 
-- 1. [المكيفات المركزية والباكج: صيانة ما قبل الصيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post.html) — 1362 كلمة — claude-code — checklist — 2026-12-09
 - 2. [المكيفات المركزية والباكج: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_09.html) — 1227 كلمة — claude-code — mistakes — 2026-12-09
 - 3. [المكيفات المركزية والباكج: رائحة كريهة أو صوت غريب من المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_164.html) — 1408 كلمة — claude-code — guide — 2026-12-09
 - 4. [المكيفات المركزية والباكج: أخطاء شائعة في التشغيل تقصر عمر المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_176.html) — 1211 كلمة — claude-code — mistakes — 2026-12-09
@@ -17,9 +16,9 @@
 - 13. [المكيفات المركزية والباكج: اختيار قدرة المكيف المناسبة للمساحة في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_818.html) — 1442 كلمة — claude-code — story — 2026-12-11
 - 14. [المكيفات المركزية والباكج: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_645.html) — 1722 كلمة — claude-code — compare — 2026-12-11
 - 15. [المكيفات المركزية والباكج: صوت اهتزاز من الوحدة الخارجية في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_196.html) — 2135 كلمة — gemini — story — 2026-12-11
+- 16. [المكيفات المركزية والباكج: تأثير الغبار والرطوبة على أداء المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_597.html) — 1661 كلمة — claude-code — checklist — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-10 04:28 plan 8: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-10 05:29 plan 8 rejected: short: 1156 words
 - 2026-12-10 06:25 plan 8: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-10 07:23 published 8: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_212.html
@@ -31,3 +30,4 @@
 - 2026-12-11 04:32 published 14: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_645.html
 - 2026-12-11 06:27 plan 15 rejected: short: 1194 words
 - 2026-12-11 07:17 published 15: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_196.html
+- 2026-12-11 09:23 published 16: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_597.html

@@ -1,6 +1,6 @@
 # مكتبة aseel
 
-المنشور: 14 · المعاد تدويره: 0
+المنشور: 15 · المعاد تدويره: 0
 
 - 1. [تركيب ونقل المكيفات: جدول صيانة دورية على مدار السنة في الفنادق والشقق المفروشة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post.html) — 1350 كلمة — claude-code — guide — 2026-12-09
 - 2. [تركيب ونقل المكيفات: المكيف يعمل ولا يبرد كما ينبغي في الفنادق والشقق المفروشة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1367 كلمة — claude-code — qa — 2026-12-09
@@ -16,9 +16,9 @@
 - 13. [تركيب ونقل المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الفنادق والشقق المفروشة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_950.html) — 1836 كلمة — claude-code — qa — 2026-12-11
 - 14. [تركيب ونقل المكيفات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_56.html) — 1714 كلمة — claude-code — checklist — 2026-12-11
 - 15. [تركيب ونقل المكيفات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الفنادق والشقق المفروشة | جدة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_228.html) — 1360 كلمة — claude-code — qa — 2026-12-11
+- 16. [تركيب ونقل المكيفات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_735.html) — 1459 كلمة — claude-code — compare — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-10 00:24 published 6: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_290.html
 - 2026-12-10 03:22 plan 7 rejected: short: 1183 words
 - 2026-12-10 04:21 plan 7 rejected: short: 1180 words
 - 2026-12-10 05:22 plan 7 rejected: short: 1168 words
@@ -30,3 +30,4 @@
 - 2026-12-11 02:25 published 13: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_950.html
 - 2026-12-11 04:18 published 14: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_56.html
 - 2026-12-11 06:18 published 15: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_228.html
+- 2026-12-11 09:17 published 16: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_735.html
