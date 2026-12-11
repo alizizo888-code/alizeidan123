@@ -18,7 +18,6 @@
 - 15. [باقات صيانة المكيفات: تجمد ملف التبريد وخروج الثلج في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_484.html) — 1864 كلمة — claude-code — story — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-10 03:29 plan 7 rejected: short: 1171 words
 - 2026-12-10 04:23 plan 7: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98)
 - 2026-12-10 05:24 plan 7 rejected: short: 1148 words
 - 2026-12-10 06:23 plan 7 rejected: short: 1156 words
@@ -30,3 +29,4 @@
 - 2026-12-11 03:20 published 13: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_769.html
 - 2026-12-11 04:25 published 14: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_6960.html
 - 2026-12-11 06:20 published 15: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_484.html
+- 2026-12-11 08:26 plan 16 rejected: short: 1185 words

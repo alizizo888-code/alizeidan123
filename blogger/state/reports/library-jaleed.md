@@ -1,6 +1,6 @@
 # مكتبة jaleed
 
-المنشور: 14 · المعاد تدويره: 0
+المنشور: 15 · المعاد تدويره: 0
 
 - 1. [تعبئة الفريون وكشف التسريب: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المكاتب والشركات | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post.html) — 1320 كلمة — gemini — story — 2026-12-09
 - 2. [تعبئة الفريون وكشف التسريب: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المكاتب والشركات | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_09.html) — 1378 كلمة — claude-code — guide — 2026-12-09
@@ -16,9 +16,9 @@
 - 12. [تعبئة الفريون وكشف التسريب: جدول صيانة دورية على مدار السنة في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_755.html) — 1682 كلمة — claude-code — qa — 2026-12-11
 - 13. [تعبئة الفريون وكشف التسريب: المكيف يعمل ولا يبرد كما ينبغي في المحلات التجارية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_370.html) — 1662 كلمة — claude-code — checklist — 2026-12-11
 - 14. [تعبئة الفريون وكشف التسريب: تجمد ملف التبريد وخروج الثلج في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_114.html) — 1506 كلمة — claude-code — qa — 2026-12-11
+- 15. [تعبئة الفريون وكشف التسريب: المكيف يفصل ويشتغل كل بضع دقائق في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_859.html) — 1761 كلمة — claude-code — checklist — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-09 21:18 published 4: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_548.html
 - 2026-12-09 23:18 published 5: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_316.html
 - 2026-12-10 01:25 plan 6: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-10 02:19 published 6: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_398.html
@@ -30,3 +30,4 @@
 - 2026-12-11 03:17 published 12: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_755.html
 - 2026-12-11 05:17 published 13: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_370.html
 - 2026-12-11 07:29 published 14: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_114.html
+- 2026-12-11 08:25 published 15: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_859.html

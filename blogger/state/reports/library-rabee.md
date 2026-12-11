@@ -1,6 +1,6 @@
 # مكتبة rabee
 
-المنشور: 14 · المعاد تدويره: 0
+المنشور: 15 · المعاد تدويره: 0
 
 - 1. [المكيفات المركزية: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post.html) — 1497 كلمة — claude-code —  — 
 - 2. [المكيفات المركزية: أسباب تسرب الماء من الوحدة الداخلية في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_08.html) — 1489 كلمة — claude-code — guide — 2026-12-09
@@ -16,9 +16,9 @@
 - 12. [المكيفات المركزية: تجمد ملف التبريد وخروج الثلج في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_101.html) — 1805 كلمة — claude-code — story — 2026-12-11
 - 13. [المكيفات المركزية: المكيف يفصل ويشتغل كل بضع دقائق في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_589.html) — 1619 كلمة — claude-code — compare — 2026-12-11
 - 14. [المكيفات المركزية: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_903.html) — 1753 كلمة — claude-code — mistakes — 2026-12-11
+- 15. [المكيفات المركزية: الريموت والحساسات ومشاكل التحكم في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_9766.html) — 1724 كلمة — claude-code — guide — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-09 16:35 published 4: https://alrabee-hvac.blogspot.com/2026/12/blog-post_610.html
 - 2026-12-09 19:21 published 5: https://alrabee-hvac.blogspot.com/2026/12/blog-post_438.html
 - 2026-12-09 21:36 plan 6 rejected: short: 1180 words
 - 2026-12-09 22:33 published 6: https://alrabee-hvac.blogspot.com/2026/12/blog-post_622.html
@@ -30,3 +30,4 @@
 - 2026-12-11 00:22 published 12: https://alrabee-hvac.blogspot.com/2026/12/blog-post_101.html
 - 2026-12-11 02:18 published 13: https://alrabee-hvac.blogspot.com/2026/12/blog-post_589.html
 - 2026-12-11 05:24 published 14: https://alrabee-hvac.blogspot.com/2026/12/blog-post_903.html
+- 2026-12-11 08:18 published 15: https://alrabee-hvac.blogspot.com/2026/12/blog-post_9766.html
