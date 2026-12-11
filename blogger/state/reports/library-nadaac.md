@@ -1,6 +1,6 @@
 # مكتبة nadaac
 
-المنشور: 12 · المعاد تدويره: 0
+المنشور: 13 · المعاد تدويره: 0
 
 - 1. [مكيفات الشقق والعمائر: صيانة ما قبل الصيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post.html) — 1357 كلمة — claude-code — guide — 2026-12-09
 - 2. [مكيفات الشقق والعمائر: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1280 كلمة — claude-code — story — 2026-12-09
@@ -14,9 +14,9 @@
 - 11. [مكيفات الشقق والعمائر: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_518.html) — 1745 كلمة — claude-code — story — 2026-12-10
 - 12. [مكيفات الشقق والعمائر: الريموت والحساسات ومشاكل التحكم في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_6604.html) — 2093 كلمة — claude-code — checklist — 2026-12-11
 - 13. [مكيفات الشقق والعمائر: اختيار قدرة المكيف المناسبة للمساحة في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_438.html) — 1662 كلمة — claude-code — qa — 2026-12-11
+- 14. [مكيفات الشقق والعمائر: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_383.html) — 1600 كلمة — claude-code — checklist — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-10 01:30 plan 6: no article (ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
 - 2026-12-10 02:21 plan 6 rejected: short: 1194 words
 - 2026-12-10 03:18 plan 6 rejected: short: 726 words
 - 2026-12-10 04:17 plan 6 rejected: short: 1191 words
@@ -28,3 +28,4 @@
 - 2026-12-10 13:24 published 11: https://alnada-ac-care.blogspot.com/2026/12/blog-post_518.html
 - 2026-12-11 01:27 published 12: https://alnada-ac-care.blogspot.com/2026/12/blog-post_6604.html
 - 2026-12-11 02:34 published 13: https://alnada-ac-care.blogspot.com/2026/12/blog-post_438.html
+- 2026-12-11 04:30 published 14: https://alnada-ac-care.blogspot.com/2026/12/blog-post_383.html

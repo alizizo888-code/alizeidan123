@@ -1,6 +1,6 @@
 # مكتبة aziz
 
-المنشور: 14 · المعاد تدويره: 0
+المنشور: 15 · المعاد تدويره: 0
 
 - 1. [مكيفات المنازل والفلل: أسباب تسرب الماء من الوحدة الداخلية في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post.html) — 1252 كلمة — claude-code — checklist — 2026-12-09
 - 2. [مكيفات المنازل والفلل: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1335 كلمة — claude-code — story — 2026-12-09
@@ -16,9 +16,9 @@
 - 12. [مكيفات المنازل والفلل: المكيف يفصل ويشتغل كل بضع دقائق في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_10.html) — 1414 كلمة — claude-code — guide — 2026-12-10
 - 13. [مكيفات المنازل والفلل: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_50.html) — 1688 كلمة — claude-code — mistakes — 2026-12-11
 - 14. [مكيفات المنازل والفلل: الريموت والحساسات ومشاكل التحكم في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_749.html) — 1866 كلمة — claude-code — guide — 2026-12-11
+- 15. [مكيفات المنازل والفلل: اختيار قدرة المكيف المناسبة للمساحة في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_587.html) — 1702 كلمة — claude-code — mistakes — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-09 21:38 plan 6: no article (ai-rewrite claude-code: claude-code timeout)
 - 2026-12-09 22:35 published 6: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_466.html
 - 2026-12-09 23:36 published 7: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_836.html
 - 2026-12-10 00:26 plan 8 rejected: short: 1159 words
@@ -30,3 +30,4 @@
 - 2026-12-10 14:23 published 12: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-11 00:34 published 13: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_50.html
 - 2026-12-11 02:28 published 14: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_749.html
+- 2026-12-11 04:20 published 15: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_587.html

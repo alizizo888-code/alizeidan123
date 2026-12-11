@@ -1,6 +1,6 @@
 # مكتبة jood
 
-المنشور: 12 · المعاد تدويره: 0
+المنشور: 13 · المعاد تدويره: 0
 
 - 1. [باقات صيانة المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المدارس والمعاهد | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post.html) — 1216 كلمة — claude-code — compare — 2026-12-09
 - 2. [باقات صيانة المكيفات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المدارس والمعاهد | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_09.html) — 1223 كلمة — claude-code — mistakes — 2026-12-09
@@ -14,9 +14,9 @@
 - 11. [باقات صيانة المكيفات: اختيار الفني وأسئلة تطرحها قبل الاتفاق في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_689.html) — 1481 كلمة — claude-code — mistakes — 2026-12-10
 - 12. [باقات صيانة المكيفات: استهلاك الكهرباء المرتفع وكيف تخفضه في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_922.html) — 1542 كلمة — claude-code — checklist — 2026-12-11
 - 13. [باقات صيانة المكيفات: جدول صيانة دورية على مدار السنة في العيادات والمراكز الطبية | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_769.html) — 2046 كلمة — gemini — qa — 2026-12-11
+- 14. [باقات صيانة المكيفات: المكيف يعمل ولا يبرد كما ينبغي في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_6960.html) — 1585 كلمة — claude-code — compare — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-10 01:28 published 6: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_263.html
 - 2026-12-10 02:36 plan 7: no article (rejected answer)
 - 2026-12-10 03:29 plan 7 rejected: short: 1171 words
 - 2026-12-10 04:23 plan 7: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98)
@@ -28,3 +28,4 @@
 - 2026-12-10 13:22 published 11: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_689.html
 - 2026-12-11 01:23 published 12: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_922.html
 - 2026-12-11 03:20 published 13: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_769.html
+- 2026-12-11 04:25 published 14: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_6960.html

@@ -1,6 +1,6 @@
 # مكتبة nasaem
 
-المنشور: 12 · المعاد تدويره: 0
+المنشور: 13 · المعاد تدويره: 0
 
 - 1. [صيانة مكيفات مكة المكرمة: أخطاء شائعة في التشغيل تقصر عمر المكيف في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post.html) — 1348 كلمة — gemini — story — 2026-12-09
 - 2. [صيانة مكيفات مكة المكرمة: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_09.html) — 1419 كلمة — claude-code — guide — 2026-12-09
@@ -14,9 +14,9 @@
 - 10. [صيانة مكيفات مكة المكرمة: اختيار قدرة المكيف المناسبة للمساحة في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_10.html) — 1400 كلمة — claude-code — story — 2026-12-10
 - 11. [صيانة مكيفات مكة المكرمة: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_551.html) — 1783 كلمة — claude-code — compare — 2026-12-11
 - 12. [صيانة مكيفات مكة المكرمة: صوت اهتزاز من الوحدة الخارجية في الاستراحات والمخيمات | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_506.html) — 1456 كلمة — claude-code — qa — 2026-12-11
+- 13. [صيانة مكيفات مكة المكرمة: تأثير الغبار والرطوبة على أداء المكيف في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_538.html) — 1672 كلمة — claude-code — checklist — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-10 00:39 plan 6: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-10 01:39 plan 6: no article (ai-rewrite groq openai/gpt-oss-20b: fetch failed | ai-rewrite groq: fetch failed)
 - 2026-12-10 02:25 published 6: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_187.html
 - 2026-12-10 03:31 plan 7 rejected: short: 1178 words
@@ -28,3 +28,4 @@
 - 2026-12-10 12:25 published 10: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-11 01:33 published 11: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_551.html
 - 2026-12-11 03:29 published 12: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_506.html
+- 2026-12-11 04:34 published 13: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_538.html

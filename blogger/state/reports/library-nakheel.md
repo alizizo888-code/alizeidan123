@@ -1,6 +1,6 @@
 # مكتبة nakheel
 
-المنشور: 13 · المعاد تدويره: 0
+المنشور: 14 · المعاد تدويره: 0
 
 - 1. [المكيفات المركزية والباكج: صيانة ما قبل الصيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post.html) — 1362 كلمة — claude-code — checklist — 2026-12-09
 - 2. [المكيفات المركزية والباكج: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_09.html) — 1227 كلمة — claude-code — mistakes — 2026-12-09
@@ -15,9 +15,9 @@
 - 11. [المكيفات المركزية والباكج: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_981.html) — 1763 كلمة — claude-code — mistakes — 2026-12-10
 - 12. [المكيفات المركزية والباكج: الريموت والحساسات ومشاكل التحكم في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_983.html) — 2245 كلمة — claude-code — compare — 2026-12-11
 - 13. [المكيفات المركزية والباكج: اختيار قدرة المكيف المناسبة للمساحة في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_818.html) — 1442 كلمة — claude-code — story — 2026-12-11
+- 14. [المكيفات المركزية والباكج: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_645.html) — 1722 كلمة — claude-code — compare — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-10 01:33 plan 7: no article (rejected answer)
 - 2026-12-10 02:23 plan 7 rejected: short: 1178 words
 - 2026-12-10 03:20 published 7: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_719.html
 - 2026-12-10 04:28 plan 8: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
@@ -29,3 +29,4 @@
 - 2026-12-10 13:26 published 11: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_981.html
 - 2026-12-11 01:30 published 12: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_983.html
 - 2026-12-11 03:27 published 13: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_818.html
+- 2026-12-11 04:32 published 14: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_645.html
