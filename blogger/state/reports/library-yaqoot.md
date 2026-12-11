@@ -1,6 +1,6 @@
 # مكتبة yaqoot
 
-المنشور: 14 · المعاد تدويره: 0
+المنشور: 15 · المعاد تدويره: 0
 
 - 1. [مكيفات المطاعم والمحلات: ضعف التبريد في غرفة دون أخرى مع الأجواء الرطبة قرب البحر | جدة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post.html) — 1265 كلمة — claude-code — mistakes — 2026-12-09
 - 2. [مكيفات المطاعم والمحلات: أعطال الكهرباء واللوحة الإلكترونية في المكيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_09.html) — 1293 كلمة — claude-code — compare — 2026-12-09
@@ -16,9 +16,9 @@
 - 12. [مكيفات المطاعم والمحلات: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الفلل والبيوت المستقلة | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_10.html) — 1639 كلمة — claude-code — mistakes — 2026-12-10
 - 13. [مكيفات المطاعم والمحلات: استهلاك الكهرباء المرتفع وكيف تخفضه في الفلل والبيوت المستقلة | جدة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_209.html) — 1654 كلمة — claude-code — guide — 2026-12-11
 - 14. [مكيفات المطاعم والمحلات: جدول صيانة دورية على مدار السنة في الفلل والبيوت المستقلة | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_79.html) — 2079 كلمة — claude-code — mistakes — 2026-12-11
+- 15. [مكيفات المطاعم والمحلات: المكيف يعمل ولا يبرد كما ينبغي في الفلل والبيوت المستقلة | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_811.html) — 1479 كلمة — claude-code — guide — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-09 23:42 plan 8 rejected: short: 1152 words
 - 2026-12-10 00:22 published 8: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_367.html
 - 2026-12-10 01:49 plan 9 rejected: short: 1167 words
 - 2026-12-10 02:41 published 9: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_947.html
@@ -30,3 +30,4 @@
 - 2026-12-10 13:28 published 12: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-11 00:29 published 13: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_209.html
 - 2026-12-11 02:23 published 14: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_79.html
+- 2026-12-11 03:38 published 15: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_811.html
