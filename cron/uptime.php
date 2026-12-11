@@ -21,6 +21,7 @@ if (!file_exists($dir . '/.htaccess')) { @file_put_contents($dir . '/.htaccess',
 $names = ['jawda', 'kafaa', 'amaan', 'wahat', 'nasmat', 'tamayuz', 'safwa', 'baraa', 'riyada', 'nukhba', 'misriya', 'mutamad', 'ibtikar', 'homeservice', 'khabeer', 'mutamakkin', 'raad', 'aqsa', 'muhandis', 'motakhases'];
 $sites = [['oxygen', 'oxygen11.com'], ['mutqan', 'mutqan.oxygen11.com']];
 foreach ($names as $n) { $sites[] = [$n, $n . '-maintenance-general-contracting.oxygen11.com']; }
+foreach (['itqan', 'amana', 'sareea', 'hijaz', 'burooj', 'nakheel', 'rawabi', 'fajr', 'marsa', 'thiqa'] as $n) { $sites[] = [$n, $n . '.oxygen11.com']; }   // the ten short A/C + cold sites (2026-12-11)
 
 $mh = curl_multi_init();
 $jobs = [];

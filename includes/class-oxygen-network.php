@@ -50,6 +50,17 @@ final class Oxygen_Network {
             'amaan'       => ['name' => 'الأمان',        'label' => 'amaan-maintenance-general-contracting',       'color' => '#dc2626', 'twin' => 'ibtikar'],
             'kafaa'       => ['name' => 'الكفاءة',       'label' => 'kafaa-maintenance-general-contracting',       'color' => '#0891b2', 'twin' => 'mutamad'],
             'jawda'       => ['name' => 'الجودة',        'label' => 'jawda-maintenance-general-contracting',       'color' => '#9a3412', 'twin' => 'misriya'],
+            // ten A/C + cold-room-only sites (owner, 2026-12-11): short sub-domains; only => 'cooling' keeps their articles on those two fields
+            'itqan'       => ['name' => 'إتقان', 'label' => 'itqan', 'color' => '#a02f16', 'only' => 'cooling'],
+            'amana'       => ['name' => 'أمانة', 'label' => 'amana', 'color' => '#a07f16', 'only' => 'cooling'],
+            'sareea'      => ['name' => 'السريع', 'label' => 'sareea', 'color' => '#71a016', 'only' => 'cooling'],
+            'hijaz'       => ['name' => 'الحجاز', 'label' => 'hijaz', 'color' => '#21a016', 'only' => 'cooling'],
+            'burooj'      => ['name' => 'بروج', 'label' => 'burooj', 'color' => '#16a05c', 'only' => 'cooling'],
+            'nakheel'     => ['name' => 'النخيل', 'label' => 'nakheel', 'color' => '#1694a0', 'only' => 'cooling'],
+            'rawabi'      => ['name' => 'روابي', 'label' => 'rawabi', 'color' => '#1644a0', 'only' => 'cooling'],
+            'fajr'        => ['name' => 'الفجر', 'label' => 'fajr', 'color' => '#3916a0', 'only' => 'cooling'],
+            'marsa'       => ['name' => 'المرسى', 'label' => 'marsa', 'color' => '#8a16a0', 'only' => 'cooling'],
+            'thiqa'       => ['name' => 'ثقة', 'label' => 'thiqa', 'color' => '#a01667', 'only' => 'cooling'],
         ];
         self::$reg = $r;                                   // the built-in 22 first: extras() may ask current_id() on the way
         foreach (self::extras() as $id => $x) { if (!isset($r[$id])) { $r[$id] = $x + ['label' => '', 'extra' => true]; } }

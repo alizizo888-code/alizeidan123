@@ -14,6 +14,8 @@ final class Oxygen_Network_SEO {
     const TOTAL = 3000;        // plan length per site (6 burst days + months of steady publishing)
 
     const FOCUS = ['ac-maint', 'ac-wash', 'cold-room', 'ac-install', 'freezer-room', 'ac-central', 'ac-wash', 'ac-maint', 'fridge', 'cold-room'];
+    /** the A/C + cold-room-only sites (registry 'only' => 'cooling', owner 2026-12-11): every article from this list */
+    const COOLING = ['ac-maint', 'ac-wash', 'ac-repair', 'ac-install', 'ac-clean', 'ac-buysell', 'ac-central', 'cold-room', 'cold-install', 'cold-repair', 'freezer-room', 'ac-repair', 'ac-wash', 'cold-room'];
     const OTHER = ['plumbing', 'electric', 'appliances', 'pest', 'tanks', 'locks', 'cameras', 'solar', 'paint', 'tiling', 'cleaning', 'moving', 'corporate', 'general', 'contracting'];
 
     /** one selling angle per site, used inside titles so ten sites never share a headline */
@@ -24,6 +26,7 @@ final class Oxygen_Network_SEO {
         'nukhba' => 'نخبة الفنيين في كل زيارة', 'riyada' => 'ريادة وسرعة استجابة', 'baraa' => 'براعة فنية وتشطيب نظيف',
         'safwa' => 'صفوة الفنيين وأفضل المواد', 'tamayuz' => 'تميز في الخدمة وضمان أطول', 'nasmat' => 'نسمة تبريد تدوم',
         'wahat' => 'واحة راحة لبيتك ومنشأتك', 'amaan' => 'أمان وثقة في كل عمل', 'kafaa' => 'كفاءة عالية وتكلفة أقل', 'jawda' => 'جودة مضمونة بالمعاينة',
+        'itqan' => 'إتقان في كل تفصيلة', 'amana' => 'أمانة في البيت وصدق في السعر', 'sareea' => 'نوصلك اليوم وبأسرع وقت', 'hijaz' => 'خدمة أهل الحجاز لأهلها', 'burooj' => 'حلول للفلل والأبراج والعمائر', 'nakheel' => 'خدمة سعودية بروح بيتك', 'rawabi' => 'راحة الأحياء السكنية', 'fajr' => 'مواعيد بدري وطوارئ على مدار اليوم', 'marsa' => 'خدمة جدة من البحر للجبل', 'thiqa' => 'ضمان مكتوب وثقة تدوم',
     ];
     /** title / keyword wording — every site walks this list from a different start */
     const TPL = [
@@ -83,10 +86,11 @@ final class Oxygen_Network_SEO {
         $hook = self::HOOKS[$id] ?? 'خدمة موثوقة';
         $svc = array_merge(self::data('services'), self::data('net-services'));
         list($A, $B) = self::places($slot);
-        $F = self::rot(self::FOCUS, $slot * 3); $O = self::rot(self::OTHER, $slot * 2);
+        $only = (Oxygen_Network::registry()[$id]['only'] ?? '') === 'cooling';
+        $F = self::rot($only ? self::COOLING : self::FOCUS, $slot * 3); $O = self::rot(self::OTHER, $slot * 2);
         $fi = $oi = $ai = $bi = 0; $plan = []; $seen = []; $usedT = [];
         for ($p = 0; $p < self::TOTAL; $p++) {
-            $focus = (($p * 7 + $slot) % 10) < 7;
+            $focus = $only || (($p * 7 + $slot) % 10) < 7;
             $makkah = (($p * 3 + $slot * 7) % 10) < 7;
             $sid = $focus ? $F[$fi++ % count($F)] : $O[$oi++ % count($O)];
             if (!isset($svc[$sid])) { continue; }
