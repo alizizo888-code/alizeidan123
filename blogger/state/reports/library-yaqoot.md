@@ -1,8 +1,7 @@
 # مكتبة yaqoot
 
-المنشور: 16 · المعاد تدويره: 0
+المنشور: 17 · المعاد تدويره: 0
 
-- 2. [مكيفات المطاعم والمحلات: أعطال الكهرباء واللوحة الإلكترونية في المكيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_09.html) — 1293 كلمة — claude-code — compare — 2026-12-09
 - 3. [مكيفات المطاعم والمحلات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_270.html) — 1304 كلمة — claude-code — story — 2026-12-09
 - 4. [مكيفات المطاعم والمحلات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ مع الأجواء الرطبة قرب البحر | جدة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_368.html) — 1225 كلمة — claude-code — checklist — 2026-12-09
 - 5. [مكيفات المطاعم والمحلات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_148.html) — 1328 كلمة — claude-code — qa — 2026-12-09
@@ -17,9 +16,9 @@
 - 14. [مكيفات المطاعم والمحلات: جدول صيانة دورية على مدار السنة في الفلل والبيوت المستقلة | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_79.html) — 2079 كلمة — claude-code — mistakes — 2026-12-11
 - 15. [مكيفات المطاعم والمحلات: المكيف يعمل ولا يبرد كما ينبغي في الفلل والبيوت المستقلة | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_811.html) — 1479 كلمة — claude-code — guide — 2026-12-11
 - 16. [مكيفات المطاعم والمحلات: تجمد ملف التبريد وخروج الثلج في الفلل والبيوت المستقلة | جدة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_917.html) — 1784 كلمة — claude-code — qa — 2026-12-11
+- 17. [مكيفات المطاعم والمحلات: المكيف يفصل ويشتغل كل بضع دقائق في الفلل والبيوت المستقلة | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_280.html) — 1482 كلمة — claude-code — checklist — 2026-12-11
 
 ## آخر الأحداث
-- 2026-12-10 01:49 plan 9 rejected: short: 1167 words
 - 2026-12-10 02:41 published 9: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_947.html
 - 2026-12-10 03:43 plan 10 rejected: short: 1181 words
 - 2026-12-10 04:39 plan 10: no article (rejected answer)
@@ -31,3 +30,4 @@
 - 2026-12-11 02:23 published 14: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_79.html
 - 2026-12-11 03:38 published 15: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_811.html
 - 2026-12-11 05:28 published 16: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_917.html
+- 2026-12-11 10:17 published 17: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_280.html
