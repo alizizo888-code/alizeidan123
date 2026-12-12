@@ -19,7 +19,6 @@
 - 21. [تركيب ونقل المكيفات: رائحة كريهة أو صوت غريب من المكيف مع الأجواء الرطبة قرب البحر | جدة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_288.html) — 1686 كلمة — gemini — checklist — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 10:26 published 10: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_753.html
 - 2026-12-10 14:20 published 11: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-11 00:32 published 12: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_888.html
 - 2026-12-11 02:25 published 13: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_950.html
@@ -31,3 +30,4 @@
 - 2026-12-12 05:29 published 19: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_266.html
 - 2026-12-12 12:18 published 20: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 14:21 published 21: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_288.html
+- 2026-12-13 00:20 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )

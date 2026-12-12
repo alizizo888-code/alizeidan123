@@ -19,7 +19,6 @@
 - 22. [مكيفات المنازل والفلل: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_400.html) — 1713 كلمة — gemini — mistakes — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 14:23 published 12: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-11 00:34 published 13: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_50.html
 - 2026-12-11 02:28 published 14: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_749.html
 - 2026-12-11 04:20 published 15: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_587.html
@@ -31,3 +30,4 @@
 - 2026-12-12 10:23 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-12 11:37 published 21: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 14:23 published 22: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_400.html
+- 2026-12-13 00:21 plan 23: no article (ai-rewrite claude-code: claude-code exit 1 )
