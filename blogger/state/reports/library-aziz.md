@@ -1,8 +1,7 @@
 # مكتبة aziz
 
-المنشور: 20 · المعاد تدويره: 0
+المنشور: 21 · المعاد تدويره: 0
 
-- 6. [مكيفات المنازل والفلل: أخطاء شائعة في التشغيل تقصر عمر المكيف في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_466.html) — 1277 كلمة — claude-code — qa — 2026-12-09
 - 7. [مكيفات المنازل والفلل: اختيار الفني وأسئلة تطرحها قبل الاتفاق في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_836.html) — 1451 كلمة — claude-code — checklist — 2026-12-09
 - 8. [مكيفات المنازل والفلل: استهلاك الكهرباء المرتفع وكيف تخفضه في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_434.html) — 1262 كلمة — claude-code — mistakes — 2026-12-10
 - 9. [مكيفات المنازل والفلل: جدول صيانة دورية على مدار السنة في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_53.html) — 1213 كلمة — claude-code — guide — 2026-12-10
@@ -17,9 +16,9 @@
 - 18. [مكيفات المنازل والفلل: تأثير الغبار والرطوبة على أداء المكيف في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_11.html) — 1844 كلمة — gemini — checklist — 2026-12-12
 - 19. [مكيفات المنازل والفلل: متى يكون الاستبدال أوفر من الإصلاح؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_285.html) — 2137 كلمة — gemini — qa — 2026-12-12
 - 20. [مكيفات المنازل والفلل: ضعف التبريد في غرفة دون أخرى في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_499.html) — 1696 كلمة — gemini — story — 2026-12-12
+- 21. [مكيفات المنازل والفلل: أعطال الكهرباء واللوحة الإلكترونية في المكيف في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_12.html) — 1975 كلمة — gemini — compare — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 04:41 published 11: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_710.html
 - 2026-12-10 05:44 plan 12: no article (rejected answer)
 - 2026-12-10 14:23 published 12: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-11 00:34 published 13: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_50.html
@@ -31,3 +30,4 @@
 - 2026-12-12 03:24 published 19: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_285.html
 - 2026-12-12 05:32 published 20: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_499.html
 - 2026-12-12 10:23 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
+- 2026-12-12 11:37 published 21: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_12.html

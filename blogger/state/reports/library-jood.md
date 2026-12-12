@@ -1,8 +1,7 @@
 # مكتبة jood
 
-المنشور: 17 · المعاد تدويره: 0
+المنشور: 18 · المعاد تدويره: 0
 
-- 3. [باقات صيانة المكيفات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المدارس والمعاهد | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_981.html) — 1354 كلمة — claude-code — guide — 2026-12-09
 - 4. [باقات صيانة المكيفات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في العيادات والمراكز الطبية | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_361.html) — 1677 كلمة — gemini — mistakes — 2026-12-09
 - 5. [باقات صيانة المكيفات: أسباب تسرب الماء من الوحدة الداخلية في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_628.html) — 1545 كلمة — claude-code — guide — 2026-12-09
 - 6. [باقات صيانة المكيفات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_263.html) — 1304 كلمة — claude-code — qa — 2026-12-10
@@ -17,9 +16,9 @@
 - 16. [باقات صيانة المكيفات: المكيف يفصل ويشتغل كل بضع دقائق في العيادات والمراكز الطبية | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_640.html) — 1854 كلمة — claude-code — guide — 2026-12-11
 - 17. [باقات صيانة المكيفات: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_11.html) — 1753 كلمة — claude-code — mistakes — 2026-12-12
 - 18. [باقات صيانة المكيفات: الريموت والحساسات ومشاكل التحكم في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_740.html) — 2105 كلمة — gemini — compare — 2026-12-12
+- 19. [باقات صيانة المكيفات: اختيار قدرة المكيف المناسبة للمساحة في العيادات والمراكز الطبية | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_12.html) — 2094 كلمة — gemini — story — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 03:20 published 13: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_769.html
 - 2026-12-11 04:25 published 14: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_6960.html
 - 2026-12-11 06:20 published 15: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_484.html
 - 2026-12-11 08:26 plan 16 rejected: short: 1185 words
@@ -31,3 +30,4 @@
 - 2026-12-12 08:18 plan 19: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-12 09:19 plan 19: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
 - 2026-12-12 10:19 plan 19: no article (ai-rewrite claude-code: claude-code exit 1 )
+- 2026-12-12 11:21 published 19: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_12.html
