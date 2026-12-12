@@ -1,8 +1,7 @@
 # مكتبة aziz
 
-المنشور: 18 · المعاد تدويره: 0
+المنشور: 19 · المعاد تدويره: 0
 
-- 4. [مكيفات المنازل والفلل: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_120.html) — 1220 كلمة — claude-code — mistakes — 2026-12-09
 - 5. [مكيفات المنازل والفلل: رائحة كريهة أو صوت غريب من المكيف في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_153.html) — 1321 كلمة — claude-code — guide — 2026-12-09
 - 6. [مكيفات المنازل والفلل: أخطاء شائعة في التشغيل تقصر عمر المكيف في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_466.html) — 1277 كلمة — claude-code — qa — 2026-12-09
 - 7. [مكيفات المنازل والفلل: اختيار الفني وأسئلة تطرحها قبل الاتفاق في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_836.html) — 1451 كلمة — claude-code — checklist — 2026-12-09
@@ -17,9 +16,9 @@
 - 16. [مكيفات المنازل والفلل: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_43.html) — 1723 كلمة — claude-code — checklist — 2026-12-11
 - 17. [مكيفات المنازل والفلل: صوت اهتزاز من الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_565.html) — 1518 كلمة — claude-code — qa — 2026-12-11
 - 18. [مكيفات المنازل والفلل: تأثير الغبار والرطوبة على أداء المكيف في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_11.html) — 1844 كلمة — gemini — checklist — 2026-12-12
+- 19. [مكيفات المنازل والفلل: متى يكون الاستبدال أوفر من الإصلاح؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_285.html) — 2137 كلمة — gemini — qa — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 01:17 published 8: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_434.html
 - 2026-12-10 02:31 published 9: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_53.html
 - 2026-12-10 03:35 published 10: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_923.html
 - 2026-12-10 04:41 published 11: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_710.html
@@ -31,3 +30,4 @@
 - 2026-12-11 05:30 published 16: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_43.html
 - 2026-12-11 08:20 published 17: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_565.html
 - 2026-12-12 01:29 published 18: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_11.html
+- 2026-12-12 03:24 published 19: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_285.html

@@ -1,8 +1,7 @@
 # مكتبة qimma
 
-المنشور: 24 · المعاد تدويره: 0
+المنشور: 25 · المعاد تدويره: 0
 
-- 10. [إصلاح غرفة التبريد أم استبدال وحدتها: كيف تقرر؟ في المخابز والحلويات | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_345.html) — 1318 كلمة — claude-code — story — 2026-12-09
 - 11. [فرق درجات الحرارة بين أرفف الغرفة الواحدة في المخابز والحلويات | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_09.html) — 1364 كلمة — claude-code — compare — 2026-12-09
 - 12. [سلسلة التبريد وسلامة الغذاء أثناء الأعطال في المخابز والحلويات | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_381.html) — 1332 كلمة — gemini — mistakes — 2026-12-09
 - 13. [استهلاك الكهرباء في غرف التبريد وكيف يخف في المخابز والحلويات | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_492.html) — 1425 كلمة — claude-code — guide — 2026-12-09
@@ -17,9 +16,9 @@
 - 22. [صوت كمبروسر غرفة التبريد تغير: علامات لا تؤجلها في الفنادق والكافيهات | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_580.html) — 1549 كلمة — claude-code — compare — 2026-12-11
 - 23. [انقطاع الكهرباء عن غرفة التجميد: كيف تحمي البضاعة؟ في الفنادق والكافيهات | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_839.html) — 1649 كلمة — claude-code — story — 2026-12-11
 - 24. [تجهيز غرفة تبريد جديدة: أسئلة تحسمها قبل التركيب في الفنادق والكافيهات | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_11.html) — 2006 كلمة — gemini — compare — 2026-12-12
+- 25. [جدول صيانة وقائية لغرف التبريد قبل موسم الزحام في الفنادق والكافيهات | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_523.html) — 1698 كلمة — gemini — story — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-09 23:27 plan 14 rejected: short: 1171 words
 - 2026-12-10 02:46 published 14: https://blog-qimma.oxygen11.com/2026/12/blog-post_737.html
 - 2026-12-10 08:20 published 15: https://blog-qimma.oxygen11.com/2026/12/blog-post_773.html
 - 2026-12-10 09:22 published 16: https://blog-qimma.oxygen11.com/2026/12/blog-post_870.html
@@ -31,3 +30,4 @@
 - 2026-12-11 07:23 published 22: https://blog-qimma.oxygen11.com/2026/12/blog-post_580.html
 - 2026-12-11 10:19 published 23: https://blog-qimma.oxygen11.com/2026/12/blog-post_839.html
 - 2026-12-12 01:17 published 24: https://blog-qimma.oxygen11.com/2026/12/blog-post_11.html
+- 2026-12-12 03:27 published 25: https://blog-qimma.oxygen11.com/2026/12/blog-post_523.html

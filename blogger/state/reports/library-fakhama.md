@@ -19,7 +19,6 @@
 - 17. [عقود صيانة المكيفات السنوية: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_11.html) — 2004 كلمة — gemini — guide — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 03:27 published 8: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_637.html
 - 2026-12-10 04:32 plan 9: no article (rejected answer)
 - 2026-12-10 05:33 plan 9: no article (rejected answer)
 - 2026-12-10 06:29 published 9: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_302.html
@@ -31,3 +30,4 @@
 - 2026-12-11 05:32 published 15: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_712.html
 - 2026-12-11 08:22 published 16: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_509.html
 - 2026-12-12 01:32 published 17: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_11.html
+- 2026-12-12 03:26 plan 18 rejected: short: 1160 words

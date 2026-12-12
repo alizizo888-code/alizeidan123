@@ -1,8 +1,7 @@
 # مكتبة marwa
 
-المنشور: 18 · المعاد تدويره: 0
+المنشور: 19 · المعاد تدويره: 0
 
-- 4. [صيانة مكيفات جدة: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_126.html) — 1295 كلمة — claude-code — qa — 2026-12-09
 - 5. [صيانة مكيفات جدة: صيانة ما قبل الصيف في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_569.html) — 1217 كلمة — claude-code — checklist — 2026-12-09
 - 6. [صيانة مكيفات جدة: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_813.html) — 1300 كلمة — claude-code — mistakes — 2026-12-09
 - 7. [صيانة مكيفات جدة: رائحة كريهة أو صوت غريب من المكيف في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_682.html) — 1407 كلمة — claude-code — guide — 2026-12-10
@@ -17,9 +16,9 @@
 - 16. [صيانة مكيفات جدة: الريموت والحساسات ومشاكل التحكم في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_749.html) — 1730 كلمة — gemini — guide — 2026-12-11
 - 17. [صيانة مكيفات جدة: اختيار قدرة المكيف المناسبة للمساحة في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_11.html) — 1314 كلمة — claude-code — mistakes — 2026-12-12
 - 18. [صيانة مكيفات جدة: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_679.html) — 2119 كلمة — gemini — checklist — 2026-12-12
+- 19. [صيانة مكيفات جدة: صوت اهتزاز من الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_842.html) — 1916 كلمة — gemini — qa — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 02:43 plan 9: no article (rejected answer)
 - 2026-12-10 03:37 published 9: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_428.html
 - 2026-12-10 04:43 plan 10 rejected: short: 1195 words
 - 2026-12-10 05:40 published 10: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_325.html
@@ -31,3 +30,4 @@
 - 2026-12-11 08:43 published 16: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_749.html
 - 2026-12-12 00:23 published 17: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 02:26 published 18: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_679.html
+- 2026-12-12 03:28 published 19: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_842.html

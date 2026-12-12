@@ -1,8 +1,7 @@
 # مكتبة rabee
 
-المنشور: 17 · المعاد تدويره: 0
+المنشور: 18 · المعاد تدويره: 0
 
-- 3. [المكيفات المركزية: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_09.html) — 1303 كلمة — gemini — mistakes — 2026-12-09
 - 4. [المكيفات المركزية: صيانة ما قبل الصيف في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_610.html) — 1277 كلمة — claude-code — guide — 2026-12-09
 - 5. [المكيفات المركزية: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_438.html) — 1232 كلمة — claude-code — mistakes — 2026-12-09
 - 6. [المكيفات المركزية: رائحة كريهة أو صوت غريب من المكيف في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_622.html) — 1214 كلمة — claude-code — compare — 2026-12-09
@@ -17,9 +16,9 @@
 - 15. [المكيفات المركزية: الريموت والحساسات ومشاكل التحكم في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_9766.html) — 1724 كلمة — claude-code — guide — 2026-12-11
 - 16. [المكيفات المركزية: اختيار قدرة المكيف المناسبة للمساحة في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_997.html) — 1817 كلمة — claude-code — qa — 2026-12-11
 - 17. [المكيفات المركزية: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_11.html) — 1443 كلمة — gemini — checklist — 2026-12-12
+- 18. [المكيفات المركزية: صوت اهتزاز من الوحدة الخارجية في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_767.html) — 1993 كلمة — gemini — mistakes — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 03:45 published 7: https://alrabee-hvac.blogspot.com/2026/12/blog-post_915.html
 - 2026-12-10 08:23 published 8: https://alrabee-hvac.blogspot.com/2026/12/blog-post_703.html
 - 2026-12-10 10:22 published 9: https://alrabee-hvac.blogspot.com/2026/12/blog-post_630.html
 - 2026-12-10 12:20 published 10: https://alrabee-hvac.blogspot.com/2026/12/blog-post_10.html
@@ -31,3 +30,4 @@
 - 2026-12-11 10:21 published 16: https://alrabee-hvac.blogspot.com/2026/12/blog-post_997.html
 - 2026-12-12 01:21 plan 17 rejected: short: 1149 words
 - 2026-12-12 02:17 published 17: https://alrabee-hvac.blogspot.com/2026/12/blog-post_11.html
+- 2026-12-12 03:17 published 18: https://alrabee-hvac.blogspot.com/2026/12/blog-post_767.html

@@ -19,7 +19,6 @@
 - 17. [صيانة مكيفات مكة المكرمة: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_284.html) — 1329 كلمة — groq — guide — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 06:31 plan 8 rejected: short: 1164 words
 - 2026-12-10 07:30 published 8: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_419.html
 - 2026-12-10 08:32 published 9: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_596.html
 - 2026-12-10 12:25 published 10: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_10.html
@@ -31,3 +30,4 @@
 - 2026-12-12 00:29 plan 16 rejected: short: 1164 words
 - 2026-12-12 01:35 published 16: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 02:32 published 17: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_284.html
+- 2026-12-12 03:30 plan 18 rejected: short: 1197 words
