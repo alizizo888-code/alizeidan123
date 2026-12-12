@@ -19,7 +19,6 @@
 - 18. [مكيفات الشقق والعمائر: ضعف التبريد في غرفة دون أخرى في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_577.html) — 1953 كلمة — gemini — checklist — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 06:18 published 7: https://alnada-ac-care.blogspot.com/2026/12/blog-post_971.html
 - 2026-12-10 07:21 published 8: https://alnada-ac-care.blogspot.com/2026/12/blog-post_782.html
 - 2026-12-10 10:19 published 9: https://alnada-ac-care.blogspot.com/2026/12/blog-post_125.html
 - 2026-12-10 11:22 published 10: https://alnada-ac-care.blogspot.com/2026/12/blog-post_10.html
@@ -31,3 +30,4 @@
 - 2026-12-11 09:21 published 16: https://alnada-ac-care.blogspot.com/2026/12/blog-post_254.html
 - 2026-12-12 00:24 published 17: https://alnada-ac-care.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 02:28 published 18: https://alnada-ac-care.blogspot.com/2026/12/blog-post_577.html
+- 2026-12-12 06:21 plan 19: no article (ai-rewrite claude-code: claude-code exit 1 )

@@ -19,7 +19,6 @@
 - 17. [تعبئة الفريون وكشف التسريب: الريموت والحساسات ومشاكل التحكم في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_754.html) — 1798 كلمة — gemini — guide — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 02:19 published 6: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_398.html
 - 2026-12-10 07:26 published 7: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_518.html
 - 2026-12-10 09:27 published 8: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_471.html
 - 2026-12-10 11:17 published 9: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_10.html
@@ -31,3 +30,4 @@
 - 2026-12-11 08:25 published 15: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_859.html
 - 2026-12-12 00:17 published 16: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 04:20 published 17: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_754.html
+- 2026-12-12 06:17 plan 18: no article (ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)

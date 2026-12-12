@@ -19,7 +19,6 @@
 - 18. [صيانة مكيفات مكة المكرمة: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الاستراحات والمخيمات | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_326.html) — 1793 كلمة — gemini — qa — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 08:32 published 9: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_596.html
 - 2026-12-10 12:25 published 10: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-11 01:33 published 11: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_551.html
 - 2026-12-11 03:29 published 12: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_506.html
@@ -31,3 +30,4 @@
 - 2026-12-12 02:32 published 17: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_284.html
 - 2026-12-12 03:30 plan 18 rejected: short: 1197 words
 - 2026-12-12 04:24 published 18: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_326.html
+- 2026-12-12 06:24 plan 19: no article (ai-rewrite claude-code: claude-code exit 1 )

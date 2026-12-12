@@ -19,7 +19,6 @@
 - 18. [باقات صيانة المكيفات: الريموت والحساسات ومشاكل التحكم في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_740.html) — 2105 كلمة — gemini — compare — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 07:19 published 8: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_148.html
 - 2026-12-10 10:17 published 9: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_876.html
 - 2026-12-10 11:19 published 10: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-10 13:22 published 11: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_689.html
@@ -31,3 +30,4 @@
 - 2026-12-11 09:19 published 16: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_640.html
 - 2026-12-12 00:20 published 17: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 02:23 published 18: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_740.html
+- 2026-12-12 06:19 plan 19: no article (ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa | ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
