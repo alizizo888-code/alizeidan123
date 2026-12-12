@@ -1,8 +1,7 @@
 # مكتبة qimma
 
-المنشور: 26 · المعاد تدويره: 0
+المنشور: 27 · المعاد تدويره: 0
 
-- 12. [سلسلة التبريد وسلامة الغذاء أثناء الأعطال في المخابز والحلويات | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_381.html) — 1332 كلمة — gemini — mistakes — 2026-12-09
 - 13. [استهلاك الكهرباء في غرف التبريد وكيف يخف في المخابز والحلويات | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_492.html) — 1425 كلمة — claude-code — guide — 2026-12-09
 - 14. [مروحة المبخر وأعطالها الشائعة في المخابز والحلويات | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_737.html) — 1294 كلمة — claude-code — qa — 2026-12-10
 - 15. [الترموستات والتحكم الرقمي في غرف التبريد في المخابز والحلويات | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_773.html) — 1501 كلمة — claude-code — checklist — 2026-12-10
@@ -17,9 +16,9 @@
 - 24. [تجهيز غرفة تبريد جديدة: أسئلة تحسمها قبل التركيب في الفنادق والكافيهات | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_11.html) — 2006 كلمة — gemini — compare — 2026-12-12
 - 25. [جدول صيانة وقائية لغرف التبريد قبل موسم الزحام في الفنادق والكافيهات | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_523.html) — 1698 كلمة — gemini — story — 2026-12-12
 - 26. [إصلاح غرفة التبريد أم استبدال وحدتها: كيف تقرر؟ في الفنادق والكافيهات | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_494.html) — 2016 كلمة — gemini — guide — 2026-12-12
+- 27. [فرق درجات الحرارة بين أرفف الغرفة الواحدة في الفنادق والكافيهات | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_12.html) — 1747 كلمة — gemini — mistakes — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 09:22 published 16: https://blog-qimma.oxygen11.com/2026/12/blog-post_870.html
 - 2026-12-10 12:17 published 17: https://blog-qimma.oxygen11.com/2026/12/blog-post_10.html
 - 2026-12-10 14:25 published 18: https://blog-qimma.oxygen11.com/2026/12/blog-post_832.html
 - 2026-12-11 00:20 published 19: https://blog-qimma.oxygen11.com/2026/12/blog-post_895.html
@@ -31,3 +30,4 @@
 - 2026-12-12 03:27 published 25: https://blog-qimma.oxygen11.com/2026/12/blog-post_523.html
 - 2026-12-12 04:28 plan 26 rejected: short: 1164 words
 - 2026-12-12 05:17 published 26: https://blog-qimma.oxygen11.com/2026/12/blog-post_494.html
+- 2026-12-12 13:25 published 27: https://blog-qimma.oxygen11.com/2026/12/blog-post_12.html
