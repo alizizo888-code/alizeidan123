@@ -1,8 +1,7 @@
 # مكتبة jaleed
 
-المنشور: 16 · المعاد تدويره: 0
+المنشور: 17 · المعاد تدويره: 0
 
-- 2. [تعبئة الفريون وكشف التسريب: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المكاتب والشركات | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_09.html) — 1378 كلمة — claude-code — guide — 2026-12-09
 - 3. [تعبئة الفريون وكشف التسريب: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_450.html) — 1403 كلمة — claude-code — mistakes — 2026-12-09
 - 4. [تعبئة الفريون وكشف التسريب: أسباب تسرب الماء من الوحدة الداخلية في المحلات التجارية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_548.html) — 1394 كلمة — claude-code — checklist — 2026-12-09
 - 5. [تعبئة الفريون وكشف التسريب: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_316.html) — 1212 كلمة — claude-code — qa — 2026-12-09
@@ -17,9 +16,9 @@
 - 14. [تعبئة الفريون وكشف التسريب: تجمد ملف التبريد وخروج الثلج في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_114.html) — 1506 كلمة — claude-code — qa — 2026-12-11
 - 15. [تعبئة الفريون وكشف التسريب: المكيف يفصل ويشتغل كل بضع دقائق في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_859.html) — 1761 كلمة — claude-code — checklist — 2026-12-11
 - 16. [تعبئة الفريون وكشف التسريب: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في المحلات التجارية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_11.html) — 1715 كلمة — claude-code — mistakes — 2026-12-12
+- 17. [تعبئة الفريون وكشف التسريب: الريموت والحساسات ومشاكل التحكم في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_754.html) — 1798 كلمة — gemini — guide — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 01:25 plan 6: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-10 02:19 published 6: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_398.html
 - 2026-12-10 07:26 published 7: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_518.html
 - 2026-12-10 09:27 published 8: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_471.html
@@ -31,3 +30,4 @@
 - 2026-12-11 07:29 published 14: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_114.html
 - 2026-12-11 08:25 published 15: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_859.html
 - 2026-12-12 00:17 published 16: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_11.html
+- 2026-12-12 04:20 published 17: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_754.html

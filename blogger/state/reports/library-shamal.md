@@ -19,7 +19,6 @@
 - 17. [مكيفات الشباك: رائحة كريهة أو صوت غريب من المكيف في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_674.html) — 1732 كلمة — gemini — story — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 00:17 published 6: https://alshamal-albared.blogspot.com/2026/12/blog-post_798.html
 - 2026-12-10 08:18 published 7: https://alshamal-albared.blogspot.com/2026/12/blog-post_876.html
 - 2026-12-10 09:25 published 8: https://alshamal-albared.blogspot.com/2026/12/blog-post_173.html
 - 2026-12-10 12:23 published 9: https://alshamal-albared.blogspot.com/2026/12/blog-post_10.html
@@ -31,3 +30,4 @@
 - 2026-12-11 10:26 published 15: https://alshamal-albared.blogspot.com/2026/12/blog-post_478.html
 - 2026-12-12 01:22 published 16: https://alshamal-albared.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 03:20 published 17: https://alshamal-albared.blogspot.com/2026/12/blog-post_674.html
+- 2026-12-12 04:32 plan 18 rejected: short: 1184 words

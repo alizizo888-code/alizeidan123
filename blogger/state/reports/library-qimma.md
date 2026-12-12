@@ -19,7 +19,6 @@
 - 25. [جدول صيانة وقائية لغرف التبريد قبل موسم الزحام في الفنادق والكافيهات | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_523.html) — 1698 كلمة — gemini — story — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 02:46 published 14: https://blog-qimma.oxygen11.com/2026/12/blog-post_737.html
 - 2026-12-10 08:20 published 15: https://blog-qimma.oxygen11.com/2026/12/blog-post_773.html
 - 2026-12-10 09:22 published 16: https://blog-qimma.oxygen11.com/2026/12/blog-post_870.html
 - 2026-12-10 12:17 published 17: https://blog-qimma.oxygen11.com/2026/12/blog-post_10.html
@@ -31,3 +30,4 @@
 - 2026-12-11 10:19 published 23: https://blog-qimma.oxygen11.com/2026/12/blog-post_839.html
 - 2026-12-12 01:17 published 24: https://blog-qimma.oxygen11.com/2026/12/blog-post_11.html
 - 2026-12-12 03:27 published 25: https://blog-qimma.oxygen11.com/2026/12/blog-post_523.html
+- 2026-12-12 04:28 plan 26 rejected: short: 1164 words

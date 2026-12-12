@@ -1,8 +1,7 @@
 # مكتبة fakhama
 
-المنشور: 17 · المعاد تدويره: 0
+المنشور: 18 · المعاد تدويره: 0
 
-- 3. [عقود صيانة المكيفات السنوية: المكيف يعمل ولا يبرد كما ينبغي في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_46.html) — 1601 كلمة — gemini — story — 2026-12-09
 - 4. [عقود صيانة المكيفات السنوية: تجمد ملف التبريد وخروج الثلج في الفنادق والشقق المفروشة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_874.html) — 1363 كلمة — claude-code — compare — 2026-12-09
 - 5. [عقود صيانة المكيفات السنوية: المكيف يفصل ويشتغل كل بضع دقائق في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_975.html) — 1316 كلمة — claude-code — story — 2026-12-09
 - 6. [عقود صيانة المكيفات السنوية: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_663.html) — 1211 كلمة — claude-code — checklist — 2026-12-09
@@ -17,9 +16,9 @@
 - 15. [عقود صيانة المكيفات السنوية: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_712.html) — 1836 كلمة — claude-code — compare — 2026-12-11
 - 16. [عقود صيانة المكيفات السنوية: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الفنادق والشقق المفروشة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_509.html) — 1572 كلمة — claude-code — mistakes — 2026-12-11
 - 17. [عقود صيانة المكيفات السنوية: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_11.html) — 2004 كلمة — gemini — guide — 2026-12-12
+- 18. [عقود صيانة المكيفات السنوية: أسباب تسرب الماء من الوحدة الداخلية مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_636.html) — 2267 كلمة — gemini — qa — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 04:32 plan 9: no article (rejected answer)
 - 2026-12-10 05:33 plan 9: no article (rejected answer)
 - 2026-12-10 06:29 published 9: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_302.html
 - 2026-12-10 08:30 published 10: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_721.html
@@ -31,3 +30,4 @@
 - 2026-12-11 08:22 published 16: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_509.html
 - 2026-12-12 01:32 published 17: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 03:26 plan 18 rejected: short: 1160 words
+- 2026-12-12 04:17 published 18: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_636.html

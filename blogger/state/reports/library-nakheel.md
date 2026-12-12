@@ -1,8 +1,7 @@
 # مكتبة nakheel
 
-المنشور: 17 · المعاد تدويره: 0
+المنشور: 18 · المعاد تدويره: 0
 
-- 3. [المكيفات المركزية والباكج: رائحة كريهة أو صوت غريب من المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_164.html) — 1408 كلمة — claude-code — guide — 2026-12-09
 - 4. [المكيفات المركزية والباكج: أخطاء شائعة في التشغيل تقصر عمر المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_176.html) — 1211 كلمة — claude-code — mistakes — 2026-12-09
 - 5. [المكيفات المركزية والباكج: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_188.html) — 1522 كلمة — claude-code — guide — 2026-12-09
 - 6. [المكيفات المركزية والباكج: استهلاك الكهرباء المرتفع وكيف تخفضه في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_669.html) — 1238 كلمة — claude-code — story — 2026-12-09
@@ -17,9 +16,9 @@
 - 15. [المكيفات المركزية والباكج: صوت اهتزاز من الوحدة الخارجية في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_196.html) — 2135 كلمة — gemini — story — 2026-12-11
 - 16. [المكيفات المركزية والباكج: تأثير الغبار والرطوبة على أداء المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_597.html) — 1661 كلمة — claude-code — checklist — 2026-12-11
 - 17. [المكيفات المركزية والباكج: متى يكون الاستبدال أوفر من الإصلاح؟ في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_11.html) — 1880 كلمة — claude-code — qa — 2026-12-12
+- 18. [المكيفات المركزية والباكج: ضعف التبريد في غرفة دون أخرى في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_392.html) — 1270 كلمة — groq — compare — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 06:25 plan 8: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-10 07:23 published 8: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_212.html
 - 2026-12-10 09:19 published 9: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_478.html
 - 2026-12-10 11:25 published 10: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_10.html
@@ -31,3 +30,4 @@
 - 2026-12-11 07:17 published 15: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_196.html
 - 2026-12-11 09:23 published 16: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_597.html
 - 2026-12-12 00:27 published 17: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_11.html
+- 2026-12-12 04:22 published 18: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_392.html

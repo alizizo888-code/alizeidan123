@@ -19,7 +19,6 @@
 - 18. [إصلاح كمبروسر المكيفات: الريموت والحساسات ومشاكل التحكم في الفلل والبيوت المستقلة | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_345.html) — 2296 كلمة — gemini — compare — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 03:33 published 8: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_142.html
 - 2026-12-10 04:34 plan 9: no article (rejected answer)
 - 2026-12-10 05:35 published 9: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_826.html
 - 2026-12-10 10:28 published 10: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_986.html
@@ -31,3 +30,4 @@
 - 2026-12-11 09:28 published 16: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_253.html
 - 2026-12-12 00:31 published 17: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 02:32 published 18: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_345.html
+- 2026-12-12 04:26 plan 19 rejected: short: 298 words
