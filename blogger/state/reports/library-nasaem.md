@@ -1,8 +1,7 @@
 # مكتبة nasaem
 
-المنشور: 19 · المعاد تدويره: 0
+المنشور: 20 · المعاد تدويره: 0
 
-- 5. [صيانة مكيفات مكة المكرمة: المكيف يعمل ولا يبرد كما ينبغي في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_59.html) — 1225 كلمة — claude-code — qa — 2026-12-09
 - 6. [صيانة مكيفات مكة المكرمة: تجمد ملف التبريد وخروج الثلج في الاستراحات والمخيمات | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_187.html) — 1253 كلمة — claude-code — compare — 2026-12-10
 - 7. [صيانة مكيفات مكة المكرمة: المكيف يفصل ويشتغل كل بضع دقائق في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_181.html) — 1221 كلمة — claude-code — story — 2026-12-10
 - 8. [صيانة مكيفات مكة المكرمة: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_419.html) — 1825 كلمة — claude-code — checklist — 2026-12-10
@@ -17,9 +16,9 @@
 - 17. [صيانة مكيفات مكة المكرمة: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_284.html) — 1329 كلمة — groq — guide — 2026-12-12
 - 18. [صيانة مكيفات مكة المكرمة: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الاستراحات والمخيمات | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_326.html) — 1793 كلمة — gemini — qa — 2026-12-12
 - 19. [صيانة مكيفات مكة المكرمة: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_12.html) — 2178 كلمة — gemini — checklist — 2026-12-12
+- 20. [صيانة مكيفات مكة المكرمة: أسباب تسرب الماء من الوحدة الداخلية في الفنادق والشقق المفروشة | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_112.html) — 1712 كلمة — gemini — guide — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 01:33 published 11: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_551.html
 - 2026-12-11 03:29 published 12: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_506.html
 - 2026-12-11 04:34 published 13: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_538.html
 - 2026-12-11 06:29 published 14: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_200.html
@@ -31,3 +30,4 @@
 - 2026-12-12 04:24 published 18: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_326.html
 - 2026-12-12 06:24 plan 19: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-12 13:19 published 19: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_12.html
+- 2026-12-12 16:20 published 20: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_112.html

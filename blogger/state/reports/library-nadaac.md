@@ -19,7 +19,6 @@
 - 20. [مكيفات الشقق والعمائر: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_969.html) — 2044 كلمة — gemini — qa — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 04:30 published 14: https://alnada-ac-care.blogspot.com/2026/12/blog-post_383.html
 - 2026-12-11 06:24 published 15: https://alnada-ac-care.blogspot.com/2026/12/blog-post_602.html
 - 2026-12-11 09:21 published 16: https://alnada-ac-care.blogspot.com/2026/12/blog-post_254.html
 - 2026-12-12 00:24 published 17: https://alnada-ac-care.blogspot.com/2026/12/blog-post_11.html
@@ -31,3 +30,4 @@
 - 2026-12-12 10:20 plan 19: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-12 11:24 published 19: https://alnada-ac-care.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 12:39 published 20: https://alnada-ac-care.blogspot.com/2026/12/blog-post_969.html
+- 2026-12-12 16:28 plan 21: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)

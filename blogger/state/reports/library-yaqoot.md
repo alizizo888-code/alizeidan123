@@ -1,8 +1,7 @@
 # مكتبة yaqoot
 
-المنشور: 21 · المعاد تدويره: 0
+المنشور: 22 · المعاد تدويره: 0
 
-- 7. [مكيفات المطاعم والمحلات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في الفلل والبيوت المستقلة | جدة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_864.html) — 1355 كلمة — claude-code — mistakes — 2026-12-09
 - 8. [مكيفات المطاعم والمحلات: صيانة ما قبل الصيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_367.html) — 1219 كلمة — claude-code — compare — 2026-12-10
 - 9. [مكيفات المطاعم والمحلات: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_947.html) — 1372 كلمة — claude-code — story — 2026-12-10
 - 10. [مكيفات المطاعم والمحلات: رائحة كريهة أو صوت غريب من المكيف في الفلل والبيوت المستقلة | جدة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_580.html) — 1537 كلمة — claude-code — story — 2026-12-10
@@ -17,9 +16,9 @@
 - 19. [مكيفات المطاعم والمحلات: الريموت والحساسات ومشاكل التحكم في الفلل والبيوت المستقلة | جدة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_663.html) — 1816 كلمة — gemini — checklist — 2026-12-12
 - 20. [مكيفات المطاعم والمحلات: اختيار قدرة المكيف المناسبة للمساحة في الفلل والبيوت المستقلة | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_12.html) — 2114 كلمة — gemini — checklist — 2026-12-12
 - 21. [مكيفات المطاعم والمحلات: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الفلل والبيوت المستقلة | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_609.html) — 1310 كلمة — groq — qa — 2026-12-12
+- 22. [مكيفات المطاعم والمحلات: صوت اهتزاز من الوحدة الخارجية في الفلل والبيوت المستقلة | جدة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_291.html) — 1932 كلمة — gemini — compare — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 10:17 published 17: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_280.html
 - 2026-12-12 01:25 published 18: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 02:37 published 19: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_663.html
 - 2026-12-12 05:25 plan 20: no article (ai-rewrite claude-code: claude-code exit 1 )
@@ -31,3 +30,4 @@
 - 2026-12-12 11:31 published 20: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 14:20 plan 21 rejected: short: 1170 words
 - 2026-12-12 15:17 published 21: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_609.html
+- 2026-12-12 16:26 published 22: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_291.html

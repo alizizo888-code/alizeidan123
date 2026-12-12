@@ -19,7 +19,6 @@
 - 27. [فرق درجات الحرارة بين أرفف الغرفة الواحدة في الفنادق والكافيهات | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_12.html) — 1747 كلمة — gemini — mistakes — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 12:17 published 17: https://blog-qimma.oxygen11.com/2026/12/blog-post_10.html
 - 2026-12-10 14:25 published 18: https://blog-qimma.oxygen11.com/2026/12/blog-post_832.html
 - 2026-12-11 00:20 published 19: https://blog-qimma.oxygen11.com/2026/12/blog-post_895.html
 - 2026-12-11 03:34 published 20: https://blog-qimma.oxygen11.com/2026/12/blog-post_957.html
@@ -31,3 +30,4 @@
 - 2026-12-12 04:28 plan 26 rejected: short: 1164 words
 - 2026-12-12 05:17 published 26: https://blog-qimma.oxygen11.com/2026/12/blog-post_494.html
 - 2026-12-12 13:25 published 27: https://blog-qimma.oxygen11.com/2026/12/blog-post_12.html
+- 2026-12-12 16:24 plan 28: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe | ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
