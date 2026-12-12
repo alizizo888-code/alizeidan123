@@ -19,7 +19,6 @@
 - 27. [فرق درجات الحرارة بين أرفف الغرفة الواحدة في الفنادق والكافيهات | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_12.html) — 1747 كلمة — gemini — mistakes — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-12 01:17 published 24: https://blog-qimma.oxygen11.com/2026/12/blog-post_11.html
 - 2026-12-12 03:27 published 25: https://blog-qimma.oxygen11.com/2026/12/blog-post_523.html
 - 2026-12-12 04:28 plan 26 rejected: short: 1164 words
 - 2026-12-12 05:17 published 26: https://blog-qimma.oxygen11.com/2026/12/blog-post_494.html
@@ -31,3 +30,4 @@
 - 2026-12-12 20:17 plan 28: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-12 21:17 plan 28: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-12 22:17 plan 28: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
+- 2026-12-12 23:17 plan 28: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
