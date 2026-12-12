@@ -19,7 +19,6 @@
 - 18. [باقات صيانة المكيفات: الريموت والحساسات ومشاكل التحكم في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_740.html) — 2105 كلمة — gemini — compare — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 01:23 published 12: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_922.html
 - 2026-12-11 03:20 published 13: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_769.html
 - 2026-12-11 04:25 published 14: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_6960.html
 - 2026-12-11 06:20 published 15: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_484.html
@@ -31,3 +30,4 @@
 - 2026-12-12 07:19 plan 19: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre)
 - 2026-12-12 08:18 plan 19: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-12 09:19 plan 19: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
+- 2026-12-12 10:19 plan 19: no article (ai-rewrite claude-code: claude-code exit 1 )

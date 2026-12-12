@@ -19,7 +19,6 @@
 - 20. [مكيفات المنازل والفلل: ضعف التبريد في غرفة دون أخرى في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_499.html) — 1696 كلمة — gemini — story — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 03:35 published 10: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_923.html
 - 2026-12-10 04:41 published 11: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_710.html
 - 2026-12-10 05:44 plan 12: no article (rejected answer)
 - 2026-12-10 14:23 published 12: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_10.html
@@ -31,3 +30,4 @@
 - 2026-12-12 01:29 published 18: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 03:24 published 19: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_285.html
 - 2026-12-12 05:32 published 20: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_499.html
+- 2026-12-12 10:23 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )

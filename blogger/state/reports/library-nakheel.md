@@ -19,7 +19,6 @@
 - 18. [المكيفات المركزية والباكج: ضعف التبريد في غرفة دون أخرى في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_392.html) — 1270 كلمة — groq — compare — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 01:30 published 12: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_983.html
 - 2026-12-11 03:27 published 13: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_818.html
 - 2026-12-11 04:32 published 14: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_645.html
 - 2026-12-11 06:27 plan 15 rejected: short: 1194 words
@@ -31,3 +30,4 @@
 - 2026-12-12 07:22 plan 19: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
 - 2026-12-12 08:21 plan 19: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
 - 2026-12-12 09:23 plan 19: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
+- 2026-12-12 10:21 plan 19: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
