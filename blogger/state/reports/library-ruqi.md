@@ -19,7 +19,6 @@
 - 21. [مكيفات المكاتب والشركات: المكيف يعمل ولا يبرد كما ينبغي في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_579.html) — 1843 كلمة — gemini — qa — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 04:37 published 11: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_267.html
 - 2026-12-10 05:42 plan 12: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98)
 - 2026-12-10 11:27 published 12: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-10 12:30 published 13: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_396.html
@@ -31,3 +30,4 @@
 - 2026-12-12 00:34 published 19: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 02:35 published 20: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_516.html
 - 2026-12-12 04:29 published 21: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_579.html
+- 2026-12-12 08:24 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
