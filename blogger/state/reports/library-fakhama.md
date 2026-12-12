@@ -1,8 +1,7 @@
 # مكتبة fakhama
 
-المنشور: 20 · المعاد تدويره: 0
+المنشور: 21 · المعاد تدويره: 0
 
-- 6. [عقود صيانة المكيفات السنوية: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_663.html) — 1211 كلمة — claude-code — checklist — 2026-12-09
 - 7. [عقود صيانة المكيفات السنوية: الريموت والحساسات ومشاكل التحكم في الفنادق والشقق المفروشة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_427.html) — 1219 كلمة — claude-code — qa — 2026-12-10
 - 8. [عقود صيانة المكيفات السنوية: اختيار قدرة المكيف المناسبة للمساحة في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_637.html) — 1203 كلمة — claude-code — compare — 2026-12-10
 - 9. [عقود صيانة المكيفات السنوية: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_302.html) — 1286 كلمة — claude-code — story — 2026-12-10
@@ -17,9 +16,9 @@
 - 18. [عقود صيانة المكيفات السنوية: أسباب تسرب الماء من الوحدة الداخلية مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_636.html) — 2267 كلمة — gemini — qa — 2026-12-12
 - 19. [عقود صيانة المكيفات السنوية: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ مع الأجواء الرطبة قرب البحر | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_638.html) — 1691 كلمة — gemini — checklist — 2026-12-12
 - 20. [عقود صيانة المكيفات السنوية: صيانة ما قبل الصيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_12.html) — 2085 كلمة — gemini — guide — 2026-12-12
+- 21. [عقود صيانة المكيفات السنوية: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_922.html) — 1843 كلمة — gemini — mistakes — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 13:17 published 11: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-11 01:18 published 12: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_190.html
 - 2026-12-11 02:30 published 13: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_61.html
 - 2026-12-11 04:22 published 14: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_993.html
@@ -31,3 +30,4 @@
 - 2026-12-12 05:34 published 19: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_638.html
 - 2026-12-12 12:21 plan 20: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre | ai-rewrite gemini gemini-3.6-flash: The operation was aborted due to timeout)
 - 2026-12-12 14:17 published 20: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_12.html
+- 2026-12-12 15:26 published 21: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_922.html

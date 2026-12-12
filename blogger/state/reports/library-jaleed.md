@@ -1,8 +1,7 @@
 # مكتبة jaleed
 
-المنشور: 19 · المعاد تدويره: 0
+المنشور: 20 · المعاد تدويره: 0
 
-- 5. [تعبئة الفريون وكشف التسريب: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_316.html) — 1212 كلمة — claude-code — qa — 2026-12-09
 - 6. [تعبئة الفريون وكشف التسريب: صيانة ما قبل الصيف في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_398.html) — 1204 كلمة — claude-code — compare — 2026-12-10
 - 7. [تعبئة الفريون وكشف التسريب: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المحلات التجارية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_518.html) — 1535 كلمة — claude-code — story — 2026-12-10
 - 8. [تعبئة الفريون وكشف التسريب: رائحة كريهة أو صوت غريب من المكيف في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_471.html) — 1664 كلمة — claude-code — guide — 2026-12-10
@@ -17,9 +16,9 @@
 - 17. [تعبئة الفريون وكشف التسريب: الريموت والحساسات ومشاكل التحكم في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_754.html) — 1798 كلمة — gemini — guide — 2026-12-12
 - 18. [تعبئة الفريون وكشف التسريب: اختيار قدرة المكيف المناسبة للمساحة في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_12.html) — 2078 كلمة — gemini — mistakes — 2026-12-12
 - 19. [تعبئة الفريون وكشف التسريب: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في المحلات التجارية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_877.html) — 1233 كلمة — groq — guide — 2026-12-12
+- 20. [تعبئة الفريون وكشف التسريب: صوت اهتزاز من الوحدة الخارجية في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_787.html) — 1425 كلمة — gemini — guide — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 05:17 published 13: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_370.html
 - 2026-12-11 07:29 published 14: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_114.html
 - 2026-12-11 08:25 published 15: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_859.html
 - 2026-12-12 00:17 published 16: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_11.html
@@ -31,3 +30,4 @@
 - 2026-12-12 10:17 plan 18: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-12 11:17 published 18: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 13:17 published 19: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_877.html
+- 2026-12-12 15:29 published 20: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_787.html

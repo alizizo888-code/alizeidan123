@@ -1,8 +1,7 @@
 # مكتبة ruqi
 
-المنشور: 22 · المعاد تدويره: 0
+المنشور: 23 · المعاد تدويره: 0
 
-- 8. [مكيفات المكاتب والشركات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المساجد والقاعات | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_625.html) — 1483 كلمة — claude-code — compare — 2026-12-09
 - 9. [مكيفات المكاتب والشركات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المساجد والقاعات | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_313.html) — 1285 كلمة — claude-code — story — 2026-12-10
 - 10. [مكيفات المكاتب والشركات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المساجد والقاعات | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_435.html) — 1373 كلمة — claude-code — mistakes — 2026-12-10
 - 11. [مكيفات المكاتب والشركات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المستودعات والورش | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_267.html) — 1277 كلمة — claude-code — guide — 2026-12-10
@@ -17,9 +16,9 @@
 - 20. [مكيفات المكاتب والشركات: جدول صيانة دورية على مدار السنة في المستودعات والورش | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_516.html) — 1818 كلمة — gemini — checklist — 2026-12-12
 - 21. [مكيفات المكاتب والشركات: المكيف يعمل ولا يبرد كما ينبغي في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_579.html) — 1843 كلمة — gemini — qa — 2026-12-12
 - 22. [مكيفات المكاتب والشركات: تجمد ملف التبريد وخروج الثلج في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_263.html) — 1353 كلمة — groq — guide — 2026-12-12
+- 23. [مكيفات المكاتب والشركات: المكيف يفصل ويشتغل كل بضع دقائق في المستودعات والورش | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_12.html) — 1712 كلمة — gemini — mistakes — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 11:27 published 12: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-10 12:30 published 13: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_396.html
 - 2026-12-11 00:24 published 14: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_591.html
 - 2026-12-11 01:36 published 15: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_75.html
@@ -31,3 +30,4 @@
 - 2026-12-12 04:29 published 21: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_579.html
 - 2026-12-12 08:24 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-12 09:26 published 22: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_263.html
+- 2026-12-12 15:21 published 23: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_12.html
