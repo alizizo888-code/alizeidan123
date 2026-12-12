@@ -1,8 +1,7 @@
 # مكتبة shamal
 
-المنشور: 17 · المعاد تدويره: 0
+المنشور: 18 · المعاد تدويره: 0
 
-- 3. [مكيفات الشباك: اختيار قدرة المكيف المناسبة للمساحة في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_09.html) — 1232 كلمة — claude-code — guide — 2026-12-09
 - 4. [مكيفات الشباك: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الشقق والعمائر السكنية | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_824.html) — 1330 كلمة — claude-code — mistakes — 2026-12-09
 - 5. [مكيفات الشباك: صوت اهتزاز من الوحدة الخارجية في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_233.html) — 1330 كلمة — claude-code — guide — 2026-12-09
 - 6. [مكيفات الشباك: تأثير الغبار والرطوبة على أداء المكيف في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_798.html) — 1395 كلمة — claude-code — qa — 2026-12-10
@@ -17,9 +16,9 @@
 - 15. [مكيفات الشباك: صيانة ما قبل الصيف في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_478.html) — 1724 كلمة — claude-code — qa — 2026-12-11
 - 16. [مكيفات الشباك: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المكاتب والشركات | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_11.html) — 1989 كلمة — gemini — compare — 2026-12-12
 - 17. [مكيفات الشباك: رائحة كريهة أو صوت غريب من المكيف في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_674.html) — 1732 كلمة — gemini — story — 2026-12-12
+- 18. [مكيفات الشباك: أخطاء شائعة في التشغيل تقصر عمر المكيف في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_472.html) — 1427 كلمة — gemini — checklist — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 08:18 published 7: https://alshamal-albared.blogspot.com/2026/12/blog-post_876.html
 - 2026-12-10 09:25 published 8: https://alshamal-albared.blogspot.com/2026/12/blog-post_173.html
 - 2026-12-10 12:23 published 9: https://alshamal-albared.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-10 14:18 published 10: https://alshamal-albared.blogspot.com/2026/12/blog-post_74.html
@@ -31,3 +30,4 @@
 - 2026-12-12 01:22 published 16: https://alshamal-albared.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 03:20 published 17: https://alshamal-albared.blogspot.com/2026/12/blog-post_674.html
 - 2026-12-12 04:32 plan 18 rejected: short: 1184 words
+- 2026-12-12 05:23 published 18: https://alshamal-albared.blogspot.com/2026/12/blog-post_472.html

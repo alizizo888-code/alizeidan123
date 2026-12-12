@@ -19,7 +19,6 @@
 - 19. [مكيفات المطاعم والمحلات: الريموت والحساسات ومشاكل التحكم في الفلل والبيوت المستقلة | جدة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_663.html) — 1816 كلمة — gemini — checklist — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 04:39 plan 10: no article (rejected answer)
 - 2026-12-10 05:37 plan 10: no article (rejected answer)
 - 2026-12-10 07:33 published 10: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_580.html
 - 2026-12-10 10:24 published 11: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_500.html
@@ -31,3 +30,4 @@
 - 2026-12-11 10:17 published 17: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_280.html
 - 2026-12-12 01:25 published 18: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 02:37 published 19: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_663.html
+- 2026-12-12 05:25 plan 20: no article (ai-rewrite claude-code: claude-code exit 1 )
