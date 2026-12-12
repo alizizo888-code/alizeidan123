@@ -1,0 +1,161 @@
+name: Failover for wwwaltakyif-art/ali (free, public repo)
+
+# Owner 2026-12-12: «لما رصيد GitHub بتاع حساب التكييف يخلص، الحساب التاني يكمّل الشغل — ومش هندفع لـGitHub».
+# wwwaltakyif-art/ali is private, so its Actions minutes run out and everything stops («spending limit»). This repo is
+# public: its Actions are free with no monthly limit. Each job here first asks GitHub whether the same job ran in ali in
+# the last 2 hours; if it did, ali is alive and nothing runs here (no double publishing). If ali is stopped, the job
+# checks out ali's code and does the work, and writes its results back to ali.
+#
+# Needs these repository secrets here (Settings → Secrets and variables → Actions):
+#   ALI_REPO_TOKEN       fine-grained token for wwwaltakyif-art/ali: Contents read/write + Actions read   (required)
+#   GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, MISTRAL_API_KEY   AI for Blogger articles (any of them)
+#   HOSTINGER_API_TOKEN  VPS Blogger log
+# The Blogger key itself is NOT needed: the site lends a one-hour key to this repo (OIDC_REPOS in class-mutqan-blogger.php).
+# Without ALI_REPO_TOKEN every job says so and stops — nothing breaks.
+
+on:
+  schedule:
+    - cron: "19 * * * *"        # Blogger API (ali runs at :17)
+    - cron: "49 * * * *"        # VPS Blogger log (ali at :47)
+    - cron: "21 */3 * * *"      # uptime + WhatsApp server health
+  workflow_dispatch:
+    inputs:
+      job:
+        description: blogger | vpslog | uptime | all
+        default: all
+      force:
+        description: run even if ali ran recently (yes/no)
+        default: "no"
+
+permissions:
+  contents: read
+  id-token: write   # the site checks GitHub's identity token and lends a one-hour Blogger key
+
+concurrency:
+  group: ali-failover-${{ github.event.schedule || github.event.inputs.job }}
+  cancel-in-progress: false
+
+jobs:
+  pick:
+    if: github.repository == 'alizizo888-code/alizeidan123'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      blogger: ${{ steps.p.outputs.blogger }}
+      vpslog: ${{ steps.p.outputs.vpslog }}
+      uptime: ${{ steps.p.outputs.uptime }}
+    env:
+      T: ${{ secrets.ALI_REPO_TOKEN }}
+      S: ${{ github.event.schedule }}
+      J: ${{ github.event.inputs.job || '' }}
+      F: ${{ github.event.inputs.force || 'no' }}
+    steps:
+      - id: p
+        run: |
+          if [ -z "$T" ]; then echo "::warning::ALI_REPO_TOKEN is not set in this repo — failover is off"; exit 0; fi
+          want() { case "$1" in
+            blogger) [ "$S" = "19 * * * *" ] || [ "$J" = blogger ] || [ "$J" = all ];;
+            vpslog)  [ "$S" = "49 * * * *" ] || [ "$J" = vpslog ]  || [ "$J" = all ];;
+            uptime)  [ "$S" = "21 */3 * * *" ] || [ "$J" = uptime ] || [ "$J" = all ];;
+          esac; }
+          # ali alive = the same workflow finished there with success in the last 2 hours
+          alive() {
+            since=$(date -u -d '-2 hours' +%Y-%m-%dT%H:%M:%SZ)
+            n=$(curl -fsS -H "Authorization: Bearer $T" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/wwwaltakyif-art/ali/actions/workflows/$1/runs?per_page=5&status=success&created=%3E$since" \
+              | python3 -c 'import sys,json;print(json.load(sys.stdin).get("total_count",0))' 2>/dev/null || echo 0)
+            [ "${n:-0}" -gt 0 ]
+          }
+          for j in blogger:blogger-api.yml vpslog:blogger-vps-log.yml uptime:uptime.yml; do
+            k=${j%%:*}; w=${j#*:}
+            if ! want "$k"; then echo "$k=no" >> "$GITHUB_OUTPUT"; continue; fi
+            if [ "$F" != yes ] && alive "$w"; then echo "$k: ali ran it in the last 2h — skip"; echo "$k=no" >> "$GITHUB_OUTPUT"
+            else echo "$k: ali is stopped — run here"; echo "$k=yes" >> "$GITHUB_OUTPUT"; fi
+          done
+
+  blogger:
+    needs: pick
+    if: needs.pick.outputs.blogger == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: wwwaltakyif-art/ali, ref: main, token: "${{ secrets.ALI_REPO_TOKEN }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Borrow a one-hour Blogger key from the site
+        id: sec
+        run: |
+          ID=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=oxygen11-blogger" | python3 -c 'import sys,json;print(json.load(sys.stdin)["value"])') || { echo "no identity token"; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; }
+          R=$(curl -sS -X POST -H "Authorization: Bearer $ID" https://oxygen11.com/wp-json/mutqan/v1/blogger-token)
+          AT=$(printf '%s' "$R" | python3 -c 'import sys,json;d=json.load(sys.stdin);print((d.get("data") or {}).get("access_token",""))' 2>/dev/null || true)
+          if [ -z "$AT" ]; then echo "::warning::the site did not lend a Blogger key"; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "::add-mask::$AT"; echo "BLOGGER_ACCESS_TOKEN=$AT" >> "$GITHUB_ENV"; echo "go=yes" >> "$GITHUB_OUTPUT"
+      - name: Publish (same rules as ali's blogger-api.yml)
+        if: steps.sec.outputs.go == 'yes'
+        run: |
+          H=$(date -u +%H); COUNT=""
+          if [ "$H" = "00" ]; then node blogger/api/daily.js relayout 5 || true; COUNT=10; fi
+          if [ "$H" = "06" ] || [ "$H" = "18" ]; then node blogger/api/daily.js fix 5 || true; COUNT=10; fi
+          node blogger/api/daily.js publish $COUNT
+      - name: Dashboard
+        if: always() && steps.sec.outputs.go == 'yes'
+        run: node blogger/api/report.js > /dev/null || true
+      - name: Save the ledger in ali
+        if: always() && steps.sec.outputs.go == 'yes'
+        run: |
+          git config user.name "blogger-failover"; git config user.email "noreply@users.noreply.github.com"
+          git add blogger/state/published.json blogger/state/DASHBOARD.md blogger/state/reports 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Blogger API run (failover from alizeidan123): ledger update"
+          for i in 1 2 3; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 5; done; exit 1
+
+  vpslog:
+    needs: pick
+    if: needs.pick.outputs.vpslog == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: wwwaltakyif-art/ali, ref: main, token: "${{ secrets.ALI_REPO_TOKEN }}" }
+      - run: |
+          set -euo pipefail
+          if [ -z "${HOSTINGER_API_TOKEN:-}" ]; then echo "no HOSTINGER_API_TOKEN here"; exit 0; fi
+          mkdir -p blogger/state/vps-logs
+          curl -fsS --max-time 60 -H "Authorization: Bearer $HOSTINGER_API_TOKEN" "https://developers.hostinger.com/api/vps/v1/virtual-machines/2164964/docker/oxygen-blogger/logs" -o /tmp/raw.json
+          jq -r '.[] | select(.service != "[build]") | .entries[] | ((.timestamp // "") + " " + (.line // ""))' /tmp/raw.json | sed -E 's/(key|token|secret|password)=[^ &"]+/\1=***/Ig' > /tmp/new.log || true
+          f="blogger/state/vps-logs/$(TZ=Asia/Riyadh date +%F).log"; touch "$f"
+          cat "$f" /tmp/new.log | awk 'NF && !seen[$0]++' > /tmp/m.log && mv /tmp/m.log "$f"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add blogger/state/vps-logs; git diff --cached --quiet && exit 0
+          git commit -q -m "Blogger VPS log (failover): $(TZ=Asia/Riyadh date '+%F %H:%M')"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done; exit 1
+
+  uptime:
+    needs: pick
+    if: needs.pick.outputs.uptime == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: wwwaltakyif-art/ali, ref: main, token: "${{ secrets.ALI_REPO_TOKEN }}" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q requests && python network/uptime.py
+      - name: WhatsApp server health
+        run: for u in https://vps.oxygen11.com/health https://wa.oxygen11.com/; do echo "== $u"; curl -sS -m 30 -w '\nHTTP %{http_code}\n' "$u" | head -c 2000; echo; done
+      - name: Save in ali
+        run: |
+          git config user.name "uptime-bot"; git config user.email "bot@oxygen11.com"
+          git add network/state/uptime network/state/uptime-latest.md 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "uptime (failover): $(TZ=Asia/Riyadh date +%H:%M)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
