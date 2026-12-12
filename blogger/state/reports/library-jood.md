@@ -19,7 +19,6 @@
 - 21. [باقات صيانة المكيفات: صوت اهتزاز من الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_959.html) — 1657 كلمة — gemini — checklist — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 08:26 plan 16 rejected: short: 1185 words
 - 2026-12-11 09:19 published 16: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_640.html
 - 2026-12-12 00:20 published 17: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 02:23 published 18: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_740.html
@@ -31,3 +30,4 @@
 - 2026-12-12 11:21 published 19: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 12:31 published 20: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_355.html
 - 2026-12-12 14:25 published 21: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_959.html
+- 2026-12-13 01:22 plan 22: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9)

@@ -19,7 +19,6 @@
 - 21. [المكيفات المركزية والباكج: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_476.html) — 2088 كلمة — gemini — checklist — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 07:17 published 15: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_196.html
 - 2026-12-11 09:23 published 16: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_597.html
 - 2026-12-12 00:27 published 17: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 04:22 published 18: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_392.html
@@ -31,3 +30,4 @@
 - 2026-12-12 11:27 published 19: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 12:45 published 20: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_962.html
 - 2026-12-12 16:17 published 21: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_476.html
+- 2026-12-13 01:26 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )

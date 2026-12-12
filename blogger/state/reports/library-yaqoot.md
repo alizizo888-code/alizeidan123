@@ -19,7 +19,6 @@
 - 22. [مكيفات المطاعم والمحلات: صوت اهتزاز من الوحدة الخارجية في الفلل والبيوت المستقلة | جدة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_291.html) — 1932 كلمة — gemini — compare — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-12 02:37 published 19: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_663.html
 - 2026-12-12 05:25 plan 20: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-12 06:24 plan 20: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-12 07:23 plan 20: no article (ai-rewrite claude-code: claude-code exit 1 )
@@ -31,3 +30,4 @@
 - 2026-12-12 15:17 published 21: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_609.html
 - 2026-12-12 16:26 published 22: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_291.html
 - 2026-12-13 00:19 plan 23: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98 | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
+- 2026-12-13 01:17 plan 23: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
