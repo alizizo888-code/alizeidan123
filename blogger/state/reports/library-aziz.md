@@ -19,7 +19,6 @@
 - 22. [مكيفات المنازل والفلل: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_400.html) — 1713 كلمة — gemini — mistakes — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 02:28 published 14: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_749.html
 - 2026-12-11 04:20 published 15: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_587.html
 - 2026-12-11 05:30 published 16: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_43.html
 - 2026-12-11 08:20 published 17: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_565.html
@@ -31,3 +30,4 @@
 - 2026-12-12 14:23 published 22: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_400.html
 - 2026-12-13 00:21 plan 23: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 01:20 plan 23: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98 | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
+- 2026-12-13 02:21 plan 23: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)

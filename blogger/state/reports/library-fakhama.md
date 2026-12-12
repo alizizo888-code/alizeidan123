@@ -19,7 +19,6 @@
 - 21. [عقود صيانة المكيفات السنوية: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_922.html) — 1843 كلمة — gemini — mistakes — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 04:22 published 14: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_993.html
 - 2026-12-11 05:32 published 15: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_712.html
 - 2026-12-11 08:22 published 16: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_509.html
 - 2026-12-12 01:32 published 17: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_11.html
@@ -31,3 +30,4 @@
 - 2026-12-12 15:26 published 21: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_922.html
 - 2026-12-13 00:22 plan 22: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
 - 2026-12-13 01:21 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
+- 2026-12-13 02:22 plan 22: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe | ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9)
