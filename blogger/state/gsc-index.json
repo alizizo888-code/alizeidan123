@@ -4319,19 +4319,113 @@
    "lastCrawl": "",
    "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
    "checkedAt": "2026-12-11T04:38:46.576Z"
+  },
+  "https://blog-qimma.oxygen11.com/2026/12/blog-post_176.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-12T04:26:03.238Z"
+  },
+  "https://blog-qimma.oxygen11.com/2026/12/blog-post_41.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-12T04:26:10.402Z"
+  },
+  "https://blog-qimma.oxygen11.com/2026/12/blog-post_405.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-12T04:26:17.529Z"
+  },
+  "https://blog-qimma.oxygen11.com/2026/12/blog-post_882.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-12T04:26:25.006Z"
+  },
+  "https://blog-qimma.oxygen11.com/2026/12/blog-post_266.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-12T04:26:32.272Z"
+  },
+  "https://blog-qimma.oxygen11.com/2026/12/blog-post_335.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-12T04:26:39.394Z"
+  },
+  "https://blog-qimma.oxygen11.com/2026/12/blog-post_980.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-12T04:26:46.700Z"
+  },
+  "https://blog-qimma.oxygen11.com/2026/12/blog-post_537.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-12T04:26:54.180Z"
+  },
+  "https://blog-qimma.oxygen11.com/2026/12/blog-post_345.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-12T04:27:02.842Z"
+  },
+  "https://blog-qimma.oxygen11.com/2026/12/blog-post_09.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-12T04:27:11.957Z"
+  },
+  "https://blog-qimma.oxygen11.com/2026/12/blog-post_381.html": {
+   "indexed": false,
+   "verdict": "NEUTRAL",
+   "state": "لم يتعرّف محرّك بحث Google على عنوان URL.",
+   "lastCrawl": "",
+   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+   "checkedAt": "2026-12-12T04:27:20.853Z"
   }
  },
  "summary": {
-  "date": "2026-12-11",
-  "published": 794,
-  "checked": 540,
+  "date": "2026-12-12",
+  "published": 850,
+  "checked": 551,
   "indexed": 34,
-  "notIndexed": 506,
+  "notIndexed": 517,
   "byState": {
-   "لم يتعرّف محرّك بحث Google على عنوان URL.": 337,
-   "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن": 169
+   "لم يتعرّف محرّك بحث Google على عنوان URL.": 345,
+   "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن": 172
   },
-  "inspectedNow": 60,
-  "errors": []
+  "inspectedNow": 11,
+  "errors": [
+   "https://alrabee-hvac.blogspot.com/2026/12/blog-post.html → 403 You do not own this site, or the inspected URL is not part of this property.",
+   "https://alshamal-albared.blogspot.com/2026/12/blog-post.html → 403 You do not own this site, or the inspected URL is not part of this property.",
+   "https://alfakhama-ac-care.blogspot.com/2026/12/blog-post.html → 403 You do not own this site, or the inspected URL is not part of this property.",
+   "https://nesmat-alhawaa-ac.blogspot.com/2026/12/blog-post.html → 403 You do not own this site, or the inspected URL is not part of this property.",
+   "https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post.html → 403 You do not own this site, or the inspected URL is not part of this property."
+  ]
  }
 }

@@ -19,7 +19,6 @@
 - 19. [إصلاح كمبروسر المكيفات: اختيار قدرة المكيف المناسبة للمساحة في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_359.html) — 1606 كلمة — gemini — story — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 05:35 published 9: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_826.html
 - 2026-12-10 10:28 published 10: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_986.html
 - 2026-12-10 12:28 published 11: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-11 00:17 published 12: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_313.html
@@ -31,3 +30,4 @@
 - 2026-12-12 02:32 published 18: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_345.html
 - 2026-12-12 04:26 plan 19 rejected: short: 298 words
 - 2026-12-12 05:35 published 19: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_359.html
+- 2026-12-12 07:25 plan 20: no article (ai-rewrite claude-code: claude-code exit 1 )
