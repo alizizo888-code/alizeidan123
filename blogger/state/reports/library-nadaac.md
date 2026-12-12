@@ -19,7 +19,6 @@
 - 18. [مكيفات الشقق والعمائر: ضعف التبريد في غرفة دون أخرى في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_577.html) — 1953 كلمة — gemini — checklist — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 11:22 published 10: https://alnada-ac-care.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-10 13:24 published 11: https://alnada-ac-care.blogspot.com/2026/12/blog-post_518.html
 - 2026-12-11 01:27 published 12: https://alnada-ac-care.blogspot.com/2026/12/blog-post_6604.html
 - 2026-12-11 02:34 published 13: https://alnada-ac-care.blogspot.com/2026/12/blog-post_438.html
@@ -31,3 +30,4 @@
 - 2026-12-12 06:21 plan 19: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-12 07:20 plan 19: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
 - 2026-12-12 08:20 plan 19: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98)
+- 2026-12-12 09:21 plan 19: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98 | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
