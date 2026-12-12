@@ -1,8 +1,7 @@
 # مكتبة nadaac
 
-المنشور: 18 · المعاد تدويره: 0
+المنشور: 19 · المعاد تدويره: 0
 
-- 4. [مكيفات الشقق والعمائر: أخطاء شائعة في التشغيل تقصر عمر المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_500.html) — 1353 كلمة — claude-code — story — 2026-12-09
 - 5. [مكيفات الشقق والعمائر: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_934.html) — 1409 كلمة — claude-code — compare — 2026-12-09
 - 7. [مكيفات الشقق والعمائر: جدول صيانة دورية على مدار السنة في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_971.html) — 1338 كلمة — claude-code — checklist — 2026-12-10
 - 8. [مكيفات الشقق والعمائر: المكيف يعمل ولا يبرد كما ينبغي في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_782.html) — 1871 كلمة — claude-code — qa — 2026-12-10
@@ -17,9 +16,9 @@
 - 17. [مكيفات الشقق والعمائر: متى يكون الاستبدال أوفر من الإصلاح؟ في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_11.html) — 1864 كلمة — claude-code — mistakes — 2026-12-12
 - 18. [مكيفات الشقق والعمائر: ضعف التبريد في غرفة دون أخرى في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_577.html) — 1953 كلمة — gemini — checklist — 2026-12-12
 - 19. [مكيفات الشقق والعمائر: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_12.html) — 2196 كلمة — gemini — qa — 2026-12-12
+- 20. [مكيفات الشقق والعمائر: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_969.html) — 2044 كلمة — gemini — qa — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 02:34 published 13: https://alnada-ac-care.blogspot.com/2026/12/blog-post_438.html
 - 2026-12-11 04:30 published 14: https://alnada-ac-care.blogspot.com/2026/12/blog-post_383.html
 - 2026-12-11 06:24 published 15: https://alnada-ac-care.blogspot.com/2026/12/blog-post_602.html
 - 2026-12-11 09:21 published 16: https://alnada-ac-care.blogspot.com/2026/12/blog-post_254.html
@@ -31,3 +30,4 @@
 - 2026-12-12 09:21 plan 19: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98 | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
 - 2026-12-12 10:20 plan 19: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-12 11:24 published 19: https://alnada-ac-care.blogspot.com/2026/12/blog-post_12.html
+- 2026-12-12 12:39 published 20: https://alnada-ac-care.blogspot.com/2026/12/blog-post_969.html

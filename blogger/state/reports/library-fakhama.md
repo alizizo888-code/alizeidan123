@@ -19,7 +19,6 @@
 - 19. [عقود صيانة المكيفات السنوية: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ مع الأجواء الرطبة قرب البحر | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_638.html) — 1691 كلمة — gemini — checklist — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-10 06:29 published 9: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_302.html
 - 2026-12-10 08:30 published 10: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_721.html
 - 2026-12-10 13:17 published 11: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_10.html
 - 2026-12-11 01:18 published 12: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_190.html
@@ -31,3 +30,4 @@
 - 2026-12-12 03:26 plan 18 rejected: short: 1160 words
 - 2026-12-12 04:17 published 18: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_636.html
 - 2026-12-12 05:34 published 19: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_638.html
+- 2026-12-12 12:21 plan 20: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre | ai-rewrite gemini gemini-3.6-flash: The operation was aborted due to timeout)
