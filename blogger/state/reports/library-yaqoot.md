@@ -19,7 +19,6 @@
 - 20. [مكيفات المطاعم والمحلات: اختيار قدرة المكيف المناسبة للمساحة في الفلل والبيوت المستقلة | مكة المكرمة](https://alyaqoot-ac.blogspot.com/2026/12/blog-post_12.html) — 2114 كلمة — gemini — checklist — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 03:38 published 15: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_811.html
 - 2026-12-11 05:28 published 16: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_917.html
 - 2026-12-11 10:17 published 17: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_280.html
 - 2026-12-12 01:25 published 18: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_11.html
@@ -31,3 +30,4 @@
 - 2026-12-12 09:24 plan 20: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-12 10:22 plan 20: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-12 11:31 published 20: https://alyaqoot-ac.blogspot.com/2026/12/blog-post_12.html
+- 2026-12-12 14:20 plan 21 rejected: short: 1170 words

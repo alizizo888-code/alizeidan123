@@ -1,8 +1,7 @@
 # مكتبة jood
 
-المنشور: 19 · المعاد تدويره: 0
+المنشور: 20 · المعاد تدويره: 0
 
-- 5. [باقات صيانة المكيفات: أسباب تسرب الماء من الوحدة الداخلية في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_628.html) — 1545 كلمة — claude-code — guide — 2026-12-09
 - 6. [باقات صيانة المكيفات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_263.html) — 1304 كلمة — claude-code — qa — 2026-12-10
 - 8. [باقات صيانة المكيفات: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_148.html) — 1609 كلمة — claude-code — qa — 2026-12-10
 - 9. [باقات صيانة المكيفات: رائحة كريهة أو صوت غريب من المكيف في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_876.html) — 1919 كلمة — claude-code — checklist — 2026-12-10
@@ -17,9 +16,9 @@
 - 18. [باقات صيانة المكيفات: الريموت والحساسات ومشاكل التحكم في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_740.html) — 2105 كلمة — gemini — compare — 2026-12-12
 - 19. [باقات صيانة المكيفات: اختيار قدرة المكيف المناسبة للمساحة في العيادات والمراكز الطبية | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_12.html) — 2094 كلمة — gemini — story — 2026-12-12
 - 20. [باقات صيانة المكيفات: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_355.html) — 2209 كلمة — gemini — qa — 2026-12-12
+- 21. [باقات صيانة المكيفات: صوت اهتزاز من الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_959.html) — 1657 كلمة — gemini — checklist — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 06:20 published 15: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_484.html
 - 2026-12-11 08:26 plan 16 rejected: short: 1185 words
 - 2026-12-11 09:19 published 16: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_640.html
 - 2026-12-12 00:20 published 17: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_11.html
@@ -31,3 +30,4 @@
 - 2026-12-12 10:19 plan 19: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-12 11:21 published 19: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 12:31 published 20: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_355.html
+- 2026-12-12 14:25 published 21: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_959.html
