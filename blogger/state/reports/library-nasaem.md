@@ -19,7 +19,6 @@
 - 20. [صيانة مكيفات مكة المكرمة: أسباب تسرب الماء من الوحدة الداخلية في الفنادق والشقق المفروشة | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_112.html) — 1712 كلمة — gemini — guide — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 09:25 published 15: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_345.html
 - 2026-12-12 00:29 plan 16 rejected: short: 1164 words
 - 2026-12-12 01:35 published 16: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 02:32 published 17: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_284.html
@@ -31,3 +30,4 @@
 - 2026-12-13 02:26 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 03:26 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 04:24 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
+- 2026-12-13 05:21 plan 21: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9 | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)

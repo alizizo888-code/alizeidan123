@@ -19,7 +19,6 @@
 - 20. [تعبئة الفريون وكشف التسريب: صوت اهتزاز من الوحدة الخارجية في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_787.html) — 1425 كلمة — gemini — guide — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-12 00:17 published 16: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 04:20 published 17: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_754.html
 - 2026-12-12 06:17 plan 18: no article (ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-12 07:17 plan 18: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
@@ -31,3 +30,4 @@
 - 2026-12-12 15:29 published 20: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_787.html
 - 2026-12-13 03:21 plan 21: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 04:27 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
+- 2026-12-13 05:26 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
