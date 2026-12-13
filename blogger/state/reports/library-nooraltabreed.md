@@ -1,8 +1,7 @@
 # مكتبة nooraltabreed
 
-المنشور: 26 · المعاد تدويره: 0
+المنشور: 27 · المعاد تدويره: 0
 
-- 12. [إصلاح كمبروسر المكيفات: استهلاك الكهرباء المرتفع وكيف تخفضه في الفلل والبيوت المستقلة | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_313.html) — 1834 كلمة — claude-code — checklist — 2026-12-11
 - 13. [إصلاح كمبروسر المكيفات: جدول صيانة دورية على مدار السنة في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_194.html) — 1478 كلمة — claude-code — qa — 2026-12-11
 - 14. [إصلاح كمبروسر المكيفات: المكيف يعمل ولا يبرد كما ينبغي في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_783.html) — 1842 كلمة — claude-code — compare — 2026-12-11
 - 15. [إصلاح كمبروسر المكيفات: تجمد ملف التبريد وخروج الثلج في الفلل والبيوت المستقلة | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_151.html) — 1613 كلمة — claude-code — story — 2026-12-11
@@ -17,9 +16,9 @@
 - 24. [إصلاح كمبروسر المكيفات: ضعف التبريد في غرفة دون أخرى في الفلل والبيوت المستقلة | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_490.html) — 1549 كلمة — claude-code — mistakes — 2026-12-13
 - 25. [إصلاح كمبروسر المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_463.html) — 1493 كلمة — claude-code — guide — 2026-12-13
 - 26. [إصلاح كمبروسر المكيفات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_418.html) — 1602 كلمة — claude-code — qa — 2026-12-13
+- 27. [إصلاح كمبروسر المكيفات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الفلل والبيوت المستقلة | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_847.html) — 1666 كلمة — claude-code — checklist — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-12 13:22 published 20: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 16:22 published 21: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_494.html
 - 2026-12-13 04:25 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 05:23 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
@@ -31,3 +30,4 @@
 - 2026-12-13 17:27 published 24: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_490.html
 - 2026-12-13 19:25 published 25: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_463.html
 - 2026-12-13 21:21 published 26: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_418.html
+- 2026-12-14 00:18 published 27: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_847.html
