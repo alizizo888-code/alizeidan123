@@ -4410,8 +4410,8 @@
   }
  },
  "summary": {
-  "date": "2026-12-12",
-  "published": 850,
+  "date": "2026-12-13",
+  "published": 888,
   "checked": 551,
   "indexed": 34,
   "notIndexed": 517,
@@ -4419,7 +4419,7 @@
    "لم يتعرّف محرّك بحث Google على عنوان URL.": 345,
    "تم اكتشاف الصفحة - لم تتم فهرستها حتى الآن": 172
   },
-  "inspectedNow": 11,
+  "inspectedNow": 0,
   "errors": [
    "https://alrabee-hvac.blogspot.com/2026/12/blog-post.html → 403 You do not own this site, or the inspected URL is not part of this property.",
    "https://alshamal-albared.blogspot.com/2026/12/blog-post.html → 403 You do not own this site, or the inspected URL is not part of this property.",

@@ -19,7 +19,6 @@
 - 21. [إصلاح كمبروسر المكيفات: صوت اهتزاز من الوحدة الخارجية في الفلل والبيوت المستقلة | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_494.html) — 1261 كلمة — groq — compare — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 07:21 published 15: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_151.html
 - 2026-12-11 09:28 published 16: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_253.html
 - 2026-12-12 00:31 published 17: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 02:32 published 18: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_345.html
@@ -31,3 +30,4 @@
 - 2026-12-13 04:25 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 05:23 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 06:21 plan 22: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret | ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9)
+- 2026-12-13 07:17 plan 22: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
