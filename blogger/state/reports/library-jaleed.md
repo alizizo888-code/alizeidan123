@@ -19,7 +19,6 @@
 - 20. [تعبئة الفريون وكشف التسريب: صوت اهتزاز من الوحدة الخارجية في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_787.html) — 1425 كلمة — gemini — guide — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 07:29 published 14: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_114.html
 - 2026-12-11 08:25 published 15: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_859.html
 - 2026-12-12 00:17 published 16: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 04:20 published 17: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_754.html
@@ -31,3 +30,4 @@
 - 2026-12-12 11:17 published 18: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 13:17 published 19: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_877.html
 - 2026-12-12 15:29 published 20: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_787.html
+- 2026-12-13 03:21 plan 21: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)

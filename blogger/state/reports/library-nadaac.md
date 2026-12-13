@@ -19,7 +19,6 @@
 - 21. [مكيفات الشقق والعمائر: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_715.html) — 1208 كلمة — groq — checklist — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-12 08:20 plan 19: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98)
 - 2026-12-12 09:21 plan 19: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98 | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
 - 2026-12-12 10:20 plan 19: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-12 11:24 published 19: https://alnada-ac-care.blogspot.com/2026/12/blog-post_12.html
@@ -31,3 +30,4 @@
 - 2026-12-13 00:25 plan 22: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe)
 - 2026-12-13 01:25 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 02:25 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
+- 2026-12-13 03:25 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )

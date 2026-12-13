@@ -19,7 +19,6 @@
 - 20. [صيانة مكيفات مكة المكرمة: أسباب تسرب الماء من الوحدة الداخلية في الفنادق والشقق المفروشة | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_112.html) — 1712 كلمة — gemini — guide — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 04:34 published 13: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_538.html
 - 2026-12-11 06:29 published 14: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_200.html
 - 2026-12-11 09:25 published 15: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_345.html
 - 2026-12-12 00:29 plan 16 rejected: short: 1164 words
@@ -31,3 +30,4 @@
 - 2026-12-12 13:19 published 19: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 16:20 published 20: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_112.html
 - 2026-12-13 02:26 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
+- 2026-12-13 03:26 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
