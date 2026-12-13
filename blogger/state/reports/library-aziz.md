@@ -1,8 +1,7 @@
 # مكتبة aziz
 
-المنشور: 24 · المعاد تدويره: 0
+المنشور: 25 · المعاد تدويره: 0
 
-- 10. [مكيفات المنازل والفلل: المكيف يعمل ولا يبرد كما ينبغي في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_923.html) — 1345 كلمة — claude-code — compare — 2026-12-10
 - 11. [مكيفات المنازل والفلل: تجمد ملف التبريد وخروج الثلج في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_710.html) — 1205 كلمة — claude-code — story — 2026-12-10
 - 12. [مكيفات المنازل والفلل: المكيف يفصل ويشتغل كل بضع دقائق في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_10.html) — 1414 كلمة — claude-code — guide — 2026-12-10
 - 13. [مكيفات المنازل والفلل: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_50.html) — 1688 كلمة — claude-code — mistakes — 2026-12-11
@@ -17,9 +16,9 @@
 - 22. [مكيفات المنازل والفلل: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_400.html) — 1713 كلمة — gemini — mistakes — 2026-12-12
 - 23. [مكيفات المنازل والفلل: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_337.html) — 1201 كلمة — groq — guide — 2026-12-13
 - 24. [مكيفات المنازل والفلل: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المساجد والقاعات | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_13.html) — 2334 كلمة — gemini — qa — 2026-12-13
+- 25. [مكيفات المنازل والفلل: أسباب تسرب الماء من الوحدة الداخلية في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_232.html) — 1887 كلمة — gemini — checklist — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-11 08:20 published 17: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_565.html
 - 2026-12-12 01:29 published 18: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 03:24 published 19: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_285.html
 - 2026-12-12 05:32 published 20: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_499.html
@@ -31,3 +30,4 @@
 - 2026-12-13 02:21 plan 23: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 03:17 published 23: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_337.html
 - 2026-12-13 13:25 published 24: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_13.html
+- 2026-12-13 15:33 published 25: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_232.html

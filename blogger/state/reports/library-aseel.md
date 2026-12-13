@@ -19,7 +19,6 @@
 - 23. [تركيب ونقل المكيفات: اختيار الفني وأسئلة تطرحها قبل الاتفاق مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_13.html) — 1877 كلمة — gemini — compare — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-11 04:18 published 14: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_56.html
 - 2026-12-11 06:18 published 15: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_228.html
 - 2026-12-11 09:17 published 16: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_735.html
 - 2026-12-12 01:26 published 17: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_11.html
@@ -31,3 +30,4 @@
 - 2026-12-13 01:19 plan 22: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-13 02:17 published 22: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_248.html
 - 2026-12-13 13:22 published 23: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_13.html
+- 2026-12-13 15:29 plan 24: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe)
