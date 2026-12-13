@@ -294,3 +294,6 @@ final class Mutqan_WebPush {
         return strlen($parts[0]) === 32 && strlen($parts[1]) === 32 ? $parts[0] . $parts[1] : '';
     }
 }
+
+// Firebase wake-ups for the Android apps: loaded from here too, so a site whose main plugin file is older still gets it.
+if (!class_exists('Mutqan_Fcm') && file_exists(__DIR__ . '/class-mutqan-fcm.php')) { require_once __DIR__ . '/class-mutqan-fcm.php'; }
