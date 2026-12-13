@@ -1,8 +1,7 @@
 # مكتبة fakhama
 
-المنشور: 27 · المعاد تدويره: 0
+المنشور: 28 · المعاد تدويره: 0
 
-- 13. [عقود صيانة المكيفات السنوية: ضعف التبريد في غرفة دون أخرى في الفنادق والشقق المفروشة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_61.html) — 1586 كلمة — claude-code — checklist — 2026-12-11
 - 14. [عقود صيانة المكيفات السنوية: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_993.html) — 1716 كلمة — claude-code — story — 2026-12-11
 - 15. [عقود صيانة المكيفات السنوية: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_712.html) — 1836 كلمة — claude-code — compare — 2026-12-11
 - 16. [عقود صيانة المكيفات السنوية: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الفنادق والشقق المفروشة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_509.html) — 1572 كلمة — claude-code — mistakes — 2026-12-11
@@ -17,9 +16,9 @@
 - 25. [عقود صيانة المكيفات السنوية: استهلاك الكهرباء المرتفع وكيف تخفضه مع الأجواء الرطبة قرب البحر | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_86.html) — 1593 كلمة — claude-code — qa — 2026-12-13
 - 26. [عقود صيانة المكيفات السنوية: جدول صيانة دورية على مدار السنة مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_698.html) — 1859 كلمة — claude-code — compare — 2026-12-13
 - 27. [عقود صيانة المكيفات السنوية: المكيف يعمل ولا يبرد كما ينبغي مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_227.html) — 1567 كلمة — claude-code — story — 2026-12-14
+- 28. [عقود صيانة المكيفات السنوية: تجمد ملف التبريد وخروج الثلج مع الأجواء الرطبة قرب البحر | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_594.html) — 1741 كلمة — claude-code — compare — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-12 12:21 plan 20: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre | ai-rewrite gemini gemini-3.6-flash: The operation was aborted due to timeout)
 - 2026-12-12 14:17 published 20: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 15:26 published 21: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_922.html
 - 2026-12-13 00:22 plan 22: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
@@ -31,3 +30,4 @@
 - 2026-12-13 18:28 published 25: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_86.html
 - 2026-12-13 20:32 published 26: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_698.html
 - 2026-12-14 00:34 published 27: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_227.html
+- 2026-12-14 02:23 published 28: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_594.html

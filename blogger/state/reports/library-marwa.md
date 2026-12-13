@@ -1,8 +1,7 @@
 # مكتبة marwa
 
-المنشور: 27 · المعاد تدويره: 0
+المنشور: 28 · المعاد تدويره: 0
 
-- 13. [صيانة مكيفات جدة: تجمد ملف التبريد وخروج الثلج في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_650.html) — 1664 كلمة — claude-code — story — 2026-12-11
 - 14. [صيانة مكيفات جدة: المكيف يفصل ويشتغل كل بضع دقائق في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_876.html) — 1330 كلمة — claude-code — checklist — 2026-12-11
 - 15. [صيانة مكيفات جدة: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_130.html) — 1426 كلمة — claude-code — qa — 2026-12-11
 - 16. [صيانة مكيفات جدة: الريموت والحساسات ومشاكل التحكم في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_749.html) — 1730 كلمة — gemini — guide — 2026-12-11
@@ -17,9 +16,9 @@
 - 25. [صيانة مكيفات جدة: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_276.html) — 1555 كلمة — claude-code — checklist — 2026-12-13
 - 26. [صيانة مكيفات جدة: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المساجد والقاعات | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_153.html) — 1596 كلمة — claude-code — mistakes — 2026-12-13
 - 27. [صيانة مكيفات جدة: أسباب تسرب الماء من الوحدة الداخلية في المساجد والقاعات | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_267.html) — 1790 كلمة — claude-code — guide — 2026-12-14
+- 28. [صيانة مكيفات جدة: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المساجد والقاعات | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_157.html) — 1641 كلمة — claude-code — story — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-13 05:17 plan 22: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 07:25 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 08:23 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 09:22 plan 22: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
@@ -31,3 +30,4 @@
 - 2026-12-13 20:24 published 25: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_276.html
 - 2026-12-13 21:32 published 26: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_153.html
 - 2026-12-14 01:21 published 27: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_267.html
+- 2026-12-14 02:25 published 28: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_157.html

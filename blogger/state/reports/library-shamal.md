@@ -1,8 +1,7 @@
 # مكتبة shamal
 
-المنشور: 26 · المعاد تدويره: 0
+المنشور: 27 · المعاد تدويره: 0
 
-- 12. [مكيفات الشباك: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_136.html) — 1601 كلمة — claude-code — guide — 2026-12-11
 - 13. [مكيفات الشباك: أسباب تسرب الماء من الوحدة الداخلية في المكاتب والشركات | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_891.html) — 1776 كلمة — claude-code — mistakes — 2026-12-11
 - 14. [مكيفات الشباك: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_281.html) — 1290 كلمة — claude-code — checklist — 2026-12-11
 - 15. [مكيفات الشباك: صيانة ما قبل الصيف في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_478.html) — 1724 كلمة — claude-code — qa — 2026-12-11
@@ -17,9 +16,9 @@
 - 24. [مكيفات الشباك: المكيف يفصل ويشتغل كل بضع دقائق في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_274.html) — 1997 كلمة — claude-code — qa — 2026-12-13
 - 25. [مكيفات الشباك: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في المكاتب والشركات | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_350.html) — 1729 كلمة — claude-code — checklist — 2026-12-13
 - 26. [مكيفات الشباك: الريموت والحساسات ومشاكل التحكم في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_384.html) — 1619 كلمة — claude-code — story — 2026-12-14
+- 27. [مكيفات الشباك: اختيار قدرة المكيف المناسبة للمساحة في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_465.html) — 1825 كلمة — claude-code — compare — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-13 05:24 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 06:23 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 07:22 plan 21: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
 - 2026-12-13 08:21 plan 21: no article (ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3 | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
@@ -31,3 +30,4 @@
 - 2026-12-13 19:30 published 24: https://alshamal-albared.blogspot.com/2026/12/blog-post_274.html
 - 2026-12-13 21:29 published 25: https://alshamal-albared.blogspot.com/2026/12/blog-post_350.html
 - 2026-12-14 00:27 published 26: https://alshamal-albared.blogspot.com/2026/12/blog-post_384.html
+- 2026-12-14 02:19 published 27: https://alshamal-albared.blogspot.com/2026/12/blog-post_465.html
