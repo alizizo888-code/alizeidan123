@@ -19,7 +19,6 @@
 - 29. [مكيفات المكاتب والشركات: تأثير الغبار والرطوبة على أداء المكيف في المستودعات والورش | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_464.html) — 1829 كلمة — claude-code — story — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-12 00:34 published 19: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 02:35 published 20: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_516.html
 - 2026-12-12 04:29 published 21: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_579.html
 - 2026-12-12 08:24 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
@@ -31,3 +30,4 @@
 - 2026-12-13 19:29 published 27: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_302.html
 - 2026-12-13 21:26 published 28: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_965.html
 - 2026-12-14 00:25 published 29: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_464.html
+- 2026-12-14 01:30 plan 30: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)

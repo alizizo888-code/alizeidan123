@@ -1,8 +1,7 @@
 # مكتبة aziz
 
-المنشور: 28 · المعاد تدويره: 0
+المنشور: 29 · المعاد تدويره: 0
 
-- 14. [مكيفات المنازل والفلل: الريموت والحساسات ومشاكل التحكم في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_749.html) — 1866 كلمة — claude-code — guide — 2026-12-11
 - 15. [مكيفات المنازل والفلل: اختيار قدرة المكيف المناسبة للمساحة في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_587.html) — 1702 كلمة — claude-code — mistakes — 2026-12-11
 - 16. [مكيفات المنازل والفلل: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_43.html) — 1723 كلمة — claude-code — checklist — 2026-12-11
 - 17. [مكيفات المنازل والفلل: صوت اهتزاز من الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_565.html) — 1518 كلمة — claude-code — qa — 2026-12-11
@@ -17,9 +16,9 @@
 - 26. [مكيفات المنازل والفلل: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_464.html) — 1479 كلمة — claude-code — story — 2026-12-13
 - 27. [مكيفات المنازل والفلل: صيانة ما قبل الصيف في المساجد والقاعات | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_373.html) — 1440 كلمة — claude-code — compare — 2026-12-13
 - 28. [مكيفات المنازل والفلل: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_417.html) — 1535 كلمة — claude-code — mistakes — 2026-12-14
+- 29. [مكيفات المنازل والفلل: رائحة كريهة أو صوت غريب من المكيف في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_602.html) — 1957 كلمة — claude-code — guide — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-12 10:23 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-12 11:37 published 21: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 14:23 published 22: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_400.html
 - 2026-12-13 00:21 plan 23: no article (ai-rewrite claude-code: claude-code exit 1 )
@@ -31,3 +30,4 @@
 - 2026-12-13 18:26 published 26: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_464.html
 - 2026-12-13 20:29 published 27: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_373.html
 - 2026-12-14 00:31 published 28: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_417.html
+- 2026-12-14 01:32 published 29: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_602.html
