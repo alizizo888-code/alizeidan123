@@ -1,8 +1,7 @@
 # مكتبة nasaem
 
-المنشور: 20 · المعاد تدويره: 0
+المنشور: 21 · المعاد تدويره: 0
 
-- 6. [صيانة مكيفات مكة المكرمة: تجمد ملف التبريد وخروج الثلج في الاستراحات والمخيمات | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_187.html) — 1253 كلمة — claude-code — compare — 2026-12-10
 - 7. [صيانة مكيفات مكة المكرمة: المكيف يفصل ويشتغل كل بضع دقائق في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_181.html) — 1221 كلمة — claude-code — story — 2026-12-10
 - 8. [صيانة مكيفات مكة المكرمة: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_419.html) — 1825 كلمة — claude-code — checklist — 2026-12-10
 - 9. [صيانة مكيفات مكة المكرمة: الريموت والحساسات ومشاكل التحكم في الاستراحات والمخيمات | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_596.html) — 1685 كلمة — claude-code — qa — 2026-12-10
@@ -17,9 +16,9 @@
 - 18. [صيانة مكيفات مكة المكرمة: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الاستراحات والمخيمات | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_326.html) — 1793 كلمة — gemini — qa — 2026-12-12
 - 19. [صيانة مكيفات مكة المكرمة: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_12.html) — 2178 كلمة — gemini — checklist — 2026-12-12
 - 20. [صيانة مكيفات مكة المكرمة: أسباب تسرب الماء من الوحدة الداخلية في الفنادق والشقق المفروشة | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_112.html) — 1712 كلمة — gemini — guide — 2026-12-12
+- 21. [صيانة مكيفات مكة المكرمة: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في الفنادق والشقق المفروشة | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_13.html) — 2322 كلمة — gemini — mistakes — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-12 04:24 published 18: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_326.html
 - 2026-12-12 06:24 plan 19: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-12 13:19 published 19: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 16:20 published 20: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_112.html
@@ -31,3 +30,4 @@
 - 2026-12-13 08:24 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 09:23 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 10:23 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
+- 2026-12-13 11:27 published 21: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_13.html

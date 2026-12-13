@@ -1,8 +1,7 @@
 # مكتبة jaleed
 
-المنشور: 20 · المعاد تدويره: 0
+المنشور: 21 · المعاد تدويره: 0
 
-- 6. [تعبئة الفريون وكشف التسريب: صيانة ما قبل الصيف في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_398.html) — 1204 كلمة — claude-code — compare — 2026-12-10
 - 7. [تعبئة الفريون وكشف التسريب: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المحلات التجارية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_518.html) — 1535 كلمة — claude-code — story — 2026-12-10
 - 8. [تعبئة الفريون وكشف التسريب: رائحة كريهة أو صوت غريب من المكيف في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_471.html) — 1664 كلمة — claude-code — guide — 2026-12-10
 - 9. [تعبئة الفريون وكشف التسريب: أخطاء شائعة في التشغيل تقصر عمر المكيف في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_10.html) — 1241 كلمة — claude-code — mistakes — 2026-12-10
@@ -17,9 +16,9 @@
 - 18. [تعبئة الفريون وكشف التسريب: اختيار قدرة المكيف المناسبة للمساحة في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_12.html) — 2078 كلمة — gemini — mistakes — 2026-12-12
 - 19. [تعبئة الفريون وكشف التسريب: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في المحلات التجارية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_877.html) — 1233 كلمة — groq — guide — 2026-12-12
 - 20. [تعبئة الفريون وكشف التسريب: صوت اهتزاز من الوحدة الخارجية في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_787.html) — 1425 كلمة — gemini — guide — 2026-12-12
+- 21. [تعبئة الفريون وكشف التسريب: تأثير الغبار والرطوبة على أداء المكيف في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_13.html) — 1382 كلمة — groq — mistakes — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-12 09:17 plan 18: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-12 10:17 plan 18: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-12 11:17 published 18: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 13:17 published 19: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_877.html
@@ -31,3 +30,4 @@
 - 2026-12-13 08:22 plan 21: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9 | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
 - 2026-12-13 09:20 plan 21: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9 | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-13 10:20 plan 21: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
+- 2026-12-13 11:17 published 21: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_13.html
