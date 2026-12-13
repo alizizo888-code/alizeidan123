@@ -1,8 +1,7 @@
 # مكتبة jood
 
-المنشور: 21 · المعاد تدويره: 0
+المنشور: 22 · المعاد تدويره: 0
 
-- 8. [باقات صيانة المكيفات: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_148.html) — 1609 كلمة — claude-code — qa — 2026-12-10
 - 9. [باقات صيانة المكيفات: رائحة كريهة أو صوت غريب من المكيف في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_876.html) — 1919 كلمة — claude-code — checklist — 2026-12-10
 - 10. [باقات صيانة المكيفات: أخطاء شائعة في التشغيل تقصر عمر المكيف في العيادات والمراكز الطبية | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_10.html) — 1582 كلمة — claude-code — guide — 2026-12-10
 - 11. [باقات صيانة المكيفات: اختيار الفني وأسئلة تطرحها قبل الاتفاق في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_689.html) — 1481 كلمة — claude-code — mistakes — 2026-12-10
@@ -17,9 +16,9 @@
 - 20. [باقات صيانة المكيفات: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_355.html) — 2209 كلمة — gemini — qa — 2026-12-12
 - 21. [باقات صيانة المكيفات: صوت اهتزاز من الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_959.html) — 1657 كلمة — gemini — checklist — 2026-12-12
 - 22. [باقات صيانة المكيفات: تأثير الغبار والرطوبة على أداء المكيف في العيادات والمراكز الطبية | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_13.html) — 1217 كلمة — groq — story — 2026-12-13
+- 23. [باقات صيانة المكيفات: متى يكون الاستبدال أوفر من الإصلاح؟ في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_397.html) — 1698 كلمة — gemini — compare — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-12 07:19 plan 19: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre)
 - 2026-12-12 08:18 plan 19: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-12 09:19 plan 19: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
 - 2026-12-12 10:19 plan 19: no article (ai-rewrite claude-code: claude-code exit 1 )
@@ -31,3 +30,4 @@
 - 2026-12-13 03:23 plan 22: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9 | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-13 04:17 plan 22: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 11:18 published 22: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_13.html
+- 2026-12-13 13:29 published 23: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_397.html
