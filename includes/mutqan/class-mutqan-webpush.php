@@ -64,6 +64,17 @@ final class Mutqan_WebPush {
             return ['ok' => true];
         }
         if ($op === 'test') { return self::test($p, max(0, min(30, (int) ($in['delay'] ?? 0)))); }
+        if ($op === 'fcm') {
+            $tok = (string) ($in['fcm'] ?? '');
+            if (!preg_match('/^[A-Za-z0-9_:\-]{20,400}$/', $tok)) { throw new Mutqan_Error('bad_request', 'توكن غير صالح.', 400); }
+            $role = (string) ($p['role'] ?? '');
+            self::put(self::id('fcm:' . $tok), [
+                'endpoint' => 'fcm:' . $tok, 'fcm' => $tok, 'userId' => (string) ($p['id'] ?? ''), 'role' => $role, 'admin' => in_array($role, self::ADMIN_ROLES, true),
+                'app' => in_array(($in['app'] ?? ''), ['control', 'ops', 'tech', 'wa', 'web'], true) ? (string) $in['app'] : 'web',
+                'ua' => mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 160), 'at' => gmdate('c'),
+            ]);
+            return ['ok' => true, 'fcm' => class_exists('Mutqan_Fcm') && Mutqan_Fcm::ready()];
+        }
         if ($op !== 'subscribe') { throw new Mutqan_Error('bad_op', 'عملية غير معروفة.', 400); }
         $host = strtolower((string) wp_parse_url($endpoint, PHP_URL_HOST));
         if (strpos($endpoint, 'https://') !== 0 || $host === '' || strlen($endpoint) > 1000) { throw new Mutqan_Error('bad_request', 'اشتراك غير صالح.', 400); }
@@ -204,6 +215,7 @@ final class Mutqan_WebPush {
     /** One encrypted push to one device. Returns the push service's HTTP status (0 on a network failure). */
     public static function send($s, $payload, $urgency = 'normal', $ttl = 86400) {
         $endpoint = (string) ($s['endpoint'] ?? '');
+        if (!empty($s['fcm'])) { return class_exists('Mutqan_Fcm') ? Mutqan_Fcm::send((string) $s['fcm'], $urgency, $ttl) : 0; }
         $body = self::encrypt($payload, self::unb64u($s['p256dh'] ?? ''), self::unb64u($s['auth'] ?? ''));
         if ($body === '') { return 0; }
         $k = self::keys();
