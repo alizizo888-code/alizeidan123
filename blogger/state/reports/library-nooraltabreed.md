@@ -1,8 +1,7 @@
 # مكتبة nooraltabreed
 
-المنشور: 24 · المعاد تدويره: 0
+المنشور: 25 · المعاد تدويره: 0
 
-- 10. [إصلاح كمبروسر المكيفات: أخطاء شائعة في التشغيل تقصر عمر المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_986.html) — 1575 كلمة — claude-code — guide — 2026-12-10
 - 11. [إصلاح كمبروسر المكيفات: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_10.html) — 1789 كلمة — claude-code — mistakes — 2026-12-10
 - 12. [إصلاح كمبروسر المكيفات: استهلاك الكهرباء المرتفع وكيف تخفضه في الفلل والبيوت المستقلة | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_313.html) — 1834 كلمة — claude-code — checklist — 2026-12-11
 - 13. [إصلاح كمبروسر المكيفات: جدول صيانة دورية على مدار السنة في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_194.html) — 1478 كلمة — claude-code — qa — 2026-12-11
@@ -17,9 +16,9 @@
 - 22. [إصلاح كمبروسر المكيفات: تأثير الغبار والرطوبة على أداء المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_13.html) — 1282 كلمة — groq — mistakes — 2026-12-13
 - 23. [إصلاح كمبروسر المكيفات: متى يكون الاستبدال أوفر من الإصلاح؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_502.html) — 2294 كلمة — gemini — compare — 2026-12-13
 - 24. [إصلاح كمبروسر المكيفات: ضعف التبريد في غرفة دون أخرى في الفلل والبيوت المستقلة | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_490.html) — 1549 كلمة — claude-code — mistakes — 2026-12-13
+- 25. [إصلاح كمبروسر المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_463.html) — 1493 كلمة — claude-code — guide — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-12 05:35 published 19: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_359.html
 - 2026-12-12 07:25 plan 20: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-12 13:22 published 20: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 16:22 published 21: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_494.html
@@ -31,3 +30,4 @@
 - 2026-12-13 14:29 plan 23: no article (ai-rewrite gemini gemini-3.7-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.6-flash: The operation was aborted due to timeout)
 - 2026-12-13 15:17 published 23: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_502.html
 - 2026-12-13 17:27 published 24: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_490.html
+- 2026-12-13 19:25 published 25: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_463.html

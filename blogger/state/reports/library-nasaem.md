@@ -1,8 +1,7 @@
 # مكتبة nasaem
 
-المنشور: 23 · المعاد تدويره: 0
+المنشور: 24 · المعاد تدويره: 0
 
-- 9. [صيانة مكيفات مكة المكرمة: الريموت والحساسات ومشاكل التحكم في الاستراحات والمخيمات | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_596.html) — 1685 كلمة — claude-code — qa — 2026-12-10
 - 10. [صيانة مكيفات مكة المكرمة: اختيار قدرة المكيف المناسبة للمساحة في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_10.html) — 1400 كلمة — claude-code — story — 2026-12-10
 - 11. [صيانة مكيفات مكة المكرمة: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_551.html) — 1783 كلمة — claude-code — compare — 2026-12-11
 - 12. [صيانة مكيفات مكة المكرمة: صوت اهتزاز من الوحدة الخارجية في الاستراحات والمخيمات | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_506.html) — 1456 كلمة — claude-code — qa — 2026-12-11
@@ -17,9 +16,9 @@
 - 21. [صيانة مكيفات مكة المكرمة: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في الفنادق والشقق المفروشة | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_13.html) — 2322 كلمة — gemini — mistakes — 2026-12-13
 - 22. [صيانة مكيفات مكة المكرمة: صيانة ما قبل الصيف في الفنادق والشقق المفروشة | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_378.html) — 1744 كلمة — gemini — compare — 2026-12-13
 - 23. [صيانة مكيفات مكة المكرمة: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_863.html) — 1552 كلمة — claude-code — story — 2026-12-13
+- 24. [صيانة مكيفات مكة المكرمة: رائحة كريهة أو صوت غريب من المكيف في الفنادق والشقق المفروشة | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_731.html) — 1741 كلمة — claude-code — compare — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-13 02:26 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 03:26 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 04:24 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 05:21 plan 21: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9 | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
@@ -31,3 +30,4 @@
 - 2026-12-13 12:24 published 22: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_378.html
 - 2026-12-13 16:31 plan 23: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9)
 - 2026-12-13 17:25 published 23: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_863.html
+- 2026-12-13 19:23 published 24: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_731.html
