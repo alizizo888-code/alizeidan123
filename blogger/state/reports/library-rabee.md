@@ -19,7 +19,6 @@
 - 21. [المكيفات المركزية: ضعف التبريد في غرفة دون أخرى في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_749.html) — 1763 كلمة — gemini — mistakes — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 00:22 published 12: https://alrabee-hvac.blogspot.com/2026/12/blog-post_101.html
 - 2026-12-11 02:18 published 13: https://alrabee-hvac.blogspot.com/2026/12/blog-post_589.html
 - 2026-12-11 05:24 published 14: https://alrabee-hvac.blogspot.com/2026/12/blog-post_903.html
 - 2026-12-11 08:18 published 15: https://alrabee-hvac.blogspot.com/2026/12/blog-post_9766.html
@@ -31,3 +30,4 @@
 - 2026-12-12 13:28 published 20: https://alrabee-hvac.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 15:18 published 21: https://alrabee-hvac.blogspot.com/2026/12/blog-post_749.html
 - 2026-12-13 07:20 plan 22: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98 | ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9)
+- 2026-12-13 08:19 plan 22: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98)

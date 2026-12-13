@@ -19,7 +19,6 @@
 - 20. [مكيفات الشباك: استهلاك الكهرباء المرتفع وكيف تخفضه في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_626.html) — 1923 كلمة — gemini — mistakes — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-11 07:27 published 14: https://alshamal-albared.blogspot.com/2026/12/blog-post_281.html
 - 2026-12-11 10:26 published 15: https://alshamal-albared.blogspot.com/2026/12/blog-post_478.html
 - 2026-12-12 01:22 published 16: https://alshamal-albared.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 03:20 published 17: https://alshamal-albared.blogspot.com/2026/12/blog-post_674.html
@@ -31,3 +30,4 @@
 - 2026-12-13 05:24 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 06:23 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 07:22 plan 21: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
+- 2026-12-13 08:21 plan 21: no article (ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3 | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
