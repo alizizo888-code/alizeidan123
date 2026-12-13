@@ -1,8 +1,7 @@
 # مكتبة nadaac
 
-المنشور: 24 · المعاد تدويره: 0
+المنشور: 25 · المعاد تدويره: 0
 
-- 11. [مكيفات الشقق والعمائر: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_518.html) — 1745 كلمة — claude-code — story — 2026-12-10
 - 12. [مكيفات الشقق والعمائر: الريموت والحساسات ومشاكل التحكم في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_6604.html) — 2093 كلمة — claude-code — checklist — 2026-12-11
 - 13. [مكيفات الشقق والعمائر: اختيار قدرة المكيف المناسبة للمساحة في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_438.html) — 1662 كلمة — claude-code — qa — 2026-12-11
 - 14. [مكيفات الشقق والعمائر: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_383.html) — 1600 كلمة — claude-code — checklist — 2026-12-11
@@ -17,9 +16,9 @@
 - 23. [مكيفات الشقق والعمائر: أسباب تسرب الماء من الوحدة الداخلية في الشقق والعمائر السكنية | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_635.html) — 2031 كلمة — gemini — guide — 2026-12-13
 - 24. [مكيفات الشقق والعمائر: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في الشقق والعمائر السكنية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_709.html) — 1450 كلمة — claude-code — mistakes — 2026-12-13
 - 25. [مكيفات الشقق والعمائر: صيانة ما قبل الصيف في الشقق والعمائر السكنية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_235.html) — 1873 كلمة — claude-code — guide — 2026-12-13
+- 26. [مكيفات الشقق والعمائر: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الشقق والعمائر السكنية | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_892.html) — 1752 كلمة — claude-code — story — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-13 02:25 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 03:25 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 04:21 plan 22: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98 | ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe)
 - 2026-12-13 05:18 plan 22: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
@@ -31,3 +30,4 @@
 - 2026-12-13 16:28 plan 24: no article (ai-rewrite gemini gemini-3.6-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 17:20 published 24: https://alnada-ac-care.blogspot.com/2026/12/blog-post_709.html
 - 2026-12-13 19:17 published 25: https://alnada-ac-care.blogspot.com/2026/12/blog-post_235.html
+- 2026-12-13 22:18 published 26: https://alnada-ac-care.blogspot.com/2026/12/blog-post_892.html

@@ -1,8 +1,7 @@
 # مكتبة aseel
 
-المنشور: 24 · المعاد تدويره: 0
+المنشور: 25 · المعاد تدويره: 0
 
-- 11. [تركيب ونقل المكيفات: متى يكون الاستبدال أوفر من الإصلاح؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_10.html) — 1694 كلمة — claude-code — mistakes — 2026-12-10
 - 12. [تركيب ونقل المكيفات: ضعف التبريد في غرفة دون أخرى في الفنادق والشقق المفروشة | جدة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_888.html) — 1632 كلمة — claude-code — checklist — 2026-12-11
 - 13. [تركيب ونقل المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الفنادق والشقق المفروشة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_950.html) — 1836 كلمة — claude-code — qa — 2026-12-11
 - 14. [تركيب ونقل المكيفات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_56.html) — 1714 كلمة — claude-code — checklist — 2026-12-11
@@ -17,9 +16,9 @@
 - 23. [تركيب ونقل المكيفات: اختيار الفني وأسئلة تطرحها قبل الاتفاق مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_13.html) — 1877 كلمة — gemini — compare — 2026-12-13
 - 24. [تركيب ونقل المكيفات: استهلاك الكهرباء المرتفع وكيف تخفضه مع الأجواء الرطبة قرب البحر | جدة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_765.html) — 1514 كلمة — claude-code — mistakes — 2026-12-13
 - 25. [تركيب ونقل المكيفات: جدول صيانة دورية على مدار السنة مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_77.html) — 1910 كلمة — claude-code — guide — 2026-12-13
+- 26. [تركيب ونقل المكيفات: المكيف يعمل ولا يبرد كما ينبغي مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_672.html) — 2082 كلمة — claude-code — qa — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-12 01:26 published 17: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 03:22 published 18: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_752.html
 - 2026-12-12 05:29 published 19: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_266.html
 - 2026-12-12 12:18 published 20: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_12.html
@@ -31,3 +30,4 @@
 - 2026-12-13 15:29 plan 24: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe)
 - 2026-12-13 18:20 published 24: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_765.html
 - 2026-12-13 20:19 published 25: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_77.html
+- 2026-12-13 22:20 published 26: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_672.html

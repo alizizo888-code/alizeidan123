@@ -1,8 +1,7 @@
 # مكتبة jood
 
-المنشور: 24 · المعاد تدويره: 0
+المنشور: 25 · المعاد تدويره: 0
 
-- 11. [باقات صيانة المكيفات: اختيار الفني وأسئلة تطرحها قبل الاتفاق في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_689.html) — 1481 كلمة — claude-code — mistakes — 2026-12-10
 - 12. [باقات صيانة المكيفات: استهلاك الكهرباء المرتفع وكيف تخفضه في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_922.html) — 1542 كلمة — claude-code — checklist — 2026-12-11
 - 13. [باقات صيانة المكيفات: جدول صيانة دورية على مدار السنة في العيادات والمراكز الطبية | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_769.html) — 2046 كلمة — gemini — qa — 2026-12-11
 - 14. [باقات صيانة المكيفات: المكيف يعمل ولا يبرد كما ينبغي في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_6960.html) — 1585 كلمة — claude-code — compare — 2026-12-11
@@ -17,9 +16,9 @@
 - 23. [باقات صيانة المكيفات: متى يكون الاستبدال أوفر من الإصلاح؟ في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_397.html) — 1698 كلمة — gemini — compare — 2026-12-13
 - 24. [باقات صيانة المكيفات: ضعف التبريد في غرفة دون أخرى في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_75.html) — 1374 كلمة — claude-code — story — 2026-12-13
 - 25. [باقات صيانة المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في العيادات والمراكز الطبية | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_964.html) — 1762 كلمة — claude-code — compare — 2026-12-13
+- 26. [باقات صيانة المكيفات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_741.html) — 1739 كلمة — claude-code — mistakes — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-12 11:21 published 19: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 12:31 published 20: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_355.html
 - 2026-12-12 14:25 published 21: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_959.html
 - 2026-12-13 01:22 plan 22: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9)
@@ -31,3 +30,4 @@
 - 2026-12-13 16:24 plan 24: no article (ai-rewrite gemini gemini-3.6-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. | ai-rewrite gemini gemini-3.5-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.)
 - 2026-12-13 18:22 published 24: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_75.html
 - 2026-12-13 20:22 published 25: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_964.html
+- 2026-12-13 22:23 published 26: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_741.html
