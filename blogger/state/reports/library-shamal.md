@@ -1,8 +1,7 @@
 # مكتبة shamal
 
-المنشور: 22 · المعاد تدويره: 0
+المنشور: 23 · المعاد تدويره: 0
 
-- 8. [مكيفات الشباك: ضعف التبريد في غرفة دون أخرى في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_173.html) — 1546 كلمة — claude-code — qa — 2026-12-10
 - 9. [مكيفات الشباك: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_10.html) — 1759 كلمة — claude-code — checklist — 2026-12-10
 - 10. [مكيفات الشباك: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الشقق والعمائر السكنية | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_74.html) — 1795 كلمة — claude-code — compare — 2026-12-10
 - 11. [مكيفات الشباك: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_446.html) — 2008 كلمة — claude-code — story — 2026-12-11
@@ -17,9 +16,9 @@
 - 20. [مكيفات الشباك: استهلاك الكهرباء المرتفع وكيف تخفضه في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_626.html) — 1923 كلمة — gemini — mistakes — 2026-12-12
 - 21. [مكيفات الشباك: جدول صيانة دورية على مدار السنة في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_13.html) — 2137 كلمة — gemini — guide — 2026-12-13
 - 22. [مكيفات الشباك: المكيف يعمل ولا يبرد كما ينبغي في المكاتب والشركات | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_276.html) — 2103 كلمة — gemini — qa — 2026-12-13
+- 23. [مكيفات الشباك: تجمد ملف التبريد وخروج الثلج في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_421.html) — 1796 كلمة — claude-code — checklist — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-12 05:23 published 18: https://alshamal-albared.blogspot.com/2026/12/blog-post_472.html
 - 2026-12-12 13:30 published 19: https://alshamal-albared.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 15:23 published 20: https://alshamal-albared.blogspot.com/2026/12/blog-post_626.html
 - 2026-12-13 00:18 plan 21: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
@@ -31,3 +30,4 @@
 - 2026-12-13 10:18 plan 21: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 12:22 published 21: https://alshamal-albared.blogspot.com/2026/12/blog-post_13.html
 - 2026-12-13 14:34 published 22: https://alshamal-albared.blogspot.com/2026/12/blog-post_276.html
+- 2026-12-13 17:29 published 23: https://alshamal-albared.blogspot.com/2026/12/blog-post_421.html
