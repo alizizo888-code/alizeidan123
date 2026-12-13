@@ -1,8 +1,7 @@
 # مكتبة nakheel
 
-المنشور: 25 · المعاد تدويره: 0
+المنشور: 26 · المعاد تدويره: 0
 
-- 11. [المكيفات المركزية والباكج: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_981.html) — 1763 كلمة — claude-code — mistakes — 2026-12-10
 - 12. [المكيفات المركزية والباكج: الريموت والحساسات ومشاكل التحكم في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_983.html) — 2245 كلمة — claude-code — compare — 2026-12-11
 - 13. [المكيفات المركزية والباكج: اختيار قدرة المكيف المناسبة للمساحة في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_818.html) — 1442 كلمة — claude-code — story — 2026-12-11
 - 14. [المكيفات المركزية والباكج: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_645.html) — 1722 كلمة — claude-code — compare — 2026-12-11
@@ -17,9 +16,9 @@
 - 23. [المكيفات المركزية والباكج: أسباب تسرب الماء من الوحدة الداخلية في الشقق والعمائر السكنية | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_696.html) — 1832 كلمة — gemini — guide — 2026-12-13
 - 24. [المكيفات المركزية والباكج: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في الشقق والعمائر السكنية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_232.html) — 1682 كلمة — claude-code — mistakes — 2026-12-13
 - 25. [المكيفات المركزية والباكج: صيانة ما قبل الصيف في الشقق والعمائر السكنية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_684.html) — 1451 كلمة — claude-code — guide — 2026-12-13
+- 26. [المكيفات المركزية والباكج: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الشقق والعمائر السكنية | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_53.html) — 1343 كلمة — claude-code — story — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-13 01:26 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 02:25 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 03:26 plan 22: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
 - 2026-12-13 04:22 plan 22: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9 | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
@@ -31,3 +30,4 @@
 - 2026-12-13 16:30 plan 24: no article (ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa | ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 17:22 published 24: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_232.html
 - 2026-12-13 19:20 published 25: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_684.html
+- 2026-12-13 21:20 published 26: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_53.html

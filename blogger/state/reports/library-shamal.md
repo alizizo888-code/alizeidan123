@@ -1,8 +1,7 @@
 # مكتبة shamal
 
-المنشور: 24 · المعاد تدويره: 0
+المنشور: 25 · المعاد تدويره: 0
 
-- 10. [مكيفات الشباك: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الشقق والعمائر السكنية | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_74.html) — 1795 كلمة — claude-code — compare — 2026-12-10
 - 11. [مكيفات الشباك: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_446.html) — 2008 كلمة — claude-code — story — 2026-12-11
 - 12. [مكيفات الشباك: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_136.html) — 1601 كلمة — claude-code — guide — 2026-12-11
 - 13. [مكيفات الشباك: أسباب تسرب الماء من الوحدة الداخلية في المكاتب والشركات | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_891.html) — 1776 كلمة — claude-code — mistakes — 2026-12-11
@@ -17,9 +16,9 @@
 - 22. [مكيفات الشباك: المكيف يعمل ولا يبرد كما ينبغي في المكاتب والشركات | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_276.html) — 2103 كلمة — gemini — qa — 2026-12-13
 - 23. [مكيفات الشباك: تجمد ملف التبريد وخروج الثلج في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_421.html) — 1796 كلمة — claude-code — checklist — 2026-12-13
 - 24. [مكيفات الشباك: المكيف يفصل ويشتغل كل بضع دقائق في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_274.html) — 1997 كلمة — claude-code — qa — 2026-12-13
+- 25. [مكيفات الشباك: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في المكاتب والشركات | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_350.html) — 1729 كلمة — claude-code — checklist — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-12 15:23 published 20: https://alshamal-albared.blogspot.com/2026/12/blog-post_626.html
 - 2026-12-13 00:18 plan 21: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 05:24 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 06:23 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
@@ -31,3 +30,4 @@
 - 2026-12-13 14:34 published 22: https://alshamal-albared.blogspot.com/2026/12/blog-post_276.html
 - 2026-12-13 17:29 published 23: https://alshamal-albared.blogspot.com/2026/12/blog-post_421.html
 - 2026-12-13 19:30 published 24: https://alshamal-albared.blogspot.com/2026/12/blog-post_274.html
+- 2026-12-13 21:29 published 25: https://alshamal-albared.blogspot.com/2026/12/blog-post_350.html

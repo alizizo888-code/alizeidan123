@@ -1,8 +1,7 @@
 # مكتبة marwa
 
-المنشور: 25 · المعاد تدويره: 0
+المنشور: 26 · المعاد تدويره: 0
 
-- 11. [صيانة مكيفات جدة: جدول صيانة دورية على مدار السنة في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_10.html) — 1515 كلمة — claude-code — mistakes — 2026-12-10
 - 12. [صيانة مكيفات جدة: المكيف يعمل ولا يبرد كما ينبغي في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_980.html) — 1950 كلمة — claude-code — compare — 2026-12-11
 - 13. [صيانة مكيفات جدة: تجمد ملف التبريد وخروج الثلج في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_650.html) — 1664 كلمة — claude-code — story — 2026-12-11
 - 14. [صيانة مكيفات جدة: المكيف يفصل ويشتغل كل بضع دقائق في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_876.html) — 1330 كلمة — claude-code — checklist — 2026-12-11
@@ -17,9 +16,9 @@
 - 23. [صيانة مكيفات جدة: أعطال الكهرباء واللوحة الإلكترونية في المكيف في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_987.html) — 2116 كلمة — gemini — compare — 2026-12-13
 - 24. [صيانة مكيفات جدة: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_528.html) — 1369 كلمة — claude-code — qa — 2026-12-13
 - 25. [صيانة مكيفات جدة: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_276.html) — 1555 كلمة — claude-code — checklist — 2026-12-13
+- 26. [صيانة مكيفات جدة: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المساجد والقاعات | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_153.html) — 1596 كلمة — claude-code — mistakes — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-13 03:24 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 04:19 plan 22: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-13 05:17 plan 22: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 07:25 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
@@ -31,3 +30,4 @@
 - 2026-12-13 16:26 plan 24 rejected: short: 1169 words
 - 2026-12-13 17:17 published 24: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_528.html
 - 2026-12-13 20:24 published 25: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_276.html
+- 2026-12-13 21:32 published 26: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_153.html
