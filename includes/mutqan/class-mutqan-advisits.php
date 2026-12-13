@@ -42,27 +42,68 @@ final class Mutqan_AdVisits {
         return ['tag' => (string) ($c['tag'] ?? ''), 'labels' => ['wa' => (string) ($l['wa'] ?? ''), 'call' => (string) ($l['call'] ?? ''), 'order' => (string) ($l['order'] ?? '')]];
     }
 
-    /** City / country of a visitor, looked up once per address a day, the address itself is never kept. */
+    /**
+     * City / country of a visitor, looked up once per address a day, the address itself is never kept.
+     * (owner 2026-12-12) Saudi mobile networks leave the country through gateways in Jeddah/Riyadh, so an IP city on a
+     * mobile line is only the operator's gateway: it is shown as the region, marked «تقريبي». Data-centre / proxy addresses
+     * (ad reviewers, link previewers, crawlers that hide their name — the «San Francisco» visits) are flagged and left out.
+     * @return array [city, country, flag]  flag: '' | 'approx' | 'bot'
+     */
     private static function geo() {
         $ip = (string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ($_SERVER['REMOTE_ADDR'] ?? '')));
         $ip = trim(explode(',', $ip)[0]);
         if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) { return ['', '']; }
-        $k = 'mq_geo_' . md5($ip . wp_salt());
+        $k = 'mq_geo2_' . md5($ip . wp_salt());
         $hit = get_transient($k);
         if (is_array($hit)) { return $hit; }
-        $out = ['', ''];
+        $out = ['', '', ''];
         if (!(defined('MUTQAN_TESTING') && MUTQAN_TESTING)) {
-            $r = wp_remote_get('http://ip-api.com/json/' . rawurlencode($ip) . '?fields=status,country,city,regionName&lang=ar', ['timeout' => 1.5]);
-            if (!is_wp_error($r)) { $j = json_decode((string) wp_remote_retrieve_body($r), true); if (is_array($j) && ($j['status'] ?? '') === 'success') { $out = [self::clean($j['city'] ?: ($j['regionName'] ?? ''), 40), self::clean($j['country'] ?? '', 40)]; } }
+            $r = wp_remote_get('http://ip-api.com/json/' . rawurlencode($ip) . '?fields=status,country,countryCode,city,regionName,mobile,proxy,hosting&lang=ar', ['timeout' => 1.5]);
+            if (!is_wp_error($r)) { $j = json_decode((string) wp_remote_retrieve_body($r), true); if (is_array($j) && ($j['status'] ?? '') === 'success') { $out = self::geo_from($j); } }
         }
         set_transient($k, $out, DAY_IN_SECONDS);
         return $out;
     }
 
-    private static function device($ua) {
-        $ua = strtolower($ua);
+    /** ip-api answer → [city, country, flag]. Public for the tests. */
+    public static function geo_from($j) {
+        $country = self::clean($j['country'] ?? '', 40);
+        if (!empty($j['hosting']) || !empty($j['proxy'])) { return [self::clean($j['city'] ?? '', 40), $country, 'bot']; }
+        $city = self::clean(($j['city'] ?? '') ?: ($j['regionName'] ?? ''), 40);
+        if (!empty($j['mobile']) && strtoupper((string) ($j['countryCode'] ?? '')) === 'SA') {
+            $reg = self::clean($j['regionName'] ?? '', 40);
+            return [$reg !== '' ? $reg : $city, $country, 'approx'];
+        }
+        return [$city, $country, ''];
+    }
+
+    /**
+     * The browser says more than its user-agent: an iPad reports itself as a Mac («desktop») but has a touch screen,
+     * and the site blocks real computers — so a «desktop» with touch is a tablet/phone.
+     */
+    public static function device($ua, $touch = 0, $sw = 0) {
+        $ua = strtolower($ua); $touch = (int) $touch; $sw = (int) $sw;
         if (preg_match('#(ipad|tablet)#', $ua)) { return 'tablet'; }
-        return preg_match('#(mobile|android|iphone)#', $ua) ? 'mobile' : 'desktop';
+        if (preg_match('#(mobile|android|iphone)#', $ua)) { return 'mobile'; }
+        if ($touch > 1) { return ($sw && $sw < 600) ? 'mobile' : 'tablet'; }
+        return 'desktop';
+    }
+
+    /** Neighbourhood + city from the coordinates the visitor's browser already shares (never asked for here). Free OSM lookup, cached. */
+    private static function area($lat, $lng) {
+        $lat = round((float) $lat, 3); $lng = round((float) $lng, 3);
+        if ($lat < 16 || $lat > 33 || $lng < 34 || $lng > 56) { return ['', '']; }   // Saudi Arabia only
+        $k = 'mq_area_' . md5($lat . ',' . $lng);
+        $hit = get_transient($k); if (is_array($hit)) { return $hit; }
+        $out = ['', ''];
+        if (!(defined('MUTQAN_TESTING') && MUTQAN_TESTING)) {
+            $r = wp_remote_get('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=ar&lat=' . $lat . '&lon=' . $lng,
+                ['timeout' => 2.5, 'headers' => ['User-Agent' => 'oxygen11.com visitor report (owner)']]);
+            if (!is_wp_error($r)) { $j = json_decode((string) wp_remote_retrieve_body($r), true); $a = is_array($j) ? (array) ($j['address'] ?? []) : [];
+                $out = [self::clean($a['suburb'] ?? ($a['neighbourhood'] ?? ($a['quarter'] ?? ($a['city_district'] ?? ''))), 50), self::clean($a['city'] ?? ($a['town'] ?? ($a['state'] ?? '')), 40)]; }
+        }
+        set_transient($k, $out, 30 * DAY_IN_SECONDS);
+        return $out;
     }
 
     /** Where the visitor came from, as a short channel + the detail that matters (campaign, keyword, referrer host). */
@@ -88,7 +129,7 @@ final class Mutqan_AdVisits {
         $sid = substr(preg_replace('/[^a-z0-9]/i', '', (string) ($in['sid'] ?? '')), 0, 24); if (strlen($sid) < 8) { return; }
         $ua = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
         if (preg_match('#(bot|crawl|spider|slurp|lighthouse|headless|google-read|adsbot)#i', $ua)) { return; }
-        $type = (string) ($in['type'] ?? 'visit'); if ($type !== 'visit' && !in_array($type, self::EVENTS, true)) { return; }
+        $type = (string) ($in['type'] ?? 'visit'); if ($type !== 'visit' && $type !== 'loc' && !in_array($type, self::EVENTS, true)) { return; }
         $now = time(); $day = wp_date('Y-m-d');
         $log = get_option(self::LOG, []); if (!is_array($log)) { $log = []; }
         $k = $sid . ':' . $land;
@@ -96,17 +137,23 @@ final class Mutqan_AdVisits {
         $new = !$v;
         if ($new) {
             parse_str(ltrim((string) ($in['q'] ?? ''), '?'), $q);
-            [$city, $country] = self::geo();
+            [$city, $country, $flag] = self::geo() + ['', '', ''];
             $v = [
                 'id' => $sid, 'land' => $land, 'at' => $now, 'last' => $now, 'day' => $day,
                 'ch' => self::channel($in['ref'] ?? '', $in['q'] ?? ''), 'camp' => self::clean($q['utm_campaign'] ?? '', 60), 'kw' => self::clean($q['utm_term'] ?? '', 60),
                 'ad' => !empty($q['gclid']) || !empty($q['gbraid']) || !empty($q['wbraid']),
                 'ref' => self::clean((string) wp_parse_url((string) ($in['ref'] ?? ''), PHP_URL_HOST), 50), 'refp' => self::clean((string) wp_parse_url((string) ($in['ref'] ?? ''), PHP_URL_PATH), 90),
                 'city' => $city, 'country' => $country, 'tz' => self::clean($in['tz'] ?? '', 40), 'lang' => self::clean($in['lang'] ?? '', 12),
-                'dev' => self::device($ua), 'ev' => ['wa' => 0, 'call' => 0, 'order' => 0, 'ai' => 0], 'pages' => 1, 'new' => empty($in['returning']),
+                'approx' => $flag === 'approx', 'bot' => $flag === 'bot', 'area' => '',
+                'dev' => self::device($ua, $in['touch'] ?? 0, $in['sw'] ?? 0), 'ev' => ['wa' => 0, 'call' => 0, 'order' => 0, 'ai' => 0], 'pages' => 1, 'new' => empty($in['returning']),
             ];
         }
         $v['last'] = $now;
+        if (isset($in['lat'], $in['lng']) && empty($v['area'])) {
+            [$area, $acity] = self::area($in['lat'], $in['lng']);
+            if ($area !== '' || $acity !== '') { $v['area'] = $area; if ($acity !== '') { $v['city'] = $acity; } $v['approx'] = false; }
+        }
+        if ($type === 'loc') { $log[$k] = $v; update_option(self::LOG, $log, false); return; }
         if ($type !== 'visit') { $v['ev'][$type] = (int) ($v['ev'][$type] ?? 0) + 1; }
         $log[$k] = $v;
         if (count($log) > self::CAP) { uasort($log, function ($a, $b) { return $b['last'] <=> $a['last']; }); $log = array_slice($log, 0, self::CAP, true); }
@@ -114,7 +161,7 @@ final class Mutqan_AdVisits {
 
         $d = get_option(self::DAYS, []); if (!is_array($d)) { $d = []; }
         $c = $d[$land][$day] ?? ['v' => 0, 'wa' => 0, 'call' => 0, 'order' => 0, 'ai' => 0, 'ad' => 0];
-        if ($new) { $c['v']++; if ($v['ch'] === 'ad') { $c['ad']++; } }
+        if ($new && empty($v['bot'])) { $c['v']++; if ($v['ch'] === 'ad') { $c['ad']++; } }
         if ($type !== 'visit') { $c[$type] = (int) ($c[$type] ?? 0) + 1; }
         $d[$land][$day] = $c;
         if (count($d[$land]) > 90) { ksort($d[$land]); $d[$land] = array_slice($d[$land], -90, null, true); }
@@ -128,12 +175,16 @@ final class Mutqan_AdVisits {
         $land = self::land($land) ?: 'ac'; $days = max(1, min(90, (int) $days));
         $from = strtotime('-' . ($days - 1) . ' days', strtotime(wp_date('Y-m-d') . ' 00:00:00'));
         $log = get_option(self::LOG, []); if (!is_array($log)) { $log = []; }
-        $rows = array_values(array_filter($log, function ($v) use ($land, $from) { return $v['land'] === $land && (int) $v['at'] >= $from; }));
+        $all = array_values(array_filter($log, function ($v) use ($land, $from) { return $v['land'] === $land && (int) $v['at'] >= $from; }));
+        $rows = array_values(array_filter($all, function ($v) { return empty($v['bot']); }));
+        $bots = count($all) - count($rows);
         usort($rows, function ($a, $b) { return $b['last'] <=> $a['last']; });
         $ch = $camp = $kw = $city = $dev = $ref = []; $tot = ['wa' => 0, 'call' => 0, 'order' => 0, 'ai' => 0, 'engaged' => 0];
         foreach ($rows as $v) {
             self::tally($ch, $v['ch']); if ($v['camp'] !== '') { self::tally($camp, $v['camp']); } if ($v['kw'] !== '') { self::tally($kw, $v['kw']); }
-            self::tally($city, trim($v['city'] . ($v['country'] && $v['city'] ? '، ' : '') . ($v['city'] ? '' : $v['country']))); self::tally($dev, $v['dev']);
+            $place = !empty($v['area']) ? $v['area'] . '، ' . $v['city'] : trim($v['city'] . ($v['city'] ? '' : ($v['country'] ?? '')));
+            if (!empty($v['approx'])) { $place .= ' (تقريبي — شبكة الجوال)'; }
+            self::tally($city, $place); self::tally($dev, $v['dev']);
             if ($v['ref'] !== '') { self::tally($ref, $v['ref'] . $v['refp']); }
             $any = 0; foreach (['wa', 'call', 'order', 'ai'] as $e) { $tot[$e] += (int) $v['ev'][$e]; $any += (int) $v['ev'][$e]; }
             if ($any) { $tot['engaged']++; }
@@ -149,7 +200,7 @@ final class Mutqan_AdVisits {
             'by_channel' => self::top($ch), 'campaigns' => self::top($camp), 'keywords' => self::top($kw), 'places' => self::top($city, 15), 'devices' => self::top($dev), 'referrers' => self::top($ref, 15),
             'series' => $series, 'last' => $last, 'ads_visits' => count(array_filter($rows, function ($v) { return $v['ch'] === 'ad'; })),
             'spend' => ['cost' => round($cost, 2), 'clicks' => $clicks, 'impr' => $impr, 'rows' => $spend, 'cpl' => $leads ? round($cost / $leads, 2) : null, 'cpc' => $clicks ? round($cost / $clicks, 2) : null],
-            'conv_rate' => count($rows) ? round(100 * $leads / max(1, count($rows)), 1) : 0, 'cfg' => self::cfg(),
+            'bots' => $bots, 'precise' => count(array_filter($rows, function ($v) { return !empty($v['area']); })), 'updated' => time(), 'conv_rate' => count($rows) ? round(100 * $leads / max(1, count($rows)), 1) : 0, 'cfg' => self::cfg(),
         ];
     }
 

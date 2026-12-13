@@ -24,7 +24,7 @@ final class Mutqan_Policy {
                 'used_ac' => $pub, 'schedule_cfg' => $pub,
                 'used_ac_private' => ['read', 'write', 'write', 'write'], 'used_offers' => ['read', 'write', 'write', 'write'], 'order_seals' => ['read', 'write', 'write', 'write'], 'pay_links' => ['read', 'write', 'write', 'write'],
                 'assignment_settings' => ['staff', 'write', 'write', 'write'], 'tech_pay' => ['staff', 'write', 'write', 'write'],
-                'pricing_internal' => ['read', 'write', 'write', 'write'], 'settlements' => ['tech_own', 'write', 'write', 'write'],
+                'pricing_internal' => ['read', 'write', 'write', 'write'], 'site_logins' => ['read', 'write', 'write', 'write'], 'settlements' => ['tech_own', 'write', 'write', 'write'],
                 // Per-technician money & terms (owner order 2026-11-22): mode (commission / prepaid), share, freeze, score boost,
                 // payout account, contract. The office writes it; a technician reads his own only.
                 'tech_wallet' => ['tech_own', 'write', 'write', 'owner'],

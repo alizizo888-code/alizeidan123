@@ -337,7 +337,18 @@ final class Mutqan_Quote {
             case 'quote_list': return ['items' => self::lst($in)];
             case 'quote_status': return self::status($in['id'] ?? '', (string) ($in['to'] ?? ''), $p);
             case 'quote_invoice': return self::to_invoice($in['id'] ?? '', $in, $p);
-            case 'quote_ai': return self::ai_write($in, $p);
+            // the old «اكتب الصيغة» button: when no AI provider answers, the rules still sort his text (2026-12-13)
+            case 'quote_ai':
+                try { return self::ai_write($in, $p); }
+                catch (Mutqan_Error $e) {
+                    $b = trim((string) (is_scalar($in['brief'] ?? null) ? $in['brief'] : ''));
+                    if ($b === '' || !class_exists('Mutqan_SmartFill') || in_array($e->getMessage(), ['للمالك والعمليات.'], true)) { throw $e; }
+                    $r = Mutqan_SmartFill::fill(['kind' => 'quote', 'text' => $b, 'rulesOnly' => 1], $p);
+                    $r['warnings'][] = 'الذكاء الاصطناعي ما ردّش (' . $e->getMessage() . ') — اتوزّع الكلام بالقواعد التلقائية.';
+                    return $r;
+                }
+            // «الكتابة الذاتية»: paste any text → customer, items, prices, VAT, payment, terms (quotes and invoices)
+            case 'quote_smart': return Mutqan_SmartFill::fill($in, $p);
             case 'quote_delete': return self::delete($in['id'] ?? '', $p);
             case 'quote_snippets': return ['items' => self::snippets()];
             case 'quote_snippet_save': return self::snippet_save($in, $p);
