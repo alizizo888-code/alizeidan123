@@ -1,8 +1,7 @@
 # مكتبة rabee
 
-المنشور: 23 · المعاد تدويره: 0
+المنشور: 24 · المعاد تدويره: 0
 
-- 9. [المكيفات المركزية: استهلاك الكهرباء المرتفع وكيف تخفضه في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_630.html) — 1845 كلمة — claude-code — story — 2026-12-10
 - 10. [المكيفات المركزية: جدول صيانة دورية على مدار السنة في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_10.html) — 1453 كلمة — claude-code — qa — 2026-12-10
 - 11. [المكيفات المركزية: المكيف يعمل ولا يبرد كما ينبغي في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_268.html) — 1684 كلمة — claude-code — checklist — 2026-12-10
 - 12. [المكيفات المركزية: تجمد ملف التبريد وخروج الثلج في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_101.html) — 1805 كلمة — claude-code — story — 2026-12-11
@@ -17,9 +16,9 @@
 - 21. [المكيفات المركزية: ضعف التبريد في غرفة دون أخرى في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_749.html) — 1763 كلمة — gemini — mistakes — 2026-12-12
 - 22. [المكيفات المركزية: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_13.html) — 1884 كلمة — gemini — checklist — 2026-12-13
 - 23. [المكيفات المركزية: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_82.html) — 1760 كلمة — gemini — qa — 2026-12-13
+- 24. [المكيفات المركزية: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_984.html) — 1827 كلمة — claude-code — checklist — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-11 10:21 published 16: https://alrabee-hvac.blogspot.com/2026/12/blog-post_997.html
 - 2026-12-12 01:21 plan 17 rejected: short: 1149 words
 - 2026-12-12 02:17 published 17: https://alrabee-hvac.blogspot.com/2026/12/blog-post_11.html
 - 2026-12-12 03:17 published 18: https://alrabee-hvac.blogspot.com/2026/12/blog-post_767.html
@@ -31,3 +30,4 @@
 - 2026-12-13 09:17 plan 22: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 12:20 published 22: https://alrabee-hvac.blogspot.com/2026/12/blog-post_13.html
 - 2026-12-13 15:25 published 23: https://alrabee-hvac.blogspot.com/2026/12/blog-post_82.html
+- 2026-12-13 18:17 published 24: https://alrabee-hvac.blogspot.com/2026/12/blog-post_984.html
