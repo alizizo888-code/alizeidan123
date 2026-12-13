@@ -1,8 +1,7 @@
 # مكتبة qimma
 
-المنشور: 30 · المعاد تدويره: 0
+المنشور: 31 · المعاد تدويره: 0
 
-- 16. [عزل غرفة التبريد وأثر تلفه على الأداء في المخابز والحلويات | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_870.html) — 1805 كلمة — claude-code — story — 2026-12-10
 - 17. [غرفة التبريد لا تصل لدرجتها: ماذا تفحص قبل طلب الفني؟ في الفنادق والكافيهات | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_10.html) — 1552 كلمة — claude-code — compare — 2026-12-10
 - 18. [تراكم الثلج على المبخر في غرف التجميد: الأسباب والعلاج في الفنادق والكافيهات | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_832.html) — 1268 كلمة — claude-code — mistakes — 2026-12-10
 - 19. [باب غرفة التبريد والجوانات: متى يكون التسريب سبب ضعف البرودة؟ في الفنادق والكافيهات | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_895.html) — 1609 كلمة — claude-code — guide — 2026-12-11
@@ -17,9 +16,9 @@
 - 28. [سلسلة التبريد وسلامة الغذاء أثناء الأعطال في الفنادق والكافيهات | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_13.html) — 2041 كلمة — gemini — guide — 2026-12-13
 - 29. [استهلاك الكهرباء في غرف التبريد وكيف يخف في الفنادق والكافيهات | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_795.html) — 1551 كلمة — gemini — mistakes — 2026-12-13
 - 30. [مروحة المبخر وأعطالها الشائعة في الفنادق والكافيهات | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_918.html) — 1520 كلمة — claude-code — qa — 2026-12-13
+- 31. [الترموستات والتحكم الرقمي في غرف التبريد في الفنادق والكافيهات | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_596.html) — 1825 كلمة — claude-code — checklist — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-12 18:17 plan 28: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-12 19:19 plan 28: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-12 20:17 plan 28: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-12 21:17 plan 28: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
@@ -31,3 +30,4 @@
 - 2026-12-13 13:17 published 28: https://blog-qimma.oxygen11.com/2026/12/blog-post_13.html
 - 2026-12-13 15:21 published 29: https://blog-qimma.oxygen11.com/2026/12/blog-post_795.html
 - 2026-12-13 18:24 published 30: https://blog-qimma.oxygen11.com/2026/12/blog-post_918.html
+- 2026-12-13 20:27 published 31: https://blog-qimma.oxygen11.com/2026/12/blog-post_596.html
