@@ -1,8 +1,7 @@
 # مكتبة rabee
 
-المنشور: 21 · المعاد تدويره: 0
+المنشور: 22 · المعاد تدويره: 0
 
-- 7. [المكيفات المركزية: أخطاء شائعة في التشغيل تقصر عمر المكيف في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_915.html) — 1229 كلمة — claude-code — story — 2026-12-10
 - 8. [المكيفات المركزية: اختيار الفني وأسئلة تطرحها قبل الاتفاق في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_703.html) — 1490 كلمة — claude-code — compare — 2026-12-10
 - 9. [المكيفات المركزية: استهلاك الكهرباء المرتفع وكيف تخفضه في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_630.html) — 1845 كلمة — claude-code — story — 2026-12-10
 - 10. [المكيفات المركزية: جدول صيانة دورية على مدار السنة في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_10.html) — 1453 كلمة — claude-code — qa — 2026-12-10
@@ -17,9 +16,9 @@
 - 19. [المكيفات المركزية: تأثير الغبار والرطوبة على أداء المكيف في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_964.html) — 2046 كلمة — gemini — guide — 2026-12-12
 - 20. [المكيفات المركزية: متى يكون الاستبدال أوفر من الإصلاح؟ في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_12.html) — 1831 كلمة — gemini — guide — 2026-12-12
 - 21. [المكيفات المركزية: ضعف التبريد في غرفة دون أخرى في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_749.html) — 1763 كلمة — gemini — mistakes — 2026-12-12
+- 22. [المكيفات المركزية: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_13.html) — 1884 كلمة — gemini — checklist — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-11 05:24 published 14: https://alrabee-hvac.blogspot.com/2026/12/blog-post_903.html
 - 2026-12-11 08:18 published 15: https://alrabee-hvac.blogspot.com/2026/12/blog-post_9766.html
 - 2026-12-11 10:21 published 16: https://alrabee-hvac.blogspot.com/2026/12/blog-post_997.html
 - 2026-12-12 01:21 plan 17 rejected: short: 1149 words
@@ -31,3 +30,4 @@
 - 2026-12-13 07:20 plan 22: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98 | ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9)
 - 2026-12-13 08:19 plan 22: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98)
 - 2026-12-13 09:17 plan 22: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
+- 2026-12-13 12:20 published 22: https://alrabee-hvac.blogspot.com/2026/12/blog-post_13.html
