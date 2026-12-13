@@ -19,7 +19,6 @@
 - 23. [مكيفات الشقق والعمائر: أسباب تسرب الماء من الوحدة الداخلية في الشقق والعمائر السكنية | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_635.html) — 2031 كلمة — gemini — guide — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-12 19:17 published 21: https://alnada-ac-care.blogspot.com/2026/12/blog-post_715.html
 - 2026-12-13 00:25 plan 22: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe)
 - 2026-12-13 01:25 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 02:25 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
@@ -31,3 +30,4 @@
 - 2026-12-13 10:22 plan 22: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98 | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
 - 2026-12-13 11:21 published 22: https://alnada-ac-care.blogspot.com/2026/12/blog-post_13.html
 - 2026-12-13 14:21 published 23: https://alnada-ac-care.blogspot.com/2026/12/blog-post_635.html
+- 2026-12-13 16:28 plan 24: no article (ai-rewrite gemini gemini-3.6-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)

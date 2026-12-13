@@ -19,7 +19,6 @@
 - 22. [صيانة مكيفات مكة المكرمة: صيانة ما قبل الصيف في الفنادق والشقق المفروشة | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_378.html) — 1744 كلمة — gemini — compare — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-12 13:19 published 19: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 16:20 published 20: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_112.html
 - 2026-12-13 02:26 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 03:26 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
@@ -31,3 +30,4 @@
 - 2026-12-13 10:23 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 11:27 published 21: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_13.html
 - 2026-12-13 12:24 published 22: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_378.html
+- 2026-12-13 16:31 plan 23: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9)

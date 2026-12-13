@@ -19,7 +19,6 @@
 - 23. [صيانة مكيفات جدة: أعطال الكهرباء واللوحة الإلكترونية في المكيف في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_987.html) — 2116 كلمة — gemini — compare — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-13 00:23 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 01:23 plan 22: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
 - 2026-12-13 02:24 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 03:24 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
@@ -31,3 +30,4 @@
 - 2026-12-13 10:21 plan 22: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe | ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9)
 - 2026-12-13 11:19 published 22: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_13.html
 - 2026-12-13 13:32 published 23: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_987.html
+- 2026-12-13 16:26 plan 24 rejected: short: 1169 words

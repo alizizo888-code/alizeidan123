@@ -19,7 +19,6 @@
 - 23. [باقات صيانة المكيفات: متى يكون الاستبدال أوفر من الإصلاح؟ في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_397.html) — 1698 كلمة — gemini — compare — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-12 08:18 plan 19: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-12 09:19 plan 19: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
 - 2026-12-12 10:19 plan 19: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-12 11:21 published 19: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_12.html
@@ -31,3 +30,4 @@
 - 2026-12-13 04:17 plan 22: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 11:18 published 22: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_13.html
 - 2026-12-13 13:29 published 23: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_397.html
+- 2026-12-13 16:24 plan 24: no article (ai-rewrite gemini gemini-3.6-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. | ai-rewrite gemini gemini-3.5-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.)

@@ -19,7 +19,6 @@
 - 23. [المكيفات المركزية والباكج: أسباب تسرب الماء من الوحدة الداخلية في الشقق والعمائر السكنية | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_696.html) — 1832 كلمة — gemini — guide — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-12 11:27 published 19: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 12:45 published 20: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_962.html
 - 2026-12-12 16:17 published 21: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_476.html
 - 2026-12-13 01:26 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
@@ -31,3 +30,4 @@
 - 2026-12-13 10:22 plan 22: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
 - 2026-12-13 11:24 published 22: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_13.html
 - 2026-12-13 14:23 published 23: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_696.html
+- 2026-12-13 16:30 plan 24: no article (ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa | ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
