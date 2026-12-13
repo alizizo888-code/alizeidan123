@@ -19,7 +19,6 @@
 - 21. [صيانة مكيفات جدة: متى يكون الاستبدال أوفر من الإصلاح؟ في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_84.html) — 1542 كلمة — gemini — guide — 2026-12-12
 
 ## آخر الأحداث
-- 2026-12-12 02:26 published 18: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_679.html
 - 2026-12-12 03:28 published 19: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_842.html
 - 2026-12-12 12:36 published 20: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 14:27 published 21: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_84.html
@@ -31,3 +30,4 @@
 - 2026-12-13 05:17 plan 22: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 07:25 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 08:23 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
+- 2026-12-13 09:22 plan 22: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
