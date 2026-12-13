@@ -1,8 +1,7 @@
 # مكتبة shamal
 
-المنشور: 21 · المعاد تدويره: 0
+المنشور: 22 · المعاد تدويره: 0
 
-- 7. [مكيفات الشباك: متى يكون الاستبدال أوفر من الإصلاح؟ في الشقق والعمائر السكنية | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_876.html) — 1814 كلمة — claude-code — checklist — 2026-12-10
 - 8. [مكيفات الشباك: ضعف التبريد في غرفة دون أخرى في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_173.html) — 1546 كلمة — claude-code — qa — 2026-12-10
 - 9. [مكيفات الشباك: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الشقق والعمائر السكنية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_10.html) — 1759 كلمة — claude-code — checklist — 2026-12-10
 - 10. [مكيفات الشباك: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الشقق والعمائر السكنية | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_74.html) — 1795 كلمة — claude-code — compare — 2026-12-10
@@ -17,9 +16,9 @@
 - 19. [مكيفات الشباك: اختيار الفني وأسئلة تطرحها قبل الاتفاق في المكاتب والشركات | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_12.html) — 1504 كلمة — gemini — qa — 2026-12-12
 - 20. [مكيفات الشباك: استهلاك الكهرباء المرتفع وكيف تخفضه في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_626.html) — 1923 كلمة — gemini — mistakes — 2026-12-12
 - 21. [مكيفات الشباك: جدول صيانة دورية على مدار السنة في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_13.html) — 2137 كلمة — gemini — guide — 2026-12-13
+- 22. [مكيفات الشباك: المكيف يعمل ولا يبرد كما ينبغي في المكاتب والشركات | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_276.html) — 2103 كلمة — gemini — qa — 2026-12-13
 
 ## آخر الأحداث
-- 2026-12-12 04:32 plan 18 rejected: short: 1184 words
 - 2026-12-12 05:23 published 18: https://alshamal-albared.blogspot.com/2026/12/blog-post_472.html
 - 2026-12-12 13:30 published 19: https://alshamal-albared.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 15:23 published 20: https://alshamal-albared.blogspot.com/2026/12/blog-post_626.html
@@ -31,3 +30,4 @@
 - 2026-12-13 09:18 plan 21: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98 | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
 - 2026-12-13 10:18 plan 21: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 12:22 published 21: https://alshamal-albared.blogspot.com/2026/12/blog-post_13.html
+- 2026-12-13 14:34 published 22: https://alshamal-albared.blogspot.com/2026/12/blog-post_276.html
