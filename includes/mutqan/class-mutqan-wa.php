@@ -558,12 +558,16 @@ final class Mutqan_WA {
         // useful to say to either of them. The number decides who this is.
         if (class_exists('Mutqan_WA_Desk') && Mutqan_WA_Desk::inbound($acct, $phone, (string) ($e['text'] ?? ''), $tid, $th)) { return ['ok' => true]; }
         $label = ($th['name'] ?? '') ?: $phone;
+        // «ملخص المحادثة» (owner, 2026-12-14): ONE alert when a conversation starts (new or returning customer, where he
+        // came from, what he wants), then nothing for the messages in between; the end (order ready, refused, price,
+        // location) raises its own alert. A conversation is new after 12 hours with nothing from the customer.
+        try { self::conversation_start($acct, $phone, $tid, $th, (string) ($e['text'] ?? ''), $label); } catch (Throwable $ex) { error_log('[mutqan] wa start ' . $ex->getMessage()); }
         $cfg = Mutqan_Store::get_raw('wa_bot', 'cfg') ?: [];
         $acfg = Mutqan_Store::get_raw('wa_bot', 'acct:' . $acct) ?: [];
         $botOff = (isset($cfg['enabled']) && !$cfg['enabled']) || (isset($acfg['botEnabled']) && !$acfg['botEnabled']) || ((int) ($th['bot']['pausedUntil'] ?? 0) > time() && !(class_exists('Mutqan_WA_Desk') && Mutqan_WA_Desk::is_test_phone($phone)));
         // A message the bot is answering does not ring anybody: what needs a human (a complaint, a hand-off, a ready order)
         // raises its own alert. Only a conversation nobody automatic is handling rings the team.
-        if ($botOff) { self::notify_admins('رسالة واتساب جديدة', $label . ': ' . mb_substr((string) ($e['text'] ?? ''), 0, 80), 'wa-' . $tid, 120); return ['ok' => true]; }
+        if ($botOff) { return ['ok' => true]; }   // the start of the conversation already rang; the messages in between stay quiet
         self::put_thread($tid, ['lastIn' => mb_substr((string) ($e['text'] ?? ''), 0, 300)]);
         $txt = (string) ($e['text'] ?? '');
         // The website's «send your order on WhatsApp» message («رقم الطلب: #ab12c»): the order was placed as a guest,
@@ -591,6 +595,24 @@ final class Mutqan_WA {
             add_action('shutdown', function () use ($job) { @fastcgi_finish_request(); $job(); }, 50);
         } else { $job(); }
         return ['ok' => true];
+    }
+
+    /** The one «a customer started talking» alert: status (new / returning…), source (his site or line), and what he wants. */
+    public static function conversation_start($acct, $phone, $tid, $th, $text, $label) {
+        $last = (int) ($th['lastInTs'] ?? 0);
+        self::put_thread($tid, ['lastInTs' => time()]);
+        if ($last && time() - $last < 12 * 3600) { return false; }
+        $kind = 'عميل جديد';
+        if (class_exists('Mutqan_Customers')) { $p = Mutqan_Customers::profile($phone); if ($p && ($p['kind'] ?? 'new') !== 'new') { $kind = trim((string) preg_replace('/^[^\p{L}]+/u', '', Mutqan_Customers::kind_label($p['kind']))); } }
+        $th2 = Mutqan_Store::get_raw('wa_threads', $tid) ?: $th;
+        $card = (array) ($th2['card'] ?? []);
+        $from = (string) ($card['site'] ?? '');
+        if ($from === '' || $from === 'غير محدد') { $from = self::acct_label($acct); }
+        $want = trim((string) preg_replace('/\s+/u', ' ', mb_substr($text, 0, 90)));
+        $who = trim((string) ($th2['name'] ?? '')) !== '' ? (string) $th2['name'] : $kind;
+        $body = $kind . ($who !== $kind ? ' — ' . $who : '') . ' — من ' . $from . ($want !== '' ? ' — بيقول: ' . $want : '');
+        Mutqan_Store::insert('_push', ['target' => ['admins' => true], 'title' => '💬 عميل بدأ محادثة واتساب', 'body' => mb_substr($body, 0, 300), 'url' => '#/staff/wa-inbox', 'sound' => 'bell', 'priority' => 'normal', 'event' => 'wa_chat_start', 'from' => 'system'], null, ['expiresAt' => gmdate('c', time() + 7 * 86400)], self::sys());
+        return true;
     }
 
     /** The answer to one customer message: the AI receptionist (or, only if the owner switched it off, the old rule bot). */
