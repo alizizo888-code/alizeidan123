@@ -1,8 +1,7 @@
 # مكتبة rabee
 
-المنشور: 29 · المعاد تدويره: 0
+المنشور: 30 · المعاد تدويره: 0
 
-- 15. [المكيفات المركزية: الريموت والحساسات ومشاكل التحكم في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_9766.html) — 1724 كلمة — claude-code — guide — 2026-12-11
 - 16. [المكيفات المركزية: اختيار قدرة المكيف المناسبة للمساحة في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_997.html) — 1817 كلمة — claude-code — qa — 2026-12-11
 - 17. [المكيفات المركزية: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_11.html) — 1443 كلمة — gemini — checklist — 2026-12-12
 - 18. [المكيفات المركزية: صوت اهتزاز من الوحدة الخارجية في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_767.html) — 1993 كلمة — gemini — mistakes — 2026-12-12
@@ -17,9 +16,9 @@
 - 27. [المكيفات المركزية: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المطاعم والمقاهي | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_445.html) — 1623 كلمة — claude-code — story — 2026-12-14
 - 28. [المكيفات المركزية: صيانة ما قبل الصيف في المطاعم والمقاهي | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_987.html) — 1536 كلمة — claude-code — checklist — 2026-12-14
 - 29. [المكيفات المركزية: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المطاعم والمقاهي | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_513.html) — 1608 كلمة — claude-code — qa — 2026-12-14
+- 30. [المكيفات المركزية: رائحة كريهة أو صوت غريب من المكيف في المطاعم والمقاهي | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_4525.html) — 1658 كلمة — claude-code — mistakes — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-12 15:18 published 21: https://alrabee-hvac.blogspot.com/2026/12/blog-post_749.html
 - 2026-12-13 07:20 plan 22: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98 | ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9)
 - 2026-12-13 08:19 plan 22: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98)
 - 2026-12-13 09:17 plan 22: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
@@ -31,3 +30,4 @@
 - 2026-12-14 00:23 published 27: https://alrabee-hvac.blogspot.com/2026/12/blog-post_445.html
 - 2026-12-14 03:26 published 28: https://alrabee-hvac.blogspot.com/2026/12/blog-post_987.html
 - 2026-12-14 05:21 published 29: https://alrabee-hvac.blogspot.com/2026/12/blog-post_513.html
+- 2026-12-14 07:17 published 30: https://alrabee-hvac.blogspot.com/2026/12/blog-post_4525.html
