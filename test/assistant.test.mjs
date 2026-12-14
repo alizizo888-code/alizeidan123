@@ -146,6 +146,14 @@ t('…no open order → says so', /مفيش طلب مفتوح/.test(r.say))
 r = await a4.handle({ who: owner, text: 'طلبي فين', session: 'cu3' })
 t('the owner asking «طلبي فين» is not a customer lookup', r.denied)
 
+// the site hides phone numbers from the AI: the one number really spoken is used, never a made-up one
+t('masked phone ([رقم]) → the number spoken in the sentence', A.fromIntent({ id: 'msg_customer', phone: '[رقم]', text: 'الفني قرّب' }, 'طمّن صاحب الرقم 0501112222 إن الفني قرّب')?.phone === '966501112222')
+t('…also when the model left the phone out', A.fromIntent({ id: 'msg_customer', text: 'الفني قرّب' }, 'طمّن ٠٥٠١١١٢٢٢٢ إن الفني قرّب')?.phone === '966501112222')
+t('…and for «who»', A.fromIntent({ id: 'who', phone: '[رقم]' }, 'الرقم 0501112222 ده بتاع مين')?.phone === '966501112222')
+t('…two numbers in the sentence: no guessing', A.fromIntent({ id: 'msg_customer', phone: '[رقم]', text: 'x' }, 'ابعت لـ0501112222 أو 0509999999 x') === null)
+t('…a different full number than the one spoken is still refused', A.fromIntent({ id: 'msg_customer', phone: '0509999999', text: 'x' }, 'طمّن 0501112222 x') === null)
+t('…no number spoken at all: nothing', A.fromIntent({ id: 'msg_customer', phone: '[رقم]', text: 'x' }, 'طمّن العميل x') === null)
+
 // ---- who may ask what
 calls.length = 0
 r = await a.handle({ who: cust, text: 'تقرير', session: 'c1' })

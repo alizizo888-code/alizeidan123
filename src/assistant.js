@@ -126,7 +126,10 @@ export function fromIntent(r, said) {
   if (!r || typeof r.id !== 'string' || r.id === 'none' || !ACTIONS[r.id] || r.id === 'help') return null
   const spoken = digitsOf(said); const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n)
   const num = (v) => { const d = digitsOf(v); return /^\d{3,}$/.test(d) && spoken.includes(d) ? d : '' }
-  const phone = (v) => { const d = digitsOf(v); return d.length >= 9 && d.length <= 15 && spoken.includes(d.slice(-9)) ? T.intl(d) : '' }
+  // the site may hide phone numbers from the AI («[رقم]»): when the model could not see the number, the one number really
+  // spoken in the sentence is used — never a number that was not said, and never a guess between two
+  const saidPhones = [...new Set((String(said || '').replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).match(/\+?\d[\d\s-]{7,16}\d/g) || []).map((x) => x.replace(/\D/g, '')).filter((d) => d.length >= 9 && d.length <= 15))]
+  const phone = (v) => { const d = digitsOf(v); if (d.length >= 9 && d.length <= 15 && spoken.includes(d.slice(-9))) return T.intl(d); return saidPhones.length === 1 && (!d || d.length < 9) ? T.intl(saidPhones[0]) : '' }
   switch (r.id) {
     case 'report': case 'techs': case 'orders': case 'cancelled': case 'tech_jobs': return { id: r.id, viaAi: true }
     case 'show': case 'approve': case 'unassign': case 'reopen': { const n = num(r.num); return n ? { id: r.id, num: n, viaAi: true } : null }
@@ -137,7 +140,7 @@ export function fromIntent(r, said) {
     case 'msg_order': { const n = num(r.num); const tx = str(r.text, 600); return n && tx ? { id: 'msg_order', num: n, text: tx, viaAi: true } : null }
     case 'msg_customer': {
       const tx = str(r.text, 600); if (!tx) return null
-      const ph = r.phone ? phone(r.phone) : ''; if (r.phone && !ph) return null
+      const ph = (r.phone || (!r.name && saidPhones.length === 1)) ? phone(r.phone) : ''; if (r.phone && !ph) return null
       if (ph) return { id: 'msg_customer', phone: ph, text: tx, viaAi: true }
       const nm = str(r.name, 40); return nm.length >= 2 ? { id: 'msg_customer', name: nm, text: tx, viaAi: true } : null
     }
