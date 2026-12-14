@@ -1,8 +1,7 @@
 # مكتبة jood
 
-المنشور: 30 · المعاد تدويره: 0
+المنشور: 31 · المعاد تدويره: 0
 
-- 17. [باقات صيانة المكيفات: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_11.html) — 1753 كلمة — claude-code — mistakes — 2026-12-12
 - 18. [باقات صيانة المكيفات: الريموت والحساسات ومشاكل التحكم في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_740.html) — 2105 كلمة — gemini — compare — 2026-12-12
 - 19. [باقات صيانة المكيفات: اختيار قدرة المكيف المناسبة للمساحة في العيادات والمراكز الطبية | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_12.html) — 2094 كلمة — gemini — story — 2026-12-12
 - 20. [باقات صيانة المكيفات: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_355.html) — 2209 كلمة — gemini — qa — 2026-12-12
@@ -17,9 +16,9 @@
 - 29. [باقات صيانة المكيفات: أسباب تسرب الماء من الوحدة الداخلية في المساجد والقاعات | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_143.html) — 1794 كلمة — claude-code — guide — 2026-12-14
 - 30. [باقات صيانة المكيفات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المساجد والقاعات | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_851.html) — 1348 كلمة — claude-code — compare — 2026-12-14
 - 31. [باقات صيانة المكيفات: صيانة ما قبل الصيف في المساجد والقاعات | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_407.html) — 1256 كلمة — claude-code — story — 2026-12-14
+- 32. [باقات صيانة المكيفات: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المساجد والقاعات | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_14.html) — 1838 كلمة — claude-code — checklist — 2026-12-15
 
 ## آخر الأحداث
-- 2026-12-13 04:17 plan 22: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 11:18 published 22: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_13.html
 - 2026-12-13 13:29 published 23: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_397.html
 - 2026-12-13 16:24 plan 24: no article (ai-rewrite gemini gemini-3.6-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. | ai-rewrite gemini gemini-3.5-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.)
@@ -31,3 +30,4 @@
 - 2026-12-14 04:19 published 29: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_143.html
 - 2026-12-14 06:20 published 30: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_851.html
 - 2026-12-14 09:19 published 31: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_407.html
+- 2026-12-15 01:23 published 32: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_14.html
