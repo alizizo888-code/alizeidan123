@@ -1,8 +1,7 @@
 # مكتبة jaleed
 
-المنشور: 28 · المعاد تدويره: 0
+المنشور: 29 · المعاد تدويره: 0
 
-- 14. [تعبئة الفريون وكشف التسريب: تجمد ملف التبريد وخروج الثلج في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_114.html) — 1506 كلمة — claude-code — qa — 2026-12-11
 - 15. [تعبئة الفريون وكشف التسريب: المكيف يفصل ويشتغل كل بضع دقائق في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_859.html) — 1761 كلمة — claude-code — checklist — 2026-12-11
 - 16. [تعبئة الفريون وكشف التسريب: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في المحلات التجارية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_11.html) — 1715 كلمة — claude-code — mistakes — 2026-12-12
 - 17. [تعبئة الفريون وكشف التسريب: الريموت والحساسات ومشاكل التحكم في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_754.html) — 1798 كلمة — gemini — guide — 2026-12-12
@@ -17,9 +16,9 @@
 - 26. [تعبئة الفريون وكشف التسريب: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_447.html) — 1699 كلمة — claude-code — checklist — 2026-12-14
 - 27. [تعبئة الفريون وكشف التسريب: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المطاعم والمقاهي | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_476.html) — 1501 كلمة — claude-code — qa — 2026-12-14
 - 28. [تعبئة الفريون وكشف التسريب: أسباب تسرب الماء من الوحدة الداخلية في المطاعم والمقاهي | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_266.html) — 1626 كلمة — claude-code — compare — 2026-12-14
+- 29. [تعبئة الفريون وكشف التسريب: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المطاعم والمقاهي | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_265.html) — 1543 كلمة — claude-code — story — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-13 07:24 plan 21 rejected: short: 883 words
 - 2026-12-13 08:22 plan 21: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9 | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
 - 2026-12-13 09:20 plan 21: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9 | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-13 10:20 plan 21: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
@@ -31,3 +30,4 @@
 - 2026-12-14 01:17 published 26: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_447.html
 - 2026-12-14 03:17 published 27: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_476.html
 - 2026-12-14 05:17 published 28: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_266.html
+- 2026-12-14 06:17 published 29: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_265.html

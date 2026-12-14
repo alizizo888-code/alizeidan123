@@ -1,8 +1,7 @@
 # مكتبة aziz
 
-المنشور: 31 · المعاد تدويره: 0
+المنشور: 32 · المعاد تدويره: 0
 
-- 17. [مكيفات المنازل والفلل: صوت اهتزاز من الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_565.html) — 1518 كلمة — claude-code — qa — 2026-12-11
 - 18. [مكيفات المنازل والفلل: تأثير الغبار والرطوبة على أداء المكيف في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_11.html) — 1844 كلمة — gemini — checklist — 2026-12-12
 - 19. [مكيفات المنازل والفلل: متى يكون الاستبدال أوفر من الإصلاح؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_285.html) — 2137 كلمة — gemini — qa — 2026-12-12
 - 20. [مكيفات المنازل والفلل: ضعف التبريد في غرفة دون أخرى في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_499.html) — 1696 كلمة — gemini — story — 2026-12-12
@@ -17,9 +16,9 @@
 - 29. [مكيفات المنازل والفلل: رائحة كريهة أو صوت غريب من المكيف في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_602.html) — 1957 كلمة — claude-code — guide — 2026-12-14
 - 30. [مكيفات المنازل والفلل: أخطاء شائعة في التشغيل تقصر عمر المكيف في المساجد والقاعات | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_54.html) — 1392 كلمة — claude-code — compare — 2026-12-14
 - 31. [مكيفات المنازل والفلل: اختيار الفني وأسئلة تطرحها قبل الاتفاق في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_512.html) — 1483 كلمة — claude-code — story — 2026-12-14
+- 32. [مكيفات المنازل والفلل: استهلاك الكهرباء المرتفع وكيف تخفضه في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_841.html) — 1716 كلمة — claude-code — checklist — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-13 00:21 plan 23: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 01:20 plan 23: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98 | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
 - 2026-12-13 02:21 plan 23: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 03:17 published 23: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_337.html
@@ -31,3 +30,4 @@
 - 2026-12-14 01:32 published 29: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_602.html
 - 2026-12-14 03:31 published 30: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_54.html
 - 2026-12-14 05:26 published 31: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_512.html
+- 2026-12-14 06:28 published 32: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_841.html

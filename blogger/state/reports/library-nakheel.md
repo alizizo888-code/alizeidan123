@@ -1,8 +1,7 @@
 # مكتبة nakheel
 
-المنشور: 29 · المعاد تدويره: 0
+المنشور: 30 · المعاد تدويره: 0
 
-- 15. [المكيفات المركزية والباكج: صوت اهتزاز من الوحدة الخارجية في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_196.html) — 2135 كلمة — gemini — story — 2026-12-11
 - 16. [المكيفات المركزية والباكج: تأثير الغبار والرطوبة على أداء المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_597.html) — 1661 كلمة — claude-code — checklist — 2026-12-11
 - 17. [المكيفات المركزية والباكج: متى يكون الاستبدال أوفر من الإصلاح؟ في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_11.html) — 1880 كلمة — claude-code — qa — 2026-12-12
 - 18. [المكيفات المركزية والباكج: ضعف التبريد في غرفة دون أخرى في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_392.html) — 1270 كلمة — groq — compare — 2026-12-12
@@ -17,9 +16,9 @@
 - 27. [المكيفات المركزية والباكج: رائحة كريهة أو صوت غريب من المكيف في الشقق والعمائر السكنية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_189.html) — 1659 كلمة — claude-code — compare — 2026-12-14
 - 28. [المكيفات المركزية والباكج: أخطاء شائعة في التشغيل تقصر عمر المكيف في الشقق والعمائر السكنية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_283.html) — 1556 كلمة — claude-code — story — 2026-12-14
 - 29. [المكيفات المركزية والباكج: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الشقق والعمائر السكنية | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_753.html) — 1463 كلمة — claude-code — compare — 2026-12-14
+- 30. [المكيفات المركزية والباكج: استهلاك الكهرباء المرتفع وكيف تخفضه في الشقق والعمائر السكنية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_801.html) — 1721 كلمة — claude-code — checklist — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-13 05:20 plan 22: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98 | ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe)
 - 2026-12-13 06:19 plan 22: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
 - 2026-12-13 10:22 plan 22: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
 - 2026-12-13 11:24 published 22: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_13.html
@@ -31,3 +30,4 @@
 - 2026-12-14 01:25 published 27: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_189.html
 - 2026-12-14 02:29 published 28: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_283.html
 - 2026-12-14 04:27 published 29: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_753.html
+- 2026-12-14 06:24 published 30: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_801.html
