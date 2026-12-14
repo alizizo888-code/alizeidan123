@@ -1,8 +1,7 @@
 # مكتبة fakhama
 
-المنشور: 29 · المعاد تدويره: 0
+المنشور: 30 · المعاد تدويره: 0
 
-- 15. [عقود صيانة المكيفات السنوية: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_712.html) — 1836 كلمة — claude-code — compare — 2026-12-11
 - 16. [عقود صيانة المكيفات السنوية: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الفنادق والشقق المفروشة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_509.html) — 1572 كلمة — claude-code — mistakes — 2026-12-11
 - 17. [عقود صيانة المكيفات السنوية: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_11.html) — 2004 كلمة — gemini — guide — 2026-12-12
 - 18. [عقود صيانة المكيفات السنوية: أسباب تسرب الماء من الوحدة الداخلية مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_636.html) — 2267 كلمة — gemini — qa — 2026-12-12
@@ -17,9 +16,9 @@
 - 27. [عقود صيانة المكيفات السنوية: المكيف يعمل ولا يبرد كما ينبغي مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_227.html) — 1567 كلمة — claude-code — story — 2026-12-14
 - 28. [عقود صيانة المكيفات السنوية: تجمد ملف التبريد وخروج الثلج مع الأجواء الرطبة قرب البحر | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_594.html) — 1741 كلمة — claude-code — compare — 2026-12-14
 - 29. [عقود صيانة المكيفات السنوية: المكيف يفصل ويشتغل كل بضع دقائق مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_936.html) — 1499 كلمة — claude-code — story — 2026-12-14
+- 30. [عقود صيانة المكيفات السنوية: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_264.html) — 1544 كلمة — claude-code — mistakes — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-12 15:26 published 21: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_922.html
 - 2026-12-13 00:22 plan 22: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
 - 2026-12-13 01:21 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 02:22 plan 22: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe | ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9)
@@ -31,3 +30,4 @@
 - 2026-12-14 00:34 published 27: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_227.html
 - 2026-12-14 02:23 published 28: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_594.html
 - 2026-12-14 03:33 published 29: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_936.html
+- 2026-12-14 05:28 published 30: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_264.html
