@@ -36,7 +36,12 @@ final class Mutqan_Agent {
         if (!$msgs) { throw new Mutqan_Error('empty_prompt', 'اكتب طلبك.', 400); }
         // 1) The internal engine: the usual commands run at once, no model, no limit, no points.
         $last = end($msgs)['content'] ?? '';
-        if (is_string($last) && class_exists('Mutqan_Quick') && ($p['role'] ?? '') !== 'technician') { $q = Mutqan_Quick::try_run($last, $p, 'agent'); if ($q) { return $q; } }
+        if (is_string($last) && class_exists('Mutqan_Quick')) { $q = Mutqan_Quick::try_run($last, $p, 'agent'); if ($q) { return $q; } }
+        // «المساعد الداخلي» (owner, 2026-12-14): by default the assistant uses no AI provider at all (their free quota is
+        // for the customers). What the rules do not understand gets the list of commands, not a model call.
+        if (!get_option('mutqan_assistant_ai', 0)) {
+            return ['text' => "ما فهمتش الأمر ده.\n\n" . (class_exists('Mutqan_Quick') ? Mutqan_Quick::help() : ''), 'steps' => [], 'pending' => null, 'engine' => 'internal'];
+        }
         // 2) Claude (paid, from the points wallet), then 3) the free chain. A failure never reaches the owner as a bare error.
         $why = '';
         if (Mutqan_AI::anthropic_key() !== '' && (!class_exists('Mutqan_Points') || Mutqan_Points::available())) {

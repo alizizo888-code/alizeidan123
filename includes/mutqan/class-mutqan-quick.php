@@ -22,6 +22,9 @@ final class Mutqan_Quick {
         return trim(preg_replace('/\s+/u', ' ', $s));
     }
 
+    /** The message part as the user wrote it (after «:» when there is one), not its normalised form. */
+    private static function tail($text, $fallback) { $pp = preg_split('/[:،]/u', (string) $text, 2); return isset($pp[1]) && trim($pp[1]) !== '' ? trim($pp[1]) : trim((string) $fallback); }
+
     private static function has($n, $words) { foreach ((array) $words as $w) { if (mb_strpos($n, $w) !== false) { return true; } } return false; }
 
     /** What the rules understood: ['kind' => 'agent'|'ops'|'self', 'tool' => …, 'input' => […]] or null. */
@@ -65,6 +68,32 @@ final class Mutqan_Quick {
 
         if (self::has($n, ['حاله الذكاء', 'المزودين', 'اختبر الذكاء', 'صحي الذكاء', 'شغل الذكاء', 'الذكاء واقف', 'جرب المزودين'])) {
             return ['kind' => 'agent', 'tool' => 'ai_engine', 'input' => ['test' => true]];
+        }
+
+        // ── «المساعد الداخلي» (owner, 2026-12-14): more commands, still with no model at all ──
+        // الفني: مهامي / شغلي / طلباتي
+        if (preg_match('/^(مهامي|شغلي|طلباتي|المهام بتاعتي|الشغل بتاعي|ايه شغلي)$/u', $n)) { return ['kind' => 'agent', 'tool' => 'my_jobs', 'input' => []]; }
+        // الفني: في الطريق / وصلت / بدات / خلصت طلب 1024
+        if (preg_match('/^(في الطريق|ماشي|طالع|اتحركت|وصلت|بدات|بشتغل|شغال|خلصت|انتهيت|تم)\s*(ل|علي)?\s*(ال)?(طلب)?\s*(رقم)?\s*#?(\d{1,10})\s*(.*)$/u', $n, $m)) {
+            $st = ['في الطريق' => 'en_route', 'ماشي' => 'en_route', 'طالع' => 'en_route', 'اتحركت' => 'en_route', 'وصلت' => 'arrived', 'بدات' => 'in_progress', 'بشتغل' => 'in_progress', 'شغال' => 'in_progress', 'خلصت' => 'completed', 'انتهيت' => 'completed', 'تم' => 'completed'][$m[1]];
+            return ['kind' => 'self', 'tool' => 'job', 'input' => ['number' => $m[6], 'status' => $st, 'report' => trim($m[7])]];
+        }
+        // الفني: مشكله في طلب 1024: القطعه ناقصه
+        if (preg_match('/^(مشكله|بلاغ)\s*(في)?\s*(ال)?(طلب)?\s*#?(\d{1,10})\s*[:،,-]?\s*(.{2,300})$/u', $n, $m)) {
+            return ['kind' => 'self', 'tool' => 'job_problem', 'input' => ['number' => $m[5], 'text' => self::tail($text, $m[6])]];
+        }
+        // ابعت (رساله) لـ عميل طلب 1024 / 05xxxxxxxx : الرساله
+        if (preg_match('/^(ابعت|ارسل|راسل|كلم)\s*(رساله|واتساب|واتس)?\s*(ل|الي|لل)\s*(العميل|عميل)?\s*(بتاع)?\s*(ال)?(طلب)?\s*(رقم)?\s*#?([\d+ ]{4,16})\s*[:،,-]\s*(.{2,600})$/u', $n, $m)) {
+            return ['kind' => 'self', 'tool' => 'send', 'input' => ['to' => preg_replace('/\s+/', '', $m[9]), 'byOrder' => trim($m[7]) !== '' || mb_strlen(preg_replace('/\D/', '', $m[9])) < 9, 'text' => (($pp = preg_split('/[:،,]/u', (string) $text, 2)) && isset($pp[1]) && trim($pp[1]) !== '' ? trim($pp[1]) : trim($m[10]))]];
+        }
+        // اجّل / انقل طلب 1024 لبكره
+        if (preg_match('/^(اجل|انقل|خلي|ارحل)\s*(ال)?(طلب)?\s*(رقم)?\s*#?(\d{1,10})\s*(ل|الي)?\s*(بكره|بكرا|بعد بكره)/u', $n, $m)) {
+            return ['kind' => 'self', 'tool' => 'postpone', 'input' => ['number' => $m[5], 'days' => $m[7] === 'بعد بكره' ? 2 : 1]];
+        }
+        // بلّغ العمليات / الفنيين: ...
+        if (preg_match('/^(بلغ|بلّغ|قول|نبه|ابعت)\s*(لل)?(العمليات|عمليات|الفنيين|فنيين|المشرفين)\s*(ب|ان|:)?\s*(.{2,300})$/u', $n, $m)) {
+            $role = mb_strpos($m[3], 'فني') !== false ? 'technician' : (mb_strpos($m[3], 'مشرف') !== false ? 'supervisor' : 'operations');
+            return ['kind' => 'self', 'tool' => 'tell', 'input' => ['role' => $role, 'text' => self::tail($text, $m[5])]];
         }
 
         // اسند / اسناد / حوّل / ادّي طلب 1024 لمحمود
@@ -134,7 +163,9 @@ final class Mutqan_Quick {
         $m = self::match($text);
         if (!$m) { return null; }
         $role = (string) ($p['role'] ?? '');
-        if (!in_array($role, ['owner', 'operations', 'supervisor'], true)) { return null; }
+        if ($role === 'technician') {
+            if (!in_array($m['tool'], ['my_jobs', 'job', 'job_problem', 'help'], true)) { return ['text' => 'الأمر ده للعمليات. أوامرك: مهامي — في الطريق طلب 1024 — وصلت طلب 1024 — بدأت طلب 1024 — خلصت طلب 1024 — مشكلة في طلب 1024: …', 'steps' => [], 'pending' => null, 'engine' => 'internal']; }
+        } elseif (!in_array($role, ['owner', 'operations', 'supervisor'], true)) { return null; }
         // The operations manager tab is read-only: anything that changes something stays on the control assistant.
         if ($from === 'ops' && ($m['kind'] === 'agent' && Mutqan_Agent::needs_confirm($m['tool'], $m['input']) || in_array($m['tool'], ['assign', 'cache_purge'], true))) {
             return ['text' => 'ده أمر تنفيذ — اكتبه في تبويب «أوامر» وهيتنفذ على طول.', 'steps' => [], 'pending' => null, 'engine' => 'internal'];
@@ -187,6 +218,33 @@ final class Mutqan_Quick {
                 Mutqan_Agent::audit_public('cache_purge', $in, true, $p);
                 return ['text' => 'اتمسح كاش الموقع ده' . ($done ? ' (' . implode('، ', $done) . ')' : '') . '.', 'steps' => [['tool' => 'cache_purge', 'status' => 'done']], 'pending' => null];
             }
+            case 'job': case 'job_problem': {
+                $o = self::find_order($in['number']);
+                if (!$o) { throw new Exception('مفيش طلب رقم ' . $in['number'] . '.'); }
+                $args = $tool === 'job' ? ['id' => (string) $o['id'], 'status' => $in['status']] + ($in['report'] !== '' ? ['report' => $in['report']] : []) : ['id' => (string) $o['id'], 'text' => $in['text']];
+                $out = Mutqan_Agent::run_tool($tool === 'job' ? 'job_status' : 'job_problem', $args, $p);
+                $said = class_exists('Mutqan_Command') ? Mutqan_Command::say($tool === 'job' ? 'job_status' : 'job_problem', $out) : null;
+                return ['text' => $said ?: 'تم ✓', 'steps' => [['tool' => $tool, 'status' => 'done']], 'pending' => null];
+            }
+            case 'send': {
+                $phone = $in['to'];
+                if (!empty($in['byOrder'])) { $o = self::find_order($in['to']); if (!$o || trim((string) ($o['clientPhone'] ?? '')) === '') { throw new Exception('مش لاقي رقم عميل للطلب ' . $in['to'] . '.'); } $phone = (string) $o['clientPhone']; }
+                if (class_exists('Mutqan_Command') && !Mutqan_Command::allowed('wa_send', $p) && ($p['role'] ?? '') !== 'owner') { throw new Exception('الأمر ده مش من صلاحياتك.'); }
+                return ['text' => 'جاهز — راجع الرسالة وأكّد.', 'steps' => [['tool' => 'wa_send', 'status' => 'pending']], 'pending' => Mutqan_Agent::park_public('wa_send', ['phone' => $phone, 'text' => $in['text']], $p)];
+            }
+            case 'postpone': {
+                $o = self::find_order($in['number']);
+                if (!$o) { throw new Exception('مفيش طلب رقم ' . $in['number'] . '.'); }
+                $at = gmdate('c', strtotime(wp_date('Y-m-d', time() + 86400 * (int) $in['days']) . ' 10:00:00 Asia/Riyadh'));
+                Mutqan_Agent::run_tool('order_update', ['id' => (string) $o['id'], 'appointmentAt' => $at], $p);
+                Mutqan_Agent::audit_public('order_update', ['id' => $o['id'], 'appointmentAt' => $at], true, $p);
+                return ['text' => 'تم ✓ الطلب #' . ($o['number'] ?? $in['number']) . ' اتأجل لـ' . ($in['days'] == 2 ? 'بعد بكره' : 'بكره') . ' الساعة 10 الصبح.', 'steps' => [['tool' => 'order_update', 'status' => 'done']], 'pending' => null];
+            }
+            case 'tell': {
+                $sys = ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user'];
+                Mutqan_Store::insert('_push', ['target' => ['role' => $in['role']], 'title' => '📣 تعليمات من ' . ((string) ($p['name'] ?? '') ?: 'الإدارة'), 'body' => mb_substr($in['text'], 0, 300), 'url' => '#/notifications', 'priority' => 'high', 'event' => 'ops_note', 'from' => (string) ($p['id'] ?? 'system')], null, ['expiresAt' => gmdate('c', time() + 2 * 86400)], $sys);
+                return ['text' => 'اتبعت ✓ لـ' . ['operations' => 'العمليات', 'technician' => 'الفنيين', 'supervisor' => 'المشرفين'][$in['role']] . '.', 'steps' => [['tool' => 'tell', 'status' => 'done']], 'pending' => null];
+            }
             case 'assign': {
                 $o = self::find_order($in['number']);
                 if (!$o) { throw new Exception('مفيش طلب رقم ' . $in['number'] . '.'); }
@@ -221,7 +279,8 @@ final class Mutqan_Quick {
             . "• اسند طلب 1024 لمحمود\n• طلب 1024 (قصة الطلب كاملة)\n• الطلبات الجديدة / الطلبات\n• الوضع (ملخص العمليات)\n• التنبيهات\n"
             . "• فين الفنيين / خط سير محمود / تتبع ف-03 / مهام على طريق سامي\n• الفنيين\n• فلوس النهارده / فلوس الأسبوع / فلوس الشهر\n• رسايل الواتساب\n• ايه اللي حصل (سجل 24 ساعة)\n"
             . "• هات طلب 1024 / ابحث عن العزيزية / افتح صفحة الأسعار / سعر غسيل السبليت\n• امسح طلب 1024 / امسح الطلبات الملغية (للمالك، بتأكيد)\n• الليميت كام / ارفع الليميت / قلل الليميت / ثبت الأسعار / الليميت من 45 لـ 60 / ممنوع فصال / رجّع الليميت تلقائي\n• نضف المواقع كلها من الكاش\n• حالة الذكاء (اختبار المزودين)\n• النقاط (رصيد توكن Claude)\n"
-            . "أي حاجة تانية بتروح للذكاء الاصطناعي.";
+            . "• ابعت لطلب 1024: الفني في الطريق ليك (رسالة واتساب للعميل — بتستنى تنفيذ)\n• ابعت لـ 0555123456: …\n• حوّل طلب 1024 لمحمود\n• أجّل طلب 1024 لبكره\n• بلّغ العمليات: … / بلّغ الفنيين: …\n"
+            . "للفني: مهامي — في الطريق طلب 1024 — وصلت طلب 1024 — بدأت طلب 1024 — خلصت طلب 1024 — مشكلة في طلب 1024: …";
     }
 
     /* ------------------------------------------------------------------ wording without a model */
