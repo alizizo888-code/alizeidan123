@@ -1,0 +1,6 @@
+  'POST /api/assistant': async (b) => {
+    const r = await assistant.handle({ who: { role: 'owner', name: 'المالك' }, text: String(b.text || '').slice(0, 1200), session: 'owner:' + String(b.session || '').slice(0, 40) })
+    // the company's own fixed male Saudi voice (made once per sentence on the site); the page falls back to the device's voice
+    if (b.voice && r.say) { try { const a = await wp('say', { text: r.say }); if (a?.url) r.audio = String(a.url) } catch {} }
+    return r
+  },

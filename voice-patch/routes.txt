@@ -1,0 +1,19 @@
+    // The voice office assistant (a sentence in, a sentence out; anything that changes something waits for a spoken yes).
+    if (route === 'GET /voice') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'permissions-policy': 'microphone=(self)' })
+      return res.end(fs.readFileSync(path.join(HERE, 'voice.html')))
+    }
+    // The site vouches for who is speaking (its own login: operations name, technician, customer), signed like the other /wp calls.
+    if (route === 'POST /wp/assistant') {
+      const raw = await body(req)
+      const p = store.get('pair')
+      if (!p?.secret || !safeEq(req.headers['x-mq-hub'], hmac(p.secret, raw))) return json(res, 401, { error: 'bad signature' })
+      const j = JSON.parse(raw || '{}')
+      if (Math.abs(Date.now() / 1000 - Number(j.ts || 0)) > 600) return json(res, 401, { error: 'stale' })
+      if (!['owner', 'operations', 'tech', 'customer'].includes(j.role)) return json(res, 400, { error: 'bad role' })
+      const sid = 'wp:' + j.role + ':' + String(j.id || j.phone || j.name || '').slice(0, 40) + ':' + String(j.session || '').slice(0, 40)
+      let who = { role: j.role, name: String(j.name || '').slice(0, 60), phone: String(j.phone || '') }
+      // a technician acts through his own jobs: the hub looks him up by the phone the site vouches for
+      if (j.role === 'tech') { const w = await brain.who(who.phone).catch(() => null); if (!w || w.kind !== 'tech') return json(res, 200, { say: 'حسابك مش مسجّل كفني على الرقم ده.', text: 'حسابك مش مسجّل كفني على الرقم ده.', denied: true }); who = { ...w, role: 'tech', phone: who.phone } }
+      return json(res, 200, await assistant.handle({ who, text: String(j.text || '').slice(0, 1200), session: sid }))
+    }
