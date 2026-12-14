@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { openStore } from './store.js'
 import { createWp, hmac, safeEq } from './wp.js'
 import { createBrain, DEFAULTS } from './brain.js'
+import { createAssistant } from './assistant.js'
 import { intl, pkey } from './text.js'
 import { createChatwoot } from './chatwoot.js'
 import * as OR from './outreach.js'
@@ -184,6 +185,7 @@ setInterval(() => revokeDue().catch(() => {}), 300000).unref?.()
 const PUBLIC_URL = process.env.PUBLIC_URL || 'https://vps.oxygen11.com'
 const cw = createChatwoot({ store, wp, log, hookBase: PUBLIC_URL })
 const brain = createBrain({ store, wp, send, log, mirror: (...a) => cw.mirror(...a) })
+const assistant = createAssistant({ brain, wp, store, log })
 // The team's app (Chatwoot): linked by itself once the site has its credentials and a line is connected.
 setTimeout(() => { const open = store.lines().filter((l) => lines?.isOpen(l.id)); if (open.length) cw.link(open).catch(() => {}) }, 20000).unref?.()
 
@@ -342,6 +344,7 @@ const api = {
     store.set('settings', cur)
     return { settings: { ...DEFAULTS, ...cur } }
   },
+  'POST /api/assistant': async (b) => assistant.handle({ who: { role: 'owner', name: 'المالك' }, text: String(b.text || '').slice(0, 1200), session: 'owner:' + String(b.session || '').slice(0, 40) }),
   'GET /api/chatwoot': () => cw.status(),
   'POST /api/chatwoot/link': () => cw.link(store.lines().filter((l) => lines?.isOpen(l.id))),
   'POST /api/chatwoot/on': (b) => { cw.setOn(!!b.on); return cw.status() },
@@ -357,6 +360,22 @@ const server = http.createServer(async (req, res) => {
     if (route === 'GET /' || route === 'GET /index.html') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer' })
       return res.end(fs.readFileSync(path.join(HERE, 'panel.html')))
+    }
+    // The voice office assistant (a sentence in, a sentence out; anything that changes something waits for a spoken yes).
+    if (route === 'GET /voice') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'permissions-policy': 'microphone=(self)' })
+      return res.end(fs.readFileSync(path.join(HERE, 'voice.html')))
+    }
+    // The site vouches for who is speaking (its own login: operations name, technician, customer), signed like the other /wp calls.
+    if (route === 'POST /wp/assistant') {
+      const raw = await body(req)
+      const p = store.get('pair')
+      if (!p?.secret || !safeEq(req.headers['x-mq-hub'], hmac(p.secret, raw))) return json(res, 401, { error: 'bad signature' })
+      const j = JSON.parse(raw || '{}')
+      if (Math.abs(Date.now() / 1000 - Number(j.ts || 0)) > 600) return json(res, 401, { error: 'stale' })
+      if (!['owner', 'operations', 'tech', 'customer'].includes(j.role)) return json(res, 400, { error: 'bad role' })
+      const sid = 'wp:' + j.role + ':' + String(j.id || j.phone || j.name || '').slice(0, 40) + ':' + String(j.session || '').slice(0, 40)
+      return json(res, 200, await assistant.handle({ who: { role: j.role, name: String(j.name || '').slice(0, 60), phone: String(j.phone || '') }, text: String(j.text || '').slice(0, 1200), session: sid }))
     }
     // The websites report here, signed with the secret they share with the hub.
     if (route === 'POST /wp/events') {

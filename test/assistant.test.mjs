@@ -1,0 +1,107 @@
+// The voice office assistant: what it understands, who may ask what, and that nothing changes without a spoken yes.
+import * as A from '../src/assistant.js'
+let pass = 0; let fail = 0
+const t = (n, ok, x = '') => { if (ok) { pass++; console.log('PASS assistant: ' + n) } else { fail++; console.log('FAIL assistant: ' + n + (x ? '\n   ' + JSON.stringify(x) : '')) } }
+
+const calls = []
+const brain = { room: async (w, text) => { calls.push(['room', w.name, text]); return '✅ تم: ' + text }, technician: async (w, text) => { calls.push(['tech', w.name, text]); return 'سجّلت ' + text } }
+const lookups = { customer: [{ name: 'أحمد السالم', phone: '0501234567' }] }
+const wp = async (op, b) => { calls.push(['wp', op, JSON.stringify(b)]); if (op === 'find') return lookups[b.kind] || []; if (op === 'who') return { kind: 'customer', name: 'أحمد' }; return null }
+const logs = []; const store = { log: (k, x) => logs.push([k, x]) }
+let clock = 1000000
+const mk = () => A.createAssistant({ brain, wp, store, now: () => clock })
+const owner = { role: 'owner', name: 'علي' }; const ops = { role: 'operations', name: 'سالم' }; const tech = { role: 'tech', name: 'محمود', phone: '0550000000' }; const cust = { role: 'customer', name: 'زبون', phone: '0560000000' }
+
+// ---- understanding
+const p = A.parse
+t('help, with and without a greeting', p('مساعدة').id === 'help' && p('يا مساعد، مساعدة').id === 'help' && p('يا مساعد تقرير').id === 'report')
+t('report in plain speech', p('وريني تقرير اليوم').id === 'report' && p('تقرير').id === 'report')
+t('technicians / orders / cancelled', p('فين الفنيين').id === 'techs' && p('الطلبات المفتوحة').id === 'orders' && p('الملغي').id === 'cancelled')
+t('order by number, Arabic-Indic digits too', p('طلب ١٠٠٢').num === '1002' && p('وريني الطلب رقم 1002').id === 'show')
+t('assign: «وجّه الطلب ١٠٠٢ للفني محمود»', JSON.stringify(p('وجّه الطلب ١٠٠٢ للفني محمود')) === JSON.stringify({ id: 'assign', num: '1002', name: 'محمود' }), p('وجّه الطلب ١٠٠٢ للفني محمود'))
+t('assign: «اسند 1002 لمحمود»', p('اسند 1002 لمحمود')?.name === 'محمود')
+t('approve / unassign / reopen', p('اعتمد 1002').id === 'approve' && p('اسحب الطلب 1002').id === 'unassign' && p('رجع طلب 1002').id === 'reopen')
+t('cancel keeps the reason as spoken', JSON.stringify(p('الغي الطلب 1002 العميل مش موجود')) === JSON.stringify({ id: 'cancel', num: '1002', why: 'العميل مش موجود' }), p('الغي الطلب 1002 العميل مش موجود'))
+const m1 = p('ابعت للعميل 0501234567 وقوله الفني جاي في الطريق')
+t('message to a customer by number keeps the words', m1?.id === 'msg_customer' && m1.phone === '966501234567' && m1.text === 'الفني جاي في الطريق', m1)
+const m2 = p('رد على طلب 1002 وقوله هنتأخر ربع ساعة')
+t('reply on an order', m2?.id === 'msg_order' && m2.num === '1002' && m2.text === 'هنتأخر ربع ساعة', m2)
+const m3 = p('ابعت لعميل أحمد وقوله شكرا لك')
+t('message by customer name', m3?.id === 'msg_customer' && m3.name === 'أحمد' && m3.text === 'شكرا لك', m3)
+t('find a customer / invoice / quote', p('دور على عميل أحمد').kind === 'customer' && p('دور على فاتورة 0501234567').kind === 'invoice' && p('ابحث عن عرض سعر باسم خالد').kind === 'quote')
+t('who owns a number', p('مين صاحب الرقم 0501234567').id === 'who')
+t('nonsense is not an action', p('النهارده الجو حلو') === null)
+
+// ---- reading is immediate, changing waits for a yes
+let a = mk(); calls.length = 0
+let r = await a.handle({ who: owner, text: 'تقرير', session: 's1' })
+t('a read runs at once', calls.some((c) => c[0] === 'room' && c[2] === 'تقرير') && r.done)
+calls.length = 0
+r = await a.handle({ who: owner, text: 'وجّه الطلب 1002 لمحمود', session: 's1' })
+t('a change reads back and waits — nothing ran yet', r.confirm && !calls.length && /محمود/.test(r.say), r)
+r = await a.handle({ who: owner, text: 'أيوه', session: 's1' })
+t('«أيوه» runs exactly the room command', calls.length === 1 && calls[0][2] === 'وجّه 1002 لـمحمود' && r.done, calls)
+r = await a.handle({ who: owner, text: 'أيوه', session: 's1' })
+t('a second «أيوه» does nothing (no replay)', calls.length === 1 && r.unknown, calls)
+
+calls.length = 0
+await a.handle({ who: owner, text: 'الغي الطلب 1002 العميل مش موجود', session: 's2' })
+r = await a.handle({ who: owner, text: 'لأ', session: 's2' })
+t('«لأ» drops it', !calls.length && /لغيت/.test(r.say))
+await a.handle({ who: owner, text: 'اسحب 1002', session: 's3' })
+r = await a.handle({ who: owner, text: 'طب وريني التقرير', session: 's3' })
+t('a new sentence never confirms the old one', calls.length === 1 && calls[0][2] === 'تقرير', calls)
+r = await a.handle({ who: owner, text: 'أيوه', session: 's3' })
+t('…and the old one is gone', calls.length === 1)
+
+await a.handle({ who: owner, text: 'اعتمد 1003', session: 's4' }); clock += 120000
+r = await a.handle({ who: owner, text: 'أيوه', session: 's4' })
+t('a yes after 90 seconds does nothing', !calls.some((c) => c[2] === 'اعتمد 1003') && r.unknown)
+
+await a.handle({ who: owner, text: 'اعتمد 1004', session: 's5' })
+r = await a.handle({ who: tech, text: 'أيوه', session: 's5' })
+t('another role cannot confirm what the owner asked', !calls.some((c) => c[2] === 'اعتمد 1004'))
+
+// ---- messages to customers
+calls.length = 0
+r = await a.handle({ who: ops, text: 'ابعت للعميل 0501234567 وقوله الفني جاي في الطريق', session: 's6' })
+t('message: reads the words back first', r.confirm && /الفني جاي في الطريق/.test(r.say) && !calls.length)
+await a.handle({ who: ops, text: 'تمام', session: 's6' })
+t('message: goes out through the room «عميل» command, once', calls.length === 1 && calls[0][2] === 'عميل 966501234567 الفني جاي في الطريق', calls)
+calls.length = 0
+r = await a.handle({ who: ops, text: 'ابعت لعميل أحمد وقوله شكرا لك', session: 's7' })
+t('by name: one match → read back with the found number', r.confirm && /أحمد السالم/.test(r.say), r)
+await a.handle({ who: ops, text: 'أيوه', session: 's7' })
+t('by name: sent to the found number', calls.at(-1)[2] === 'عميل 966501234567 شكرا لك', calls)
+lookups.customer = [{ name: 'أحمد السالم', phone: '0501234567' }, { name: 'أحمد علي', phone: '0507654321' }]
+r = await a.handle({ who: ops, text: 'ابعت لعميل أحمد وقوله شكرا', session: 's8' })
+t('by name: several → asks which, sends nothing', r.choose && /1\)/.test(r.say))
+r = await a.handle({ who: ops, text: '2', session: 's8' })
+t('…the number picks one, then still waits for yes', r.confirm && /0507654321|966507654321|أحمد علي/.test(r.say))
+lookups.customer = []
+r = await a.handle({ who: ops, text: 'ابعت لعميل خالد وقوله شكرا', session: 's9' })
+t('by name: no match → says so, sends nothing', /مالقيتش/.test(r.say) && !r.confirm)
+
+// ---- who may ask what
+calls.length = 0
+r = await a.handle({ who: cust, text: 'تقرير', session: 'c1' })
+t('a customer cannot read the room report', r.denied && !calls.length)
+r = await a.handle({ who: cust, text: 'الغي الطلب 1002', session: 'c1' })
+t('…nor cancel through the operations command', r.denied && !calls.length)
+r = await a.handle({ who: tech, text: 'اعتمد 1002', session: 't1' })
+t('a technician cannot dispatch', r.denied && !calls.length)
+r = await a.handle({ who: tech, text: 'وصلت', session: 't1' })
+t('a technician reports a step through the technician flow', calls[0]?.[0] === 'tech' && calls[0][2] === 'وصلت', calls)
+r = await a.handle({ who: tech, text: 'طلباتي', session: 't1' })
+t('…and asks for his jobs', calls.at(-1)[0] === 'tech')
+r = await a.handle({ who: owner, text: 'وصلت', session: 'o1' })
+t('the owner saying «وصلت» is not a technician step', r.denied || r.unknown)
+
+// ---- voice-friendly output
+const sp = A.speakable('📋 *طلب #1002* — جديد\n👤 أحمد — 0501\n🔗 https://x.y/abc')
+t('speech has no emoji, stars or links', !/[*📋👤🔗]|https/.test(sp) && /طلب/.test(sp), sp)
+t('long answers are cut for the ear, the screen keeps the full text', A.speakable('كلام '.repeat(300)).length < 520)
+t('every change is written to the audit log with who and what', logs.some((l) => /علي \[owner\] assign confirmed/.test(l[1])) && logs.some((l) => /سالم \[operations\] msg_customer confirmed/.test(l[1])), logs.slice(0, 3))
+
+console.log(`\n${pass} passed, ${fail} failed`)
+process.exit(fail ? 1 : 0)

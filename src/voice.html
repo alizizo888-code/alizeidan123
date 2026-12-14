@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>مساعد المكتب</title>
+<style>
+:root{--bg:#0f1720;--card:#18232f;--ink:#eef3f7;--mut:#8da0b3;--ok:#2fbf71;--warn:#f2b94b;--bad:#e5534b;--acc:#3b9cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif;display:flex;flex-direction:column;height:100dvh}
+header{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #223142}
+header b{font-size:17px}
+#st{font-size:13px;color:var(--mut)}
+#log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;word-break:break-word}
+.me{align-self:flex-start;background:#223a52}
+.bot{align-self:flex-end;background:var(--card)}
+.bot.confirm{border:1px solid var(--warn)}
+.bot.err{border:1px solid var(--bad)}
+footer{padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #223142;display:flex;gap:8px;align-items:center}
+#mic{width:64px;height:64px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:28px;flex:none}
+#mic.on{background:var(--bad);animation:p 1.2s infinite}
+#mic.talk{background:var(--ok)}
+@keyframes p{50%{box-shadow:0 0 0 12px #e5534b33}}
+#t{flex:1;min-width:0;background:var(--card);border:1px solid #223142;color:var(--ink);border-radius:14px;padding:12px;font:inherit}
+button.s{background:var(--card);color:var(--ink);border:1px solid #223142;border-radius:12px;padding:10px 12px;font:inherit}
+#login{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:24px}
+#login input{width:100%;max-width:320px;background:var(--card);border:1px solid #223142;color:var(--ink);border-radius:12px;padding:12px;font:inherit}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 8px}
+.chips button{background:transparent;color:var(--mut);border:1px solid #2a3b4e;border-radius:20px;padding:4px 12px;font:inherit;font-size:14px}
+</style>
+</head>
+<body>
+<header><b>🎙️ مساعد المكتب</b><span id="st">جاهز</span></header>
+<div id="log"></div>
+<div class="chips" id="chips"></div>
+<footer>
+  <button id="mic" aria-label="تكلّم">🎤</button>
+  <input id="t" placeholder="اكتب أمرك أو اضغط المايك" autocomplete="off">
+  <button class="s" id="send">إرسال</button>
+  <button class="s" id="hf" title="محادثة مستمرة">🔁</button>
+</footer>
+<div id="login"><b>سجّل الدخول</b><input id="pw" type="password" placeholder="كلمة سر المركز"><button class="s" id="go">دخول</button><span id="le" style="color:var(--bad)"></span></div>
+<script>
+(()=>{
+const $=(i)=>document.getElementById(i), log=$('log'), st=$('st'), mic=$('mic')
+const SID=(()=>{try{let s=sessionStorage.getItem('sid');if(!s){s=Math.random().toString(36).slice(2,10);sessionStorage.setItem('sid',s)}return s}catch{return 'x'}})()
+let handsFree=false, listening=false, speaking=false, rec=null
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition
+
+function add(text,cls){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function setSt(t){st.textContent=t}
+
+// one fixed voice: the first Arabic (Saudi first) male-sounding voice the device has, kept for the whole session
+let voice=null
+function pickVoice(){const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));voice=v.find(x=>/SA/i.test(x.lang)&&!/female|zariyah|laila/i.test(x.name))||v.find(x=>/SA/i.test(x.lang))||v[0]||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(text){
+  return new Promise((res)=>{
+    if(!('speechSynthesis' in window)||!text){res();return}
+    speechSynthesis.cancel()
+    const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';if(voice)u.voice=voice;u.rate=1;u.pitch=0.9
+    speaking=true;setSt('بيتكلم…')
+    u.onend=u.onerror=()=>{speaking=false;setSt('جاهز');res()}
+    speechSynthesis.speak(u)
+  })
+}
+function stopSpeak(){try{speechSynthesis.cancel()}catch{};speaking=false}
+
+async function api(path,body){
+  const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{}),credentials:'same-origin'})
+  if(r.status===401){$('login').style.display='flex';throw new Error('سجّل الدخول')}
+  const j=await r.json();if(!r.ok)throw new Error(j.error||'خطأ');return j
+}
+
+async function ask(text){
+  text=String(text||'').trim();if(!text)return
+  add(text,'me');setSt('بيفكّر…')
+  try{
+    const r=await api('/api/assistant',{text,session:SID})
+    add(r.text||r.say,'bot'+(r.confirm?' confirm':''))
+    await speak(r.say)
+    if(r.confirm||r.choose||handsFree)listen()
+  }catch(e){add(e.message,'bot err');setSt('جاهز')}
+}
+
+function listen(){
+  if(!SR){setSt('المتصفح ده مفيهوش تعرّف على الصوت — اكتب الأمر');return}
+  if(listening)return;stopSpeak()
+  rec=new SR();rec.lang='ar-SA';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1
+  let final=''
+  rec.onstart=()=>{listening=true;mic.classList.add('on');setSt('سامعك…')}
+  rec.onresult=(e)=>{let s='';for(const r of e.results){s+=r[0].transcript;if(r.isFinal)final=s}$('t').value=s}
+  rec.onerror=(e)=>{if(e.error==='not-allowed')add('لازم تسمح للمايك من إعدادات المتصفح.','bot err')}
+  rec.onend=()=>{listening=false;mic.classList.remove('on');setSt('جاهز');const x=(final||$('t').value).trim();$('t').value='';if(x)ask(x);else if(handsFree&&!speaking)setTimeout(listen,400)}
+  try{rec.start()}catch{}
+}
+mic.onclick=()=>{if(listening){try{rec.stop()}catch{}}else if(speaking){stopSpeak();listen()}else listen()}
+$('send').onclick=()=>{const v=$('t').value;$('t').value='';ask(v)}
+$('t').addEventListener('keydown',(e)=>{if(e.key==='Enter'){e.preventDefault();$('send').click()}})
+$('hf').onclick=()=>{handsFree=!handsFree;$('hf').style.background=handsFree?'var(--ok)':'';$('hf').style.color=handsFree?'#000':'';if(handsFree)listen();else{try{rec&&rec.stop()}catch{};stopSpeak()}}
+
+$('go').onclick=async()=>{
+  try{await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('pw').value}),credentials:'same-origin'}).then(async r=>{if(!r.ok)throw new Error((await r.json()).error||'غلط')});$('login').style.display='none';$('pw').value='';start()}
+  catch(e){$('le').textContent=e.message}
+}
+$('pw').addEventListener('keydown',(e)=>{if(e.key==='Enter')$('go').click()})
+const CH=['تقرير','فين الفنيين','الطلبات المفتوحة','مساعدة'];
+$('chips').innerHTML='';CH.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>ask(c);$('chips').appendChild(b)})
+async function start(){
+  const me=await fetch('/api/me',{credentials:'same-origin'}).then(r=>r.json());
+  if(!me.in){$('login').style.display='flex';return}
+  add('أهلاً يا علي. قول أمرك أو اضغط المايك. أي حاجة بتغيّر شيء هقولك عليها وأستنى «أيوه».','bot')
+}
+start()
+})()
+</script>
+</body>
+</html>
