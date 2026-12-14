@@ -18,9 +18,20 @@ final class Mutqan_Fcm {
     const TOKEN_T = 'mutqan_fcm_access';
 
     public static function init() {
+        // «واتساب الإدارة» (the Android app that opens /wa-center/, a separate plugin): inside the app, hand the alert
+        // service this site's session so WhatsApp alerts wake that app too (Firebase + voice). Nothing changes in the page.
+        add_action('init', function () {
+            $uri = (string) ($_SERVER['REQUEST_URI'] ?? '');
+            if (strpos($uri, '/wa-center') !== 0 || is_admin()) { return; }
+            ob_start(function ($html) { return stripos($html, '</body>') !== false ? str_ireplace('</body>', self::wa_center_js() . '</body>', $html) : $html; });
+        }, 0);
         add_action('admin_menu', function () {
             add_options_page('إشعارات Firebase', 'إشعارات Firebase', 'manage_options', 'mutqan-fcm', [__CLASS__, 'page']);
         });
+    }
+
+    public static function wa_center_js() {
+        return "<script>(function(){var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;var n=0;function go(){var t='';try{t=localStorage.getItem('mutqan_token')||''}catch(e){}if(!t){if(++n<12)setTimeout(go,5000);return}var u={};try{u=JSON.parse(localStorage.getItem('mutqan_user')||'{}')||{}}catch(e){}var o={endpoint:location.origin+'/wp-json/mutqan/v1',token:t,anon:(localStorage.getItem('mutqan_anon')||''),alerts:true,role:u.role||''};try{var p=typeof C.registerPlugin==='function'?C.registerPlugin('MqNative').configure(o):C.nativePromise('MqNative','configure',o);if(p&&p.catch)p.catch(function(){})}catch(e){}}setTimeout(go,1500)})();</script>";
     }
 
     public static function sa() {
