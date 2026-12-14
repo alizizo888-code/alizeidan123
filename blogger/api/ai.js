@@ -64,6 +64,11 @@ const PROVIDERS = [
   } },
   { name: 'openrouter', key: 'OPENROUTER_API_KEY', ask: (prompt, key) => openaiLike('https://openrouter.ai/api/v1/chat/completions', key, process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free', prompt) },
   // 4th free source (2026-11-20): Mistral's free «Experiment» plan — only used when MISTRAL_API_KEY exists.
+  // more free tiers (2026-12-14): each is used only when its key is set on the server; a wrong model name just falls to the next provider
+  { name: 'cerebras', key: 'CEREBRAS_API_KEY', ask: (prompt, key) => openaiLike('https://api.cerebras.ai/v1/chat/completions', key, process.env.CEREBRAS_MODEL || 'gpt-oss-120b', prompt) },
+  { name: 'sambanova', key: 'SAMBANOVA_API_KEY', ask: (prompt, key) => openaiLike('https://api.sambanova.ai/v1/chat/completions', key, process.env.SAMBANOVA_MODEL || 'Meta-Llama-3.3-70B-Instruct', prompt) },
+  { name: 'nvidia', key: 'NVIDIA_API_KEY', ask: (prompt, key) => openaiLike('https://integrate.api.nvidia.com/v1/chat/completions', key, process.env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct', prompt) },
+  { name: 'github', key: 'GITHUB_MODELS_TOKEN', ask: (prompt, key) => openaiLike('https://models.github.ai/inference/chat/completions', key, process.env.GITHUB_MODELS_MODEL || 'openai/gpt-4.1-mini', prompt) },
   { name: 'mistral', key: 'MISTRAL_API_KEY', ask: (prompt, key) => openaiLike('https://api.mistral.ai/v1/chat/completions', key, process.env.MISTRAL_MODEL || 'mistral-small-latest', prompt) },
   // owner order 2026-12-03: the owner's own Claude subscription through Claude Code (headless `claude -p`), no API key.
   // Needs CLAUDE_CODE_OAUTH_TOKEN (made once with `claude setup-token` on a machine where Claude Code is logged in) and the `claude` CLI on the server.
