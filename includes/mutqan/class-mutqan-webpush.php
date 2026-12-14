@@ -131,6 +131,7 @@ final class Mutqan_WebPush {
 
     private static function put($id, $doc) {
         $sys = self::sys();
+        if (!empty($doc['userId'])) { delete_transient('mq_apps_' . md5((string) $doc['userId'])); }
         try { Mutqan_Store::delete(self::SUBS, $id, $sys, true); } catch (Throwable $e) { /* new */ }
         Mutqan_Store::insert(self::SUBS, $doc, $id, [], $sys, true);
     }
@@ -184,14 +185,38 @@ final class Mutqan_WebPush {
         $isMsg = (bool) preg_match('/msg|message|chat|phone_wa/', $ev);
         $has = [];
         foreach ($subs as $s) { $has[(string) ($s['userId'] ?? '')][(string) ($s['app'] ?? 'web')] = true; }
-        return array_values(array_filter($subs, function ($s) use ($broadcast, $isMsg, $has) {
-            $app = (string) ($s['app'] ?? 'web'); $mine = $has[(string) ($s['userId'] ?? '')] ?? [];
-            if ($isMsg && !empty($mine['wa'])) { return $app === 'wa'; }
-            if ($app === 'wa') { return $isMsg; }
-            if ($broadcast && $app === 'tech') { return false; }
-            if ($broadcast && $app === 'control' && !empty($mine['ops'])) { return false; }
-            return true;
+        return array_values(array_filter($subs, function ($s) use ($doc, $has) {
+            return self::app_wants((string) ($s['app'] ?? 'web'), $doc, $has[(string) ($s['userId'] ?? '')] ?? []);
         }));
+    }
+
+    /**
+     * Does this installed app take this alert, given which apps the person has? WhatsApp → the WhatsApp app; team-wide
+     * → the operations app (the owner app only when there is no operations app); the technician app → only what is
+     * addressed to him. The site app / a browser ('web') takes everything as before. Used by Web Push / Firebase AND by
+     * each app's own inbox poll, so one alert rings on one app, not on all of them (owner, 2026-12-14).
+     */
+    public static function app_wants($app, $doc, $mine) {
+        $t = is_array($doc['target'] ?? null) ? $doc['target'] : [];
+        $broadcast = empty($t['user']);
+        $isMsg = (bool) preg_match('/msg|message|chat|phone_wa/', (string) ($doc['event'] ?? ''));
+        if ($app === 'web' || $app === '') { return true; }
+        if ($isMsg && !empty($mine['wa'])) { return $app === 'wa'; }
+        if ($app === 'wa') { return $isMsg; }
+        if ($broadcast && $app === 'tech') { return false; }
+        if ($broadcast && $app === 'control' && !empty($mine['ops'])) { return false; }
+        return true;
+    }
+
+    /** Which apps this person has installed (from the device subscriptions), cached a minute. */
+    public static function apps_of($uid) {
+        $uid = (string) $uid; if ($uid === '') { return []; }
+        $k = 'mq_apps_' . md5($uid); $c = get_transient($k);
+        if (is_array($c)) { return $c; }
+        $has = [];
+        try { foreach (Mutqan_Store::select(self::SUBS, ['userId' => $uid], ['limit' => 50], self::sys()) as $s) { $has[(string) ($s['app'] ?? 'web')] = true; } } catch (Throwable $e) {}
+        set_transient($k, $has, 60);
+        return $has;
     }
 
     public static function deliver($doc) {

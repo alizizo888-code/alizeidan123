@@ -746,8 +746,12 @@ final class Mutqan_Rest {
             // afterwards meant that once a busy week passed 100 alerts, no new alert reached any phone: no banner, no sound.
             $items = Mutqan_Store::select('_push', ['createdAt' => ['gte' => $since]], ['limit' => 200, 'order' => 'createdAt'], ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user'], false);
             $out = [];
+            // Which installed app is asking (control / ops / tech / wa, or the site app): it only takes its own alerts.
+            $app = in_array(($in['app'] ?? ''), ['control', 'ops', 'tech', 'wa'], true) ? (string) $in['app'] : 'web';
+            $mineApps = ($app !== 'web' && class_exists('Mutqan_WebPush')) ? Mutqan_WebPush::apps_of((string) ($p['id'] ?? '')) + [$app => true] : [];
             foreach ($items as $m) {
-                if (Mutqan_Store::to_db_time($m['createdAt']) < $since) { continue; }   // '<' not '<=': the client de-duplicates by id
+                if (Mutqan_Store::to_db_time($m['createdAt']) < $since) { continue; }
+                if ($app !== 'web' && !Mutqan_WebPush::app_wants($app, $m, $mineApps)) { continue; }   // '<' not '<=': the client de-duplicates by id
                 $t = $m['target'] ?? [];
                 $mine = (isset($t['user']) && $t['user'] === $p['id'])
                     || (isset($t['role']) && $t['role'] === ($p['role'] ?? '#'))
