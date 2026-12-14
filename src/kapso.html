@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Kapso — خط واتساب الرسمي</title>
+<style>body{margin:0;background:#0f1720;color:#eef3f7;font:16px/1.7 system-ui,Tahoma,sans-serif;padding:18px;max-width:560px;margin:auto}
+h1{font-size:19px}label{display:block;margin-top:12px;color:#8da0b3;font-size:14px}input{width:100%;box-sizing:border-box;background:#18232f;border:1px solid #2a3b4e;color:#eef3f7;border-radius:10px;padding:10px;font:inherit}
+button{margin-top:14px;background:#3b9cff;color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit}.s{background:#18232f;border-radius:12px;padding:12px;margin-top:14px;white-space:pre-wrap;font-size:14px}.ok{color:#2fbf71}.bad{color:#e5534b}code{direction:ltr;display:inline-block}</style></head>
+<body><h1>📗 Kapso — خط واتساب الرسمي</h1>
+<p>رقم واحد على واتساب الرسمي (Cloud API) من خلال Kapso. الرسايل اللي بتوصله بتدخل نفس البوت وغرفة العمليات ومساعد المكتب، والرد بيطلع منه.</p>
+<div class="s" id="st">…</div>
+<label>مفتاح Kapso (Integrations → API keys) — سيبه فاضي لو اتحفظ قبل كده</label><input id="apiKey" type="password" autocomplete="off">
+<label>Phone number ID (WhatsApp → Phone numbers)</label><input id="phoneNumberId" inputmode="numeric">
+<label>سر الـwebhook (secret key اللي حطيته في Kapso) — سيبه فاضي لو اتحفظ</label><input id="secret" type="password" autocomplete="off">
+<label>رقم الخط (للعرض)</label><input id="phone" inputmode="tel">
+<label>اسم الخط</label><input id="label" placeholder="مثلًا: الرسمي">
+<label><input id="on" type="checkbox" style="width:auto"> شغّال</label>
+<button id="save">حفظ</button>
+<p style="color:#8da0b3;font-size:14px">في Kapso اعمل webhook للرقم ده على العنوان <code id="hook"></code> واختار الحدث <code>whatsapp.message.received</code> بنفس السر اللي فوق.</p>
+<script>
+const $=(i)=>document.getElementById(i)
+async function api(m,b){const r=await fetch('/api/kapso',{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined,credentials:'same-origin'});const j=await r.json();if(r.status===401){location.href='/voice';throw new Error('سجّل الدخول')}if(!r.ok)throw new Error(j.error||'خطأ');return j}
+function show(s){$('hook').textContent=location.origin+'/kapso/hook';$('phoneNumberId').value=s.phoneNumberId||'';$('phone').value=s.phone||'';$('label').value=s.label||'';$('on').checked=!!s.on
+const t=(x)=>x?new Date(x).toLocaleString('ar-EG'):'—'
+$('st').innerHTML=(s.on?'<span class="ok">● شغّال</span>':'<span class="bad">● مقفول</span>')+'\nالمفتاح: '+(s.hasKey?'محفوظ':'مش محفوظ')+' · السر: '+(s.hasSecret?'محفوظ':'مش محفوظ')+'\nآخر رسالة وصلت: '+t(s.lastIn)+'\nآخر رسالة اتبعتت: '+t(s.lastOut)+(s.lastError?'\n<span class="bad">آخر خطأ: '+s.lastError.replace(/</g,'&lt;')+'</span>':'')}
+api('GET').then(show).catch((e)=>{$('st').textContent=e.message})
+$('save').onclick=async()=>{try{show(await api('POST',{apiKey:$('apiKey').value,secret:$('secret').value,phoneNumberId:$('phoneNumberId').value,phone:$('phone').value,label:$('label').value,on:$('on').checked}));$('apiKey').value='';$('secret').value=''}catch(e){$('st').textContent=e.message}}
+</script></body></html>
