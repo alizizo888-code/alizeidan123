@@ -19,7 +19,6 @@
 - 32. [مكيفات المكاتب والشركات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المستودعات والورش | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_498.html) — 1646 كلمة — claude-code — story — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-12 09:26 published 22: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_263.html
 - 2026-12-12 15:21 published 23: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-13 00:17 published 24: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_934.html
 - 2026-12-13 12:28 published 25: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_13.html
@@ -31,3 +30,4 @@
 - 2026-12-14 02:18 published 30: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_329.html
 - 2026-12-14 03:28 published 31: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_388.html
 - 2026-12-14 04:35 published 32: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_498.html
+- 2026-12-14 08:26 plan 33: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)

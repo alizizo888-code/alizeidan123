@@ -1,8 +1,7 @@
 # مكتبة nasaem
 
-المنشور: 29 · المعاد تدويره: 0
+المنشور: 30 · المعاد تدويره: 0
 
-- 15. [صيانة مكيفات مكة المكرمة: ضعف التبريد في غرفة دون أخرى في الاستراحات والمخيمات | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_345.html) — 1588 كلمة — claude-code — checklist — 2026-12-11
 - 16. [صيانة مكيفات مكة المكرمة: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_11.html) — 2052 كلمة — gemini — mistakes — 2026-12-12
 - 17. [صيانة مكيفات مكة المكرمة: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الاستراحات والمخيمات | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_284.html) — 1329 كلمة — groq — guide — 2026-12-12
 - 18. [صيانة مكيفات مكة المكرمة: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الاستراحات والمخيمات | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_326.html) — 1793 كلمة — gemini — qa — 2026-12-12
@@ -17,9 +16,9 @@
 - 27. [صيانة مكيفات مكة المكرمة: استهلاك الكهرباء المرتفع وكيف تخفضه في الفنادق والشقق المفروشة | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_664.html) — 1225 كلمة — claude-code — qa — 2026-12-14
 - 28. [صيانة مكيفات مكة المكرمة: جدول صيانة دورية على مدار السنة في الفنادق والشقق المفروشة | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_514.html) — 2077 كلمة — claude-code — checklist — 2026-12-14
 - 29. [صيانة مكيفات مكة المكرمة: المكيف يعمل ولا يبرد كما ينبغي في الفنادق والشقق المفروشة | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_967.html) — 1592 كلمة — claude-code — qa — 2026-12-14
+- 30. [صيانة مكيفات مكة المكرمة: تجمد ملف التبريد وخروج الثلج في الفنادق والشقق المفروشة | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_584.html) — 1608 كلمة — claude-code — mistakes — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-13 09:23 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 10:23 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 11:27 published 21: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_13.html
 - 2026-12-13 12:24 published 22: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_378.html
@@ -31,3 +30,4 @@
 - 2026-12-14 02:32 published 27: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_664.html
 - 2026-12-14 04:29 published 28: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_514.html
 - 2026-12-14 05:33 published 29: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_967.html
+- 2026-12-14 08:17 published 30: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_584.html
