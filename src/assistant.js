@@ -81,7 +81,8 @@ export function parse(raw) {
   }
   if (/^(?:ال)?(?:تقرير|ملخص|وضع|حاله|ايه الاخبار)/.test(t)) return { id: 'report' }
   if (/^(?:(?:حاله |فين )?(?:ال)?فنيين|فين الفنيين)/.test(t)) return { id: 'techs' }
-  if (/^(?:(?:ال)?طلبات|المعلقه|المفتوحه)/.test(t)) return { id: 'orders' }
+  if (/^(?:طلباتي|مهامي|ايه مهامي|شغلي)/.test(t)) return { id: 'tech_jobs' }
+  if (/^(?:(?:ال)?طلبات(?!ي)|المعلقه|المفتوحه)/.test(t)) return { id: 'orders' }
   if (/^(?:ال)?(?:ملغي|ملغيه|ملغاه|الملغيه)/.test(t)) return { id: 'cancelled' }
   if (/^(?:(?:فين|حاله|ايه اخبار|اخبار)\s*)?طلبي(?:\s*فين)?$|^(?:الفني\s*(?:فين|وصل|جاي)|فين الفني|امتى الفني)/.test(t)) return { id: 'my_order' }
   if (/^(?:طلباتي|مهامي|ايه مهامي|شغلي)/.test(t)) return { id: 'tech_jobs' }
@@ -98,7 +99,7 @@ export function toRoomText(a) {
     case 'cancelled': return 'الملغي'
     case 'show': return 'طلب ' + a.num
     case 'approve': return 'اعتمد ' + a.num
-    case 'assign': return 'وجّه ' + a.num + ' لـ' + a.name
+    case 'assign': return 'وجّه ' + a.num + ' الى ' + a.name
     case 'unassign': return 'اسحب ' + a.num
     case 'reopen': return 'رجع ' + a.num
     case 'cancel': return 'الغي ' + a.num + (a.why ? ' ' + a.why : '')
@@ -114,8 +115,8 @@ const readBack = (a) => ({
   unassign: () => 'هسحب طلب ' + a.num + ' من الفني وأرجّعه للعمليات.',
   reopen: () => 'هرجّع طلب ' + a.num + ' جديد وأبلّغ العميل.',
   cancel: () => 'هلغي طلب ' + a.num + (a.why ? ' بسبب: ' + a.why : '') + '.',
-  msg_customer: () => 'هبعت ل' + (a.label || a.phone) + ' الرسالة دي: ' + a.text,
-  msg_order: () => 'هرد على عميل طلب ' + a.num + ' بالرسالة دي: ' + a.text,
+  msg_customer: () => 'هبعت للعميل ' + (a.label || ('0' + String(a.phone || '').replace(/\D/g, '').slice(-9))) + ' الرسالة دي: ' + a.text + '.',
+  msg_order: () => 'هرد على عميل طلب ' + a.num + ' بالرسالة دي: ' + a.text + '.',
 }[a.id]?.() || '')
 
 const digitsOf = (s) => String(s || '').replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, '')
@@ -162,13 +163,24 @@ export function createAssistant({ brain, wp, store, log = () => {}, now = () => 
 
   async function run(w, a) {
     if (a.id === 'tech_step') { const r = await brain.technician(w, a.text); return r }
-    if (a.id === 'tech_jobs') { const r = await brain.technician(w, 'طلباتي'); return r }
+    if (a.id === 'tech_jobs') {
+      // fresh from the site (the WhatsApp path would note «طلباتي» on his open order instead of answering it)
+      let jobs = w.jobs || []
+      try { const f = w.phone ? await wp('who', { phone: w.phone }) : null; if (f && f.kind === 'tech') jobs = f.jobs || [] } catch {}
+      if (!jobs.length) return 'مفيش طلبات مفتوحة معاك دلوقتي.'
+      return 'معاك ' + jobs.length + ' ' + (jobs.length === 1 ? 'طلب' : 'طلبات') + ': ' + jobs.slice(0, 6).map((o) => T.num(o) + ' — ' + (o.service || 'صيانة') + ' — ' + (o.statusLabel || o.status)).join('، ')
+    }
     if (a.id === 'my_order') {
       const o = w.phone ? await wp('order', { phone: w.phone, open: true }) : null
       if (!o) return 'مفيش طلب مفتوح على رقمك دلوقتي. لو عايز تطلب خدمة قول «عايز أطلب» أو كلّم الفريق.'
       return 'طلبك رقم ' + T.num(o) + ': ' + (o.statusLabel || o.status || 'جاري') + (o.techName ? '، مع الفني ' + o.techName : '، ولسه بنحدد الفني') + '.'
     }
-    if (a.id === 'who') { const r = await wp('who', { phone: a.phone }); return r ? ((r.name ? r.name + ' — ' : '') + ({ customer: 'عميل', tech: 'فني', staff: 'من الفريق' }[r.kind] || r.kind || 'رقم غير معروف')) : 'مالقيتش الرقم ده.' }
+    if (a.id === 'who') {
+      const r = await wp('who', { phone: a.phone }); if (!r) return 'مالقيتش الرقم ده.'
+      let name = r.name || ''
+      if (!name && r.kind === 'customer') { try { const f = await wp('find', { kind: 'customer', q: a.phone }); const x = (Array.isArray(f) ? f : f?.items || [])[0]; if (x) return 'ده العميل ' + (x.name || '') + ' — ' + [x.title, x.status].filter(Boolean).join(' — ') } catch {} return 'رقم عميل جديد، مالوش طلبات عندنا.' }
+      return (name ? name + ' — ' : '') + ({ customer: 'عميل', tech: 'فني', staff: 'من الفريق', line: 'رقم من أرقام الشركة' }[r.kind] || r.kind || 'رقم غير معروف')
+    }
     if (a.id === 'find') {
       let r; try { r = await wp('find', { kind: a.kind, q: a.q }) } catch (e) { return 'البحث بالاسم لسه ما اتفعّلش في الموقع: ' + (e.message || e) }
       const list = Array.isArray(r) ? r : (r && r.items) || []

@@ -84,14 +84,14 @@ async function api(path,body){
   const j=await r.json();if(!r.ok)throw new Error(j.error||'خطأ');return j
 }
 
-async function ask(text){
+async function ask(text,spoken){
   text=String(text||'').trim();if(!text)return
   add(text,'me');setSt('بيفكّر…')
   try{
     const r=await api('/api/assistant',{text,session:SID,voice:true})
-    add(r.text||r.say,'bot'+(r.confirm?' confirm':''))
+    add(String(r.text||r.say||'').replace(/[*_]/g,''),'bot'+(r.confirm?' confirm':''))
     if(r.audio){const ok=await playUrl(r.audio);if(!ok)await speak(r.say)}else await speak(r.say)
-    if(r.confirm||r.choose||handsFree)listen()
+    if(handsFree||(spoken&&(r.confirm||r.choose)))listen()
   }catch(e){add(e.message,'bot err');setSt('جاهز')}
 }
 
@@ -103,7 +103,7 @@ function listen(){
   rec.onstart=()=>{listening=true;mic.classList.add('on');setSt('سامعك…')}
   rec.onresult=(e)=>{let s='';for(const r of e.results){s+=r[0].transcript;if(r.isFinal)final=s}$('t').value=s}
   rec.onerror=(e)=>{if(e.error==='not-allowed')add('لازم تسمح للمايك من إعدادات المتصفح.','bot err')}
-  rec.onend=()=>{listening=false;mic.classList.remove('on');setSt('جاهز');const x=(final||$('t').value).trim();$('t').value='';if(x)ask(x);else if(handsFree&&!speaking)setTimeout(listen,400)}
+  rec.onend=()=>{listening=false;mic.classList.remove('on');setSt('جاهز');const x=(final||$('t').value).trim();$('t').value='';if(x)ask(x,true);else if(handsFree&&!speaking)setTimeout(listen,400)}
   try{rec.start()}catch{}
 }
 mic.onclick=()=>{if(listening){try{rec.stop()}catch{}}else if(speaking){stopSpeak();listen()}else listen()}

@@ -30,6 +30,7 @@ const m3 = p('ابعت لعميل أحمد وقوله شكرا لك')
 t('message by customer name', m3?.id === 'msg_customer' && m3.name === 'أحمد' && m3.text === 'شكرا لك', m3)
 t('find a customer / invoice / quote', p('دور على عميل أحمد').kind === 'customer' && p('دور على فاتورة 0501234567').kind === 'invoice' && p('ابحث عن عرض سعر باسم خالد').kind === 'quote')
 t('who owns a number', p('مين صاحب الرقم 0501234567').id === 'who')
+t('«طلباتي» is the technician\'s own list, not the open orders', p('طلباتي').id === 'tech_jobs' && p('الطلبات').id === 'orders')
 t('nonsense is not an action', p('النهارده الجو حلو') === null)
 
 // ---- reading is immediate, changing waits for a yes
@@ -40,7 +41,7 @@ calls.length = 0
 r = await a.handle({ who: owner, text: 'وجّه الطلب 1002 لمحمود', session: 's1' })
 t('a change reads back and waits — nothing ran yet', r.confirm && !calls.length && /محمود/.test(r.say), r)
 r = await a.handle({ who: owner, text: 'أيوه', session: 's1' })
-t('«أيوه» runs exactly the room command', calls.length === 1 && calls[0][2] === 'وجّه 1002 لـمحمود' && r.done, calls)
+t('«أيوه» runs exactly the room command', calls.length === 1 && calls[0][2] === 'وجّه 1002 الى محمود' && r.done, calls)
 r = await a.handle({ who: owner, text: 'أيوه', session: 's1' })
 t('a second «أيوه» does nothing (no replay)', calls.length === 1 && r.unknown, calls)
 
@@ -103,7 +104,7 @@ aiSays = { id: 'assign', num: '1002', name: 'محمود' }
 r = await a3.handle({ who: owner, text: 'خلي محمود ياخد شغل 1002 ده', session: 'ai2' })
 t('free speech → a change still reads back and waits', r.confirm && !calls.length && /محمود/.test(r.say), r)
 await a3.handle({ who: owner, text: 'أيوه', session: 'ai2' })
-t('…and runs the same room command after the yes', calls.at(-1)?.[2] === 'وجّه 1002 لـمحمود', calls)
+t('…and runs the same room command after the yes', calls.at(-1)?.[2] === 'وجّه 1002 الى محمود', calls)
 calls.length = 0
 aiSays = { id: 'cancel', num: '9999', why: 'x' }
 r = await a3.handle({ who: owner, text: 'الطلب اللي كان متأخر ده كنسله', session: 'ai3' })
@@ -155,10 +156,14 @@ r = await a.handle({ who: tech, text: 'اعتمد 1002', session: 't1' })
 t('a technician cannot dispatch', r.denied && !calls.length)
 r = await a.handle({ who: tech, text: 'وصلت', session: 't1' })
 t('a technician reports a step through the technician flow', calls[0]?.[0] === 'tech' && calls[0][2] === 'وصلت', calls)
-r = await a.handle({ who: tech, text: 'طلباتي', session: 't1' })
-t('…and asks for his jobs', calls.at(-1)[0] === 'tech')
+r = await A.createAssistant({ brain, wp: async (op) => op === 'who' ? { kind: 'tech', jobs: [{ number: '1001', service: 'غسيل مكيف', statusLabel: 'في الطريق' }] } : null, store }).handle({ who: tech, text: 'طلباتي', session: 't1' })
+t('…and asks for his jobs: listed fresh from the site, nothing noted on an order', /1001 — غسيل مكيف — في الطريق/.test(r.say), r.say)
 r = await a.handle({ who: owner, text: 'وصلت', session: 'o1' })
 t('the owner saying «وصلت» is not a technician step', r.denied || r.unknown)
+
+import * as TX from '../src/text.js'
+t('the assign text is what the room parser really reads (name without a stray ـ)', TX.roomCommand(A.toRoomText({ id: 'assign', num: '1002', name: 'محمود' }))?.name === 'محمود', TX.roomCommand(A.toRoomText({ id: 'assign', num: '1002', name: 'محمود' })))
+for (const x of [{ id: 'approve', num: '1002' }, { id: 'unassign', num: '1002' }, { id: 'reopen', num: '1002' }, { id: 'cancel', num: '1002', why: 'سبب' }, { id: 'show', num: '1002' }, { id: 'msg_order', num: '1002', text: 'مرحبا' }]) t('room parser reads ' + x.id + ' exactly', TX.roomCommand(A.toRoomText(x))?.num === '1002')
 
 // ---- voice-friendly output
 const sp = A.speakable('📋 *طلب #1002* — جديد\n👤 أحمد — 0501\n🔗 https://x.y/abc')
