@@ -1,8 +1,7 @@
 # مكتبة aziz
 
-المنشور: 29 · المعاد تدويره: 0
+المنشور: 30 · المعاد تدويره: 0
 
-- 15. [مكيفات المنازل والفلل: اختيار قدرة المكيف المناسبة للمساحة في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_587.html) — 1702 كلمة — claude-code — mistakes — 2026-12-11
 - 16. [مكيفات المنازل والفلل: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_43.html) — 1723 كلمة — claude-code — checklist — 2026-12-11
 - 17. [مكيفات المنازل والفلل: صوت اهتزاز من الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_565.html) — 1518 كلمة — claude-code — qa — 2026-12-11
 - 18. [مكيفات المنازل والفلل: تأثير الغبار والرطوبة على أداء المكيف في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_11.html) — 1844 كلمة — gemini — checklist — 2026-12-12
@@ -17,9 +16,9 @@
 - 27. [مكيفات المنازل والفلل: صيانة ما قبل الصيف في المساجد والقاعات | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_373.html) — 1440 كلمة — claude-code — compare — 2026-12-13
 - 28. [مكيفات المنازل والفلل: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_417.html) — 1535 كلمة — claude-code — mistakes — 2026-12-14
 - 29. [مكيفات المنازل والفلل: رائحة كريهة أو صوت غريب من المكيف في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_602.html) — 1957 كلمة — claude-code — guide — 2026-12-14
+- 30. [مكيفات المنازل والفلل: أخطاء شائعة في التشغيل تقصر عمر المكيف في المساجد والقاعات | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_54.html) — 1392 كلمة — claude-code — compare — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-12 11:37 published 21: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-12 14:23 published 22: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_400.html
 - 2026-12-13 00:21 plan 23: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 01:20 plan 23: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98 | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
@@ -31,3 +30,4 @@
 - 2026-12-13 20:29 published 27: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_373.html
 - 2026-12-14 00:31 published 28: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_417.html
 - 2026-12-14 01:32 published 29: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_602.html
+- 2026-12-14 03:31 published 30: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_54.html

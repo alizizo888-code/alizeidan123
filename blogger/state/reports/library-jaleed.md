@@ -1,8 +1,7 @@
 # مكتبة jaleed
 
-المنشور: 26 · المعاد تدويره: 0
+المنشور: 27 · المعاد تدويره: 0
 
-- 12. [تعبئة الفريون وكشف التسريب: جدول صيانة دورية على مدار السنة في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_755.html) — 1682 كلمة — claude-code — qa — 2026-12-11
 - 13. [تعبئة الفريون وكشف التسريب: المكيف يعمل ولا يبرد كما ينبغي في المحلات التجارية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_370.html) — 1662 كلمة — claude-code — checklist — 2026-12-11
 - 14. [تعبئة الفريون وكشف التسريب: تجمد ملف التبريد وخروج الثلج في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_114.html) — 1506 كلمة — claude-code — qa — 2026-12-11
 - 15. [تعبئة الفريون وكشف التسريب: المكيف يفصل ويشتغل كل بضع دقائق في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_859.html) — 1761 كلمة — claude-code — checklist — 2026-12-11
@@ -17,9 +16,9 @@
 - 24. [تعبئة الفريون وكشف التسريب: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_847.html) — 1776 كلمة — claude-code — compare — 2026-12-13
 - 25. [تعبئة الفريون وكشف التسريب: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المحلات التجارية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_887.html) — 1493 كلمة — claude-code — story — 2026-12-13
 - 26. [تعبئة الفريون وكشف التسريب: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المحلات التجارية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_447.html) — 1699 كلمة — claude-code — checklist — 2026-12-14
+- 27. [تعبئة الفريون وكشف التسريب: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المطاعم والمقاهي | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_476.html) — 1501 كلمة — claude-code — qa — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-13 04:27 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 05:26 plan 21: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 07:24 plan 21 rejected: short: 883 words
 - 2026-12-13 08:22 plan 21: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9 | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
@@ -31,3 +30,4 @@
 - 2026-12-13 21:17 published 24: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_847.html
 - 2026-12-13 22:25 published 25: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_887.html
 - 2026-12-14 01:17 published 26: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_447.html
+- 2026-12-14 03:17 published 27: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_476.html
