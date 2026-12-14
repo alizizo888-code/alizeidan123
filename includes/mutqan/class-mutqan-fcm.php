@@ -18,6 +18,14 @@ final class Mutqan_Fcm {
     const TOKEN_T = 'mutqan_fcm_access';
 
     public static function init() {
+        // One-shot «تجربة من السيرفر» (owner, 2026-12-14): two minutes after this release, three real alerts go to the
+        // team the normal way (inbox → Firebase wake-up → the app shows / says it), once only.
+        add_action('mutqan_alert_selftest', [__CLASS__, 'selftest']);
+        add_action('init', function () {
+            if (get_option('mutqan_alert_selftest_v1')) { return; }
+            update_option('mutqan_alert_selftest_v1', time(), false);
+            wp_schedule_single_event(time() + 120, 'mutqan_alert_selftest');
+        }, 20);
         // «واتساب الإدارة» (the Android app that opens /wa-center/, a separate plugin): inside the app, hand the alert
         // service this site's session so WhatsApp alerts wake that app too (Firebase + voice). Nothing changes in the page.
         add_action('init', function () {
@@ -32,6 +40,18 @@ final class Mutqan_Fcm {
 
     public static function wa_center_js() {
         return "<script>(function(){var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;var n=0;function go(){var t='';try{t=localStorage.getItem('mutqan_token')||''}catch(e){}if(!t){if(++n<12)setTimeout(go,5000);return}var u={};try{u=JSON.parse(localStorage.getItem('mutqan_user')||'{}')||{}}catch(e){}var o={endpoint:location.origin+'/wp-json/mutqan/v1',token:t,anon:(localStorage.getItem('mutqan_anon')||''),alerts:true,role:u.role||''};try{var p=typeof C.registerPlugin==='function'?C.registerPlugin('MqNative').configure(o):C.nativePromise('MqNative','configure',o);if(p&&p.catch)p.catch(function(){})}catch(e){}}setTimeout(go,1500)})();</script>";
+    }
+
+    public static function selftest() {
+        $sys = ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user'];
+        $list = [
+            ['🔔 تجربة من السيرفر', 'لو التنبيه ده وصلك والتطبيق مقفول، يبقى إشعارات النظام شغالة على الموبايل ده', 'high', 'test'],
+            ['💬 عميل بدأ محادثة واتساب', 'تجربة — عميل جديد — من موقع أكسجين — بيقول: عندي مكيف محتاج غسيل', 'normal', 'wa_chat_start'],
+            ['🏁 نهاية محادثة واتساب', 'تجربة — العميل وافق بس لسه ما بعتش الموقع', 'normal', 'wa_chat_end'],
+        ];
+        foreach ($list as $i => $a) {
+            try { Mutqan_Store::insert('_push', ['target' => ['admins' => true], 'title' => $a[0], 'body' => $a[1], 'url' => '#/notifications', 'priority' => $a[2], 'event' => $a[3], 'from' => 'system'], null, ['expiresAt' => gmdate('c', time() + 86400)], $sys); } catch (Throwable $e) { error_log('[mutqan] selftest ' . $e->getMessage()); }
+        }
     }
 
     public static function sa() {
