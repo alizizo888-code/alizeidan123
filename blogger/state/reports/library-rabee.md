@@ -1,8 +1,7 @@
 # مكتبة rabee
 
-المنشور: 32 · المعاد تدويره: 0
+المنشور: 33 · المعاد تدويره: 0
 
-- 18. [المكيفات المركزية: صوت اهتزاز من الوحدة الخارجية في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_767.html) — 1993 كلمة — gemini — mistakes — 2026-12-12
 - 19. [المكيفات المركزية: تأثير الغبار والرطوبة على أداء المكيف في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_964.html) — 2046 كلمة — gemini — guide — 2026-12-12
 - 20. [المكيفات المركزية: متى يكون الاستبدال أوفر من الإصلاح؟ في المحلات التجارية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_12.html) — 1831 كلمة — gemini — guide — 2026-12-12
 - 21. [المكيفات المركزية: ضعف التبريد في غرفة دون أخرى في المحلات التجارية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_749.html) — 1763 كلمة — gemini — mistakes — 2026-12-12
@@ -17,9 +16,9 @@
 - 30. [المكيفات المركزية: رائحة كريهة أو صوت غريب من المكيف في المطاعم والمقاهي | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_4525.html) — 1658 كلمة — claude-code — mistakes — 2026-12-14
 - 31. [المكيفات المركزية: أخطاء شائعة في التشغيل تقصر عمر المكيف في المطاعم والمقاهي | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_62.html) — 1452 كلمة — claude-code — guide — 2026-12-14
 - 32. [المكيفات المركزية: اختيار الفني وأسئلة تطرحها قبل الاتفاق في المطاعم والمقاهي | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_14.html) — 1562 كلمة — claude-code — story — 2026-12-15
+- 33. [المكيفات المركزية: استهلاك الكهرباء المرتفع وكيف تخفضه في المطاعم والمقاهي | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_210.html) — 1570 كلمة — claude-code — compare — 2026-12-15
 
 ## آخر الأحداث
-- 2026-12-13 09:17 plan 22: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 12:20 published 22: https://alrabee-hvac.blogspot.com/2026/12/blog-post_13.html
 - 2026-12-13 15:25 published 23: https://alrabee-hvac.blogspot.com/2026/12/blog-post_82.html
 - 2026-12-13 18:17 published 24: https://alrabee-hvac.blogspot.com/2026/12/blog-post_984.html
@@ -31,3 +30,4 @@
 - 2026-12-14 07:17 published 30: https://alrabee-hvac.blogspot.com/2026/12/blog-post_4525.html
 - 2026-12-14 08:24 published 31: https://alrabee-hvac.blogspot.com/2026/12/blog-post_62.html
 - 2026-12-15 01:28 published 32: https://alrabee-hvac.blogspot.com/2026/12/blog-post_14.html
+- 2026-12-15 02:22 published 33: https://alrabee-hvac.blogspot.com/2026/12/blog-post_210.html

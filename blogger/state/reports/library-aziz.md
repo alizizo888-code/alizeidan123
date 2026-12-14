@@ -1,8 +1,7 @@
 # مكتبة aziz
 
-المنشور: 33 · المعاد تدويره: 0
+المنشور: 34 · المعاد تدويره: 0
 
-- 19. [مكيفات المنازل والفلل: متى يكون الاستبدال أوفر من الإصلاح؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_285.html) — 2137 كلمة — gemini — qa — 2026-12-12
 - 20. [مكيفات المنازل والفلل: ضعف التبريد في غرفة دون أخرى في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_499.html) — 1696 كلمة — gemini — story — 2026-12-12
 - 21. [مكيفات المنازل والفلل: أعطال الكهرباء واللوحة الإلكترونية في المكيف في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_12.html) — 1975 كلمة — gemini — compare — 2026-12-12
 - 22. [مكيفات المنازل والفلل: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_400.html) — 1713 كلمة — gemini — mistakes — 2026-12-12
@@ -17,9 +16,9 @@
 - 31. [مكيفات المنازل والفلل: اختيار الفني وأسئلة تطرحها قبل الاتفاق في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_512.html) — 1483 كلمة — claude-code — story — 2026-12-14
 - 32. [مكيفات المنازل والفلل: استهلاك الكهرباء المرتفع وكيف تخفضه في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_841.html) — 1716 كلمة — claude-code — checklist — 2026-12-14
 - 33. [مكيفات المنازل والفلل: جدول صيانة دورية على مدار السنة في المساجد والقاعات | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_14.html) — 1698 كلمة — claude-code — qa — 2026-12-15
+- 34. [مكيفات المنازل والفلل: المكيف يعمل ولا يبرد كما ينبغي في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_446.html) — 1623 كلمة — claude-code — checklist — 2026-12-15
 
 ## آخر الأحداث
-- 2026-12-13 02:21 plan 23: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m6ypgnrre | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 03:17 published 23: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_337.html
 - 2026-12-13 13:25 published 24: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_13.html
 - 2026-12-13 15:33 published 25: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_232.html
@@ -31,3 +30,4 @@
 - 2026-12-14 05:26 published 31: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_512.html
 - 2026-12-14 06:28 published 32: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_841.html
 - 2026-12-15 01:18 published 33: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_14.html
+- 2026-12-15 02:30 published 34: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_446.html

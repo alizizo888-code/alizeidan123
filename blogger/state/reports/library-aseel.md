@@ -1,8 +1,7 @@
 # مكتبة aseel
 
-المنشور: 31 · المعاد تدويره: 0
+المنشور: 32 · المعاد تدويره: 0
 
-- 18. [تركيب ونقل المكيفات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ مع الأجواء الرطبة قرب البحر | جدة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_752.html) — 1236 كلمة — groq — compare — 2026-12-12
 - 19. [تركيب ونقل المكيفات: صيانة ما قبل الصيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_266.html) — 1675 كلمة — gemini — story — 2026-12-12
 - 20. [تركيب ونقل المكيفات: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_12.html) — 2212 كلمة — gemini — qa — 2026-12-12
 - 21. [تركيب ونقل المكيفات: رائحة كريهة أو صوت غريب من المكيف مع الأجواء الرطبة قرب البحر | جدة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_288.html) — 1686 كلمة — gemini — checklist — 2026-12-12
@@ -17,9 +16,9 @@
 - 30. [تركيب ونقل المكيفات: الريموت والحساسات ومشاكل التحكم مع الأجواء الرطبة قرب البحر | جدة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_368.html) — 1316 كلمة — claude-code — checklist — 2026-12-14
 - 31. [تركيب ونقل المكيفات: اختيار قدرة المكيف المناسبة للمساحة مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_246.html) — 1684 كلمة — claude-code — qa — 2026-12-14
 - 32. [تركيب ونقل المكيفات: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_14.html) — 1666 كلمة — claude-code — guide — 2026-12-15
+- 33. [تركيب ونقل المكيفات: صوت اهتزاز من الوحدة الخارجية مع الأجواء الرطبة قرب البحر | جدة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_91.html) — 1398 كلمة — claude-code — mistakes — 2026-12-15
 
 ## آخر الأحداث
-- 2026-12-13 02:17 published 22: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_248.html
 - 2026-12-13 13:22 published 23: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_13.html
 - 2026-12-13 15:29 plan 24: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe)
 - 2026-12-13 18:20 published 24: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_765.html
@@ -31,3 +30,4 @@
 - 2026-12-14 07:22 published 30: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_368.html
 - 2026-12-14 09:18 published 31: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_246.html
 - 2026-12-15 00:34 published 32: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_14.html
+- 2026-12-15 02:29 published 33: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_91.html
