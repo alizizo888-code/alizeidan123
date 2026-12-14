@@ -62,8 +62,9 @@ final class Mutqan_WA_AI {
             . "- الأسعار من جدول الأسعار الرسمي بس، والفصال حسب تعليمات العقل التجاري (لو موجودة). سجّل السعر اللي اتفقتوا عليه في lead.price.\n"
             . "- أول ما يبقى عندك الخدمة والحي على الأقل، سجّل الطلب (complete=true) وقوله إن الطلب اتسجل وهيوصله التأكيد حالًا.\n"
             . "- شكوى، استرجاع فلوس، زعل شديد، تهديد، أو أي قرار مش بتاعك: handoff=true وقوله إن المسؤول هيكلمه حالًا.\n"
+            . "- outcome: سيبه فاضي طول ما الكلام شغال. حطه بس لما المحادثة توصل لنهاية: «agreed» وافق على الخدمة/السعر، «declined» رفض أو قال مش عايز، «price_high» السعر ما عجبوش ومشي، «later» قال هيرجع بعدين.\n"
             . "- رد بالـJSON ده بس:\n"
-            . '{"reply":"نص الرد","lead":{"service":"","area":"","time":"","name":"","note":"","price":""},"complete":false,"handoff":false,"handoff_reason":""}';
+            . '{"reply":"نص الرد","lead":{"service":"","area":"","time":"","name":"","note":"","price":""},"complete":false,"handoff":false,"handoff_reason":"","outcome":""}';
         return $P;
     }
 
@@ -134,6 +135,10 @@ final class Mutqan_WA_AI {
             $out['patch']['bot'] = $bot;
         }
         $out['patch']['ai'] = ['hourStart' => $hs, 'hourCount' => $hc + 1, 'lastAt' => $ts, 'lead' => $lead, 'provider' => (string) ($r['provider'] ?? '')];
+        // «نهاية المحادثة» (owner, 2026-12-14): how it ended, said once — agreed but no location yet, refused, price, later.
+        $oc = is_string($j['outcome'] ?? null) ? strtolower(trim($j['outcome'])) : '';
+        if (!$done && !empty($j['complete']) && !isset($lead['lat']) && trim((string) ($lead['service'] ?? '')) !== '') { $oc = 'no_location'; }
+        if (in_array($oc, ['agreed', 'declined', 'price_high', 'later', 'no_location'], true) && !$done) { $out['outcome'] = $oc; }
         return $out;
     }
 }
