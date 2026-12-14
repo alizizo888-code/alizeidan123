@@ -56,6 +56,16 @@ function setSt(t){st.textContent=t}
 let voice=null
 function pickVoice(){const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));voice=v.find(x=>/SA/i.test(x.lang)&&!/female|zariyah|laila/i.test(x.name))||v.find(x=>/SA/i.test(x.lang))||v[0]||null}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+let player=null
+function playUrl(url){
+  return new Promise((res)=>{
+    try{player&&player.pause()}catch{}
+    player=new Audio(url);speaking=true;setSt('بيتكلم…')
+    const done=(ok)=>{speaking=false;setSt('جاهز');res(ok)}
+    player.onended=()=>done(true);player.onerror=()=>done(false)
+    player.play().catch(()=>done(false))
+  })
+}
 function speak(text){
   return new Promise((res)=>{
     if(!('speechSynthesis' in window)||!text){res();return}
@@ -66,7 +76,7 @@ function speak(text){
     speechSynthesis.speak(u)
   })
 }
-function stopSpeak(){try{speechSynthesis.cancel()}catch{};speaking=false}
+function stopSpeak(){try{speechSynthesis.cancel()}catch{};try{player&&player.pause()}catch{};speaking=false}
 
 async function api(path,body){
   const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{}),credentials:'same-origin'})
@@ -78,9 +88,9 @@ async function ask(text){
   text=String(text||'').trim();if(!text)return
   add(text,'me');setSt('بيفكّر…')
   try{
-    const r=await api('/api/assistant',{text,session:SID})
+    const r=await api('/api/assistant',{text,session:SID,voice:true})
     add(r.text||r.say,'bot'+(r.confirm?' confirm':''))
-    await speak(r.say)
+    if(r.audio){const ok=await playUrl(r.audio);if(!ok)await speak(r.say)}else await speak(r.say)
     if(r.confirm||r.choose||handsFree)listen()
   }catch(e){add(e.message,'bot err');setSt('جاهز')}
 }

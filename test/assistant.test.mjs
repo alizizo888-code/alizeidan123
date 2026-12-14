@@ -90,6 +90,50 @@ t('an invoice answer: title, client, status and amount — no doubled number', /
 r = await a2.handle({ who: owner, text: 'دور على عميل 0501112222', session: 'f2' })
 t('a customer answer: name, phone, kind, history', /سعيد — 2 طلب/.test(r.say) && /عميل سابق/.test(r.say), r.say)
 
+// ---- free speech: the AI may only name a library action, and only what was really said survives
+let aiSays = null; const aiAsked = []
+const wp3 = async (op, b) => { if (op === 'intent') { aiAsked.push(b); if (aiSays instanceof Error) throw aiSays; return aiSays } return wp(op, b) }
+const a3 = A.createAssistant({ brain, wp: wp3, store, now: () => clock })
+calls.length = 0
+aiSays = { id: 'orders' }
+r = await a3.handle({ who: owner, text: 'عايز أشوف إيه اللي لسه مستني عندنا النهارده', session: 'ai1' })
+t('free speech → a read action, run at once', calls.at(-1)?.[2] === 'الطلبات' && aiAsked[0].role === 'owner', calls)
+calls.length = 0
+aiSays = { id: 'assign', num: '1002', name: 'محمود' }
+r = await a3.handle({ who: owner, text: 'خلي محمود ياخد شغل 1002 ده', session: 'ai2' })
+t('free speech → a change still reads back and waits', r.confirm && !calls.length && /محمود/.test(r.say), r)
+await a3.handle({ who: owner, text: 'أيوه', session: 'ai2' })
+t('…and runs the same room command after the yes', calls.at(-1)?.[2] === 'وجّه 1002 لـمحمود', calls)
+calls.length = 0
+aiSays = { id: 'cancel', num: '9999', why: 'x' }
+r = await a3.handle({ who: owner, text: 'الطلب اللي كان متأخر ده كنسله', session: 'ai3' })
+t('a number the speaker never said is thrown away', !r.confirm && !calls.length, r)
+aiSays = { id: 'msg_customer', phone: '0509999999', text: 'مرحبا' }
+r = await a3.handle({ who: owner, text: 'طمن العميل أبو سعد', session: 'ai4' })
+t('a phone the speaker never said is thrown away', !r.confirm && !calls.length, r)
+aiSays = { id: 'format_disk' }
+r = await a3.handle({ who: owner, text: 'امسح كل حاجة بالله عليك', session: 'ai5' })
+t('an action that is not in the library does nothing', !r.confirm && !calls.length)
+aiSays = new Error('ai down')
+r = await a3.handle({ who: owner, text: 'عايز أعرف الوضع كله دلوقتي', session: 'ai6' })
+t('AI down → the same «ما فهمتش», nothing else', r.unknown && !calls.length)
+aiAsked.length = 0; aiSays = { id: 'report' }
+r = await a3.handle({ who: cust, text: 'عايز أعرف الوضع كله دلوقتي', session: 'ai7' })
+t('a customer never reaches the AI step', !aiAsked.length && r.unknown)
+aiSays = { id: 'approve', num: '1002' }
+r = await a3.handle({ who: tech, text: 'اعتمد لي 1002 ده', session: 'ai8' })
+t('a technician cannot get an operations action through the AI step', r.denied && !calls.length, r)
+aiSays = { id: 'tech_step', text: 'وصلت' }
+calls.length = 0
+r = await a3.handle({ who: tech, text: 'أنا قدام باب العميل دلوقتي', session: 'ai9' })
+t('a technician\'s free sentence becomes a real step', calls.at(-1)?.[0] === 'tech' && calls.at(-1)[2] === 'وصلت', calls)
+aiSays = { id: 'tech_step', text: 'اعمل اي حاجة' }
+calls.length = 0
+r = await a3.handle({ who: tech, text: 'اعمللي اي حاجة بقى', session: 'ai10' })
+t('…but only a known step word', !calls.length)
+t('fromIntent: spoken digits in Arabic-Indic form still match', A.fromIntent({ id: 'show', num: '1002' }, 'طلب ١٠٠٢')?.num === '1002')
+t('fromIntent: find needs a known kind', A.fromIntent({ id: 'find', kind: 'password', q: 'x' }, 'x') === null && A.fromIntent({ id: 'find', kind: 'quote', q: 'خالد' }, 'خالد')?.kind === 'quote')
+
 // ---- who may ask what
 calls.length = 0
 r = await a.handle({ who: cust, text: 'تقرير', session: 'c1' })

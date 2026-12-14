@@ -344,7 +344,12 @@ const api = {
     store.set('settings', cur)
     return { settings: { ...DEFAULTS, ...cur } }
   },
-  'POST /api/assistant': async (b) => assistant.handle({ who: { role: 'owner', name: 'المالك' }, text: String(b.text || '').slice(0, 1200), session: 'owner:' + String(b.session || '').slice(0, 40) }),
+  'POST /api/assistant': async (b) => {
+    const r = await assistant.handle({ who: { role: 'owner', name: 'المالك' }, text: String(b.text || '').slice(0, 1200), session: 'owner:' + String(b.session || '').slice(0, 40) })
+    // the company's own fixed male Saudi voice (made once per sentence on the site); the page falls back to the device's voice
+    if (b.voice && r.say) { try { const a = await wp('say', { text: r.say }); if (a?.url) r.audio = String(a.url) } catch {} }
+    return r
+  },
   'GET /api/chatwoot': () => cw.status(),
   'POST /api/chatwoot/link': () => cw.link(store.lines().filter((l) => lines?.isOpen(l.id))),
   'POST /api/chatwoot/on': (b) => { cw.setOn(!!b.on); return cw.status() },
@@ -375,7 +380,10 @@ const server = http.createServer(async (req, res) => {
       if (Math.abs(Date.now() / 1000 - Number(j.ts || 0)) > 600) return json(res, 401, { error: 'stale' })
       if (!['owner', 'operations', 'tech', 'customer'].includes(j.role)) return json(res, 400, { error: 'bad role' })
       const sid = 'wp:' + j.role + ':' + String(j.id || j.phone || j.name || '').slice(0, 40) + ':' + String(j.session || '').slice(0, 40)
-      return json(res, 200, await assistant.handle({ who: { role: j.role, name: String(j.name || '').slice(0, 60), phone: String(j.phone || '') }, text: String(j.text || '').slice(0, 1200), session: sid }))
+      let who = { role: j.role, name: String(j.name || '').slice(0, 60), phone: String(j.phone || '') }
+      // a technician acts through his own jobs: the hub looks him up by the phone the site vouches for
+      if (j.role === 'tech') { const w = await brain.who(who.phone).catch(() => null); if (!w || w.kind !== 'tech') return json(res, 200, { say: 'حسابك مش مسجّل كفني على الرقم ده.', text: 'حسابك مش مسجّل كفني على الرقم ده.', denied: true }); who = { ...w, role: 'tech', phone: who.phone } }
+      return json(res, 200, await assistant.handle({ who, text: String(j.text || '').slice(0, 1200), session: sid }))
     }
     // The websites report here, signed with the secret they share with the hub.
     if (route === 'POST /wp/events') {

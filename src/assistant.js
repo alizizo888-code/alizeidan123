@@ -116,6 +116,33 @@ const readBack = (a) => ({
   msg_order: () => 'هرد على عميل طلب ' + a.num + ' بالرسالة دي: ' + a.text,
 }[a.id]?.() || '')
 
+const digitsOf = (s) => String(s || '').replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, '')
+const KINDS = ['customer', 'invoice', 'quote']
+/** What the free-speech step returned → an action, or null. Numbers and phones must really be in the sentence; nothing else is trusted. */
+export function fromIntent(r, said) {
+  if (!r || typeof r.id !== 'string' || r.id === 'none' || !ACTIONS[r.id] || r.id === 'help') return null
+  const spoken = digitsOf(said); const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n)
+  const num = (v) => { const d = digitsOf(v); return /^\d{3,}$/.test(d) && spoken.includes(d) ? d : '' }
+  const phone = (v) => { const d = digitsOf(v); return d.length >= 9 && d.length <= 15 && spoken.includes(d.slice(-9)) ? T.intl(d) : '' }
+  switch (r.id) {
+    case 'report': case 'techs': case 'orders': case 'cancelled': case 'tech_jobs': return { id: r.id, viaAi: true }
+    case 'show': case 'approve': case 'unassign': case 'reopen': { const n = num(r.num); return n ? { id: r.id, num: n, viaAi: true } : null }
+    case 'cancel': { const n = num(r.num); return n ? { id: 'cancel', num: n, why: str(r.why, 200), viaAi: true } : null }
+    case 'assign': { const n = num(r.num); const nm = str(r.name, 40).replace(/^(?:ال)?فني\s*/, ''); return n && nm.length >= 2 ? { id: 'assign', num: n, name: nm, viaAi: true } : null }
+    case 'who': { const ph = phone(r.phone); return ph ? { id: 'who', phone: ph, viaAi: true } : null }
+    case 'find': { const q = str(r.q, 60); return KINDS.includes(r.kind) && q ? { id: 'find', kind: r.kind, q, viaAi: true } : null }
+    case 'msg_order': { const n = num(r.num); const tx = str(r.text, 600); return n && tx ? { id: 'msg_order', num: n, text: tx, viaAi: true } : null }
+    case 'msg_customer': {
+      const tx = str(r.text, 600); if (!tx) return null
+      const ph = r.phone ? phone(r.phone) : ''; if (r.phone && !ph) return null
+      if (ph) return { id: 'msg_customer', phone: ph, text: tx, viaAi: true }
+      const nm = str(r.name, 40); return nm.length >= 2 ? { id: 'msg_customer', name: nm, text: tx, viaAi: true } : null
+    }
+    case 'tech_step': { const tx = str(r.text, 40); return T.stepOf && T.stepOf(tx) ? { id: 'tech_step', text: tx, viaAi: true } : null }
+    default: return null
+  }
+}
+
 export const HELP = 'أقدر: تقرير اليوم، حالة الفنيين، الطلبات المفتوحة، تفاصيل طلب برقمه، البحث عن عميل أو فاتورة أو عرض سعر بالاسم أو الرقم، '
   + 'اعتماد طلب، توجيه طلب لفني، سحبه، إلغاءه، وإرسال رسالة لعميل. أي حاجة بتغيّر شيء هقولك عليها وأستنى «أيوه».'
 const TECH_HELP = 'قولي «طلباتي» أو بلّغني بخطوتك: قبلت، في الطريق، وصلت، شغال، تم.'
@@ -168,6 +195,10 @@ export function createAssistant({ brain, wp, store, log = () => {}, now = () => 
       if (hit) return propose(w, { ...pk.a, phone: T.intl(hit.phone), label: hit.name || hit.phone }, session)
     }
     let a = parse(text)
+    // not one of the fixed phrases: the free AI chain may name ONE library action for it (checked here, confirmed as usual)
+    if (!a && !yesNo && ['owner', 'operations', 'tech'].includes(role) && String(text || '').trim().length >= 3) {
+      try { a = fromIntent(await wp('intent', { text: String(text).slice(0, 400), role }), String(text)) } catch (e) { a = null }
+    }
     if (!a) return out(role === 'tech' ? TECH_HELP : 'ما فهمتش. ' + (role === 'customer' ? 'اسأل عن طلبك أو كلّم الفريق.' : 'قول «مساعدة» أعرّفك على اللي أقدر عليه.'), { unknown: true })
     if (a.id === 'help') return out(role === 'tech' ? TECH_HELP : HELP)
     const spec = ACTIONS[a.id]
