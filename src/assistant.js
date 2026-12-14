@@ -139,7 +139,7 @@ export function createAssistant({ brain, wp, store, log = () => {}, now = () => 
       let r; try { r = await wp('find', { kind: a.kind, q: a.q }) } catch (e) { return 'البحث بالاسم لسه ما اتفعّلش في الموقع: ' + (e.message || e) }
       const list = Array.isArray(r) ? r : (r && r.items) || []
       if (!list.length) return 'مالقيتش ' + ({ customer: 'عميل', invoice: 'فاتورة', quote: 'عرض سعر' }[a.kind]) + ' بـ «' + a.q + '».'
-      return 'لقيت ' + list.length + ': ' + list.slice(0, 3).map((x, i) => (i + 1) + ') ' + [x.name || x.title, x.phone, x.number && ('رقم ' + x.number), x.status, x.total && (x.total + ' ريال')].filter(Boolean).join(' — ')).join(' ، ')
+      return 'لقيت ' + list.length + ': ' + list.slice(0, 3).map((x, i) => (i + 1) + ') ' + (x.number ? [x.title, x.name, x.phone, x.status, x.total && (x.total + ' ريال')] : [x.name, x.title, x.phone, x.status]).filter(Boolean).join(' — ')).join(' ، ')
     }
     const r = await brain.room(w, toRoomText(a))
     return r == null ? 'ما فهمتش الأمر ده.' : r

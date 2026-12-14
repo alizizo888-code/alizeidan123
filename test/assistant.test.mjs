@@ -82,6 +82,14 @@ lookups.customer = []
 r = await a.handle({ who: ops, text: 'ابعت لعميل خالد وقوله شكرا', session: 's9' })
 t('by name: no match → says so, sends nothing', /مالقيتش/.test(r.say) && !r.confirm)
 
+// ---- search answers read well aloud
+const wp2 = async (op, b) => b.kind === 'invoice' ? { items: [{ title: 'فاتورة 77', name: 'سعيد الغامدي', phone: '966501112222', number: '77', total: 350, status: 'issued' }] } : { items: [{ name: 'سعيد', phone: '0501112222', status: 'عميل سابق', title: '2 طلب، منها 2 مكتمل' }] }
+const a2 = A.createAssistant({ brain, wp: wp2, store, now: () => clock })
+r = await a2.handle({ who: owner, text: 'دور على فاتورة سعيد', session: 'f1' })
+t('an invoice answer: title, client, status and amount — no doubled number', /فاتورة 77 — سعيد الغامدي/.test(r.say) && /350 ريال/.test(r.say) && !/رقم 77/.test(r.say), r.say)
+r = await a2.handle({ who: owner, text: 'دور على عميل 0501112222', session: 'f2' })
+t('a customer answer: name, phone, kind, history', /سعيد — 2 طلب/.test(r.say) && /عميل سابق/.test(r.say), r.say)
+
 // ---- who may ask what
 calls.length = 0
 r = await a.handle({ who: cust, text: 'تقرير', session: 'c1' })
