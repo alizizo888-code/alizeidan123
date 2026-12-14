@@ -135,10 +135,24 @@ final class Mutqan_Voice {
         $key = self::key((string) ($m['event'] ?? ''), (string) ($m['title'] ?? ''), (string) ($m['body'] ?? ''));
         $title = self::no_numbers(self::clean($m['title'] ?? '')); $body = self::no_numbers(self::clean($m['body'] ?? ''));
         if (mb_strlen($title) < 6 || preg_match('/^(تنبيه|إشعار|اشعار|تنبيه جديد)$/u', $title)) { $title = preg_replace('/^(انتباه|تنبيه)،\s*/u', '', self::KEYS[$key] ?? self::KEYS['alert']); }
-        $t = self::TIERS[$tier]['open'] . $title . ($body !== '' && mb_strpos($title, $body) === false ? '. ' . $body : '');
+        $t = self::TIERS[$tier]['open'] . self::call_name($m) . $title . ($body !== '' && mb_strpos($title, $body) === false ? '. ' . $body : '');
         $w = preg_split('/\s+/u', $t) ?: [];
         if (count($w) > 35) { $t = implode(' ', array_slice($w, 0, 35)); }
         return $t;
+    }
+
+    /**
+     * «تنده على اسم الفني» (owner, 2026-12-14): an alert for ONE technician starts with his first name, as written on his
+     * account — «يا أحمد، …». Team-wide alerts and alerts for other roles say no name. Never a number.
+     */
+    public static function call_name($m) {
+        $uid = (string) ($m['target']['user'] ?? '');
+        if ($uid === '' || !class_exists('Mutqan_Auth')) { return ''; }
+        try { $u = Mutqan_Auth::user_row($uid); } catch (Throwable $e) { return ''; }
+        if (!is_array($u) || (string) ($u['role'] ?? '') !== 'technician') { return ''; }
+        $name = trim((string) preg_replace('/[\d٠-٩]+/u', '', (string) ($u['display_name'] ?? '')));
+        $first = $name !== '' ? (preg_split('/\s+/u', $name)[0] ?? '') : '';
+        return mb_strlen($first) >= 2 ? 'يا ' . $first . '، ' : '';
     }
 
     /** The spoken clip of one alert (made once per sentence and tier, then from the file); '' when the voice is down. */
