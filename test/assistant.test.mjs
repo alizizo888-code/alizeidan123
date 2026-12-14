@@ -134,6 +134,17 @@ t('…but only a known step word', !calls.length)
 t('fromIntent: spoken digits in Arabic-Indic form still match', A.fromIntent({ id: 'show', num: '1002' }, 'طلب ١٠٠٢')?.num === '1002')
 t('fromIntent: find needs a known kind', A.fromIntent({ id: 'find', kind: 'password', q: 'x' }, 'x') === null && A.fromIntent({ id: 'find', kind: 'quote', q: 'خالد' }, 'خالد')?.kind === 'quote')
 
+// ---- the customer: only his own open order, found by the phone the site vouches for
+const wp4 = async (op, b) => { calls.push(['wp', op, JSON.stringify(b)]); if (op === 'order' && b.phone === '0560000000' && b.open) return { number: '1007', statusLabel: 'في الطريق', techName: 'محمود' }; return null }
+const a4 = A.createAssistant({ brain, wp: wp4, store, now: () => clock })
+t('«طلبي فين» / «الفني فين» are the customer\'s', p('طلبي فين').id === 'my_order' && p('الفني فين').id === 'my_order' && p('ايه اخبار طلبي').id === 'my_order')
+r = await a4.handle({ who: cust, text: 'طلبي فين', session: 'cu1' })
+t('…answered from his own phone: number, status, technician', /1007/.test(r.say) && /في الطريق/.test(r.say) && /محمود/.test(r.say), r.say)
+r = await a4.handle({ who: { role: 'customer', name: 'x', phone: '0569999999' }, text: 'الفني فين', session: 'cu2' })
+t('…no open order → says so', /مفيش طلب مفتوح/.test(r.say))
+r = await a4.handle({ who: owner, text: 'طلبي فين', session: 'cu3' })
+t('the owner asking «طلبي فين» is not a customer lookup', r.denied)
+
 // ---- who may ask what
 calls.length = 0
 r = await a.handle({ who: cust, text: 'تقرير', session: 'c1' })

@@ -41,6 +41,7 @@ export const ACTIONS = {
   msg_order: { roles: ['owner', 'operations'], change: true, label: 'رد على عميل طلب' },
   tech_step: { roles: ['tech'], label: 'خطوة الفني' },
   tech_jobs: { roles: ['tech'], label: 'مهامي' },
+  my_order: { roles: ['customer'], label: 'طلبي' },
   help: { roles: ['owner', 'operations', 'tech', 'customer'], label: 'مساعدة' },
 }
 
@@ -82,6 +83,7 @@ export function parse(raw) {
   if (/^(?:(?:حاله |فين )?(?:ال)?فنيين|فين الفنيين)/.test(t)) return { id: 'techs' }
   if (/^(?:(?:ال)?طلبات|المعلقه|المفتوحه)/.test(t)) return { id: 'orders' }
   if (/^(?:ال)?(?:ملغي|ملغيه|ملغاه|الملغيه)/.test(t)) return { id: 'cancelled' }
+  if (/^(?:(?:فين|حاله|ايه اخبار|اخبار)\s*)?طلبي(?:\s*فين)?$|^(?:الفني\s*(?:فين|وصل|جاي)|فين الفني|امتى الفني)/.test(t)) return { id: 'my_order' }
   if (/^(?:طلباتي|مهامي|ايه مهامي|شغلي)/.test(t)) return { id: 'tech_jobs' }
   if (T.stepOf && T.stepOf(original)) return { id: 'tech_step', text: original }
   return null
@@ -161,6 +163,11 @@ export function createAssistant({ brain, wp, store, log = () => {}, now = () => 
   async function run(w, a) {
     if (a.id === 'tech_step') { const r = await brain.technician(w, a.text); return r }
     if (a.id === 'tech_jobs') { const r = await brain.technician(w, 'طلباتي'); return r }
+    if (a.id === 'my_order') {
+      const o = w.phone ? await wp('order', { phone: w.phone, open: true }) : null
+      if (!o) return 'مفيش طلب مفتوح على رقمك دلوقتي. لو عايز تطلب خدمة قول «عايز أطلب» أو كلّم الفريق.'
+      return 'طلبك رقم ' + T.num(o) + ': ' + (o.statusLabel || o.status || 'جاري') + (o.techName ? '، مع الفني ' + o.techName : '، ولسه بنحدد الفني') + '.'
+    }
     if (a.id === 'who') { const r = await wp('who', { phone: a.phone }); return r ? ((r.name ? r.name + ' — ' : '') + ({ customer: 'عميل', tech: 'فني', staff: 'من الفريق' }[r.kind] || r.kind || 'رقم غير معروف')) : 'مالقيتش الرقم ده.' }
     if (a.id === 'find') {
       let r; try { r = await wp('find', { kind: a.kind, q: a.q }) } catch (e) { return 'البحث بالاسم لسه ما اتفعّلش في الموقع: ' + (e.message || e) }
@@ -199,8 +206,8 @@ export function createAssistant({ brain, wp, store, log = () => {}, now = () => 
     if (!a && !yesNo && ['owner', 'operations', 'tech'].includes(role) && String(text || '').trim().length >= 3) {
       try { a = fromIntent(await wp('intent', { text: String(text).slice(0, 400), role }), String(text)) } catch (e) { a = null }
     }
-    if (!a) return out(role === 'tech' ? TECH_HELP : 'ما فهمتش. ' + (role === 'customer' ? 'اسأل عن طلبك أو كلّم الفريق.' : 'قول «مساعدة» أعرّفك على اللي أقدر عليه.'), { unknown: true })
-    if (a.id === 'help') return out(role === 'tech' ? TECH_HELP : HELP)
+    if (!a) return out(role === 'tech' ? TECH_HELP : 'ما فهمتش. ' + (role === 'customer' ? 'قول «طلبي فين» أو كلّم الفريق.' : 'قول «مساعدة» أعرّفك على اللي أقدر عليه.'), { unknown: true })
+    if (a.id === 'help') return out(role === 'tech' ? TECH_HELP : role === 'customer' ? 'اسألني «طلبي فين» أو «الفني فين» وأقولك حالة طلبك.' : HELP)
     const spec = ACTIONS[a.id]
     if (!spec || !spec.roles.includes(role)) { audit(w, a, 'denied'); return out(role === 'customer' ? 'ده مش متاح لحسابك، كلّم الفريق وهيساعدوك.' : 'الأمر ده مش من صلاحياتك.', { denied: true }) }
     if (a.id === 'msg_customer' && a.name && !a.phone) {
