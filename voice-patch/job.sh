@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
-R=https://raw.githubusercontent.com/alizizo888-code/alizeidan123/PINME
+R=https://raw.githubusercontent.com/alizizo888-code/alizeidan123/bd23fb9
 cd /tmp && curl -fsSL "$CODE_URL" -o live.tgz && echo "live bundle $(stat -c%s live.tgz) bytes"
 mkdir x && tar xzf live.tgz -C x && TOP=$(ls x) && echo "top=$TOP" && ln -s /tmp/x/$TOP /work
 mkdir -p /patch && for f in patch.mjs api.txt routes.txt kapso-patch.mjs; do curl -fsSL "$R/voice-patch/$f" -o /patch/$f; done
