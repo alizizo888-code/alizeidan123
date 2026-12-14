@@ -1,8 +1,7 @@
 # مكتبة aseel
 
-المنشور: 30 · المعاد تدويره: 0
+المنشور: 31 · المعاد تدويره: 0
 
-- 17. [تركيب ونقل المكيفات: أسباب تسرب الماء من الوحدة الداخلية مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_11.html) — 2152 كلمة — gemini — story — 2026-12-12
 - 18. [تركيب ونقل المكيفات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ مع الأجواء الرطبة قرب البحر | جدة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_752.html) — 1236 كلمة — groq — compare — 2026-12-12
 - 19. [تركيب ونقل المكيفات: صيانة ما قبل الصيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_266.html) — 1675 كلمة — gemini — story — 2026-12-12
 - 20. [تركيب ونقل المكيفات: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_12.html) — 2212 كلمة — gemini — qa — 2026-12-12
@@ -17,9 +16,9 @@
 - 29. [تركيب ونقل المكيفات: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_901.html) — 1982 كلمة — claude-code — compare — 2026-12-14
 - 30. [تركيب ونقل المكيفات: الريموت والحساسات ومشاكل التحكم مع الأجواء الرطبة قرب البحر | جدة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_368.html) — 1316 كلمة — claude-code — checklist — 2026-12-14
 - 31. [تركيب ونقل المكيفات: اختيار قدرة المكيف المناسبة للمساحة مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_246.html) — 1684 كلمة — claude-code — qa — 2026-12-14
+- 32. [تركيب ونقل المكيفات: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_14.html) — 1666 كلمة — claude-code — guide — 2026-12-15
 
 ## آخر الأحداث
-- 2026-12-13 01:19 plan 22: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe | ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m8t8xrcpe9tae)
 - 2026-12-13 02:17 published 22: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_248.html
 - 2026-12-13 13:22 published 23: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_13.html
 - 2026-12-13 15:29 plan 24: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe)
@@ -31,3 +30,4 @@
 - 2026-12-14 04:17 published 29: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_901.html
 - 2026-12-14 07:22 published 30: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_368.html
 - 2026-12-14 09:18 published 31: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_246.html
+- 2026-12-15 00:34 published 32: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_14.html

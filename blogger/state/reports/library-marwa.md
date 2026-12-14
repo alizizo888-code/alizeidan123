@@ -1,8 +1,7 @@
 # مكتبة marwa
 
-المنشور: 31 · المعاد تدويره: 0
+المنشور: 32 · المعاد تدويره: 0
 
-- 17. [صيانة مكيفات جدة: اختيار قدرة المكيف المناسبة للمساحة في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_11.html) — 1314 كلمة — claude-code — mistakes — 2026-12-12
 - 18. [صيانة مكيفات جدة: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_679.html) — 2119 كلمة — gemini — checklist — 2026-12-12
 - 19. [صيانة مكيفات جدة: صوت اهتزاز من الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_842.html) — 1916 كلمة — gemini — qa — 2026-12-12
 - 20. [صيانة مكيفات جدة: تأثير الغبار والرطوبة على أداء المكيف في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_12.html) — 1790 كلمة — gemini — mistakes — 2026-12-12
@@ -17,9 +16,9 @@
 - 29. [صيانة مكيفات جدة: صيانة ما قبل الصيف في المساجد والقاعات | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_308.html) — 1708 كلمة — claude-code — compare — 2026-12-14
 - 30. [صيانة مكيفات جدة: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المساجد والقاعات | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_714.html) — 1642 كلمة — claude-code — compare — 2026-12-14
 - 31. [صيانة مكيفات جدة: رائحة كريهة أو صوت غريب من المكيف في المساجد والقاعات | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_558.html) — 1552 كلمة — claude-code — story — 2026-12-14
+- 32. [صيانة مكيفات جدة: أخطاء شائعة في التشغيل تقصر عمر المكيف في المساجد والقاعات | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_14.html) — 1753 كلمة — claude-code — guide — 2026-12-15
 
 ## آخر الأحداث
-- 2026-12-13 10:21 plan 22: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe | ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9)
 - 2026-12-13 11:19 published 22: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_13.html
 - 2026-12-13 13:32 published 23: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_987.html
 - 2026-12-13 16:26 plan 24 rejected: short: 1169 words
@@ -31,3 +30,4 @@
 - 2026-12-14 04:22 published 29: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_308.html
 - 2026-12-14 05:30 published 30: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_714.html
 - 2026-12-14 07:29 published 31: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_558.html
+- 2026-12-15 00:17 published 32: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_14.html
