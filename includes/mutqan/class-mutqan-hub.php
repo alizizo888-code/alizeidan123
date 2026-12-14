@@ -296,6 +296,9 @@ final class Mutqan_Hub {
             case 'step': { $o = self::need($in); if (class_exists('Mutqan_WA')) { Mutqan_WA::add_step($o['id'], (string) ($in['kind'] ?? 'wa'), (string) ($in['text'] ?? ''), (string) ($in['by'] ?? 'مركز الواتساب')); } return ['ok' => true]; }
             case 'claim': return self::claim($in);
             case 'who': return self::who((string) ($in['phone'] ?? ''));
+            case 'intent': return self::intent($in);
+            case 'say': return ['url' => self::say((string) ($in['text'] ?? ''))];
+            case 'find': return self::find((string) ($in['kind'] ?? 'customer'), (string) ($in['q'] ?? ''));
             case 'report': {
                 $w = (string) ($in['what'] ?? 'report');
                 if ($w === 'techs') { return ['text' => Mutqan_WA_Desk::techs_report()]; }
@@ -450,6 +453,84 @@ final class Mutqan_Hub {
     ];
 
     const TRAITS = [1 => 'مظهره وشكله', 2 => 'نظافته وريحته', 3 => 'هادي', 4 => 'أسلوبه وكلامه', 5 => 'سريع', 6 => 'شاطر وشغله نضيف', 7 => 'أمين', 8 => 'مؤدب ولبق'];
+
+    /**
+     * The voice assistant's free-speech step: when the fixed phrases do not recognise a sentence, the free AI chain turns it
+     * into ONE action from the library (the hub validates it and still asks «أيوه» before anything changes). It never
+     * answers, never invents an action and never sees more than the sentence and the role.
+     */
+    private static function intent($in) {
+        $none = ['id' => 'none'];
+        if (!class_exists('Mutqan_AI') || !Mutqan_AI::any_enabled()) { return $none; }
+        $role = (string) ($in['role'] ?? '');
+        $text = trim(mb_substr((string) ($in['text'] ?? ''), 0, 400));
+        if ($text === '' || !in_array($role, ['owner', 'operations', 'tech'], true)) { return $none; }
+        $staff = '{"id":"report"} تقرير اليوم | {"id":"techs"} حالة الفنيين | {"id":"orders"} الطلبات المفتوحة | {"id":"cancelled"} الملغي | '
+            . '{"id":"show","num":"1002"} بيانات طلب | {"id":"who","phone":"0501234567"} صاحب رقم | {"id":"find","kind":"customer|invoice|quote","q":"الاسم أو الرقم أو الصفة"} بحث | '
+            . '{"id":"approve","num":"1002"} اعتماد وتوزيع | {"id":"assign","num":"1002","name":"اسم الفني"} إسناد لفني | {"id":"unassign","num":"1002"} سحب من الفني | '
+            . '{"id":"reopen","num":"1002"} إرجاع الطلب جديد | {"id":"cancel","num":"1002","why":"السبب"} إلغاء طلب | '
+            . '{"id":"msg_customer","phone":"0501234567","text":"نص الرسالة"} أو {"id":"msg_customer","name":"اسم العميل","text":"نص الرسالة"} رسالة لعميل | {"id":"msg_order","num":"1002","text":"نص الرسالة"} رد على عميل طلب';
+        $techs = '{"id":"tech_jobs"} مهامي | {"id":"tech_step","text":"قبلت|في الطريق|وصلت|شغال|تم"} خطوة الفني';
+        $P = "أنت مصنّف أوامر صوتية لمكتب شركة صيانة. حوّل جملة المتكلم لأمر واحد بالظبط من القائمة، وارجع JSON واحد بس بدون أي كلام تاني.\n"
+            . "المتكلم دوره: " . ($role === 'tech' ? 'فني' : 'إدارة') . ". الأوامر المسموحة له:\n" . ($role === 'tech' ? $techs : $staff) . "\n"
+            . "قواعد: لو الجملة مش أمر من القائمة أو مش واضحة ارجع {\"id\":\"none\"}. ما تخترعش أرقام ولا أسماء ولا أرقام هواتف ما اتقالتش. "
+            . "نص الرسالة للعميل يتكتب بكلام المتكلم نفسه من غير زيادة ولا تغيير. ما تنفّذش ولا تجاوب، صنّف بس.\n"
+            . "الجملة: «" . str_replace(['«', '»'], '', $text) . "»";
+        try { $r = Mutqan_AI::run($P, ['json' => true, 'temperature' => 0.1, 'tier' => 'low', 'feature' => 'voice_intent', 'budget' => 10], self::sys()); }
+        catch (Throwable $e) { error_log('[mutqan] voice intent ' . $e->getMessage()); return $none; }
+        $j = is_array($r['json'] ?? null) ? $r['json'] : null;
+        if (!$j || !is_string($j['id'] ?? null)) { return $none; }
+        $out = ['id' => mb_substr($j['id'], 0, 20)];
+        foreach (['num', 'phone', 'name', 'text', 'why', 'kind', 'q'] as $k) { if (isset($j[$k]) && is_scalar($j[$k])) { $out[$k] = mb_substr(trim((string) $j[$k]), 0, 600); } }
+        return $out;
+    }
+
+    /** One sentence in the company's fixed male Saudi voice (Gemini «Charon»); the same sentence is made once and kept. '' when it cannot be made. */
+    public static function say($text) {
+        if (!class_exists('Mutqan_AI') || !class_exists('Mutqan_VoiceReply')) { return ''; }
+        $say = Mutqan_VoiceReply::speakable(mb_substr(trim((string) $text), 0, 500));
+        if ($say === '') { return ''; }
+        try { $c = Mutqan_VoiceReply::cfg(); $r = Mutqan_AI::tts($say, 'Charon', Mutqan_VoiceReply::style((string) ($c['dialect'] ?? 'saudi'), 'ar')); }
+        catch (Throwable $e) { return ''; }
+        return !empty($r['ok']) ? (string) ($r['url'] ?? '') : '';
+    }
+
+    /**
+     * The voice assistant's «دور على…»: a customer, an invoice or a quote, by phone (any spelling), by name, or — for
+     * customers — by a trait («مميز» / «سابق» / «جديد»). At most five short rows; nothing here changes anything.
+     */
+    private static function find($kind, $q) {
+        $q = trim(mb_substr(preg_replace('/\s+/u', ' ', $q), 0, 60));
+        if ($q === '') { return ['items' => []]; }
+        $d = preg_replace('/\D/', '', $q);
+        $k = strlen($d) >= 7 ? substr($d, -9) : '';
+        $label = static function ($s) { $s = (string) $s; $i = strpos($s, ' / '); return $i === false ? $s : substr($s, 0, $i); };
+        $items = [];
+        if ($kind === 'invoice' && class_exists('Mutqan_Invoice')) {
+            foreach (Mutqan_Invoice::lst(['q' => $k !== '' ? $k : $q]) as $r) {
+                $items[] = ['title' => ($r['tax'] ? 'فاتورة ضريبية ' : 'فاتورة ') . $r['number'], 'name' => $r['client'], 'phone' => $r['phone'], 'number' => (string) $r['number'], 'total' => (float) $r['net'], 'status' => (['issued' => 'صادرة', 'paid' => 'مدفوعة', 'void' => 'ملغية', 'returned' => 'مرتجعة', 'partial' => 'مرتجع جزئي'][(string) $r['status']] ?? (string) $r['status'])];
+                if (count($items) >= 5) { break; }
+            }
+        } elseif ($kind === 'quote' && class_exists('Mutqan_Quote')) {
+            foreach (Mutqan_Quote::lst(['q' => $k !== '' ? $k : $q]) as $r) {
+                $items[] = ['title' => 'عرض سعر ' . $r['number'], 'name' => $r['client'], 'phone' => $r['phone'], 'number' => (string) $r['number'], 'total' => (float) $r['net'], 'status' => $label(Mutqan_Quote::STATUS[$r['status']] ?? $r['status'])];
+                if (count($items) >= 5) { break; }
+            }
+        } elseif (class_exists('Mutqan_Customers')) {
+            $trait = preg_match('/مميز|vip/iu', $q) ? 'vip' : (preg_match('/سابق|قديم|راجع/u', $q) ? 'returning' : (preg_match('/جديد/u', $q) ? 'new' : ''));
+            foreach (array_slice(Mutqan_Customers::all(1500), 0, 1500, true) as $key => $orders) {
+                $name = '';
+                foreach ($orders as $o) { if (trim((string) ($o['clientName'] ?? '')) !== '') { $name = trim((string) $o['clientName']); break; } }
+                $hit = $trait !== '' || ($k !== '' && (string) $key === $k) || ($k === '' && $name !== '' && mb_stripos($name, $q) !== false);
+                if (!$hit) { continue; }
+                $p = Mutqan_Customers::profile((string) ($orders[0]['clientPhone'] ?? $key), $orders);
+                if (!$p || ($trait !== '' && $p['kind'] !== $trait)) { continue; }
+                $items[] = ['name' => $p['name'] ?: $name, 'phone' => (string) ($orders[0]['clientPhone'] ?? ''), 'status' => trim(preg_replace('/[^\p{L}\p{N}\s]/u', '', Mutqan_Customers::kind_label($p['kind']))), 'title' => ((int) $p['orders']) . ' طلب، منها ' . ((int) $p['done']) . ' مكتمل'];
+                if (count($items) >= 5) { break; }
+            }
+        }
+        return ['items' => $items];
+    }
 
     private static function num($o) { return (string) ($o['number'] ?? '') ?: substr((string) ($o['id'] ?? ''), -5); }
 
@@ -990,6 +1071,28 @@ final class Mutqan_Hub {
         $j = json_decode((string) wp_remote_retrieve_body($r), true);
         if ((int) wp_remote_retrieve_response_code($r) !== 200 || !is_array($j)) { throw new Mutqan_Error('hub_down', 'مركز الواتساب رد بخطأ ' . wp_remote_retrieve_response_code($r), 502); }
         return (array) ($j['chats'] ?? []);
+    }
+
+    /**
+     * The voice assistant on the hub, for whoever is signed in here: the site says who is speaking (its own login — never
+     * what the speaker claims) and the hub decides what that role may ask. A guest has no voice.
+     */
+    public static function assistant($in, $p) {
+        $c = self::cfg();
+        if ((string) $c['url'] === '' || strlen((string) $c['secret']) < 32) { throw new Mutqan_Error('hub_off', 'مركز الواتساب مش مربوط.', 400); }
+        $map = ['owner' => 'owner', 'operations' => 'operations', 'supervisor' => 'operations', 'technician' => 'tech'];
+        $role = (string) ($p['role'] ?? '');
+        $as = $map[$role] ?? (($p['kind'] ?? '') === 'user' ? 'customer' : '');
+        if ($as === '') { throw new Mutqan_Error('unauthorized', 'سجّل الدخول عشان تكلّم المساعد.', 401); }
+        $text = trim(mb_substr((string) ($in['text'] ?? ''), 0, 1200));
+        if ($text === '') { throw new Mutqan_Error('bad_input', 'اكتب أو قول طلبك.', 400); }
+        $raw = wp_json_encode(['ts' => time(), 'role' => $as, 'id' => (string) ($p['id'] ?? ''), 'name' => (string) ($p['name'] ?? ''), 'phone' => (string) ($p['handle'] ?? ''), 'text' => $text, 'session' => mb_substr((string) ($in['session'] ?? ''), 0, 40)]);
+        $r = wp_remote_post(rtrim((string) $c['url'], '/') . '/wp/assistant', ['timeout' => 25, 'headers' => ['content-type' => 'application/json', 'x-mq-hub' => hash_hmac('sha256', $raw, (string) $c['secret'])], 'body' => $raw]);
+        if (is_wp_error($r)) { throw new Mutqan_Error('hub_down', 'المساعد مش بيرد: ' . $r->get_error_message(), 502); }
+        $j = json_decode((string) wp_remote_retrieve_body($r), true);
+        if ((int) wp_remote_retrieve_response_code($r) !== 200 || !is_array($j)) { throw new Mutqan_Error('hub_down', 'المساعد رد بخطأ ' . wp_remote_retrieve_response_code($r), 502); }
+        if (!empty($in['voice']) && !empty($j['say'])) { $u = self::say((string) $j['say']); if ($u !== '') { $j['audio'] = $u; } }
+        return $j;
     }
 
     /** How the hub sees one number (owner's diagnosis): chat record, who it is, the test phone, the log lines about it. */

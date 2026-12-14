@@ -39,7 +39,9 @@ final class Mutqan_Fcm {
     }
 
     public static function wa_center_js() {
-        return "<script>(function(){var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;var n=0;function go(){var t='';try{t=localStorage.getItem('mutqan_token')||''}catch(e){}if(!t){if(++n<12)setTimeout(go,5000);return}var u={};try{u=JSON.parse(localStorage.getItem('mutqan_user')||'{}')||{}}catch(e){}var o={endpoint:location.origin+'/wp-json/mutqan/v1',token:t,anon:(localStorage.getItem('mutqan_anon')||''),alerts:true,role:u.role||''};try{var p=typeof C.registerPlugin==='function'?C.registerPlugin('MqNative').configure(o):C.nativePromise('MqNative','configure',o);if(p&&p.catch)p.catch(function(){})}catch(e){}}setTimeout(go,1500)})();</script>";
+        // the 🤖 button (in the app and in a browser): opens the team assistant of this site
+        $fab = "<a href=\"/app/#/staff/assistant\" aria-label=\"المساعد الداخلي\" style=\"position:fixed;left:12px;bottom:90px;z-index:99998;width:48px;height:48px;border-radius:50%;background:#7c3aed;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.3);text-decoration:none\">🤖</a>";
+        return $fab . "<script>(function(){var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;var n=0;function go(){var t='';try{t=localStorage.getItem('mutqan_token')||''}catch(e){}if(!t){if(++n<12)setTimeout(go,5000);return}var u={};try{u=JSON.parse(localStorage.getItem('mutqan_user')||'{}')||{}}catch(e){}var o={endpoint:location.origin+'/wp-json/mutqan/v1',token:t,anon:(localStorage.getItem('mutqan_anon')||''),alerts:true,role:u.role||''};try{var p=typeof C.registerPlugin==='function'?C.registerPlugin('MqNative').configure(o):C.nativePromise('MqNative','configure',o);if(p&&p.catch)p.catch(function(){})}catch(e){}}setTimeout(go,1500)})();</script>";
     }
 
     public static function selftest() {
