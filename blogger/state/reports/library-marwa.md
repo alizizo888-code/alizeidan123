@@ -1,8 +1,7 @@
 # مكتبة marwa
 
-المنشور: 28 · المعاد تدويره: 0
+المنشور: 29 · المعاد تدويره: 0
 
-- 14. [صيانة مكيفات جدة: المكيف يفصل ويشتغل كل بضع دقائق في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_876.html) — 1330 كلمة — claude-code — checklist — 2026-12-11
 - 15. [صيانة مكيفات جدة: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_130.html) — 1426 كلمة — claude-code — qa — 2026-12-11
 - 16. [صيانة مكيفات جدة: الريموت والحساسات ومشاكل التحكم في العيادات والمراكز الطبية | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_749.html) — 1730 كلمة — gemini — guide — 2026-12-11
 - 17. [صيانة مكيفات جدة: اختيار قدرة المكيف المناسبة للمساحة في العيادات والمراكز الطبية | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_11.html) — 1314 كلمة — claude-code — mistakes — 2026-12-12
@@ -17,9 +16,9 @@
 - 26. [صيانة مكيفات جدة: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المساجد والقاعات | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_153.html) — 1596 كلمة — claude-code — mistakes — 2026-12-13
 - 27. [صيانة مكيفات جدة: أسباب تسرب الماء من الوحدة الداخلية في المساجد والقاعات | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_267.html) — 1790 كلمة — claude-code — guide — 2026-12-14
 - 28. [صيانة مكيفات جدة: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المساجد والقاعات | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_157.html) — 1641 كلمة — claude-code — story — 2026-12-14
+- 29. [صيانة مكيفات جدة: صيانة ما قبل الصيف في المساجد والقاعات | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_308.html) — 1708 كلمة — claude-code — compare — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-13 07:25 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 08:23 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 09:22 plan 22: no article (ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m6ypgnrret | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
 - 2026-12-13 10:21 plan 22: no article (ai-rewrite groq: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m8t8xrcpe | ai-rewrite groq openai/gpt-oss-20b: api.groq.com 429 Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8t8xrcpe9)
@@ -31,3 +30,4 @@
 - 2026-12-13 21:32 published 26: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_153.html
 - 2026-12-14 01:21 published 27: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_267.html
 - 2026-12-14 02:25 published 28: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_157.html
+- 2026-12-14 04:22 published 29: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_308.html

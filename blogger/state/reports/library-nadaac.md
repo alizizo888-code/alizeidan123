@@ -1,8 +1,7 @@
 # مكتبة nadaac
 
-المنشور: 27 · المعاد تدويره: 0
+المنشور: 28 · المعاد تدويره: 0
 
-- 14. [مكيفات الشقق والعمائر: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_383.html) — 1600 كلمة — claude-code — checklist — 2026-12-11
 - 15. [مكيفات الشقق والعمائر: صوت اهتزاز من الوحدة الخارجية في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_602.html) — 1958 كلمة — gemini — qa — 2026-12-11
 - 16. [مكيفات الشقق والعمائر: تأثير الغبار والرطوبة على أداء المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_254.html) — 1634 كلمة — claude-code — guide — 2026-12-11
 - 17. [مكيفات الشقق والعمائر: متى يكون الاستبدال أوفر من الإصلاح؟ في الفلل والبيوت المستقلة | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_11.html) — 1864 كلمة — claude-code — mistakes — 2026-12-12
@@ -17,9 +16,9 @@
 - 26. [مكيفات الشقق والعمائر: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الشقق والعمائر السكنية | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_892.html) — 1752 كلمة — claude-code — story — 2026-12-13
 - 27. [مكيفات الشقق والعمائر: رائحة كريهة أو صوت غريب من المكيف في الشقق والعمائر السكنية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_814.html) — 1412 كلمة — claude-code — compare — 2026-12-14
 - 28. [مكيفات الشقق والعمائر: أخطاء شائعة في التشغيل تقصر عمر المكيف في الشقق والعمائر السكنية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_360.html) — 1605 كلمة — claude-code — story — 2026-12-14
+- 29. [مكيفات الشقق والعمائر: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الشقق والعمائر السكنية | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_132.html) — 1676 كلمة — claude-code — compare — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-13 05:18 plan 22: no article (ai-rewrite claude-code: claude-code exit 1  | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m6ypgnrrett98cxvb3)
 - 2026-12-13 06:17 plan 22: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 09:22 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-13 10:22 plan 22: no article (ai-rewrite groq qwen/qwen3.8-27b: api.groq.com 429 Request too large for model `qwen/qwen3.8-27b` in organization `org_01m6ypgnrrett98 | ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa)
@@ -31,3 +30,4 @@
 - 2026-12-13 22:18 published 26: https://alnada-ac-care.blogspot.com/2026/12/blog-post_892.html
 - 2026-12-14 01:23 published 27: https://alnada-ac-care.blogspot.com/2026/12/blog-post_814.html
 - 2026-12-14 02:28 published 28: https://alnada-ac-care.blogspot.com/2026/12/blog-post_360.html
+- 2026-12-14 04:24 published 29: https://alnada-ac-care.blogspot.com/2026/12/blog-post_132.html

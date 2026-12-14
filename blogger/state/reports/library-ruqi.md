@@ -1,8 +1,7 @@
 # مكتبة ruqi
 
-المنشور: 31 · المعاد تدويره: 0
+المنشور: 32 · المعاد تدويره: 0
 
-- 17. [مكيفات المكاتب والشركات: أخطاء شائعة في التشغيل تقصر عمر المكيف في المستودعات والورش | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_406.html) — 1694 كلمة — claude-code — checklist — 2026-12-11
 - 18. [مكيفات المكاتب والشركات: اختيار الفني وأسئلة تطرحها قبل الاتفاق في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_458.html) — 1417 كلمة — claude-code — story — 2026-12-11
 - 19. [مكيفات المكاتب والشركات: استهلاك الكهرباء المرتفع وكيف تخفضه في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_11.html) — 2049 كلمة — gemini — compare — 2026-12-12
 - 20. [مكيفات المكاتب والشركات: جدول صيانة دورية على مدار السنة في المستودعات والورش | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_516.html) — 1818 كلمة — gemini — checklist — 2026-12-12
@@ -17,9 +16,9 @@
 - 29. [مكيفات المكاتب والشركات: تأثير الغبار والرطوبة على أداء المكيف في المستودعات والورش | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_464.html) — 1829 كلمة — claude-code — story — 2026-12-14
 - 30. [مكيفات المكاتب والشركات: متى يكون الاستبدال أوفر من الإصلاح؟ في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_329.html) — 1658 كلمة — claude-code — qa — 2026-12-14
 - 31. [مكيفات المكاتب والشركات: ضعف التبريد في غرفة دون أخرى في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_388.html) — 1766 كلمة — claude-code — checklist — 2026-12-14
+- 32. [مكيفات المكاتب والشركات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المستودعات والورش | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_498.html) — 1646 كلمة — claude-code — story — 2026-12-14
 
 ## آخر الأحداث
-- 2026-12-12 08:24 plan 22: no article (ai-rewrite claude-code: claude-code exit 1 )
 - 2026-12-12 09:26 published 22: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_263.html
 - 2026-12-12 15:21 published 23: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_12.html
 - 2026-12-13 00:17 published 24: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_934.html
@@ -31,3 +30,4 @@
 - 2026-12-14 01:30 plan 30: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-14 02:18 published 30: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_329.html
 - 2026-12-14 03:28 published 31: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_388.html
+- 2026-12-14 04:35 published 32: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_498.html
