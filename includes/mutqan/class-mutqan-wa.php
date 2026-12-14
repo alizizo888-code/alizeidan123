@@ -600,8 +600,9 @@ final class Mutqan_WA {
     /** The one «a customer started talking» alert: status (new / returning…), source (his site or line), and what he wants. */
     public static function conversation_start($acct, $phone, $tid, $th, $text, $label) {
         $last = (int) ($th['lastInTs'] ?? 0);
-        self::put_thread($tid, ['lastInTs' => time()]);
-        if ($last && time() - $last < 12 * 3600) { return false; }
+        $fresh = !$last || time() - $last >= 12 * 3600;
+        self::put_thread($tid, $fresh ? ['lastInTs' => time(), 'lastOutcome' => ''] : ['lastInTs' => time()]);
+        if (!$fresh) { return false; }
         $kind = 'عميل جديد';
         if (class_exists('Mutqan_Customers')) { $p = Mutqan_Customers::profile($phone); if ($p && ($p['kind'] ?? 'new') !== 'new') { $kind = trim((string) preg_replace('/^[^\p{L}]+/u', '', Mutqan_Customers::kind_label($p['kind']))); } }
         $th2 = Mutqan_Store::get_raw('wa_threads', $tid) ?: $th;
@@ -612,6 +613,16 @@ final class Mutqan_WA {
         $who = trim((string) ($th2['name'] ?? '')) !== '' ? (string) $th2['name'] : $kind;
         $body = $kind . ($who !== $kind ? ' — ' . $who : '') . ' — من ' . $from . ($want !== '' ? ' — بيقول: ' . $want : '');
         Mutqan_Store::insert('_push', ['target' => ['admins' => true], 'title' => '💬 عميل بدأ محادثة واتساب', 'body' => mb_substr($body, 0, 300), 'url' => '#/staff/wa-inbox', 'sound' => 'bell', 'priority' => 'normal', 'event' => 'wa_chat_start', 'from' => 'system'], null, ['expiresAt' => gmdate('c', time() + 7 * 86400)], self::sys());
+        return true;
+    }
+
+    /** «نهاية المحادثة»: one alert for how a conversation ended (an order raises «طلب جديد من واتساب» itself). Same end twice = once. */
+    public static function conversation_end($tid, $outcome, $label, $th) {
+        $T = ['agreed' => 'العميل وافق — مستني يبعت بياناته', 'no_location' => 'العميل وافق بس لسه ما بعتش الموقع', 'declined' => 'العميل رفض', 'price_high' => 'السعر ما عجبش العميل', 'later' => 'العميل قال هيرجع بعدين'];
+        if (!isset($T[$outcome]) || (string) ($th['lastOutcome'] ?? '') === $outcome) { return false; }
+        self::put_thread($tid, ['lastOutcome' => $outcome]);
+        $hi = in_array($outcome, ['declined', 'price_high'], true);
+        Mutqan_Store::insert('_push', ['target' => ['admins' => true], 'title' => '🏁 نهاية محادثة واتساب', 'body' => mb_substr($T[$outcome] . ' — ' . $label, 0, 300), 'url' => '#/staff/wa-inbox', 'sound' => 'bell', 'priority' => $hi ? 'high' : 'normal', 'event' => 'wa_chat_end', 'from' => 'system'], null, ['expiresAt' => gmdate('c', time() + 7 * 86400)], self::sys());
         return true;
     }
 
@@ -641,6 +652,7 @@ final class Mutqan_WA {
             try { self::lead_to_order($acct, $phone, $out['lead'], $tid); }
             catch (Throwable $ex) { error_log('[mutqan] wa lead_to_order: ' . $ex->getMessage()); }
         }
+        if (!empty($out['outcome'])) { try { self::conversation_end($tid, (string) $out['outcome'], $label, $th); } catch (Throwable $ex) { error_log('[mutqan] wa end ' . $ex->getMessage()); } }
         if (!empty($out['notify'])) { self::notify_admins('واتساب — يحتاج متابعة', $out['notify'] . ' (' . $label . ')', 'wa-n-' . $tid . '-' . substr(md5($out['notify']), 0, 6), 60); }
     }
 

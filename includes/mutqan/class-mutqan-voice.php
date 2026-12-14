@@ -190,7 +190,7 @@ final class Mutqan_Voice {
             'accepted' => 'accepted', 'rejected' => 'tech_rejected', 'en_route' => 'en_route', 'nearby' => 'nearby', 'distance' => 'nearby',
             'arrived' => 'arrived', 'started' => 'started', 'progress' => 'started', 'completed' => 'completed', 'failed' => 'failed', 'order_failed' => 'failed',
             'paid' => 'paid', 'payment' => 'paid', 'transfer' => 'transfer',
-            'order_msg' => 'message', 'wa_chat' => 'message', 'wa_chat_start' => 'message', 'wa_message' => 'message', 'message' => 'message', 'msg' => 'message', 'chat' => 'message', 'phone_wa' => 'message', 'support_msg' => 'message',
+            'order_msg' => 'message', 'wa_chat' => 'message', 'wa_chat_start' => 'message', 'wa_chat_end' => 'message', 'wa_message' => 'message', 'message' => 'message', 'msg' => 'message', 'chat' => 'message', 'phone_wa' => 'message', 'support_msg' => 'message',
             'wa_handoff' => 'handoff', 'order_handoff' => 'handoff', 'wa_complaint' => 'complaint', 'complaint' => 'complaint',
             'warranty_claim' => 'warranty', 'order_postpone_req' => 'postpone', 'order_rating' => 'rating', 'appointment_reminder' => 'reminder',
             'contact' => 'contact', 'tech_application' => 'tech_join', 'payout_request' => 'tech_money', 'tech_topup' => 'tech_money', 'tech_objection' => 'tech_money',
