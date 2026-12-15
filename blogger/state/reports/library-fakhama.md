@@ -1,8 +1,7 @@
 # مكتبة fakhama
 
-المنشور: 35 · المعاد تدويره: 0
+المنشور: 36 · المعاد تدويره: 0
 
-- 21. [عقود صيانة المكيفات السنوية: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_922.html) — 1843 كلمة — gemini — mistakes — 2026-12-12
 - 22. [عقود صيانة المكيفات السنوية: رائحة كريهة أو صوت غريب من المكيف مع الأجواء الرطبة قرب البحر | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_289.html) — 1998 كلمة — gemini — checklist — 2026-12-13
 - 23. [عقود صيانة المكيفات السنوية: أخطاء شائعة في التشغيل تقصر عمر المكيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_13.html) — 1637 كلمة — gemini — qa — 2026-12-13
 - 24. [عقود صيانة المكيفات السنوية: اختيار الفني وأسئلة تطرحها قبل الاتفاق مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_627.html) — 1550 كلمة — gemini — checklist — 2026-12-13
@@ -17,9 +16,9 @@
 - 33. [عقود صيانة المكيفات السنوية: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_310.html) — 1747 كلمة — claude-code — compare — 2026-12-15
 - 34. [عقود صيانة المكيفات السنوية: صوت اهتزاز من الوحدة الخارجية مع الأجواء الرطبة قرب البحر | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_755.html) — 1687 كلمة — claude-code — story — 2026-12-15
 - 35. [عقود صيانة المكيفات السنوية: تأثير الغبار والرطوبة على أداء المكيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_623.html) — 1739 كلمة — claude-code — compare — 2026-12-15
+- 36. [عقود صيانة المكيفات السنوية: متى يكون الاستبدال أوفر من الإصلاح؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_408.html) — 1789 كلمة — claude-code — qa — 2026-12-15
 
 ## آخر الأحداث
-- 2026-12-13 15:35 published 24: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_627.html
 - 2026-12-13 18:28 published 25: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_86.html
 - 2026-12-13 20:32 published 26: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_698.html
 - 2026-12-14 00:34 published 27: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_227.html
@@ -31,3 +30,4 @@
 - 2026-12-15 02:33 published 33: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_310.html
 - 2026-12-15 04:22 published 34: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_755.html
 - 2026-12-15 05:27 published 35: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_623.html
+- 2026-12-15 07:27 published 36: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_408.html

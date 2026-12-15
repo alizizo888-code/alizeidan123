@@ -1,5 +1,5 @@
 {
- "date": "2026-12-14",
+ "date": "2026-12-15",
  "property": "sc-domain:oxygen11.com",
  "sitemaps": 118,
  "readOk": 78,
@@ -46,41 +46,11 @@
   "https://blog-barq.oxygen11.com/sitemap.xml"
  ],
  "submittedNow": [
-  "https://blog.oxygen11.com/sitemap-pages.xml",
-  "https://blog-mutqan.oxygen11.com/sitemap-pages.xml",
-  "https://blog-motakhases.oxygen11.com/sitemap-pages.xml",
-  "https://blog-muhandis.oxygen11.com/sitemap-pages.xml",
-  "https://blog-aqsa.oxygen11.com/sitemap.xml",
-  "https://blog-aqsa.oxygen11.com/sitemap-pages.xml",
-  "https://blog-raad.oxygen11.com/sitemap-pages.xml",
-  "https://blog-mutamakkin.oxygen11.com/sitemap-pages.xml",
-  "https://blog-khabeer.oxygen11.com/sitemap-pages.xml",
-  "https://blog-homeservice.oxygen11.com/sitemap-pages.xml",
-  "https://blog-ibtikar.oxygen11.com/sitemap.xml",
-  "https://blog-ibtikar.oxygen11.com/sitemap-pages.xml",
-  "https://blog-mutamad.oxygen11.com/sitemap-pages.xml",
-  "https://blog-misriya.oxygen11.com/sitemap-pages.xml",
-  "https://blog-nukhba.oxygen11.com/sitemap.xml",
-  "https://blog-nukhba.oxygen11.com/sitemap-pages.xml",
-  "https://blog-riyada.oxygen11.com/sitemap.xml",
-  "https://blog-riyada.oxygen11.com/sitemap-pages.xml",
-  "https://blog-baraa.oxygen11.com/sitemap.xml",
-  "https://blog-baraa.oxygen11.com/sitemap-pages.xml",
-  "https://blog-safwa.oxygen11.com/sitemap.xml",
-  "https://blog-safwa.oxygen11.com/sitemap-pages.xml",
-  "https://blog-tamayuz.oxygen11.com/sitemap.xml",
-  "https://blog-tamayuz.oxygen11.com/sitemap-pages.xml",
-  "https://blog-nasmat.oxygen11.com/sitemap-pages.xml",
-  "https://blog-wahat.oxygen11.com/sitemap-pages.xml",
-  "https://blog-amaan.oxygen11.com/sitemap.xml",
-  "https://blog-amaan.oxygen11.com/sitemap-pages.xml",
-  "https://blog-kafaa.oxygen11.com/sitemap.xml",
-  "https://blog-kafaa.oxygen11.com/sitemap-pages.xml",
-  "https://blog-jawda.oxygen11.com/sitemap-pages.xml",
-  "https://blog-nasim.oxygen11.com/sitemap-pages.xml",
-  "https://blog-qimma.oxygen11.com/sitemap-pages.xml",
-  "https://blog-baroda.oxygen11.com/sitemap-pages.xml",
-  "https://blog-taqa.oxygen11.com/sitemap.xml",
+  "https://blog-raad.oxygen11.com/sitemap.xml",
+  "https://blog-nasmat.oxygen11.com/sitemap.xml",
+  "https://blog-wahat.oxygen11.com/sitemap.xml",
+  "https://blog-qimma.oxygen11.com/sitemap.xml",
+  "https://blog-taqa.oxygen11.com/sitemap-pages.xml",
   "https://blog-barq.oxygen11.com/sitemap.xml",
   "https://blog-barq.oxygen11.com/sitemap-pages.xml",
   "https://blog-hawaa.oxygen11.com/sitemap.xml",
@@ -120,31 +90,171 @@
   "https://blog-fakhama.oxygen11.com/sitemap.xml",
   "https://blog-fakhama.oxygen11.com/sitemap-pages.xml",
   "https://blog-nadaac.oxygen11.com/sitemap.xml",
-  "https://blog-nadaac.oxygen11.com/sitemap-pages.xml",
-  "https://motakhases-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://muhandis-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://aqsa-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://raad-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://mutamakkin-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://khabeer-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://homeservice-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://ibtikar-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://mutamad-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://misriya-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://nukhba-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://riyada-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://baraa-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://safwa-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://tamayuz-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://nasmat-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://wahat-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://amaan-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://kafaa-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-  "https://jawda-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml"
+  "https://blog-nadaac.oxygen11.com/sitemap-pages.xml"
  ],
  "submitErrors": [],
- "urls": 71290,
+ "urls": 72443,
  "rows": [
+  {
+   "path": "https://jawda-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:32:03.742Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2573
+  },
+  {
+   "path": "https://kafaa-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:32:01.256Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2783
+  },
+  {
+   "path": "https://amaan-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:32:05.992Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2782
+  },
+  {
+   "path": "https://wahat-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:31:58.251Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2832
+  },
+  {
+   "path": "https://nasmat-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:32:00.424Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2802
+  },
+  {
+   "path": "https://tamayuz-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:31:58.903Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 1973
+  },
+  {
+   "path": "https://safwa-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:31:57.866Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2832
+  },
+  {
+   "path": "https://baraa-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:32:01.250Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2900
+  },
+  {
+   "path": "https://riyada-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:31:55.704Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2909
+  },
+  {
+   "path": "https://nukhba-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:31:56.066Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2511
+  },
+  {
+   "path": "https://misriya-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:31:55.080Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2804
+  },
+  {
+   "path": "https://mutamad-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:31:54.821Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2489
+  },
+  {
+   "path": "https://ibtikar-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:31:54.770Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2471
+  },
+  {
+   "path": "https://homeservice-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:31:54.117Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2502
+  },
+  {
+   "path": "https://khabeer-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:31:52.250Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2609
+  },
+  {
+   "path": "https://mutamakkin-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:31:51.690Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2645
+  },
+  {
+   "path": "https://raad-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:31:51.855Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2467
+  },
+  {
+   "path": "https://aqsa-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:31:50.245Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2709
+  },
+  {
+   "path": "https://muhandis-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:31:51.297Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2649
+  },
+  {
+   "path": "https://motakhases-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
+   "read": "2026-12-14T04:31:49.932Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 2262
+  },
   {
    "path": "https://blog-nadaac.oxygen11.com/sitemap-pages.xml",
    "read": "",
@@ -466,6 +576,286 @@
    "urls": 0
   },
   {
+   "path": "https://blog-taqa.oxygen11.com/sitemap.xml",
+   "read": "2026-12-14T04:31:25.480Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 12
+  },
+  {
+   "path": "https://blog-baroda.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:24.943Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-qimma.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:24.562Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-nasim.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:23.743Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 8
+  },
+  {
+   "path": "https://blog-jawda.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:23.438Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-kafaa.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:23.587Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-kafaa.oxygen11.com/sitemap.xml",
+   "read": "2026-12-14T04:31:22.961Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 16
+  },
+  {
+   "path": "https://blog-amaan.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:25.550Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-amaan.oxygen11.com/sitemap.xml",
+   "read": "2026-12-14T04:31:22.934Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 18
+  },
+  {
+   "path": "https://blog-wahat.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:20.873Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-nasmat.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:20.536Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-tamayuz.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:19.612Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-tamayuz.oxygen11.com/sitemap.xml",
+   "read": "2026-12-14T04:31:19.719Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 17
+  },
+  {
+   "path": "https://blog-safwa.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:18.870Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-safwa.oxygen11.com/sitemap.xml",
+   "read": "2026-12-14T04:31:18.124Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 22
+  },
+  {
+   "path": "https://blog-baraa.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:18.749Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-baraa.oxygen11.com/sitemap.xml",
+   "read": "2026-12-14T04:31:18.669Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 21
+  },
+  {
+   "path": "https://blog-riyada.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:16.495Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-riyada.oxygen11.com/sitemap.xml",
+   "read": "2026-12-14T04:31:17.047Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 22
+  },
+  {
+   "path": "https://blog-nukhba.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:16.555Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-nukhba.oxygen11.com/sitemap.xml",
+   "read": "2026-12-14T04:31:15.352Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 24
+  },
+  {
+   "path": "https://blog-misriya.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:18.666Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-mutamad.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:14.508Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-ibtikar.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:14.300Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-ibtikar.oxygen11.com/sitemap.xml",
+   "read": "2026-12-14T04:31:12.555Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 38
+  },
+  {
+   "path": "https://blog-homeservice.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:12.307Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 8
+  },
+  {
+   "path": "https://blog-khabeer.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:11.858Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-mutamakkin.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:11.477Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-raad.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:10.805Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-aqsa.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:10.154Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-aqsa.oxygen11.com/sitemap.xml",
+   "read": "2026-12-14T04:31:11.285Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 32
+  },
+  {
+   "path": "https://blog-muhandis.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:09.022Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-motakhases.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:09.197Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog-mutqan.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:07.231Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
+   "path": "https://blog.oxygen11.com/sitemap-pages.xml",
+   "read": "2026-12-14T04:31:06.905Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 9
+  },
+  {
    "path": "https://blog.oxygen11.com/sitemap.xml",
    "read": "2026-12-13T04:25:38.168Z",
    "errors": 0,
@@ -506,356 +896,12 @@
    "urls": 31
   },
   {
-   "path": "https://jawda-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:48.812Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2539
-  },
-  {
-   "path": "https://kafaa-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:49.237Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2753
-  },
-  {
-   "path": "https://amaan-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:47.283Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2724
-  },
-  {
-   "path": "https://wahat-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:45.699Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2789
-  },
-  {
-   "path": "https://nasmat-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:46.685Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2764
-  },
-  {
-   "path": "https://tamayuz-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:45.920Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 1936
-  },
-  {
-   "path": "https://safwa-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:45.464Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2795
-  },
-  {
-   "path": "https://baraa-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:44.703Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2865
-  },
-  {
-   "path": "https://riyada-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:43.775Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2887
-  },
-  {
-   "path": "https://nukhba-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:43.540Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2479
-  },
-  {
-   "path": "https://misriya-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:42.648Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2766
-  },
-  {
-   "path": "https://mutamad-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:41.536Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2468
-  },
-  {
-   "path": "https://ibtikar-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:41.201Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2438
-  },
-  {
-   "path": "https://homeservice-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:41.655Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2463
-  },
-  {
-   "path": "https://khabeer-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:40.481Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2573
-  },
-  {
-   "path": "https://mutamakkin-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:40.046Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2604
-  },
-  {
-   "path": "https://raad-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:39.236Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2437
-  },
-  {
-   "path": "https://aqsa-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:38.414Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2674
-  },
-  {
-   "path": "https://muhandis-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:37.949Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2611
-  },
-  {
-   "path": "https://motakhases-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
-   "read": "2026-12-10T04:35:30.158Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 2224
-  },
-  {
-   "path": "https://blog-taqa.oxygen11.com/sitemap.xml",
-   "read": "2026-12-10T04:35:04.614Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 12
-  },
-  {
-   "path": "https://blog-baroda.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:35:03.707Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
-   "path": "https://blog-qimma.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:35:03.109Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
-   "path": "https://blog-nasim.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:35:03.008Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 8
-  },
-  {
-   "path": "https://blog-jawda.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:35:07.407Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
-   "path": "https://blog-kafaa.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:35:02.113Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
-   "path": "https://blog-kafaa.oxygen11.com/sitemap.xml",
-   "read": "2026-12-10T04:35:00.643Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 16
-  },
-  {
-   "path": "https://blog-amaan.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:35:00.272Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
-   "path": "https://blog-amaan.oxygen11.com/sitemap.xml",
-   "read": "2026-12-10T04:34:59.938Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 18
-  },
-  {
-   "path": "https://blog-wahat.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:59.790Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
-   "path": "https://blog-nasmat.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:58.508Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
-   "path": "https://blog-tamayuz.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:58.879Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
-   "path": "https://blog-tamayuz.oxygen11.com/sitemap.xml",
-   "read": "2026-12-10T04:35:12.886Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 17
-  },
-  {
-   "path": "https://blog-safwa.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:56.335Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
-   "path": "https://blog-safwa.oxygen11.com/sitemap.xml",
-   "read": "2026-12-10T04:34:56.354Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 22
-  },
-  {
-   "path": "https://blog-baraa.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:55.672Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
-   "path": "https://blog-baraa.oxygen11.com/sitemap.xml",
-   "read": "2026-12-10T04:34:54.700Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 21
-  },
-  {
-   "path": "https://blog-riyada.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:54.035Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
-   "path": "https://blog-riyada.oxygen11.com/sitemap.xml",
-   "read": "2026-12-10T04:34:54.137Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 22
-  },
-  {
-   "path": "https://blog-nukhba.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:52.642Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
-   "path": "https://blog-nukhba.oxygen11.com/sitemap.xml",
-   "read": "2026-12-10T04:34:52.387Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 24
-  },
-  {
-   "path": "https://blog-misriya.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:51.186Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
    "path": "https://blog-misriya.oxygen11.com/sitemap.xml",
    "read": "2026-12-13T18:13:07.620Z",
    "errors": 0,
    "warnings": 0,
    "pending": false,
    "urls": 26
-  },
-  {
-   "path": "https://blog-mutamad.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:49.944Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
   },
   {
    "path": "https://blog-mutamad.oxygen11.com/sitemap.xml",
@@ -866,44 +912,12 @@
    "urls": 40
   },
   {
-   "path": "https://blog-ibtikar.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:49.459Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
-   "path": "https://blog-ibtikar.oxygen11.com/sitemap.xml",
-   "read": "2026-12-10T04:34:56.671Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 38
-  },
-  {
-   "path": "https://blog-homeservice.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:48.493Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 8
-  },
-  {
    "path": "https://blog-homeservice.oxygen11.com/sitemap.xml",
    "read": "2026-12-13T12:41:43.377Z",
    "errors": 0,
    "warnings": 0,
    "pending": false,
    "urls": 43
-  },
-  {
-   "path": "https://blog-khabeer.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:47.014Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
   },
   {
    "path": "https://blog-khabeer.oxygen11.com/sitemap.xml",
@@ -914,52 +928,12 @@
    "urls": 37
   },
   {
-   "path": "https://blog-mutamakkin.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:45.297Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
    "path": "https://blog-mutamakkin.oxygen11.com/sitemap.xml",
    "read": "2026-12-13T20:16:16.869Z",
    "errors": 0,
    "warnings": 0,
    "pending": false,
    "urls": 38
-  },
-  {
-   "path": "https://blog-raad.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:44.515Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
-   "path": "https://blog-aqsa.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:43.866Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
-   "path": "https://blog-aqsa.oxygen11.com/sitemap.xml",
-   "read": "2026-12-10T04:34:45.168Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 32
-  },
-  {
-   "path": "https://blog-muhandis.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:42.842Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
   },
   {
    "path": "https://blog-muhandis.oxygen11.com/sitemap.xml",
@@ -970,14 +944,6 @@
    "urls": 30
   },
   {
-   "path": "https://blog-motakhases.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:41.366Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
    "path": "https://blog-motakhases.oxygen11.com/sitemap.xml",
    "read": "2026-12-13T21:07:52.951Z",
    "errors": 0,
@@ -986,28 +952,12 @@
    "urls": 30
   },
   {
-   "path": "https://blog-mutqan.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:39.684Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
-  },
-  {
    "path": "https://blog-mutqan.oxygen11.com/sitemap.xml",
    "read": "2026-12-13T20:09:44.338Z",
    "errors": 0,
    "warnings": 0,
    "pending": false,
    "urls": 33
-  },
-  {
-   "path": "https://blog.oxygen11.com/sitemap-pages.xml",
-   "read": "2026-12-10T04:34:38.975Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 9
   },
   {
    "path": "https://blog-wahat.oxygen11.com/sitemap.xml",
@@ -1027,7 +977,7 @@
   },
   {
    "path": "https://blog-nasim.oxygen11.com/sitemap.xml",
-   "read": "2026-12-12T05:46:01.588Z",
+   "read": "2026-12-14T13:29:26.787Z",
    "errors": 0,
    "warnings": 0,
    "pending": false,
@@ -1043,19 +993,19 @@
   },
   {
    "path": "https://mutqan.oxygen11.com/sitemap_index.xml",
-   "read": "2026-12-13T15:11:49.532Z",
+   "read": "2026-12-14T15:55:03.544Z",
    "errors": 0,
    "warnings": 0,
    "pending": false,
-   "urls": 5884
+   "urls": 5256
   },
   {
    "path": "https://oxygen11.com/sitemap_index.xml",
-   "read": "2026-12-13T23:41:01.906Z",
+   "read": "2026-12-14T22:47:26.181Z",
    "errors": 0,
    "warnings": 0,
    "pending": false,
-   "urls": 5763
+   "urls": 5926
   },
   {
    "path": "https://oxygen11.com/category-sitemap.xml",
@@ -1067,7 +1017,7 @@
   },
   {
    "path": "https://oxygen11.com/post-sitemap.xml",
-   "read": "2026-12-13T18:20:27.840Z",
+   "read": "2026-12-14T15:11:03.988Z",
    "errors": 0,
    "warnings": 0,
    "pending": false,
@@ -1075,15 +1025,15 @@
   },
   {
    "path": "https://oxygen11.com/sitemap.xml",
-   "read": "2026-12-04T10:02:34.419Z",
+   "read": "2026-12-14T12:16:49.994Z",
    "errors": 0,
    "warnings": 0,
    "pending": false,
-   "urls": 5023
+   "urls": 5926
   },
   {
    "path": "https://oxygen11.com/post_tag-sitemap.xml",
-   "read": "2026-12-13T21:51:44.807Z",
+   "read": "2026-12-14T19:13:10.627Z",
    "errors": 0,
    "warnings": 0,
    "pending": false,
