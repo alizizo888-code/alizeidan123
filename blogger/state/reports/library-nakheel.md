@@ -1,8 +1,7 @@
 # مكتبة nakheel
 
-المنشور: 32 · المعاد تدويره: 0
+المنشور: 33 · المعاد تدويره: 0
 
-- 18. [المكيفات المركزية والباكج: ضعف التبريد في غرفة دون أخرى في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_392.html) — 1270 كلمة — groq — compare — 2026-12-12
 - 19. [المكيفات المركزية والباكج: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_12.html) — 1816 كلمة — gemini — story — 2026-12-12
 - 20. [المكيفات المركزية والباكج: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الفلل والبيوت المستقلة | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_962.html) — 1604 كلمة — gemini — qa — 2026-12-12
 - 21. [المكيفات المركزية والباكج: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_476.html) — 2088 كلمة — gemini — checklist — 2026-12-12
@@ -17,9 +16,9 @@
 - 30. [المكيفات المركزية والباكج: استهلاك الكهرباء المرتفع وكيف تخفضه في الشقق والعمائر السكنية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_801.html) — 1721 كلمة — claude-code — checklist — 2026-12-14
 - 31. [المكيفات المركزية والباكج: جدول صيانة دورية على مدار السنة في الشقق والعمائر السكنية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_174.html) — 1655 كلمة — claude-code — qa — 2026-12-14
 - 32. [المكيفات المركزية والباكج: المكيف يعمل ولا يبرد كما ينبغي في الشقق والعمائر السكنية | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_14.html) — 1835 كلمة — claude-code — compare — 2026-12-15
+- 33. [المكيفات المركزية والباكج: تجمد ملف التبريد وخروج الثلج في الشقق والعمائر السكنية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_660.html) — 1674 كلمة — claude-code — story — 2026-12-15
 
 ## آخر الأحداث
-- 2026-12-13 11:24 published 22: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_13.html
 - 2026-12-13 14:23 published 23: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_696.html
 - 2026-12-13 16:30 plan 24: no article (ai-rewrite groq allam-2-7b: api.groq.com 429 Rate limit reached for model `allam-2-7b` in organization `org_01m8t8xrcpe9taexy6xa | ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-13 17:22 published 24: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_232.html
@@ -31,3 +30,4 @@
 - 2026-12-14 06:24 published 30: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_801.html
 - 2026-12-14 09:24 published 31: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_174.html
 - 2026-12-15 00:22 published 32: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_14.html
+- 2026-12-15 03:23 published 33: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_660.html

@@ -1,8 +1,7 @@
 # مكتبة aziz
 
-المنشور: 34 · المعاد تدويره: 0
+المنشور: 35 · المعاد تدويره: 0
 
-- 20. [مكيفات المنازل والفلل: ضعف التبريد في غرفة دون أخرى في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_499.html) — 1696 كلمة — gemini — story — 2026-12-12
 - 21. [مكيفات المنازل والفلل: أعطال الكهرباء واللوحة الإلكترونية في المكيف في العيادات والمراكز الطبية | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_12.html) — 1975 كلمة — gemini — compare — 2026-12-12
 - 22. [مكيفات المنازل والفلل: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_400.html) — 1713 كلمة — gemini — mistakes — 2026-12-12
 - 23. [مكيفات المنازل والفلل: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_337.html) — 1201 كلمة — groq — guide — 2026-12-13
@@ -17,9 +16,9 @@
 - 32. [مكيفات المنازل والفلل: استهلاك الكهرباء المرتفع وكيف تخفضه في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_841.html) — 1716 كلمة — claude-code — checklist — 2026-12-14
 - 33. [مكيفات المنازل والفلل: جدول صيانة دورية على مدار السنة في المساجد والقاعات | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_14.html) — 1698 كلمة — claude-code — qa — 2026-12-15
 - 34. [مكيفات المنازل والفلل: المكيف يعمل ولا يبرد كما ينبغي في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_446.html) — 1623 كلمة — claude-code — checklist — 2026-12-15
+- 35. [مكيفات المنازل والفلل: تجمد ملف التبريد وخروج الثلج في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_355.html) — 1411 كلمة — claude-code — qa — 2026-12-15
 
 ## آخر الأحداث
-- 2026-12-13 03:17 published 23: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_337.html
 - 2026-12-13 13:25 published 24: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_13.html
 - 2026-12-13 15:33 published 25: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_232.html
 - 2026-12-13 18:26 published 26: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_464.html
@@ -31,3 +30,4 @@
 - 2026-12-14 06:28 published 32: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_841.html
 - 2026-12-15 01:18 published 33: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_14.html
 - 2026-12-15 02:30 published 34: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_446.html
+- 2026-12-15 03:32 published 35: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_355.html
