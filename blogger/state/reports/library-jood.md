@@ -1,8 +1,7 @@
 # مكتبة jood
 
-المنشور: 33 · المعاد تدويره: 0
+المنشور: 34 · المعاد تدويره: 0
 
-- 20. [باقات صيانة المكيفات: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_355.html) — 2209 كلمة — gemini — qa — 2026-12-12
 - 21. [باقات صيانة المكيفات: صوت اهتزاز من الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_959.html) — 1657 كلمة — gemini — checklist — 2026-12-12
 - 22. [باقات صيانة المكيفات: تأثير الغبار والرطوبة على أداء المكيف في العيادات والمراكز الطبية | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_13.html) — 1217 كلمة — groq — story — 2026-12-13
 - 23. [باقات صيانة المكيفات: متى يكون الاستبدال أوفر من الإصلاح؟ في العيادات والمراكز الطبية | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_397.html) — 1698 كلمة — gemini — compare — 2026-12-13
@@ -17,9 +16,9 @@
 - 32. [باقات صيانة المكيفات: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المساجد والقاعات | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_14.html) — 1838 كلمة — claude-code — checklist — 2026-12-15
 - 33. [باقات صيانة المكيفات: رائحة كريهة أو صوت غريب من المكيف في المساجد والقاعات | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_973.html) — 1259 كلمة — claude-code — qa — 2026-12-15
 - 34. [باقات صيانة المكيفات: أخطاء شائعة في التشغيل تقصر عمر المكيف في المساجد والقاعات | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_110.html) — 1404 كلمة — claude-code — guide — 2026-12-15
+- 35. [باقات صيانة المكيفات: اختيار الفني وأسئلة تطرحها قبل الاتفاق في المساجد والقاعات | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_449.html) — 1689 كلمة — claude-code — mistakes — 2026-12-15
 
 ## آخر الأحداث
-- 2026-12-13 16:24 plan 24: no article (ai-rewrite gemini gemini-3.6-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. | ai-rewrite gemini gemini-3.5-flash: gemini 503 This model is currently experiencing high demand. Spikes in demand are usually temporary.)
 - 2026-12-13 18:22 published 24: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_75.html
 - 2026-12-13 20:22 published 25: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_964.html
 - 2026-12-13 22:23 published 26: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_741.html
@@ -31,3 +30,4 @@
 - 2026-12-15 01:23 published 32: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_14.html
 - 2026-12-15 03:19 published 33: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_973.html
 - 2026-12-15 05:19 published 34: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_110.html
+- 2026-12-15 06:20 published 35: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_449.html
