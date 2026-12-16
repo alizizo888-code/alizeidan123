@@ -34,7 +34,7 @@
     p.innerHTML = '<div class="rr-h">🎙️ ردود جاهزة<input placeholder="ابحث…" id="rrq"></div><div id="rrl"><div class="muted" style="padding:10px">بيحمّل…</div></div>';
     document.body.append(p);
     const r = anchor.getBoundingClientRect();
-    p.style.top = Math.min(r.bottom + 6, innerHeight - 200) + 'px';
+    p.style.top = Math.max(8, r.top > innerHeight / 2 ? r.top - Math.min(p.offsetHeight, innerHeight * .65) - 8 : Math.min(r.bottom + 6, innerHeight - 200)) + 'px';
     p.style.left = Math.max(8, Math.min(r.left - 160, innerWidth - p.offsetWidth - 8)) + 'px';
     setTimeout(() => document.addEventListener('click', function f(e) { if (!p.contains(e.target) && e.target !== anchor) { p.remove(); document.removeEventListener('click', f); } }), 0);
     let L; try { L = await load(); } catch (e) { $('#rrl', p).innerHTML = '<div class="muted" style="padding:10px">' + esc(e.message) + '</div>'; return; }
@@ -189,6 +189,15 @@
     const n = document.getElementById('btnNew'); n ? n.before(b1, b2) : side.append(b1, b2);
     const gate = () => { b2.style.display = can('settings') || can('campaigns') ? '' : 'none'; b1.style.display = can('chat_send') ? '' : 'none'; };
     gate(); setInterval(gate, 5000);
+  }
+  // زرار عايم فوق 🤖 (علي: «فوق الـAI»): في المحادثة = ردود جاهزة للعميل ده، برّه = رسالة جاهزة لرقم جديد + الفولدرات
+  if (!document.getElementById('fabRR')) {
+    const f = document.createElement('button'); f.id = 'fabRR'; f.title = 'ردود جاهزة (نص + صوت)'; f.textContent = '🎙️';
+    f.style.cssText = 'position:fixed;left:12px;bottom:146px;z-index:99998;width:48px;height:48px;border-radius:50%;border:0;background:#00a884;color:#111b21;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer';
+    f.onclick = e => { e.stopPropagation();
+      if (S.curChat && document.body.classList.contains('inchat') || (S.curChat && innerWidth > 760)) return openRR(f, S.curChat);
+      menu([['🎙️ رسالة جاهزة لرقم جديد', () => openRR(f, 0)], (can('settings') || can('campaigns')) ? ['🖼️ فولدرات الستوري', () => statusFolders()] : null, can('settings') ? ['⚙️ تعديل الردود الجاهزة', () => editReplies()] : null].filter(Boolean), e); };
+    document.body.append(f);
   }
   // قايمة الإشعارات/الإعدادات: مدخل تاني للفولدرات
   window.mwcStatusFolders = statusFolders; window.mwcReady = openRR;
