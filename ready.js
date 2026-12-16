@@ -199,6 +199,82 @@
       menu([['🎙️ رسالة جاهزة لرقم جديد', () => openRR(f, 0)], (can('settings') || can('campaigns')) ? ['🖼️ فولدرات الستوري', () => statusFolders()] : null, can('settings') ? ['⚙️ تعديل الردود الجاهزة', () => editReplies()] : null].filter(Boolean), e); };
     document.body.append(f);
   }
+
+  /* ================= 🤖 مساعد الواتساب (جوه المركز بس) ================= */
+  const AG = {k: 'mwca_agent', h: []};
+  try { AG.h = JSON.parse(sessionStorage.getItem(AG.k) || '[]'); } catch (e) {}
+  const agSave = () => { try { sessionStorage.setItem(AG.k, JSON.stringify(AG.h.slice(-40))); } catch (e) {} };
+  css.textContent += '#ag{position:fixed;inset:0;z-index:100000;background:var(--bg,#0b141a);display:flex;flex-direction:column}@media(min-width:761px){#ag{inset:auto 16px 16px auto;width:440px;height:min(680px,90dvh);border-radius:16px;border:1px solid var(--line,#2a3942);box-shadow:0 14px 40px rgba(0,0,0,.5);overflow:hidden}}'
+    + '#ag .agh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#7c3aed;color:#fff}#ag .agh b{flex:1}#ag .agh button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer}'
+    + '#ag .ags{font-size:12px;padding:6px 12px;background:var(--panel2,#202c33);color:var(--muted,#8696a0)}'
+    + '#ag .agm{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}'
+    + '#ag .b{max-width:90%;padding:8px 11px;border-radius:12px;white-space:pre-wrap;line-height:1.6;font-size:14px}#ag .b.u{align-self:flex-start;background:#005c4b;color:#e9edef}#ag .b.a{align-self:flex-end;background:var(--panel2,#202c33);color:var(--text,#e9edef)}'
+    + '#ag .rc{display:flex;gap:8px;align-items:center;padding:6px;border-bottom:1px solid var(--line,#2a3942);font-size:13px;cursor:pointer}#ag .rc small{color:var(--muted,#8696a0);display:block}'
+    + '#ag .pc{border:1px solid #7c3aed;border-radius:12px;padding:8px;margin-top:6px;background:rgba(124,58,237,.08)}#ag .pc .rl{max-height:40dvh;overflow-y:auto;margin:6px 0}'
+    + '#ag .agf{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line,#2a3942);background:var(--panel2,#202c33)}#ag .agf textarea{flex:1;resize:none;border-radius:20px;padding:9px 14px;border:0;background:var(--panel3,#2a3942);color:inherit;font:inherit;max-height:120px}'
+    + '#ag .agf button{width:42px;height:42px;border-radius:50%;border:0;background:#7c3aed;color:#fff;font-size:18px;cursor:pointer;flex:none}#ag .chips{display:flex;gap:6px;overflow-x:auto;padding:0 8px 8px;background:var(--panel2,#202c33)}#ag .chips button{flex:none;border:1px solid var(--line,#2a3942);background:none;color:inherit;border-radius:16px;padding:5px 10px;font-size:12px;cursor:pointer}';
+  const CHIPS = ['حالة الرد الآلي', 'وقف الرد الآلي النهارده', 'وقف الرد الآلي للمحادثات الجديدة', 'شغل الرد الآلي', 'ابعت لكل العملاء اللي تواصلنا معاهم الأسبوع ده: ', 'دور على ', 'حالة الإرسال', 'مساعدة'];
+  function agState(st) { const e = document.getElementById('agst'); if (e && st) e.textContent = st.bot + (st.queue ? ' • 📣 في الطابور: ' + st.queue : ''); }
+  function agOpen() {
+    if (document.getElementById('ag')) return;
+    const w = document.createElement('div'); w.id = 'ag'; w.dir = 'rtl';
+    w.innerHTML = '<div class="agh"><span style="font-size:20px">🤖</span><b>مساعد الواتساب</b><button id="agclr" title="محادثة جديدة">🧹</button><button id="agx" title="قفل">✕</button></div><div class="ags" id="agst">…</div><div class="agm" id="agm"></div>'
+      + '<div class="chips">' + CHIPS.map(c => `<button data-c="${esc(c)}">${esc(c.replace(/: $/, '…').replace(/ $/, '…'))}</button>`).join('') + '</div>'
+      + '<div class="agf"><textarea id="agt" rows="1" placeholder="اكتب أمر… «وقف الرد الآلي لبكره»"></textarea><button id="agmic" title="بالصوت">🎤</button><button id="agsend" title="تنفيذ">➤</button></div>';
+    document.body.append(w);
+    const box = $('#agm', w), ta = $('#agt', w);
+    const add = (role, text, extra) => { const b = document.createElement('div'); b.className = 'b ' + (role === 'user' ? 'u' : 'a'); b.textContent = text; box.append(b); if (extra) extra(b); box.scrollTop = box.scrollHeight; return b; };
+    const chats = (b, L) => { const d = document.createElement('div'); d.style.marginTop = '6px'; d.innerHTML = L.map(c => `<div class="rc" data-chat="${c.chat}"><span>💬</span><span style="flex:1;min-width:0"><b>${esc(c.name || ('0' + String(c.phone).slice(-9)))}</b> <span class="muted">${esc('0' + String(c.phone).slice(-9))}</span>${c.acc ? ' • ' + esc(c.acc) : ''}<small>${esc(c.preview || '')}</small></span></div>`).join(''); b.append(d);
+      $$('[data-chat]', d).forEach(r => r.onclick = () => { const id = +r.dataset.chat; if (!id) return; w.remove(); if (typeof openChat === 'function') openChat(id); }); };
+    const card = (b, p) => {
+      const d = document.createElement('div'); d.className = 'pc';
+      const rec = p.recipients || []; const multi = p.kind === 'broadcast';
+      d.innerHTML = `<div style="font-weight:700;white-space:pre-wrap">${esc(p.summary || '')}</div>`
+        + (rec.length ? `${multi ? '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn ghost" data-all="1" style="padding:3px 10px">الكل</button><button class="btn ghost" data-all="0" style="padding:3px 10px">ولا حد</button><span class="muted" id="cnt"></span></div>' : ''}<div class="rl">${rec.map((c, i) => `<label class="rc"><input type="checkbox" checked data-i="${i}" style="width:auto"><span style="flex:1;min-width:0"><b>${esc(c.name || ('0' + String(c.phone).slice(-9)))}</b> <span class="muted">${esc('0' + String(c.phone).slice(-9))}</span>${c.acc ? ' • ' + esc(c.acc) : ''}<small>${esc(c.preview || '')}</small></span></label>`).join('')}</div>` : '')
+        + '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" data-go="1">✅ تنفيذ</button><button class="btn ghost" data-go="0">إلغاء</button></div>';
+      b.append(d);
+      const cnt = () => { const c = $('#cnt', d); if (c) c.textContent = $$('input[data-i]:checked', d).length + ' / ' + rec.length; };
+      $$('input[data-i]', d).forEach(i => i.onchange = cnt); cnt();
+      $$('[data-all]', d).forEach(x => x.onclick = () => { $$('input[data-i]', d).forEach(i => i.checked = x.dataset.all === '1'); cnt(); });
+      $$('[data-go]', d).forEach(x => x.onclick = async () => {
+        $$('button', d).forEach(y => y.disabled = true);
+        const sel = $$('input[data-i]:checked', d).map(i => rec[+i.dataset.i]);
+        try {
+          const r = await API.req('POST', '/agent/confirm', {id: p.id, cancel: x.dataset.go === '0', pick: multi ? sel.map(c => c.chat) : sel.map(c => c.phone)});
+          agState(r.state); AG.h.push({role: 'assistant', text: r.text}); agSave(); add('assistant', r.text);
+          if (r.open && typeof openChat === 'function') { if (typeof renderList === 'function') renderList(); }
+        } catch (e) { add('assistant', '⚠️ ' + e.message); $$('button', d).forEach(y => y.disabled = false); }
+      });
+    };
+    AG.h.forEach(m => add(m.role, m.text));
+    if (!AG.h.length) add('assistant', 'أهلًا 👋 أنا مساعد الواتساب: بدوّر على العملاء والرسايل، أبعت لحد أو رسالة جماعية وتختار مين يستلم، وأوقف/أشغّل الرد الآلي. اكتب «مساعدة» تشوف أمثلة.');
+    const send = async (txt) => {
+      const t = (txt ?? ta.value).trim(); if (!t) return; ta.value = '';
+      add('user', t); const hist = AG.h.slice(-6); AG.h.push({role: 'user', text: t}); agSave();
+      const wait = add('assistant', '…');
+      try {
+        const r = await API.req('POST', '/agent', {text: t, history: hist});
+        wait.remove(); agState(r.state); AG.h.push({role: 'assistant', text: r.text}); agSave();
+        add('assistant', r.text, b => { if (r.chats && r.chats.length) chats(b, r.chats); if (r.pending) card(b, r.pending); });
+      } catch (e) { wait.textContent = '⚠️ ' + e.message; }
+    };
+    $('#agsend', w).onclick = () => send();
+    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+    $$('[data-c]', w).forEach(b => b.onclick = () => { const c = b.dataset.c; if (/[: ]$/.test(c)) { ta.value = c; ta.focus(); } else send(c); });
+    $('#agx', w).onclick = () => w.remove();
+    $('#agclr', w).onclick = () => { AG.h = []; agSave(); box.innerHTML = ''; add('assistant', 'محادثة جديدة — اكتب أمرك.'); };
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
+    $('#agmic', w).onclick = () => { if (!SR) return toast('المتصفح ده مش بيدعم الكلام — اكتب الأمر'); if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.lang = 'ar-SA'; rec.interimResults = true; const base = ta.value ? ta.value + ' ' : '';
+      rec.onresult = e => { let t = ''; for (const x of e.results) t += x[0].transcript; ta.value = base + t; };
+      rec.onend = () => { rec = null; $('#agmic', w).textContent = '🎤'; }; $('#agmic', w).textContent = '⏹'; rec.start(); };
+    API.req('GET', '/agent/state').then(agState).catch(() => { const e = $('#agst', w); if (e) e.textContent = ''; });
+    setTimeout(() => ta.focus(), 50);
+  }
+  // زرار 🤖 العايم (من إضافة الموقع) كان بيودّي لتطبيق الموقع — دلوقتي بيفتح مساعد الواتساب هنا
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href*="staff/assistant"]'); if (!a) return; e.preventDefault(); e.stopPropagation(); agOpen(); }, true);
+  window.mwcAgent = agOpen;
+
   // قايمة الإشعارات/الإعدادات: مدخل تاني للفولدرات
   window.mwcStatusFolders = statusFolders; window.mwcReady = openRR;
 })();
