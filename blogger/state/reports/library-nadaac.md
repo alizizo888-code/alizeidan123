@@ -1,8 +1,7 @@
 # مكتبة nadaac
 
-المنشور: 38 · المعاد تدويره: 0
+المنشور: 39 · المعاد تدويره: 0
 
-- 25. [مكيفات الشقق والعمائر: صيانة ما قبل الصيف في الشقق والعمائر السكنية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_235.html) — 1873 كلمة — claude-code — guide — 2026-12-13
 - 26. [مكيفات الشقق والعمائر: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الشقق والعمائر السكنية | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_892.html) — 1752 كلمة — claude-code — story — 2026-12-13
 - 27. [مكيفات الشقق والعمائر: رائحة كريهة أو صوت غريب من المكيف في الشقق والعمائر السكنية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_814.html) — 1412 كلمة — claude-code — compare — 2026-12-14
 - 28. [مكيفات الشقق والعمائر: أخطاء شائعة في التشغيل تقصر عمر المكيف في الشقق والعمائر السكنية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_360.html) — 1605 كلمة — claude-code — story — 2026-12-14
@@ -17,9 +16,9 @@
 - 37. [مكيفات الشقق والعمائر: اختيار قدرة المكيف المناسبة للمساحة في الشقق والعمائر السكنية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_15.html) — 1501 كلمة — claude-code — mistakes — 2026-12-16
 - 38. [مكيفات الشقق والعمائر: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الشقق والعمائر السكنية | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_817.html) — 1453 كلمة — claude-code — compare — 2026-12-16
 - 39. [مكيفات الشقق والعمائر: صوت اهتزاز من الوحدة الخارجية في الشقق والعمائر السكنية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_608.html) — 1543 كلمة — claude-code — story — 2026-12-16
+- 40. [مكيفات الشقق والعمائر: تأثير الغبار والرطوبة على أداء المكيف في الشقق والعمائر السكنية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_585.html) — 1555 كلمة — claude-code — qa — 2026-12-16
 
 ## آخر الأحداث
-- 2026-12-14 02:28 published 28: https://alnada-ac-care.blogspot.com/2026/12/blog-post_360.html
 - 2026-12-14 04:24 published 29: https://alnada-ac-care.blogspot.com/2026/12/blog-post_132.html
 - 2026-12-14 06:22 published 30: https://alnada-ac-care.blogspot.com/2026/12/blog-post_765.html
 - 2026-12-14 09:21 published 31: https://alnada-ac-care.blogspot.com/2026/12/blog-post_618.html
@@ -31,3 +30,4 @@
 - 2026-12-16 00:29 published 37: https://alnada-ac-care.blogspot.com/2026/12/blog-post_15.html
 - 2026-12-16 02:20 published 38: https://alnada-ac-care.blogspot.com/2026/12/blog-post_817.html
 - 2026-12-16 05:22 published 39: https://alnada-ac-care.blogspot.com/2026/12/blog-post_608.html
+- 2026-12-16 06:22 published 40: https://alnada-ac-care.blogspot.com/2026/12/blog-post_585.html
