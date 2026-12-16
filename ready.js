@@ -13,8 +13,8 @@
     + '#rr-pop button.rr-i{display:block;width:100%;text-align:right;padding:10px 12px;border:0;background:none;color:inherit;border-radius:10px;font:inherit;cursor:pointer}'
     + '#rr-pop button.rr-i:hover{background:var(--panel3,#2a3942)}#rr-pop button.rr-i small{display:block;color:var(--muted,#8696a0);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     + '.rr-f{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.rr-f .fld{flex:1 1 140px;margin:0}.rr-btns{display:flex;gap:8px;flex-wrap:wrap}'
-    + '.sm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}.sm-grid figure{margin:0;position:relative;border-radius:10px;overflow:hidden;background:var(--panel3,#2a3942)}'
-    + '.sm-grid img{width:100%;height:110px;object-fit:cover;display:block}.sm-grid figcaption{display:flex;justify-content:space-between;padding:4px}.sm-grid figcaption a,.sm-grid figcaption button{font-size:13px;background:rgba(0,0,0,.35);border:0;color:#fff;border-radius:8px;padding:3px 8px;cursor:pointer;text-decoration:none}'
+    + '.sm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}.sm-grid figure{margin:0;position:relative;border-radius:10px;overflow:hidden;background:var(--panel3,#2a3942)}'
+    + '.sm-grid img{cursor:zoom-in;width:100%;height:150px;object-fit:cover;display:block}.sm-grid figcaption{display:flex;justify-content:space-between;padding:4px}.sm-grid figcaption a,.sm-grid figcaption button{font-size:13px;background:rgba(0,0,0,.35);border:0;color:#fff;border-radius:8px;padding:3px 8px;cursor:pointer;text-decoration:none}'
     + '.sm-tabs{display:flex;gap:6px;flex-wrap:wrap}.sm-tabs button{border:1px solid var(--line,#2a3942);background:none;color:inherit;border-radius:20px;padding:6px 12px;cursor:pointer;font:inherit}.sm-tabs button.on{background:var(--accent,#00a884);color:#111b21;border-color:transparent}';
   document.head.append(css);
 
@@ -127,33 +127,66 @@
       b.disabled = false; b.textContent = '🔊 جهّز الأصوات'; toast(bad ? `اتجهز ${ok} — وقف: ${bad}` : `✅ اتجهزت ${ok} رسالة صوتية`, 5000); };
   }
 
-  /* ---------- فولدرات الستوري ---------- */
+  /* ---------- مكتبة الحالات (فولدرات الستوري) ---------- */
+  const STC = {ready: '#00a884', pending: '#f59e0b', scheduled: '#53bdeb', published: '#7c3aed', archived: '#8696a0'};
   async function statusFolders(tab) {
-    const m = modal('🖼️ فولدرات الستوري (حالات الواتساب)', '<div id="smb"><div class="muted">بيحمّل…</div></div>', '<button class="btn ghost" data-close>قفل</button>', true);
-    let D, cur = tab || 'ac-maint';
+    const m = modal('🖼️ مكتبة حالات الواتساب', '<div id="smb"><div class="muted">بيحمّل…</div></div>', '<button class="btn ghost" data-close>قفل</button>', true);
+    let D, cur = tab || 'ac-maint', fCat = '', fSt = '', fAcc = '';
     const fin = document.createElement('input'); fin.type = 'file'; fin.accept = 'image/jpeg,image/png,image/webp'; fin.multiple = true; fin.hidden = true; m.append(fin);
+    const accName = id => { const a = (D.accounts || []).find(x => x.id == id); return a ? a.label + ' ' + a.phone : 'كل الأرقام'; };
     const draw = () => {
       const F = D.folders.find(f => f.key === cur) || D.folders[0];
-      $('#smb', m).innerHTML = `<p class="muted" style="margin-top:0">كل يوم بيتنشر على ستوري <b>كل رقم متصل</b>: 8 الصبح صيانة، 1 الضهر غسيل، 7 بالليل تركيب — صورة مختلفة لكل رقم بالدور.</p>
-        <div class="sm-tabs">${D.folders.map(f => `<button data-f="${f.key}" class="${f.key === cur ? 'on' : ''}">${esc(f.name)} (${f.files.length})${f.key === 'cold-maint' && !D.cfg.cold ? ' ⏸' : ''}</button>`).join('')}</div>
+      const L = F.files.filter(x => (!fCat || x.meta.cat === fCat) && (!fSt || x.meta.state === fSt) && (!fAcc || String(x.meta.acc) === fAcc));
+      const pend = D.folders.reduce((n, f) => n + f.files.filter(x => x.meta.state === 'pending').length, 0);
+      $('#smb', m).innerHTML = `<p class="muted" style="margin-top:0">بيتنشر على ستوري كل رقم متصل: 8 الصبح صيانة، 1 الضهر غسيل، 7 بالليل تركيب. الصورة المتربوطة برقم بتتنشر على الرقم ده بس. صور «تحت المراجعة» (من ChatGPT) ما بتتنشرش غير لما توافق.${pend ? ` <b style="color:#f59e0b">في ${pend} صورة مستنية موافقتك.</b>` : ''}</p>
+        <div class="sm-tabs">${D.folders.map(f => `<button data-f="${f.key}" class="${f.key === cur ? 'on' : ''}">${esc(f.name)} (${f.files.filter(x => x.meta.state !== 'archived').length})${f.key === 'cold-maint' && !D.cfg.cold ? ' ⏸' : ''}</button>`).join('')}</div>
+        <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">
+          <select id="smcat" style="width:auto"><option value="">كل التصنيفات</option>${Object.entries(D.cats).map(([k, v]) => `<option value="${k}" ${fCat === k ? 'selected' : ''}>${esc(v)} (${F.files.filter(x => x.meta.cat === k).length})</option>`).join('')}</select>
+          <select id="smst2" style="width:auto"><option value="">كل الحالات</option>${Object.entries(D.states).map(([k, v]) => `<option value="${k}" ${fSt === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
+          <select id="smacc" style="width:auto"><option value="">كل الأرقام</option>${(D.accounts || []).map(a => `<option value="${a.id}" ${fAcc == a.id ? 'selected' : ''}>${esc(a.label)} ${esc(a.phone)}</option>`).join('')}</select>
+        </div>
         ${F.key === 'cold-maint' ? `<label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="smcold" ${D.cfg.cold ? 'checked' : ''} ${can('settings') ? '' : 'disabled'}> نشر صور غرف التبريد والتجميد مع الباقي</label>` : ''}
-        <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="smup">⬆️ رفع صور على «${esc(F.name)}»</button>${F.files.length ? '<button class="btn ghost" id="small">⬇️ تنزيل الكل</button>' : ''}<span class="muted" id="smst"></span></div>
-        <div class="sm-grid">${F.files.map(x => `<figure><img loading="lazy" src="${esc(x.url)}"><figcaption><a href="${esc(x.url)}" download="${esc(x.name)}" target="_blank">⬇️</a><button data-del="${esc(x.name)}">🗑️</button></figcaption></figure>`).join('') || '<p class="muted">الفولدر فاضي — ارفع صور.</p>'}</div>`;
+        <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="smup">⬆️ رفع صور على «${esc(F.name)}»</button>${L.length ? '<button class="btn ghost" id="small">⬇️ تنزيل المعروض</button>' : ''}${can('settings') ? `<button class="btn ghost" id="smkey">🤖 ربط ChatGPT${D.has_key ? ' ✓' : ''}</button>` : ''}<span class="muted" id="smst"></span></div>
+        <div class="sm-grid">${L.map(x => `<figure data-n="${esc(x.name)}"><img loading="lazy" src="${esc(x.url)}" data-view="1"><div style="padding:4px 6px;font-size:11.5px;line-height:1.5"><span style="background:${STC[x.meta.state] || '#888'};color:#fff;border-radius:8px;padding:1px 6px">${esc(D.states[x.meta.state] || x.meta.state)}</span> ${esc(D.cats[x.meta.cat] || '')}<br><span class="muted">📱 ${esc(accName(x.meta.acc))} • ${x.meta.src === 'chatgpt' ? '🤖 ChatGPT' : 'رفع يدوي'} • ${new Date((x.meta.added || x.ts) * 1000).toLocaleDateString('ar-EG')}</span></div><figcaption>${x.meta.state === 'pending' ? '<button data-ok="1">✅ موافقة</button>' : ''}<button data-ed="1">✏️</button><a href="${esc(x.url)}" download="${esc(x.name)}" target="_blank">⬇️</a>${x.meta.state === 'archived' ? '<button data-re="1">↩️</button>' : '<button data-del="1">🗄️</button>'}</figcaption></figure>`).join('') || '<p class="muted">مفيش صور بالفلتر ده.</p>'}</div>`;
       $$('[data-f]', m).forEach(b => b.onclick = () => { cur = b.dataset.f; draw(); });
-      $('#smcold', m) && ($('#smcold', m).onchange = async e => { try { const r = await API.req('POST', '/status-media/config', {cold: e.target.checked ? 1 : 0}); D.cfg = r.cfg; draw(); toast(r.cfg.cold ? 'غرف التبريد دخلت النشر ✅' : 'غرف التبريد اتوقفت'); } catch (x) { toast(x.message); } });
+      $('#smcat', m).onchange = e => { fCat = e.target.value; draw(); }; $('#smst2', m).onchange = e => { fSt = e.target.value; draw(); }; $('#smacc', m).onchange = e => { fAcc = e.target.value; draw(); };
+      $('#smcold', m) && ($('#smcold', m).onchange = async e => { try { const r = await API.req('POST', '/status-media/config', {cold: e.target.checked ? 1 : 0}); D.cfg = r.cfg; draw(); } catch (x) { toast(x.message); } });
       $('#smup', m).onclick = () => fin.click();
-      $('#small', m) && ($('#small', m).onclick = () => F.files.forEach((x, i) => setTimeout(() => { const a = document.createElement('a'); a.href = x.url; a.download = x.name; a.target = '_blank'; document.body.append(a); a.click(); a.remove(); }, i * 400)));
-      $$('[data-del]', m).forEach(b => b.onclick = async () => { if (!confirm('تمسح الصورة دي من الفولدر؟')) return; try { await API.req('POST', '/status-media/delete', {folder: cur, name: b.dataset.del}); await reload(); } catch (e) { toast(e.message); } });
+      $('#smkey', m) && ($('#smkey', m).onclick = chatgptKey);
+      $('#small', m) && ($('#small', m).onclick = () => L.forEach((x, i) => setTimeout(() => { const a = document.createElement('a'); a.href = x.url; a.download = x.name; a.target = '_blank'; document.body.append(a); a.click(); a.remove(); }, i * 400)));
+      const fx = el => { const n = el.closest('[data-n]').dataset.n; return F.files.find(x => x.name === n); };
+      const put = async (x, f) => { try { const r = await API.req('POST', '/status-media/meta', Object.assign({folder: cur, name: x.name}, f)); x.meta = Object.assign(x.meta, r.meta); draw(); } catch (e) { toast(e.message); } };
+      $$('[data-ok]', m).forEach(b => b.onclick = () => put(fx(b), {state: 'ready'}));
+      $$('[data-del]', m).forEach(b => b.onclick = () => { if (confirm('تأرشف الصورة؟ (الملف الأصلي بيفضل محفوظ، بس ما بيتنشرش)')) put(fx(b), {state: 'archived'}); });
+      $$('[data-re]', m).forEach(b => b.onclick = () => put(fx(b), {state: 'ready'}));
+      $$('[data-view]', m).forEach(i => i.onclick = () => { const x = fx(i); alertBox('معاينة', `<img src="${esc(x.url)}" style="max-width:100%;max-height:70dvh;display:block;margin:auto;border-radius:10px"><p>📱 ${esc(accName(x.meta.acc))}</p>${x.meta.caption ? `<p>${esc(x.meta.caption)}</p>` : ''}`); });
+      $$('[data-ed]', m).forEach(b => b.onclick = () => { const x = fx(b);
+        const e = modal('✏️ بيانات الصورة', `<img src="${esc(x.url)}" style="max-height:30dvh;display:block;margin:0 auto 8px;border-radius:8px">
+          <div class="fld"><label>التصنيف</label><select id="ec">${Object.entries(D.cats).map(([k, v]) => `<option value="${k}" ${x.meta.cat === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
+          <div class="fld"><label>رقم النشر (لازم يطابق الرقم المكتوب في الصورة)</label><select id="ea"><option value="0">كل الأرقام</option>${(D.accounts || []).map(a => `<option value="${a.id}" ${x.meta.acc == a.id ? 'selected' : ''}>${esc(a.label)} ${esc(a.phone)}</option>`).join('')}</select></div>
+          <div class="fld"><label>الحالة</label><select id="es">${Object.entries(D.states).map(([k, v]) => `<option value="${k}" ${x.meta.state === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
+          <div class="fld"><label>نص الحالة (الكابشن)</label><textarea id="et" rows="3">${esc(x.meta.caption || '')}</textarea></div>`, '<button class="btn" id="esv">حفظ</button><button class="btn ghost" data-close>إلغاء</button>');
+        $('#esv', e).onclick = async () => { await put(x, {cat: $('#ec', e).value, acc: +$('#ea', e).value, state: $('#es', e).value, caption: $('#et', e).value}); e.remove(); }; });
     };
     const reload = async () => { D = await API.req('GET', '/status-media'); draw(); };
     fin.onchange = async () => {
       const fs = [...fin.files]; fin.value = ''; let ok = 0;
       for (const f of fs) {
         $('#smst', m).textContent = `برفع ${ok + 1}/${fs.length}…`;
-        try { const data = await shrink(f); await API.req('POST', '/status-media/upload', {folder: cur, name: f.name, data}); ok++; } catch (e) { toast(f.name + ': ' + e.message, 4000); }
+        try { const data = await shrink(f); await API.req('POST', '/status-media/upload', {folder: cur, name: f.name, data, cat: fCat || 'ready', acc: fAcc ? +fAcc : 0}); ok++; } catch (e) { toast(f.name + ': ' + e.message, 4000); }
       }
       await reload(); toast(`✅ اترفع ${ok} من ${fs.length}`);
     };
+    async function chatgptKey() {
+      let r; try { r = await API.req('POST', '/status-media/key', {}); } catch (e) { return toast(e.message); }
+      const txt = `ارفع صور حالات واتساب لأكسجين على المكتبة دي.\nاقرا التعليمات والحسابات والأرقام الأول (GET):\n${r.brief}\nوارفع كل صورة (POST JSON) على:\n${r.upload}\nبالهيدر: X-Status-Key: ${r.key}\nالحقول: folder, category, account_id, caption, name, data (base64) — التفاصيل في رد التعليمات.`;
+      const k = modal('🤖 ربط ChatGPT بالمكتبة', `<p class="muted" style="margin-top:0">انسخ الكلام ده والصقه لـ ChatGPT (الإصدار اللي بيقدر يبعت طلبات للإنترنت، زي GPT مخصص بـ Action). الصور اللي بيرفعها بتدخل «تحت المراجعة» وما تتنشرش غير بموافقتك. المفتاح سري — ما تنشرهوش.</p><textarea id="kt" rows="9" readonly style="direction:ltr;font-size:12px">${esc(txt)}</textarea>`,
+        '<button class="btn" id="kcp">📋 نسخ</button><button class="btn ghost" id="knew">مفتاح جديد</button><button class="btn ghost" id="koff">إلغاء الربط</button><button class="btn ghost" data-close>قفل</button>');
+      $('#kcp', k).onclick = async () => { try { await navigator.clipboard.writeText($('#kt', k).value); toast('اتنسخ ✅'); } catch (e) { $('#kt', k).select(); document.execCommand('copy'); toast('اتنسخ'); } };
+      $('#knew', k).onclick = async () => { if (!confirm('المفتاح القديم هيبطل يشتغل. تكمل؟')) return; await API.req('POST', '/status-media/key', {new: 1}); k.remove(); chatgptKey(); };
+      $('#koff', k).onclick = async () => { if (!confirm('تقفل ربط ChatGPT؟')) return; await API.req('POST', '/status-media/key', {revoke: 1}); k.remove(); toast('اتقفل'); reload(); };
+      D.has_key = true;
+    }
     try { await reload(); } catch (e) { $('#smb', m).innerHTML = '<p class="muted">' + esc(e.message) + '</p>'; }
   }
   // صورة الستوري: أقصى ضلع 1920 بكسل وJPEG — أخف في الرفع والإرسال، ونفس الجودة على الموبايل
