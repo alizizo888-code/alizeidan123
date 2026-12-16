@@ -1,0 +1,195 @@
+/* مركز الواتساب 1.8.3 (علي 2026-12-17)
+ * 1) «🎙️ ردود جاهزة»: زرار جنب 🧠 في راس المحادثة + زرار في راس القايمة — قايمة منسدلة بكل الحالات،
+ *    كل رد نص + رسالة صوتية، يتبعت في المحادثة المفتوحة، أو لرقم تاني (محادثة خارجية/جديدة).
+ * 2) «🖼️ فولدرات الستوري»: 4 فولدرات (صيانة، غسيل، تركيب، غرف تبريد) رفع/تنزيل/مسح — منها بيتنشر ستوري الواتساب 3 مرات في اليوم.
+ */
+(function () {
+  'use strict';
+  if (typeof S === 'undefined' || typeof API === 'undefined' || !API.req) return;
+  const R = {list: null, vars: {}};
+  const css = document.createElement('style');
+  css.textContent = '#rr-pop{position:fixed;z-index:60;width:min(360px,94vw);max-height:65dvh;overflow-y:auto;background:var(--panel2,#202c33);border:1px solid var(--line,#2a3942);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:6px}'
+    + '#rr-pop .rr-h{display:flex;gap:6px;align-items:center;padding:6px 8px 8px;font-weight:700}#rr-pop .rr-h input{flex:1;min-width:0}'
+    + '#rr-pop button.rr-i{display:block;width:100%;text-align:right;padding:10px 12px;border:0;background:none;color:inherit;border-radius:10px;font:inherit;cursor:pointer}'
+    + '#rr-pop button.rr-i:hover{background:var(--panel3,#2a3942)}#rr-pop button.rr-i small{display:block;color:var(--muted,#8696a0);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.rr-f{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.rr-f .fld{flex:1 1 140px;margin:0}.rr-btns{display:flex;gap:8px;flex-wrap:wrap}'
+    + '.sm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}.sm-grid figure{margin:0;position:relative;border-radius:10px;overflow:hidden;background:var(--panel3,#2a3942)}'
+    + '.sm-grid img{width:100%;height:110px;object-fit:cover;display:block}.sm-grid figcaption{display:flex;justify-content:space-between;padding:4px}.sm-grid figcaption a,.sm-grid figcaption button{font-size:13px;background:rgba(0,0,0,.35);border:0;color:#fff;border-radius:8px;padding:3px 8px;cursor:pointer;text-decoration:none}'
+    + '.sm-tabs{display:flex;gap:6px;flex-wrap:wrap}.sm-tabs button{border:1px solid var(--line,#2a3942);background:none;color:inherit;border-radius:20px;padding:6px 12px;cursor:pointer;font:inherit}.sm-tabs button.on{background:var(--accent,#00a884);color:#111b21;border-color:transparent}';
+  document.head.append(css);
+
+  const load = async (force) => { if (R.list && !force) return R.list; const j = await API.req('GET', '/ready'); R.list = j.replies || []; R.vars = j.vars || {}; return R.list; };
+  const brand = () => (S.config && (S.config.brand || S.config.company)) || 'أكسجين للصيانة';
+  function fill(t, d) {
+    return String(t).replace(/\{(\w+)\}/g, (m, k) => { const v = (d[k] ?? '').toString().trim(); return v; })
+      .replace(/أهلاً\s+،/g, 'أهلاً،').replace(/\(\s*\)/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\s+([،.])/g, '$1').trim();
+  }
+  function closeRR() { document.getElementById('rr-pop')?.remove(); }
+
+  /* ---------- القايمة المنسدلة ---------- */
+  async function openRR(anchor, chatId) {
+    const was = document.getElementById('rr-pop'); closeRR(); if (was && was.dataset.for === String(chatId || 0)) return;
+    if (typeof closePops === 'function') closePops();
+    const p = document.createElement('div'); p.id = 'rr-pop'; p.dataset.for = String(chatId || 0);
+    p.innerHTML = '<div class="rr-h">🎙️ ردود جاهزة<input placeholder="ابحث…" id="rrq"></div><div id="rrl"><div class="muted" style="padding:10px">بيحمّل…</div></div>';
+    document.body.append(p);
+    const r = anchor.getBoundingClientRect();
+    p.style.top = Math.min(r.bottom + 6, innerHeight - 200) + 'px';
+    p.style.left = Math.max(8, Math.min(r.left - 160, innerWidth - p.offsetWidth - 8)) + 'px';
+    setTimeout(() => document.addEventListener('click', function f(e) { if (!p.contains(e.target) && e.target !== anchor) { p.remove(); document.removeEventListener('click', f); } }), 0);
+    let L; try { L = await load(); } catch (e) { $('#rrl', p).innerHTML = '<div class="muted" style="padding:10px">' + esc(e.message) + '</div>'; return; }
+    const draw = () => {
+      const q = ($('#rrq', p).value || '').trim();
+      const items = L.map((x, i) => [x, i]).filter(([x]) => !q || x.title.includes(q) || x.text.includes(q));
+      $('#rrl', p).innerHTML = items.map(([x, i]) => `<button class="rr-i" data-i="${i}">${esc(x.title)}<small>${esc(x.text)}</small></button>`).join('')
+        + (!chatId ? '' : '<button class="rr-i" data-new="1">✍️ رسالة من عندي (نص + صوت)</button>')
+        + (can('settings') ? '<button class="rr-i" data-edit="1">⚙️ تعديل الردود الجاهزة</button>' : '');
+      $$('[data-i]', p).forEach(b => b.onclick = () => { closeRR(); compose(L[+b.dataset.i], chatId); });
+      $('[data-new]', p) && ($('[data-new]', p).onclick = () => { closeRR(); compose({title: '✍️ رسالة جديدة', text: ''}, chatId); });
+      $('[data-edit]', p) && ($('[data-edit]', p).onclick = () => { closeRR(); editReplies(); });
+    };
+    draw(); $('#rrq', p).oninput = draw;
+  }
+
+  /* ---------- معاينة + إرسال (نص / صوت / الاتنين) لهنا أو لرقم تاني ---------- */
+  function compose(rep, chatId) {
+    const c = chatId ? S.chats.get(chatId) : null;
+    const accs = S.accounts.filter(a => a.active);
+    const needs = k => rep.text.includes('{' + k + '}');
+    const m = modal(esc(rep.title), `
+      <div class="rr-f">
+        ${needs('tech') ? '<div class="fld"><label>اسم الفني</label><input data-v="tech"></div>' : ''}
+        ${needs('time') ? '<div class="fld"><label>الوقت / الموعد</label><input data-v="time" placeholder="مثلاً: 20 دقيقة / الساعة 5 العصر"></div>' : ''}
+        ${needs('fault') ? '<div class="fld"><label>العطل / القطعة</label><input data-v="fault" placeholder="مثلاً: الكمبروسر"></div>' : ''}
+        ${needs('order') ? '<div class="fld"><label>رقم الطلب</label><input data-v="order"></div>' : ''}
+      </div>
+      <div class="fld"><label>الرسالة (تقدر تعدّلها قبل الإرسال)</label><textarea id="rrt" rows="5"></textarea></div>
+      <details ${c ? '' : 'open'} style="margin-top:6px"><summary style="cursor:pointer">${c ? '↗️ ابعتها لرقم تاني / محادثة خارجية' : '📨 لمين؟'}</summary>
+        <div class="rr-f"><div class="fld"><label>من رقم</label><select id="rracc">${accs.map(a => `<option value="${a.id}" ${(c ? a.id == c.account_id : a.id == S.curAcc) ? 'selected' : ''}>${esc(a.label)} — ${esc(localPhone(a.phone))}</option>`).join('')}</select></div>
+        <div class="fld"><label>رقم العميل</label><input id="rrph" inputmode="tel" placeholder="05xxxxxxxx"></div><div class="fld"><label>الاسم (اختياري)</label><input id="rrnm"></div></div>
+      </details>
+      <p class="muted" id="rrst" style="font-size:12.5px;min-height:18px"></p>`,
+      `<div class="rr-btns"><button class="btn" data-s="both">📝🎤 نص + صوت</button><button class="btn ghost" data-s="text">📝 نص بس</button><button class="btn ghost" data-s="voice">🎤 صوت بس</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+    const d = {name: c ? (c.name || c.push_name || '') : '', brand: brand()};
+    const paint = () => { $$('[data-v]', m).forEach(i => d[i.dataset.v] = i.value); $('#rrt', m).value = fill(rep.text, d); };
+    paint(); $$('[data-v]', m).forEach(i => i.oninput = paint);
+    $('#rrnm', m).oninput = e => { if (!c || $('#rrph', m).value) { d.name = e.target.value; paint(); } };
+    const st = t => { $('#rrst', m).textContent = t; };
+    $$('[data-s]', m).forEach(b => b.onclick = async () => {
+      const how = b.dataset.s, text = $('#rrt', m).value.trim();
+      if (!text) return toast('الرسالة فاضية');
+      const ph = $('#rrph', m).value.trim();
+      $$('[data-s]', m).forEach(x => x.disabled = true);
+      try {
+        let target = chatId;
+        if (ph || !chatId) {
+          if (!ph) throw new Error('اكتب رقم العميل');
+          st('بفتح المحادثة…');
+          const nc = await API.start(+$('#rracc', m).value, ph, $('#rrnm', m).value);
+          S.chats.set(nc.id, Object.assign(S.chats.get(nc.id) || {}, nc)); target = nc.id;
+        }
+        let voiceUrl = '';
+        if (how !== 'text') {
+          st('بجهّز الرسالة الصوتية…');
+          try { voiceUrl = (await API.req('POST', '/ready/voice', {text})).url; }
+          catch (e) {
+            // الصوت الجاهز من غير بيانات العميل (متجهّز قبل كده) لو الحصة خلصت
+            const generic = fill(rep.text, {brand: brand()});
+            if (generic && generic !== text) { try { voiceUrl = (await API.req('POST', '/ready/voice', {text: generic})).url; } catch (e2) {} }
+            if (!voiceUrl) { if (how === 'voice') throw e; toast('⚠️ ' + e.message, 4000); }
+          }
+        }
+        st('ببعت…');
+        const send = p => target === S.curChat && typeof sendPayload === 'function' ? sendPayload(p) : API.send(target, p);
+        if (how !== 'voice') await send({type: 'text', body: text});
+        if (voiceUrl) await send({type: 'voice', media_url: voiceUrl, mime: 'audio/wav', file_name: 'voice.wav', body: ''});
+        m.remove();
+        toast(how === 'text' || !voiceUrl ? '✅ اتبعت النص' : how === 'voice' ? '✅ اتبعتت الرسالة الصوتية' : '✅ اتبعت النص والصوت');
+        if (target !== chatId) { if (typeof renderList === 'function') renderList(); if (typeof openChat === 'function') openChat(target); }
+      } catch (e) { st('⚠️ ' + e.message); $$('[data-s]', m).forEach(x => x.disabled = false); }
+    });
+  }
+
+  /* ---------- تعديل الردود ---------- */
+  async function editReplies() {
+    let L; try { L = JSON.parse(JSON.stringify(await load(true))); } catch (e) { return toast(e.message); }
+    const m = modal('⚙️ الردود الجاهزة (نص + صوت)', '<p class="muted" style="margin-top:0">المتغيرات: ' + Object.entries(R.vars).map(([k, v]) => `<code>${esc(k)}</code> ${esc(v)}`).join('، ') + '</p><div id="rre"></div><button class="btn ghost" id="rradd">+ رد جديد</button>',
+      '<button class="btn" id="rrsave">حفظ</button><button class="btn ghost" id="rrwarm">🔊 جهّز الأصوات</button><button class="btn ghost" id="rrreset">رجّع الافتراضي</button><button class="btn ghost" data-close>إلغاء</button>', true);
+    const draw = () => { $('#rre', m).innerHTML = L.map((x, i) => `<div class="card" style="margin-bottom:8px"><div class="row" style="gap:6px"><input data-t="${i}" value="${esc(x.title)}" style="flex:1"><button class="btn ghost" data-del="${i}">🗑️</button></div><textarea data-x="${i}" rows="3" style="margin-top:6px">${esc(x.text)}</textarea></div>`).join('');
+      $$('[data-t]', m).forEach(e => e.oninput = () => L[+e.dataset.t].title = e.value); $$('[data-x]', m).forEach(e => e.oninput = () => L[+e.dataset.x].text = e.value);
+      $$('[data-del]', m).forEach(e => e.onclick = () => { L.splice(+e.dataset.del, 1); draw(); }); };
+    draw();
+    $('#rradd', m).onclick = () => { L.push({key: 'r' + Date.now(), title: 'رد جديد', text: 'أهلاً {name}، '}); draw(); };
+    $('#rrsave', m).onclick = async () => { try { R.list = (await API.req('POST', '/ready', {replies: L})).replies; toast('اتحفظت ✅'); m.remove(); } catch (e) { toast(e.message); } };
+    $('#rrreset', m).onclick = async () => { if (!confirm('ترجّع الردود الافتراضية؟')) return; try { R.list = (await API.req('POST', '/ready', {reset: 1})).replies; m.remove(); toast('رجعت الافتراضية'); } catch (e) { toast(e.message); } };
+    $('#rrwarm', m).onclick = async e => { const b = e.target; b.disabled = true; let ok = 0, bad = '';
+      for (const x of L) { b.textContent = `🔊 ${ok}/${L.length}`; try { await API.req('POST', '/ready/voice', {text: fill(x.text, {brand: brand()})}); ok++; } catch (er) { bad = er.message; break; } }
+      b.disabled = false; b.textContent = '🔊 جهّز الأصوات'; toast(bad ? `اتجهز ${ok} — وقف: ${bad}` : `✅ اتجهزت ${ok} رسالة صوتية`, 5000); };
+  }
+
+  /* ---------- فولدرات الستوري ---------- */
+  async function statusFolders(tab) {
+    const m = modal('🖼️ فولدرات الستوري (حالات الواتساب)', '<div id="smb"><div class="muted">بيحمّل…</div></div>', '<button class="btn ghost" data-close>قفل</button>', true);
+    let D, cur = tab || 'ac-maint';
+    const fin = document.createElement('input'); fin.type = 'file'; fin.accept = 'image/jpeg,image/png,image/webp'; fin.multiple = true; fin.hidden = true; m.append(fin);
+    const draw = () => {
+      const F = D.folders.find(f => f.key === cur) || D.folders[0];
+      $('#smb', m).innerHTML = `<p class="muted" style="margin-top:0">كل يوم بيتنشر على ستوري <b>كل رقم متصل</b>: 8 الصبح صيانة، 1 الضهر غسيل، 7 بالليل تركيب — صورة مختلفة لكل رقم بالدور.</p>
+        <div class="sm-tabs">${D.folders.map(f => `<button data-f="${f.key}" class="${f.key === cur ? 'on' : ''}">${esc(f.name)} (${f.files.length})${f.key === 'cold-maint' && !D.cfg.cold ? ' ⏸' : ''}</button>`).join('')}</div>
+        ${F.key === 'cold-maint' ? `<label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="smcold" ${D.cfg.cold ? 'checked' : ''} ${can('settings') ? '' : 'disabled'}> نشر صور غرف التبريد والتجميد مع الباقي</label>` : ''}
+        <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="smup">⬆️ رفع صور على «${esc(F.name)}»</button>${F.files.length ? '<button class="btn ghost" id="small">⬇️ تنزيل الكل</button>' : ''}<span class="muted" id="smst"></span></div>
+        <div class="sm-grid">${F.files.map(x => `<figure><img loading="lazy" src="${esc(x.url)}"><figcaption><a href="${esc(x.url)}" download="${esc(x.name)}" target="_blank">⬇️</a><button data-del="${esc(x.name)}">🗑️</button></figcaption></figure>`).join('') || '<p class="muted">الفولدر فاضي — ارفع صور.</p>'}</div>`;
+      $$('[data-f]', m).forEach(b => b.onclick = () => { cur = b.dataset.f; draw(); });
+      $('#smcold', m) && ($('#smcold', m).onchange = async e => { try { const r = await API.req('POST', '/status-media/config', {cold: e.target.checked ? 1 : 0}); D.cfg = r.cfg; draw(); toast(r.cfg.cold ? 'غرف التبريد دخلت النشر ✅' : 'غرف التبريد اتوقفت'); } catch (x) { toast(x.message); } });
+      $('#smup', m).onclick = () => fin.click();
+      $('#small', m) && ($('#small', m).onclick = () => F.files.forEach((x, i) => setTimeout(() => { const a = document.createElement('a'); a.href = x.url; a.download = x.name; a.target = '_blank'; document.body.append(a); a.click(); a.remove(); }, i * 400)));
+      $$('[data-del]', m).forEach(b => b.onclick = async () => { if (!confirm('تمسح الصورة دي من الفولدر؟')) return; try { await API.req('POST', '/status-media/delete', {folder: cur, name: b.dataset.del}); await reload(); } catch (e) { toast(e.message); } });
+    };
+    const reload = async () => { D = await API.req('GET', '/status-media'); draw(); };
+    fin.onchange = async () => {
+      const fs = [...fin.files]; fin.value = ''; let ok = 0;
+      for (const f of fs) {
+        $('#smst', m).textContent = `برفع ${ok + 1}/${fs.length}…`;
+        try { const data = await shrink(f); await API.req('POST', '/status-media/upload', {folder: cur, name: f.name, data}); ok++; } catch (e) { toast(f.name + ': ' + e.message, 4000); }
+      }
+      await reload(); toast(`✅ اترفع ${ok} من ${fs.length}`);
+    };
+    try { await reload(); } catch (e) { $('#smb', m).innerHTML = '<p class="muted">' + esc(e.message) + '</p>'; }
+  }
+  // صورة الستوري: أقصى ضلع 1920 بكسل وJPEG — أخف في الرفع والإرسال، ونفس الجودة على الموبايل
+  function shrink(file) {
+    return new Promise((ok, bad) => {
+      const fr = new FileReader(); fr.onerror = () => bad(new Error('تعذّر قراءة الملف'));
+      fr.onload = () => { const img = new Image(); img.onerror = () => bad(new Error('مش صورة'));
+        img.onload = () => { const k = Math.min(1, 1920 / Math.max(img.width, img.height)); if (k === 1 && file.size < 1.5e6) return ok(fr.result);
+          const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); ok(cv.toDataURL('image/jpeg', 0.88)); };
+        img.src = fr.result; };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  /* ---------- الأزرار ---------- */
+  function headBtn() {
+    const h = document.getElementById('chead'); if (!h || !S.curChat || h.querySelector('#hRR') || !can('chat_send')) return;
+    const b = document.createElement('button'); b.className = 'ibtn'; b.id = 'hRR'; b.title = 'ردود جاهزة (نص + صوت)'; b.textContent = '🎙️'; b.style.fontSize = '19px';
+    b.onclick = e => { e.stopPropagation(); openRR(b, S.curChat); };
+    const ai = h.querySelector('#hAi') || h.querySelector('#hTr') || h.querySelector('#hCall');
+    ai ? ai.before(b) : h.append(b);
+  }
+  const ch = document.getElementById('chead');
+  if (ch) new MutationObserver(headBtn).observe(ch, {childList: true});
+  headBtn();
+  const side = document.querySelector('#side .head');
+  if (side && !document.getElementById('btnRR')) {
+    const b1 = document.createElement('button'); b1.className = 'ibtn'; b1.id = 'btnRR'; b1.title = 'رسالة جاهزة لرقم جديد (نص + صوت)'; b1.textContent = '🎙️'; b1.style.fontSize = '19px';
+    b1.onclick = e => { e.stopPropagation(); openRR(b1, 0); };
+    const b2 = document.createElement('button'); b2.className = 'ibtn'; b2.id = 'btnSM'; b2.title = 'فولدرات الستوري'; b2.textContent = '🖼️'; b2.style.fontSize = '19px';
+    b2.onclick = e => { e.stopPropagation(); statusFolders(); };
+    const n = document.getElementById('btnNew'); n ? n.before(b1, b2) : side.append(b1, b2);
+    const gate = () => { b2.style.display = can('settings') || can('campaigns') ? '' : 'none'; b1.style.display = can('chat_send') ? '' : 'none'; };
+    gate(); setInterval(gate, 5000);
+  }
+  // قايمة الإشعارات/الإعدادات: مدخل تاني للفولدرات
+  window.mwcStatusFolders = statusFolders; window.mwcReady = openRR;
+})();
