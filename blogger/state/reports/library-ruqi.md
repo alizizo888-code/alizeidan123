@@ -1,8 +1,7 @@
 # مكتبة ruqi
 
-المنشور: 42 · المعاد تدويره: 0
+المنشور: 43 · المعاد تدويره: 0
 
-- 28. [مكيفات المكاتب والشركات: صوت اهتزاز من الوحدة الخارجية في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_965.html) — 1670 كلمة — claude-code — compare — 2026-12-13
 - 29. [مكيفات المكاتب والشركات: تأثير الغبار والرطوبة على أداء المكيف في المستودعات والورش | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_464.html) — 1829 كلمة — claude-code — story — 2026-12-14
 - 30. [مكيفات المكاتب والشركات: متى يكون الاستبدال أوفر من الإصلاح؟ في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_329.html) — 1658 كلمة — claude-code — qa — 2026-12-14
 - 31. [مكيفات المكاتب والشركات: ضعف التبريد في غرفة دون أخرى في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_388.html) — 1766 كلمة — claude-code — checklist — 2026-12-14
@@ -17,9 +16,9 @@
 - 40. [مكيفات المكاتب والشركات: رائحة كريهة أو صوت غريب من المكيف في الاستراحات والمخيمات | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_449.html) — 1826 كلمة — claude-code — compare — 2026-12-16
 - 41. [مكيفات المكاتب والشركات: أخطاء شائعة في التشغيل تقصر عمر المكيف في الاستراحات والمخيمات | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_912.html) — 1542 كلمة — claude-code — story — 2026-12-16
 - 42. [مكيفات المكاتب والشركات: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الاستراحات والمخيمات | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_829.html) — 1874 كلمة — claude-code — guide — 2026-12-16
+- 43. [مكيفات المكاتب والشركات: استهلاك الكهرباء المرتفع وكيف تخفضه في الاستراحات والمخيمات | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_475.html) — 1515 كلمة — claude-code — mistakes — 2026-12-16
 
 ## آخر الأحداث
-- 2026-12-14 04:35 published 32: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_498.html
 - 2026-12-14 08:26 plan 33: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-14 09:25 published 33: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_229.html
 - 2026-12-15 00:29 published 34: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_14.html
@@ -31,3 +30,4 @@
 - 2026-12-16 02:29 published 40: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_449.html
 - 2026-12-16 04:23 published 41: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_912.html
 - 2026-12-16 05:32 published 42: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_829.html
+- 2026-12-16 08:20 published 43: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_475.html
