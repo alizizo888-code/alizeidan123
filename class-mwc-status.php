@@ -336,7 +336,7 @@ https://oxygen11.com/wa-center/
         foreach (self::FOLDERS as $k => $n) { $c = ['total' => 0]; foreach (self::files($k) as $f) { $m = self::meta_of($k, $f['name']); $cat = $m['cat'] ?? 'ready'; $c[$cat] = ($c[$cat] ?? 0) + 1; $c['total']++; } $counts[$k] = $c; }
         return ['brief' => self::BRIEF, 'company' => 'أكسجين للصيانة والمقاولات العامة', 'logo' => self::logo(), 'size' => '1080x1920',
             'folders' => self::FOLDERS, 'categories' => self::CATS, 'accounts' => self::accounts_pub(), 'counts' => $counts,
-            'upload' => ['url' => rest_url(MWC_NS . '/status-media/ext/upload'), 'method' => 'POST', 'header' => 'X-Status-Key: <نفس المفتاح>',
+            'upload' => ['url' => rest_url(MWC_NS . '/status-media/ext/upload'), 'method' => 'POST', 'key' => 'حط ?key=<المفتاح> في آخر الرابط (أو الهيدر X-Status-Key أو حقل key في الـJSON)',
                 'json' => ['folder' => 'ac-maint|ac-wash|ac-install|cold-maint', 'category' => implode('|', array_keys(self::CATS)), 'account_id' => 'رقم الحساب من accounts (رقم الواتساب المكتوب في الصورة لازم يكون رقم الحساب ده)', 'caption' => 'نص الحالة', 'name' => 'اسم الملف', 'data' => 'الصورة base64 (أو data:image/...;base64,...)', 'url' => 'أو رابط https للصورة بدل data'],
                 'note' => 'الصورة بتدخل «تحت المراجعة» وما بتتنشرش غير لما المالك يوافق عليها من مركز الواتساب. الصور المكررة بترجع 409.']];
     }

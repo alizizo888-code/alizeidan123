@@ -179,7 +179,7 @@
     };
     async function chatgptKey() {
       let r; try { r = await API.req('POST', '/status-media/key', {}); } catch (e) { return toast(e.message); }
-      const txt = `ارفع صور حالات واتساب لأكسجين على المكتبة دي.\nاقرا التعليمات والحسابات والأرقام الأول (GET):\n${r.brief}\nوارفع كل صورة (POST JSON) على:\n${r.upload}\nبالهيدر: X-Status-Key: ${r.key}\nالحقول: folder, category, account_id, caption, name, data (base64) — التفاصيل في رد التعليمات.`;
+      const txt = `ارفع صور حالات واتساب لأكسجين على المكتبة دي.\n1) اقرا التعليمات والحسابات والأرقام الأول (GET):\n${r.brief}?key=${r.key}\n2) ارفع كل صورة (POST JSON) على:\n${r.upload}?key=${r.key}\nالمفتاح في الرابط نفسه (مش محتاج هيدر). الحقول: folder, category, account_id, caption, name, و data (الصورة base64) أو url (رابط https للصورة) — التفاصيل في رد التعليمات.`;
       const k = modal('🤖 ربط ChatGPT بالمكتبة', `<p class="muted" style="margin-top:0">انسخ الكلام ده والصقه لـ ChatGPT (الإصدار اللي بيقدر يبعت طلبات للإنترنت، زي GPT مخصص بـ Action). الصور اللي بيرفعها بتدخل «تحت المراجعة» وما تتنشرش غير بموافقتك. المفتاح سري — ما تنشرهوش.</p><textarea id="kt" rows="9" readonly style="direction:ltr;font-size:12px">${esc(txt)}</textarea>`,
         '<button class="btn" id="kcp">📋 نسخ</button><button class="btn ghost" id="knew">مفتاح جديد</button><button class="btn ghost" id="koff">إلغاء الربط</button><button class="btn ghost" data-close>قفل</button>');
       $('#kcp', k).onclick = async () => { try { await navigator.clipboard.writeText($('#kt', k).value); toast('اتنسخ ✅'); } catch (e) { $('#kt', k).select(); document.execCommand('copy'); toast('اتنسخ'); } };
