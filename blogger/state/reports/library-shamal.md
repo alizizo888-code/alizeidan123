@@ -1,8 +1,7 @@
 # مكتبة shamal
 
-المنشور: 40 · المعاد تدويره: 0
+المنشور: 41 · المعاد تدويره: 0
 
-- 26. [مكيفات الشباك: الريموت والحساسات ومشاكل التحكم في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_384.html) — 1619 كلمة — claude-code — story — 2026-12-14
 - 27. [مكيفات الشباك: اختيار قدرة المكيف المناسبة للمساحة في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_465.html) — 1825 كلمة — claude-code — compare — 2026-12-14
 - 28. [مكيفات الشباك: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في المكاتب والشركات | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_918.html) — 1432 كلمة — claude-code — story — 2026-12-14
 - 29. [مكيفات الشباك: صوت اهتزاز من الوحدة الخارجية في المكاتب والشركات | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_71.html) — 1552 كلمة — claude-code — compare — 2026-12-14
@@ -17,9 +16,9 @@
 - 38. [مكيفات الشباك: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المحلات التجارية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_889.html) — 1622 كلمة — claude-code — guide — 2026-12-16
 - 39. [مكيفات الشباك: صيانة ما قبل الصيف في المحلات التجارية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_871.html) — 1429 كلمة — claude-code — mistakes — 2026-12-16
 - 40. [مكيفات الشباك: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المحلات التجارية | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_755.html) — 1627 كلمة — claude-code — qa — 2026-12-16
+- 41. [مكيفات الشباك: رائحة كريهة أو صوت غريب من المكيف في المحلات التجارية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_16.html) — 1914 كلمة — claude-code — checklist — 2026-12-17
 
 ## آخر الأحداث
-- 2026-12-14 07:20 published 29: https://alshamal-albared.blogspot.com/2026/12/blog-post_71.html
 - 2026-12-14 08:29 published 30: https://alshamal-albared.blogspot.com/2026/12/blog-post_335.html
 - 2026-12-15 00:31 published 31: https://alshamal-albared.blogspot.com/2026/12/blog-post_14.html
 - 2026-12-15 02:26 published 32: https://alshamal-albared.blogspot.com/2026/12/blog-post_247.html
@@ -31,3 +30,4 @@
 - 2026-12-16 04:26 published 38: https://alshamal-albared.blogspot.com/2026/12/blog-post_889.html
 - 2026-12-16 06:18 published 39: https://alshamal-albared.blogspot.com/2026/12/blog-post_871.html
 - 2026-12-16 08:22 published 40: https://alshamal-albared.blogspot.com/2026/12/blog-post_755.html
+- 2026-12-17 00:22 published 41: https://alshamal-albared.blogspot.com/2026/12/blog-post_16.html
