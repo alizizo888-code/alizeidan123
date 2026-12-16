@@ -275,6 +275,32 @@
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href*="staff/assistant"]'); if (!a) return; e.preventDefault(); e.stopPropagation(); agOpen(); }, true);
   window.mwcAgent = agOpen;
 
+
+  /* ===== صوت رسايل الواتساب جوه تطبيق «واتساب الإدارة» (علي 2026-12-17: «مفيش رسائل صوتية شغالة») =====
+   * المركز كان بيسكت الصوت جوه التطبيق ومستني خدمة الموبايل تقوله، والخدمة ساكتة طول ما التطبيق مفتوح — فمحدش بيقول حاجة.
+   * دلوقتي: بالنهار «وصلتك رسالة جديدة» بالصوت الرجالي، وبالليل (10 م → 6 ص) رنين بس — زي إعداد «وضع التنبيهات». */
+  function nightNow() {
+    let n = {on: true, from: '22:00', to: '06:00'}, mode = 'voice';
+    try { const d = JSON.parse(localStorage.getItem('mwca_alert') || 'null'); if (d) { n = Object.assign(n, d.night || {}); mode = d.alertMode || mode; } } catch (e) {}
+    if (mode === 'ring') return true; if (!n.on) return false;
+    const t = new Date(), cur = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+    return n.from <= n.to ? (cur >= n.from && cur < n.to) : (cur >= n.from || cur < n.to);
+  }
+  let lastVoice = 0;
+  function waVoice() {
+    if (localStorage.getItem('mwc_voice') === '0' || (typeof S !== 'undefined' && !S.sound)) return;
+    if (Date.now() - lastVoice < 8000) return; lastVoice = Date.now();
+    if (nightNow()) { try { SND.incoming(); setTimeout(() => SND.incoming(), 900); } catch (e) {} return; }
+    try { const a = new Audio((window.MWC_API || '').replace(/\/mwc\/v1\/?$/, '/mutqan/v1') + '/voice?k=message'); a.volume = 1; a.play().catch(() => { try { SND.incoming(); } catch (e) {} }); } catch (e) {}
+  }
+  if (window.Capacitor && typeof notify === 'function' && !window.__mwcaNotify) {
+    window.__mwcaNotify = notify;
+    window.notify = function (chat, m) {
+      window.__mwcaNotify(chat, m);
+      try { if (m && m.dir !== 'out' && !document.hidden && (S.curChat !== chat.id)) setTimeout(waVoice, 700); } catch (e) {}
+    };
+  }
+
   // قايمة الإشعارات/الإعدادات: مدخل تاني للفولدرات
   window.mwcStatusFolders = statusFolders; window.mwcReady = openRR;
 })();
