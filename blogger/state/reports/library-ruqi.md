@@ -1,8 +1,7 @@
 # مكتبة ruqi
 
-المنشور: 45 · المعاد تدويره: 0
+المنشور: 46 · المعاد تدويره: 0
 
-- 31. [مكيفات المكاتب والشركات: ضعف التبريد في غرفة دون أخرى في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_388.html) — 1766 كلمة — claude-code — checklist — 2026-12-14
 - 32. [مكيفات المكاتب والشركات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المستودعات والورش | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_498.html) — 1646 كلمة — claude-code — story — 2026-12-14
 - 33. [مكيفات المكاتب والشركات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_229.html) — 1432 كلمة — claude-code — compare — 2026-12-14
 - 34. [مكيفات المكاتب والشركات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المستودعات والورش | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_14.html) — 1638 كلمة — claude-code — mistakes — 2026-12-15
@@ -17,9 +16,9 @@
 - 43. [مكيفات المكاتب والشركات: استهلاك الكهرباء المرتفع وكيف تخفضه في الاستراحات والمخيمات | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_475.html) — 1515 كلمة — claude-code — mistakes — 2026-12-16
 - 44. [مكيفات المكاتب والشركات: جدول صيانة دورية على مدار السنة في الاستراحات والمخيمات | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_16.html) — 1362 كلمة — claude-code — checklist — 2026-12-17
 - 45. [مكيفات المكاتب والشركات: المكيف يعمل ولا يبرد كما ينبغي في الاستراحات والمخيمات | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_272.html) — 1515 كلمة — claude-code — qa — 2026-12-17
+- 46. [مكيفات المكاتب والشركات: تجمد ملف التبريد وخروج الثلج في الاستراحات والمخيمات | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_947.html) — 1668 كلمة — claude-code — compare — 2026-12-17
 
 ## آخر الأحداث
-- 2026-12-15 00:29 published 34: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_14.html
 - 2026-12-15 02:24 published 35: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_712.html
 - 2026-12-15 03:30 published 36: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_682.html
 - 2026-12-15 05:25 published 37: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_268.html
@@ -31,3 +30,4 @@
 - 2026-12-16 08:20 published 43: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_475.html
 - 2026-12-17 00:20 published 44: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_16.html
 - 2026-12-17 01:32 published 45: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_272.html
+- 2026-12-17 04:29 published 46: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_947.html
