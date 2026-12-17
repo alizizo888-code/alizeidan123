@@ -266,6 +266,7 @@ https://oxygen11.com/wa-center/
         if (!empty($f['file']['tmp_name']) && is_uploaded_file($f['file']['tmp_name'])) return $f['file']['tmp_name'];
         $url = (string) ($req->get_param('url') ?? '');
         if (preg_match('#^https://#', $url)) {
+            if (!function_exists('wp_tempnam')) require_once ABSPATH . 'wp-admin/includes/file.php';
             $tmp = wp_tempnam('mwc-zip');
             $r = wp_safe_remote_get($url, ['timeout' => 120, 'stream' => true, 'filename' => $tmp, 'limit_response_size' => 200 * 1024 * 1024]);
             if (!is_wp_error($r) && (int) wp_remote_retrieve_response_code($r) === 200) return $tmp;
