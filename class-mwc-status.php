@@ -215,7 +215,7 @@ https://oxygen11.com/wa-center/
     static function classify($path) {
         $n = self::an($path);
         $rules = [
-            'cold-maint' => '/(تبريد|تجميد|ثلاجات|مخازن|غرف|cold|freez)/u',
+            'cold-maint' => '/(غرف|غرفه|تجميد|ثلاجات|مخازن|مستودع|cold|freez)/u',   // «تبريد» لوحدها = نصيحة تكييف عادية
             'tips-guide' => '/(جدول|تنبيه|تذكير|علامات|قبل الصيف|خطوات|ارشاد|توجيه|guide|alert|remind|schedule)/u',
             'tips-general' => '/(نصيحه|نصائح|نصايح|هل تعلم|حراره|فاتوره|متي|معلومه|tips?\b|tip )/u',
             'ac-wash' => '/(غسيل|تنظيف|نظف|الوحده الخارجيه|wash|clean)/u',
