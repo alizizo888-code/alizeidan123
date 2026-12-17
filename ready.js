@@ -229,7 +229,7 @@
           <div style="flex:1;font-size:12.5px">${esc(fn(p.f))}<br><span class="muted">${esc(p.cap)}</span></div>
           <a class="btn ghost" href="${esc(p.url)}" download target="_blank">⬇️</a><button class="btn ghost" data-pcp="${esc(p.id)}">📋 النص</button><button class="btn ghost" data-pok="${esc(p.id)}">✓ نزّلته</button></div>`).join('');
         $('#sob', k).innerHTML = `<p class="muted" style="margin-top:0">كل يوم الساعة ${S2.hour}ص كل حساب مربوط بياخد صورة من كل فولدر متعلّم عليه — بنفس الجدولة المفتوحة: من أول صورة اترفعت لآخرها وبعدين من الأول، والجديد بيدخل في الدور. كل حساب ليه دورته، فالحسابات ما بتنشرش نفس الصورة في نفس اليوم.${S2.queue ? ' • في الطابور: ' + S2.queue : ''}</p>
-          <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-con="meta">📘📸 ربط فيسبوك + انستجرام</button><button class="btn" data-con="x">✖️ ربط X</button><button class="btn" data-con="tiktok">🎵 ربط تيك توك</button><button class="btn ghost" data-con="haraj">🛒 إضافة حراج</button><button class="btn" id="sonow" style="background:#7c3aed">🚀 انشر دلوقتي على المنصات</button></div>
+          <div class="row" style="gap:8px;flex-wrap:wrap">${['meta', 'x', 'tiktok'].map(a => { const A = S2.apps[a], ok = A && A.id && A.has_secret, L = {meta: '📘📸 ربط فيسبوك + انستجرام', x: '✖️ ربط X', tiktok: '🎵 ربط تيك توك'}[a]; return `<button class="btn${ok ? '' : ' ghost'}" data-con="${a}">${L}${ok ? '' : ' (محتاج إعداد ⚙️)'}</button>`; }).join('')}<button class="btn ghost" data-con="haraj">🛒 إضافة حراج</button><button class="btn" id="sonow" style="background:#7c3aed">🚀 انشر دلوقتي على المنصات</button><button class="btn ghost" id="sorel">🔄</button></div>
           <h4>الحسابات المربوطة</h4>${ch}
           ${packs ? '<h4>🛒 إعلانات حراج الجاهزة</h4><p class="muted" style="font-size:12.5px">حراج مالوش نشر أوتوماتيك رسمي، فالسيستم بيجهزلك الإعلان كل يوم: نزّل الصورة وانسخ النص وانشره من تطبيق حراج.</p>' + packs : ''}
           <h4>⚙️ بيانات تطبيقات المنصات (مرة واحدة)</h4><p class="muted" style="font-size:12.5px">الربط رسمي: بتدوس «ربط»، صفحة المنصة نفسها بتفتح، توافق، وترجع. المفاتيح بتتحفظ على السيرفر بس وما بتظهرش تاني.</p>${apps}
@@ -237,9 +237,15 @@
         $$('[data-con]', k).forEach(b => b.onclick = async () => {
           const a = b.dataset.con; let body = {app: a};
           if (a === 'haraj') { const n = prompt('اسم حساب حراج (للتمييز بس):', 'حراج'); if (n === null) return; body.name = n; }
-          const w = a === 'haraj' ? null : window.open('about:blank', '_blank');
-          try { const r = await API.req('POST', '/social/connect', body); if (r.url) { w ? (w.location = r.url) : (location.href = r.url); toast('كمّل الموافقة في الصفحة اللي اتفتحت، وبعدين ارجع هنا', 7000); } else { S2 = r; draw2(); } }
-          catch (e) { w && w.close(); toast(e.message, 6000); }
+          else { const A = S2.apps[a]; if (!A || !A.id || !A.has_secret) { const d = $(`[data-aid="${a}"]`, k).closest('details'); d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'center'}); d.style.outline = '2px solid #f59e0b';
+            return alertBox('⚙️ محتاج خطوة قبل الربط', `<p>${esc(APP[a].t)} مش بيتربط بتسجيل دخول عادي. لازم الأول تعمل «تطبيق مطوّر» على صفحة المطورين بتاعة المنصة، وتحط الـ${esc(APP[a].id)} والـ${esc(APP[a].sec)} في الخانة اللي اتفتحت تحت ودوس «حفظ».</p><p>بعدها زرار «ربط» هيفتح صفحة المنصة نفسها توافق فيها، وترجع.</p>`); } }
+          try {
+            const r = await API.req('POST', '/social/connect', body);
+            if (!r.url) { S2 = r; draw2(); return; }
+            const w = window.open(r.url, '_blank');   // في تطبيق الموبايل بيفتح متصفح الجهاز على صفحة المنصة مباشرة
+            if (!w) location.href = r.url;
+            toast('كمّل الموافقة في صفحة المنصة، وبعدين ارجع هنا ودوس 🔄', 8000);
+          } catch (e) { toast(e.message, 6000); }
         });
         $$('[data-asave]', k).forEach(b => b.onclick = async () => { const a = b.dataset.asave; try { S2 = await API.req('POST', '/social/apps', {app: a, id: $(`[data-aid="${a}"]`, k).value.trim(), secret: $(`[data-asec="${a}"]`, k).value.trim()}); draw2(); toast('اتحفظ ✅'); } catch (e) { toast(e.message, 5000); } });
         $$('[data-on]', k).forEach(b => b.onchange = async () => { S2 = await API.req('POST', '/social/channel', {id: b.dataset.on, on: b.checked ? 1 : 0}); draw2(); });
@@ -247,6 +253,7 @@
         $$('[data-f]', k).forEach(b => b.onchange = async () => { const id = b.dataset.f; const fs = $$(`[data-f="${id}"]`, k).filter(x => x.checked).map(x => x.value); S2 = await API.req('POST', '/social/channel', {id, folders: fs}); draw2(); });
         $$('[data-pok]', k).forEach(b => b.onclick = async () => { S2 = await API.req('POST', '/social/pack', {id: b.dataset.pok}); draw2(); });
         $$('[data-pcp]', k).forEach(b => b.onclick = async () => { const p = S2.packs.find(x => x.id === b.dataset.pcp); try { await navigator.clipboard.writeText(p.cap); toast('اتنسخ ✅'); } catch (e) { prompt('انسخ النص:', p.cap); } });
+        $('#sorel', k).onclick = () => load().catch(e => toast(e.message));
         $('#sonow', k).onclick = async () => { if (!confirm('تنشر دلوقتي صورة من كل فولدر على كل الحسابات المربوطة؟')) return; try { S2 = await API.req('POST', '/social/now', {}); draw2(); toast('🚀 ' + S2.text, 7000); } catch (e) { toast(e.message, 6000); } };
       };
       window.addEventListener('message', e => { if (e.data === 'mwc-social' && document.body.contains(k)) load(); });
