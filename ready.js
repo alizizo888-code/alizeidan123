@@ -7,6 +7,39 @@
   'use strict';
   if (typeof S === 'undefined' || typeof API === 'undefined' || !API.req) return;
   const R = {list: null, vars: {}};
+
+  /* ---------- تطبيق الأندرويد: الروابط والملفات تتفتح في متصفح الجهاز ----------
+   * الـWebView جوه التطبيق مش بيفتح نوافذ جديدة ولا بيعرف «download»: فروابط الربط بالمنصات وملفات الـPDF كانت ما بتعملش حاجة.
+   * هنا كل رابط خارجي/ملف/نافذة جديدة بيروح لمتصفح الجهاز. الملفات اللي جوه الصفحة (data:/blob:) بتترفع مؤقتاً لرابط https الأول. */
+  const CAP = window.Capacitor, NATIVE = !!(CAP && (CAP.isNativePlatform ? CAP.isNativePlatform() : CAP.platform && CAP.platform !== 'web'));
+  async function openExt(url, name) {
+    if (!url) return;
+    let u = String(url);
+    try {
+      if (/^(data|blob):/i.test(u)) {
+        toast('⏳ بيجهّز الملف…', 2500);
+        const b = await (await fetch(u)).blob();
+        const data = await new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = bad; fr.readAsDataURL(b); });
+        u = (await API.req('POST', '/tmpfile', {data, name: name || ''})).url;
+      } else u = new URL(u, location.href).href;
+    } catch (e) { return toast('تعذّر فتح الملف: ' + e.message, 5000); }
+    const P = (CAP && CAP.Plugins) || {};
+    try { if (P.MqNative && P.MqNative.openUrl) { const r = await P.MqNative.openUrl({url: u}); if (!r || r.ok !== false) return; } } catch (e) {}
+    try { if (P.AppLauncher && P.AppLauncher.openUrl) { await P.AppLauncher.openUrl({url: u}); return; } } catch (e) {}
+    location.href = u;
+  }
+  window.mwcOpenExt = openExt;
+  if (NATIVE) {
+    window.open = function (url) { if (url && url !== 'about:blank') openExt(url); return null; };
+    document.addEventListener('click', e => {
+      const a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a) return;
+      const h = a.getAttribute('href') || ''; if (!h || h[0] === '#' || /^javascript:/i.test(h)) return;
+      let ext = false; try { const x = new URL(h, location.href); ext = /^https?:$/.test(x.protocol) ? x.host !== location.host : !/^(data|blob):$/.test(x.protocol); } catch (er) {}
+      if (a.target === '_blank' || a.hasAttribute('download') || ext || /\.pdf(\?|$)/i.test(h) || /^(data|blob):/i.test(h)) {
+        e.preventDefault(); e.stopImmediatePropagation(); openExt(a.href || h, a.getAttribute('download') || '');
+      }
+    }, true);
+  }
   const css = document.createElement('style');
   css.textContent = '#rr-pop{position:fixed;z-index:60;width:min(360px,94vw);max-height:65dvh;overflow-y:auto;background:var(--panel2,#202c33);border:1px solid var(--line,#2a3942);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:6px}'
     + '#rr-pop .rr-h{display:flex;gap:6px;align-items:center;padding:6px 8px 8px;font-weight:700}#rr-pop .rr-h input{flex:1;min-width:0}'

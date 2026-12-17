@@ -198,6 +198,7 @@ https://oxygen11.com/wa-center/
         $r('/status-media/zip', 'POST', [__CLASS__, 'zip'], $auth);
         $r('/status-media/publish', 'POST', [__CLASS__, 'publish'], $auth);
         $r('/status-media/burst', 'POST', [__CLASS__, 'burst'], $auth);
+        $r('/tmpfile', 'POST', [__CLASS__, 'tmpfile'], $auth);
         $r('/status-media/ext/zip', 'POST', [__CLASS__, 'ext_zip'], '__return_true');
         $r('/status-media/key', 'POST', [__CLASS__, 'key_make'], $auth);
         $r('/status-media/ext/brief', 'GET', [__CLASS__, 'ext_brief'], '__return_true');
@@ -450,6 +451,22 @@ https://oxygen11.com/wa-center/
         if (is_wp_error($r)) return $r->get_error_message();
         $code = (int) wp_remote_retrieve_response_code($r);
         return $code >= 200 && $code < 300 ? true : ('HTTP ' . $code . ' ' . mb_substr(wp_strip_all_tags((string) wp_remote_retrieve_body($r)), 0, 120));
+    }
+    /** تطبيق الأندرويد: ملف جوه الصفحة (data:) بيتحول لرابط https مؤقت (ساعتين) عشان متصفح الجهاز يفتحه/ينزّله */
+    static function tmpfile(WP_REST_Request $req) {
+        $p = $req->get_json_params() ?: [];
+        if (!preg_match('~^data:([\w.+/-]+)(?:;[^,]*)?;base64,(.+)$~s', (string) ($p['data'] ?? ''), $m)) return new WP_Error('bad', 'ملف غير صالح', ['status' => 400]);
+        $ok = ['application/pdf' => 'pdf', 'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'video/mp4' => 'mp4', 'audio/ogg' => 'ogg', 'audio/mpeg' => 'mp3', 'audio/mp4' => 'm4a',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx', 'text/plain' => 'txt', 'text/csv' => 'csv'];
+        $ext = $ok[strtolower($m[1])] ?? ''; if (!$ext) return new WP_Error('type', 'نوع الملف ده مش مدعوم', ['status' => 415]);
+        $bin = base64_decode($m[2], true); if ($bin === false || strlen($bin) > 25 * 1048576) return new WP_Error('size', 'الملف كبير أو تالف', ['status' => 413]);
+        $u = wp_upload_dir(); $base = rtrim($u['basedir'], '/') . '/mwc-tmp';
+        if (is_dir($base)) foreach ((array) glob($base . '/*', GLOB_ONLYDIR) as $d) if (filemtime($d) < time() - 7200) { array_map('unlink', (array) glob($d . '/*')); @rmdir($d); }
+        $dir = wp_generate_password(20, false); wp_mkdir_p($base . '/' . $dir);
+        if (!is_file($base . '/index.html')) @file_put_contents($base . '/index.html', '');
+        $stem = sanitize_file_name(preg_replace('~\.[a-z0-9]{2,5}$~i', '', (string) ($p['name'] ?? '')) ?: 'file'); $fn = $stem . '.' . $ext;
+        file_put_contents($base . '/' . $dir . '/' . $fn, $bin);
+        return ['url' => rtrim($u['baseurl'], '/') . '/mwc-tmp/' . $dir . '/' . rawurlencode($fn)];
     }
     /** «انشر الكل على كل الأرقام دلوقتي»: الـVPS بيلقطها خلال دقيقة */
     static function burst(WP_REST_Request $req) {
