@@ -433,8 +433,17 @@ https://oxygen11.com/wa-center/
     }
     static function send_status($acc, $url, $caption) {
         $e = self::evo_cfg($acc); if ($e['base'] === '' || $e['key'] === '') return 'إعدادات سيرفر الواتساب ناقصة';
+        // واتساب بيسقّط الحالة لو اتبعتت لقايمة جهات اتصال كبيرة (بتفضل PENDING ومحدش يشوفها): خطوطنا الأول + آخر جهات اتصال نشطة، 250 بالكتير
+        $aud = [];
+        foreach (MWC_Store::accounts() as $o) { $d = preg_replace('/\D/', '', (string) $o['phone']); if ($d) $aud[] = $d . '@s.whatsapp.net'; }
+        $c = wp_remote_post($e['base'] . '/chat/findContacts/' . rawurlencode($e['inst']), ['timeout' => 30, 'headers' => ['apikey' => $e['key'], 'Content-Type' => 'application/json'], 'body' => '{}']);
+        $L = is_wp_error($c) ? [] : json_decode((string) wp_remote_retrieve_body($c), true);
+        $L = array_values(array_filter(is_array($L) ? $L : [], function ($x) { return substr((string) ($x['remoteJid'] ?? ''), -15) === '@s.whatsapp.net'; }));
+        usort($L, function ($a, $b) { return strcmp((string) ($b['updatedAt'] ?? ''), (string) ($a['updatedAt'] ?? '')); });
+        foreach ($L as $x) { if (count($aud) >= 250) break; if (!in_array($x['remoteJid'], $aud, true)) $aud[] = $x['remoteJid']; }
+        $aud = array_values(array_unique($aud));
         $r = wp_remote_post($e['base'] . '/message/sendStatus/' . rawurlencode($e['inst']), ['timeout' => 90, 'headers' => ['apikey' => $e['key'], 'Content-Type' => 'application/json'],
-            'body' => wp_json_encode(['type' => 'image', 'content' => $url, 'caption' => $caption, 'allContacts' => true])]);
+            'body' => wp_json_encode(['type' => 'image', 'content' => $url, 'caption' => $caption, 'statusJidList' => $aud])]);
         if (is_wp_error($r)) return $r->get_error_message();
         $code = (int) wp_remote_retrieve_response_code($r);
         return $code >= 200 && $code < 300 ? true : ('HTTP ' . $code . ' ' . mb_substr(wp_strip_all_tags((string) wp_remote_retrieve_body($r)), 0, 120));
