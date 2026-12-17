@@ -44,7 +44,7 @@ class MWC_Social {
     static function state() {
         if ($e = self::guard()) return $e;
         $a = self::apps(); $apps = [];
-        foreach (['meta', 'x', 'tiktok'] as $k) $apps[$k] = ['id' => (string) ($a[$k]['id'] ?? ''), 'has_secret' => !empty($a[$k]['secret']), 'redirect' => self::redirect($k)];
+        foreach (['meta', 'x', 'tiktok'] as $k) $apps[$k] = ['id' => (string) ($a[$k]['id'] ?? ''), 'config' => (string) ($a[$k]['config'] ?? ''), 'has_secret' => !empty($a[$k]['secret']), 'redirect' => self::redirect($k)];
         $ch = array_map(function ($c) {
             return ['id' => $c['id'], 'p' => $c['p'], 'pname' => self::P[$c['p']] ?? $c['p'], 'name' => $c['name'], 'on' => !empty($c['on']), 'folders' => array_values((array) ($c['folders'] ?? [])),
                 'last' => $c['last'] ?? null, 'note' => $c['note'] ?? '', 'progress' => self::progress($c)];
@@ -66,6 +66,7 @@ class MWC_Social {
         if (!in_array($k, ['meta', 'x', 'tiktok'], true)) return new WP_Error('bad', 'منصة غير معروفة', ['status' => 400]);
         $a[$k] = $a[$k] ?? [];
         if (isset($p['id'])) $a[$k]['id'] = sanitize_text_field((string) $p['id']);
+        if (isset($p['config'])) $a[$k]['config'] = preg_replace('~\D~', '', (string) $p['config']);
         if (!empty($p['secret'])) $a[$k]['secret'] = trim((string) $p['secret']);   // فاضي = سيب القديم
         if (!empty($p['clear'])) $a[$k] = [];
         update_option(self::APPS, $a, false);
@@ -84,8 +85,9 @@ class MWC_Social {
         $state = wp_generate_password(24, false); $ver = wp_generate_password(64, false);
         set_transient('mwc_soc_' . $state, ['app' => $k, 'ver' => $ver], 1800);
         $cb = self::redirect($k);
-        if ($k === 'meta') $url = 'https://www.facebook.com/' . self::GV . '/dialog/oauth?' . http_build_query(['client_id' => $a['id'], 'redirect_uri' => $cb, 'state' => $state, 'response_type' => 'code',
-            'scope' => 'pages_show_list,pages_read_engagement,pages_manage_posts,instagram_basic,instagram_content_publish,business_management']);
+        if ($k === 'meta') $url = 'https://www.facebook.com/' . self::GV . '/dialog/oauth?' . http_build_query(['client_id' => $a['id'], 'redirect_uri' => $cb, 'state' => $state, 'response_type' => 'code']
+            + (!empty($a['config']) ? ['config_id' => $a['config'], 'override_default_response_type' => 'true']   // تطبيقات Business: تسجيل دخول فيسبوك للأعمال بيستخدم «تكوين» بدل scope
+               : ['scope' => 'pages_show_list,pages_read_engagement,pages_manage_posts,instagram_basic,instagram_content_publish,business_management']));
         elseif ($k === 'x') $url = 'https://x.com/i/oauth2/authorize?' . http_build_query(['response_type' => 'code', 'client_id' => $a['id'], 'redirect_uri' => $cb, 'state' => $state,
             'scope' => 'tweet.read tweet.write users.read media.write offline.access', 'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256'], '', '&', PHP_QUERY_RFC3986);
         else $url = 'https://www.tiktok.com/v2/auth/authorize/?' . http_build_query(['client_key' => $a['id'], 'response_type' => 'code', 'redirect_uri' => $cb, 'state' => $state,

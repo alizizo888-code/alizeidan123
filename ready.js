@@ -255,7 +255,7 @@
         const apps = Object.entries(APP).map(([a, d]) => { const A = S2.apps[a]; return `<details style="margin:6px 0"><summary><b>${esc(d.t)}</b> ${A.id && A.has_secret ? '✓ جاهز' : '— محتاج بيانات التطبيق'}</summary>
           <p class="muted" style="font-size:12.5px">${esc(d.how)} <a href="${d.dev}" target="_blank" rel="noopener">صفحة المطورين</a></p>
           <div class="muted" style="font-size:12px">رابط الرجوع (انسخه زي ما هو):</div><input readonly value="${esc(A.redirect)}" style="direction:ltr;width:100%;font-size:12px" onclick="this.select()">
-          <input data-aid="${a}" placeholder="${esc(d.id)}" value="${esc(A.id)}" style="direction:ltr;width:100%;margin-top:6px">
+          <input data-aid="${a}" placeholder="${esc(d.id)}" value="${esc(A.id)}" style="direction:ltr;width:100%;margin-top:6px">${a === 'meta' ? `<input data-acfg="meta" placeholder="Configuration ID (تسجيل دخول فيسبوك للأعمال ← عمليات التكوين)" value="${esc(A.config || '')}" style="direction:ltr;width:100%;margin-top:6px">` : ''}
           <input data-asec="${a}" type="password" autocomplete="new-password" placeholder="${esc(d.sec)}${A.has_secret ? ' (محفوظ — سيبه فاضي لو مش هتغيره)' : ''}" style="direction:ltr;width:100%;margin-top:6px">
           <button class="btn ghost" data-asave="${a}" style="margin-top:6px">حفظ</button></details>`; }).join('');
         const packs = (S2.packs || []).map(p => `<div class="row" style="gap:8px;align-items:center;margin:6px 0"><img src="${esc(p.url)}" style="width:56px;height:56px;object-fit:cover;border-radius:8px">
@@ -280,7 +280,7 @@
             toast('كمّل الموافقة في صفحة المنصة، وبعدين ارجع هنا ودوس 🔄', 8000);
           } catch (e) { toast(e.message, 6000); }
         });
-        $$('[data-asave]', k).forEach(b => b.onclick = async () => { const a = b.dataset.asave; try { S2 = await API.req('POST', '/social/apps', {app: a, id: $(`[data-aid="${a}"]`, k).value.trim(), secret: $(`[data-asec="${a}"]`, k).value.trim()}); draw2(); toast('اتحفظ ✅'); } catch (e) { toast(e.message, 5000); } });
+        $$('[data-asave]', k).forEach(b => b.onclick = async () => { const a = b.dataset.asave; try { S2 = await API.req('POST', '/social/apps', Object.assign({app: a, id: $(`[data-aid="${a}"]`, k).value.trim(), secret: $(`[data-asec="${a}"]`, k).value.trim()}, $(`[data-acfg="${a}"]`, k) ? {config: $(`[data-acfg="${a}"]`, k).value.trim()} : {})); draw2(); toast('اتحفظ ✅'); } catch (e) { toast(e.message, 5000); } });
         $$('[data-on]', k).forEach(b => b.onchange = async () => { S2 = await API.req('POST', '/social/channel', {id: b.dataset.on, on: b.checked ? 1 : 0}); draw2(); });
         $$('[data-rm]', k).forEach(b => b.onclick = async () => { if (!confirm('تشيل الحساب ده من النشر؟')) return; S2 = await API.req('POST', '/social/channel', {id: b.dataset.rm, remove: 1}); draw2(); });
         $$('[data-f]', k).forEach(b => b.onchange = async () => { const id = b.dataset.f; const fs = $$(`[data-f="${id}"]`, k).filter(x => x.checked).map(x => x.value); S2 = await API.req('POST', '/social/channel', {id, folders: fs}); draw2(); });
