@@ -180,6 +180,8 @@ https://oxygen11.com/wa-center/
     /** جدول النشر اليومي (علي 2026-12-17): كل يوم صورة من كل تخصص وصورة من كل بند نصايح — بتوقيت الرياض */
     const PLAN = [['h' => 8, 'f' => 'ac-maint'], ['h' => 10, 'f' => 'ac-wash'], ['h' => 12, 'f' => 'ac-install'], ['h' => 14, 'f' => 'cold-maint'],
         ['h' => 16, 'f' => 'brand'], ['h' => 18, 'f' => 'tips-general'], ['h' => 20, 'f' => 'tips-guide']];
+    /** علي 2026-12-17: كل الأرقام بتتحدث مرة واحدة — كل رقم ياخد صورة من كل فولدر، والصور مختلفة بين الأرقام */
+    const BURST_H = 8;
     const CFG = 'mwc_status_cfg';
     const READY = 'mwc_ready_replies';
     const EXT = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
@@ -195,6 +197,7 @@ https://oxygen11.com/wa-center/
         $r('/status-media/meta', 'POST', [__CLASS__, 'meta_save'], $auth);
         $r('/status-media/zip', 'POST', [__CLASS__, 'zip'], $auth);
         $r('/status-media/publish', 'POST', [__CLASS__, 'publish'], $auth);
+        $r('/status-media/burst', 'POST', [__CLASS__, 'burst'], $auth);
         $r('/status-media/ext/zip', 'POST', [__CLASS__, 'ext_zip'], '__return_true');
         $r('/status-media/key', 'POST', [__CLASS__, 'key_make'], $auth);
         $r('/status-media/ext/brief', 'GET', [__CLASS__, 'ext_brief'], '__return_true');
@@ -300,7 +303,7 @@ https://oxygen11.com/wa-center/
         if ($e = self::guard()) return $e;
         $out = [];
         foreach (self::FOLDERS as $k => $n) $out[] = ['key' => $k, 'name' => $n, 'files' => array_map(function ($f) use ($k) { return $f + ['meta' => self::meta_of($k, $f['name']) + ['cat' => 'ready', 'acc' => 0, 'state' => 'ready', 'caption' => '', 'src' => 'center']]; }, self::files($k))];
-        return ['folders' => $out, 'cfg' => self::cfg(), 'enabled' => self::enabled(), 'slots' => ['08:00' => 'صيانة', '13:00' => 'غسيل', '19:00' => 'تركيب'], 'cats' => self::CATS, 'states' => self::STATES, 'accounts' => self::accounts_pub(), 'has_key' => get_option(self::KEY, '') !== '', 'plan' => self::plan(), 'imports' => array_slice((array) get_option('mwc_status_imports', []), 0, 10), 'publog' => array_slice((array) get_option('mwc_status_publog', []), 0, 30), 'pubq' => count((array) get_option(self::PQ, []))];
+        return ['folders' => $out, 'cfg' => self::cfg(), 'enabled' => self::enabled(), 'slots' => ['08:00' => 'صيانة', '13:00' => 'غسيل', '19:00' => 'تركيب'], 'cats' => self::CATS, 'states' => self::STATES, 'accounts' => self::accounts_pub(), 'has_key' => get_option(self::KEY, '') !== '', 'plan' => self::plan(), 'burst_hour' => self::BURST_H, 'burst' => (int) get_option('mwc_status_burst', 0), 'imports' => array_slice((array) get_option('mwc_status_imports', []), 0, 10), 'publog' => array_slice((array) get_option('mwc_status_publog', []), 0, 30), 'pubq' => count((array) get_option(self::PQ, []))];
     }
 
     static function upload(WP_REST_Request $req) {
@@ -343,7 +346,7 @@ https://oxygen11.com/wa-center/
                 $out[$k][] = ['name' => $f['name'], 'url' => $f['url'], 'acc' => (string) ($inst[(int) ($m['acc'] ?? 0)] ?? ''), 'caption' => (string) ($m['caption'] ?? '')];
             }
         }
-        return ['folders' => $out, 'enabled' => self::enabled(), 'plan' => self::plan(), 'captions' => [
+        return ['folders' => $out, 'enabled' => self::enabled(), 'plan' => self::plan(), 'mode' => 'burst', 'burst_hour' => self::BURST_H, 'burst' => (int) get_option('mwc_status_burst', 0), 'captions' => [
             'brand' => 'أكسجين للصيانة والمقاولات العامة — مكة وجدة — راسلنا على الواتساب', 'tips-general' => 'نصيحة من أكسجين للصيانة — راسلنا على الواتساب', 'tips-guide' => 'تنبيه من أكسجين للصيانة — راسلنا على الواتساب',
             'ac-maint' => 'صيانة مكيفات في مكة وجدة — راسلنا على الواتساب', 'ac-wash' => 'غسيل مكيفات في مكة وجدة — راسلنا على الواتساب',
             'ac-install' => 'تركيب مكيفات في مكة وجدة — راسلنا على الواتساب', 'cold-maint' => 'صيانة غرف تبريد وتجميد في مكة وجدة — راسلنا على الواتساب']];
@@ -447,6 +450,15 @@ https://oxygen11.com/wa-center/
         if (is_wp_error($r)) return $r->get_error_message();
         $code = (int) wp_remote_retrieve_response_code($r);
         return $code >= 200 && $code < 300 ? true : ('HTTP ' . $code . ' ' . mb_substr(wp_strip_all_tags((string) wp_remote_retrieve_body($r)), 0, 120));
+    }
+    /** «انشر الكل على كل الأرقام دلوقتي»: الـVPS بيلقطها خلال دقيقة */
+    static function burst(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        $last = (int) get_option('mwc_status_burst', 0);
+        if ($last > time() - 600) return new WP_Error('wait', 'في نشر شغال من ' . ceil((time() - $last) / 60) . ' دقيقة — استنى 10 دقايق بين كل نشر والتاني', ['status' => 429]);
+        update_option('mwc_status_burst', time(), false);
+        $lg = (array) get_option('mwc_status_publog', []); array_unshift($lg, ['at' => time(), 'ok' => 1, 'acc' => 'كل الأرقام', 'f' => 'all', 'err' => 'طلب نشر الكل — ' . MWC_Users::name()]); update_option('mwc_status_publog', array_slice($lg, 0, 60), false);
+        return ['ok' => 1, 'text' => 'اتطلب نشر الكل: كل رقم متصل هياخد صورة من كل فولدر (والصور مختلفة بين الأرقام). بيبدأ خلال دقيقة ويخلص في دقايق.'];
     }
     static function publish(WP_REST_Request $req) {
         if ($e = self::guard()) return $e;
