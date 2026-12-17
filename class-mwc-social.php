@@ -1,0 +1,330 @@
+<?php
+/**
+ * النشر على المنصات (علي 2026-12-17): نفس فولدرات مكتبة الحالات ونفس الجدولة المفتوحة،
+ * بتتنشر على فيسبوك وانستجرام وX وتيك توك بالربط الرسمي لكل منصة (OAuth)، وحراج كقناة يدوية (باقة جاهزة للنسخ).
+ * - المفاتيح (App ID/Secret) والتوكنات بتتحفظ على السيرفر بس، وعمرها ما بترجع للمتصفح.
+ * - كل قناة ليها دورتها الخاصة في كل فولدر: من أول صورة اترفعت لآخر صورة، ولما تخلص تبدأ من الأول، والجديد بيدخل في الدور.
+ * - النشر اليومي الساعة 8ص الرياض على نبض المركز (mwc_tick)، وزر «انشر دلوقتي».
+ */
+if (!defined('ABSPATH')) exit;
+
+class MWC_Social {
+    const APPS = 'mwc_social_apps';
+    const CH = 'mwc_social_channels';
+    const Q = 'mwc_social_queue';
+    const LOG = 'mwc_social_log';
+    const PACK = 'mwc_social_packs';
+    const GV = 'v24.0';
+    const HOUR = 8;
+    const P = ['facebook' => 'فيسبوك', 'instagram' => 'انستجرام', 'x' => 'X (تويتر)', 'tiktok' => 'تيك توك', 'haraj' => 'حراج'];
+
+    static function routes() {
+        $auth = ['MWC_Rest', 'auth'];
+        $r = function ($path, $m, $cb, $perm) { register_rest_route(MWC_NS, $path, ['methods' => $m, 'callback' => $cb, 'permission_callback' => $perm]); };
+        $r('/social', 'GET', [__CLASS__, 'state'], $auth);
+        $r('/social/apps', 'POST', [__CLASS__, 'apps_save'], $auth);
+        $r('/social/connect', 'POST', [__CLASS__, 'connect'], $auth);
+        $r('/social/channel', 'POST', [__CLASS__, 'channel_save'], $auth);
+        $r('/social/now', 'POST', [__CLASS__, 'now'], $auth);
+        $r('/social/pack', 'POST', [__CLASS__, 'pack_done'], $auth);
+        $r('/social/cb/(?P<p>meta|x|tiktok)', 'GET', [__CLASS__, 'callback'], '__return_true');
+    }
+    static function guard() { return MWC_Users::can('settings') ? null : new WP_Error('mwc_perm', 'ربط المنصات للمالك بس', ['status' => 403]); }
+    static function redirect($p) { return rest_url(MWC_NS . '/social/cb/' . $p); }
+    static function apps() { $a = get_option(self::APPS, []); return is_array($a) ? $a : []; }
+    static function chans() { $c = get_option(self::CH, []); return is_array($c) ? $c : []; }
+    static function put_chans($c) { update_option(self::CH, array_values($c), false); }
+    static function log($ch, $f, $n, $ok, $msg = '') {
+        $l = get_option(self::LOG, []); $l = is_array($l) ? $l : [];
+        array_unshift($l, ['at' => time(), 'ch' => $ch, 'f' => $f, 'n' => $n, 'ok' => $ok ? 1 : 0, 'msg' => mb_substr((string) $msg, 0, 200)]);
+        update_option(self::LOG, array_slice($l, 0, 300), false);
+    }
+
+    /* ---------- الحالة للواجهة (من غير أي سر) ---------- */
+    static function state() {
+        if ($e = self::guard()) return $e;
+        $a = self::apps(); $apps = [];
+        foreach (['meta', 'x', 'tiktok'] as $k) $apps[$k] = ['id' => (string) ($a[$k]['id'] ?? ''), 'has_secret' => !empty($a[$k]['secret']), 'redirect' => self::redirect($k)];
+        $ch = array_map(function ($c) {
+            return ['id' => $c['id'], 'p' => $c['p'], 'pname' => self::P[$c['p']] ?? $c['p'], 'name' => $c['name'], 'on' => !empty($c['on']), 'folders' => array_values((array) ($c['folders'] ?? [])),
+                'last' => $c['last'] ?? null, 'note' => $c['note'] ?? '', 'progress' => self::progress($c)];
+        }, self::chans());
+        $packs = get_option(self::PACK, []); $packs = is_array($packs) ? array_values(array_filter($packs, function ($x) { return empty($x['done']); })) : [];
+        return ['apps' => $apps, 'channels' => $ch, 'folders' => MWC_Status::FOLDERS, 'enabled' => MWC_Status::enabled(), 'hour' => self::HOUR,
+            'queue' => count((array) get_option(self::Q, [])), 'log' => array_slice((array) get_option(self::LOG, []), 0, 60), 'packs' => array_slice($packs, 0, 40),
+            'domain' => wp_parse_url(home_url(), PHP_URL_HOST), 'site' => home_url('/')];
+    }
+    static function progress($c) {
+        $out = [];
+        foreach (MWC_Status::enabled() as $f) { $n = count(self::lib($f)); $u = count(array_intersect((array) ($c['used'][$f] ?? []), array_column(self::lib($f), 'name'))); $out[$f] = ['done' => $u, 'of' => $n, 'round' => (int) ($c['round'][$f] ?? 1)]; }
+        return $out;
+    }
+
+    static function apps_save(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        $p = $req->get_json_params() ?: []; $a = self::apps(); $k = (string) ($p['app'] ?? '');
+        if (!in_array($k, ['meta', 'x', 'tiktok'], true)) return new WP_Error('bad', 'منصة غير معروفة', ['status' => 400]);
+        $a[$k] = $a[$k] ?? [];
+        if (isset($p['id'])) $a[$k]['id'] = sanitize_text_field((string) $p['id']);
+        if (!empty($p['secret'])) $a[$k]['secret'] = trim((string) $p['secret']);   // فاضي = سيب القديم
+        if (!empty($p['clear'])) $a[$k] = [];
+        update_option(self::APPS, $a, false);
+        return self::state();
+    }
+
+    /* ---------- الربط الرسمي (OAuth) ---------- */
+    static function connect(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        $p = $req->get_json_params() ?: []; $k = (string) ($p['app'] ?? ''); $a = self::apps()[$k] ?? [];
+        if ($k === 'haraj') {   // حراج مالوش ربط رسمي: قناة يدوية بباقة يومية جاهزة
+            $c = self::chans(); $c[] = ['id' => 'haraj-' . wp_generate_password(6, false), 'p' => 'haraj', 'name' => sanitize_text_field((string) ($p['name'] ?? 'حراج')) ?: 'حراج', 'on' => 1, 'folders' => MWC_Status::enabled(), 'used' => [], 'round' => []];
+            self::put_chans($c); return self::state();
+        }
+        if (empty($a['id']) || empty($a['secret'])) return new WP_Error('noapp', 'حط بيانات التطبيق (App ID و Secret) للمنصة دي الأول', ['status' => 400]);
+        $state = wp_generate_password(24, false); $ver = wp_generate_password(64, false);
+        set_transient('mwc_soc_' . $state, ['app' => $k, 'ver' => $ver], 1800);
+        $cb = self::redirect($k);
+        if ($k === 'meta') $url = 'https://www.facebook.com/' . self::GV . '/dialog/oauth?' . http_build_query(['client_id' => $a['id'], 'redirect_uri' => $cb, 'state' => $state, 'response_type' => 'code',
+            'scope' => 'pages_show_list,pages_read_engagement,pages_manage_posts,instagram_basic,instagram_content_publish,business_management']);
+        elseif ($k === 'x') $url = 'https://x.com/i/oauth2/authorize?' . http_build_query(['response_type' => 'code', 'client_id' => $a['id'], 'redirect_uri' => $cb, 'state' => $state,
+            'scope' => 'tweet.read tweet.write users.read media.write offline.access', 'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256'], '', '&', PHP_QUERY_RFC3986);
+        else $url = 'https://www.tiktok.com/v2/auth/authorize/?' . http_build_query(['client_key' => $a['id'], 'response_type' => 'code', 'redirect_uri' => $cb, 'state' => $state,
+            'scope' => 'user.info.basic,video.publish', 'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256']);
+        return ['url' => $url];
+    }
+    static function b64u($s) { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
+
+    static function callback(WP_REST_Request $req) {
+        $k = (string) $req['p']; $st = (string) $req->get_param('state'); $t = $st ? get_transient('mwc_soc_' . $st) : false;
+        if ($st) delete_transient('mwc_soc_' . $st);
+        if (!$t || $t['app'] !== $k) return self::page('❌ الربط ما كملش', 'الرابط انتهى أو اتفتح مرتين. ارجع لمركز الواتساب ودوس «ربط» تاني.');
+        if ($req->get_param('error')) return self::page('❌ المنصة رفضت', esc_html((string) ($req->get_param('error_description') ?: $req->get_param('error'))));
+        $code = (string) $req->get_param('code'); $a = self::apps()[$k] ?? []; $cb = self::redirect($k);
+        try {
+            if ($k === 'meta') $n = self::meta_link($a, $code, $cb);
+            elseif ($k === 'x') $n = self::x_link($a, $code, $cb, $t['ver']);
+            else $n = self::tt_link($a, $code, $cb, $t['ver']);
+        } catch (Exception $e) { return self::page('❌ الربط ما كملش', esc_html($e->getMessage())); }
+        return self::page('✅ اتربط', 'اتضاف ' . (int) $n . ' حساب. ارجع لمركز الواتساب ← 🖼️ ← 🌐 المنصات.');
+    }
+    static function page($h, $msg) {
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font-family:system-ui;direction:rtl;text-align:center;padding:40px"><h2>' . esc_html($h) . '</h2><p>' . $msg . '</p><p><a href="' . esc_url(home_url('/wa-center/')) . '">رجوع لمركز الواتساب</a></p><script>try{window.opener&&window.opener.postMessage("mwc-social","*")}catch(e){}</script>';
+        exit;
+    }
+    static function upsert($p, $ext, $name, $auth) {
+        $c = self::chans(); $found = false;
+        foreach ($c as &$x) if ($x['p'] === $p && ($x['ext'] ?? '') === (string) $ext) { $x['name'] = $name; $x['auth'] = $auth; $x['note'] = ''; $found = true; }
+        unset($x);
+        if (!$found) $c[] = ['id' => $p . '-' . $ext, 'p' => $p, 'ext' => (string) $ext, 'name' => $name, 'auth' => $auth, 'on' => 1, 'folders' => MWC_Status::enabled(), 'used' => [], 'round' => []];
+        self::put_chans($c);
+    }
+
+    /* ---------- HTTP ---------- */
+    static function http($method, $url, $args = []) {
+        $args = array_merge(['method' => $method, 'timeout' => 60], $args);
+        $r = wp_remote_request($url, $args);
+        if (is_wp_error($r)) throw new Exception($r->get_error_message());
+        $code = wp_remote_retrieve_response_code($r); $raw = (string) wp_remote_retrieve_body($r); $b = json_decode($raw, true);
+        $err = $code >= 300;
+        if (is_array($b) && isset($b['error'])) $err = $err || is_string($b['error']) || (is_array($b['error']) && ($b['error']['code'] ?? 'x') !== 'ok');
+        if ($err) {
+            $m = $raw;
+            if (is_array($b)) {
+                if (is_array($b['error'] ?? null)) $m = (string) ($b['error']['message'] ?? $b['error']['code'] ?? $raw);
+                elseif (isset($b['error_description'])) $m = (string) $b['error_description'];
+                elseif (isset($b['detail'])) $m = (string) $b['detail'];
+                elseif (isset($b['title'])) $m = (string) $b['title'];
+                elseif (is_string($b['error'] ?? null)) $m = $b['error'];
+            }
+            throw new Exception('HTTP ' . $code . ': ' . mb_substr($m, 0, 220));
+        }
+        return is_array($b) ? $b : [];
+    }
+
+    /* ---------- Meta: فيسبوك + انستجرام ---------- */
+    static function meta_link($a, $code, $cb) {
+        $g = 'https://graph.facebook.com/' . self::GV;
+        $t = self::http('GET', $g . '/oauth/access_token?' . http_build_query(['client_id' => $a['id'], 'client_secret' => $a['secret'], 'redirect_uri' => $cb, 'code' => $code]));
+        $l = self::http('GET', $g . '/oauth/access_token?' . http_build_query(['grant_type' => 'fb_exchange_token', 'client_id' => $a['id'], 'client_secret' => $a['secret'], 'fb_exchange_token' => $t['access_token']]));
+        $pg = self::http('GET', $g . '/me/accounts?' . http_build_query(['fields' => 'id,name,access_token,instagram_business_account{id,username}', 'limit' => 50, 'access_token' => $l['access_token']]));
+        $n = 0;
+        foreach ((array) ($pg['data'] ?? []) as $p) {
+            self::upsert('facebook', $p['id'], $p['name'], ['token' => $p['access_token']]); $n++;
+            if (!empty($p['instagram_business_account']['id'])) { $ig = $p['instagram_business_account']; self::upsert('instagram', $ig['id'], '@' . ($ig['username'] ?? $ig['id']), ['token' => $p['access_token']]); $n++; }
+        }
+        if (!$n) throw new Exception('مفيش صفحات فيسبوك اتسمح بيها. وانت بتوافق، اختار الصفحة (والحساب الانستجرام المربوط بيها).');
+        return $n;
+    }
+    static function fb_post($c, $url, $cap) {
+        $r = self::http('POST', 'https://graph.facebook.com/' . self::GV . '/' . $c['ext'] . '/photos', ['body' => ['url' => $url, 'message' => $cap, 'access_token' => $c['auth']['token']]]);
+        return $r['post_id'] ?? $r['id'] ?? 'ok';
+    }
+    static function ig_post($c, $url, $cap) {
+        $g = 'https://graph.facebook.com/' . self::GV . '/' . $c['ext'];
+        $m = self::http('POST', $g . '/media', ['body' => ['image_url' => $url, 'caption' => $cap, 'access_token' => $c['auth']['token']]]);
+        for ($i = 0; $i < 6; $i++) {   // الصورة بتتجهز عندهم الأول
+            $s = self::http('GET', 'https://graph.facebook.com/' . self::GV . '/' . $m['id'] . '?' . http_build_query(['fields' => 'status_code', 'access_token' => $c['auth']['token']]));
+            if (($s['status_code'] ?? '') === 'FINISHED') break;
+            if (($s['status_code'] ?? '') === 'ERROR') throw new Exception('انستجرام رفض الصورة');
+            sleep(3);
+        }
+        $p = self::http('POST', $g . '/media_publish', ['body' => ['creation_id' => $m['id'], 'access_token' => $c['auth']['token']]]);
+        return $p['id'] ?? 'ok';
+    }
+
+    /* ---------- X ---------- */
+    static function x_token($a, $body) {
+        return self::http('POST', 'https://api.x.com/2/oauth2/token', ['headers' => ['Authorization' => 'Basic ' . base64_encode($a['id'] . ':' . $a['secret']), 'Content-Type' => 'application/x-www-form-urlencoded'], 'body' => $body]);
+    }
+    static function x_link($a, $code, $cb, $ver) {
+        $t = self::x_token($a, ['grant_type' => 'authorization_code', 'code' => $code, 'redirect_uri' => $cb, 'code_verifier' => $ver, 'client_id' => $a['id']]);
+        $me = self::http('GET', 'https://api.x.com/2/users/me', ['headers' => ['Authorization' => 'Bearer ' . $t['access_token']]]);
+        self::upsert('x', $me['data']['id'], '@' . $me['data']['username'], ['token' => $t['access_token'], 'refresh' => $t['refresh_token'] ?? '', 'exp' => time() + (int) ($t['expires_in'] ?? 7200) - 120]);
+        return 1;
+    }
+    static function x_fresh(&$c) {
+        if (($c['auth']['exp'] ?? 0) > time()) return;
+        $a = self::apps()['x'] ?? []; if (empty($c['auth']['refresh'])) throw new Exception('الربط انتهى — اربط X تاني');
+        $t = self::x_token($a, ['grant_type' => 'refresh_token', 'refresh_token' => $c['auth']['refresh'], 'client_id' => $a['id']]);
+        $c['auth'] = ['token' => $t['access_token'], 'refresh' => $t['refresh_token'] ?? $c['auth']['refresh'], 'exp' => time() + (int) ($t['expires_in'] ?? 7200) - 120];
+    }
+    static function x_post(&$c, $file, $cap) {
+        self::x_fresh($c);
+        $bd = 'mwc' . wp_generate_password(16, false); $mime = wp_check_filetype($file)['type'] ?: 'image/jpeg';
+        $body = "--$bd\r\nContent-Disposition: form-data; name=\"media_category\"\r\n\r\ntweet_image\r\n--$bd\r\nContent-Disposition: form-data; name=\"media\"; filename=\"" . basename($file) . "\"\r\nContent-Type: $mime\r\n\r\n" . file_get_contents($file) . "\r\n--$bd--\r\n";
+        $m = self::http('POST', 'https://api.x.com/2/media/upload', ['headers' => ['Authorization' => 'Bearer ' . $c['auth']['token'], 'Content-Type' => 'multipart/form-data; boundary=' . $bd], 'body' => $body]);
+        $mid = $m['data']['id'] ?? $m['media_id_string'] ?? ''; if (!$mid) throw new Exception('X ما رجعش رقم الصورة');
+        $txt = mb_substr(preg_replace('~https?://\S+~u', '', $cap), 0, 270);   // من غير روابط: البوست اللي فيه رابط أغلى بكتير على X
+        $t = self::http('POST', 'https://api.x.com/2/tweets', ['headers' => ['Authorization' => 'Bearer ' . $c['auth']['token'], 'Content-Type' => 'application/json'], 'body' => wp_json_encode(['text' => $txt, 'media' => ['media_ids' => [(string) $mid]]])]);
+        return $t['data']['id'] ?? 'ok';
+    }
+
+    /* ---------- تيك توك ---------- */
+    static function tt_token($body) {
+        return self::http('POST', 'https://open.tiktokapis.com/v2/oauth/token/', ['headers' => ['Content-Type' => 'application/x-www-form-urlencoded'], 'body' => $body]);
+    }
+    static function tt_link($a, $code, $cb, $ver) {
+        $t = self::tt_token(['client_key' => $a['id'], 'client_secret' => $a['secret'], 'code' => $code, 'grant_type' => 'authorization_code', 'redirect_uri' => $cb, 'code_verifier' => $ver]);
+        $name = $t['open_id'];
+        try { $u = self::http('GET', 'https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name', ['headers' => ['Authorization' => 'Bearer ' . $t['access_token']]]); $name = $u['data']['user']['display_name'] ?? $name; } catch (Exception $e) {}
+        self::upsert('tiktok', $t['open_id'], $name, ['token' => $t['access_token'], 'refresh' => $t['refresh_token'], 'exp' => time() + (int) $t['expires_in'] - 300]);
+        return 1;
+    }
+    static function tt_post(&$c, $url, $cap) {
+        if (($c['auth']['exp'] ?? 0) < time()) {
+            $a = self::apps()['tiktok'] ?? [];
+            $t = self::tt_token(['client_key' => $a['id'], 'client_secret' => $a['secret'], 'grant_type' => 'refresh_token', 'refresh_token' => $c['auth']['refresh']]);
+            $c['auth'] = ['token' => $t['access_token'], 'refresh' => $t['refresh_token'] ?? $c['auth']['refresh'], 'exp' => time() + (int) $t['expires_in'] - 300];
+        }
+        $h = ['Authorization' => 'Bearer ' . $c['auth']['token'], 'Content-Type' => 'application/json; charset=UTF-8'];
+        $ci = self::http('POST', 'https://open.tiktokapis.com/v2/post/publish/creator_info/query/', ['headers' => $h, 'body' => '{}']);
+        $opts = (array) ($ci['data']['privacy_level_options'] ?? []);
+        $priv = in_array('PUBLIC_TO_EVERYONE', $opts, true) ? 'PUBLIC_TO_EVERYONE' : ($opts[0] ?? 'SELF_ONLY');
+        $r = self::http('POST', 'https://open.tiktokapis.com/v2/post/publish/content/init/', ['headers' => $h, 'body' => wp_json_encode([
+            'post_info' => ['title' => mb_substr($cap, 0, 85), 'description' => mb_substr($cap, 0, 2000), 'privacy_level' => $priv, 'auto_add_music' => true],
+            'source_info' => ['source' => 'PULL_FROM_URL', 'photo_cover_index' => 0, 'photo_images' => [$url]], 'post_mode' => 'DIRECT_POST', 'media_type' => 'PHOTO'])]);
+        if ($priv !== 'PUBLIC_TO_EVERYONE') $c['note'] = 'تيك توك بينشر «لصاحب الحساب بس» لحد ما التطبيق ياخد موافقة تيك توك (audit).';
+        return $r['data']['publish_id'] ?? 'ok';
+    }
+
+    /* ---------- المكتبة والدور ---------- */
+    static function lib($f) {
+        return array_values(array_filter(MWC_Status::files($f), function ($x) use ($f) { $m = MWC_Status::meta_of($f, $x['name']); return !in_array($m['state'] ?? 'ready', ['pending', 'archived'], true) && empty($m['acc']); }));
+    }
+    /** الصورة اللي عليها الدور للقناة دي في الفولدر ده: اللي لسه ما اتنشرتش في الدورة، ولما الدورة تخلص نبدأ من الأول */
+    static function pick(&$c, $f, $k) {
+        $L = array_column(self::lib($f), 'name'); if (!$L) return null;
+        $used = array_values(array_intersect((array) ($c['used'][$f] ?? []), $L));
+        $free = array_values(array_diff($L, $used));
+        if (!$free) { $used = []; $free = $L; $c['round'][$f] = (int) ($c['round'][$f] ?? 1) + 1; }
+        $n = $free[$k % count($free)];   // القنوات بتبدأ من أماكن مختلفة عشان ما تنشرش نفس الصورة في نفس اليوم
+        $used[] = $n; $c['used'][$f] = $used;
+        return $n;
+    }
+    static function caption($f, $n) {
+        $m = MWC_Status::meta_of($f, $n); $cap = trim((string) ($m['caption'] ?? ''));
+        if ($cap === '') { $fd = MWC_Status::feed(new WP_REST_Request()); $cap = $fd['captions'][$f] ?? 'أكسجين للصيانة — مكة وجدة'; }
+        return $cap;
+    }
+    static function queue_all($why) {
+        $c = self::chans(); $q = get_option(self::Q, []); $q = is_array($q) ? $q : []; $n = 0;
+        foreach ($c as $k => &$ch) {
+            if (empty($ch['on'])) continue;
+            foreach (MWC_Status::enabled() as $f) {
+                if (!in_array($f, (array) ($ch['folders'] ?? []), true)) continue;
+                $name = self::pick($ch, $f, $k); if (!$name) continue;
+                $q[] = ['ch' => $ch['id'], 'f' => $f, 'n' => $name, 'why' => $why]; $n++;
+            }
+        }
+        unset($ch);
+        self::put_chans($c); update_option(self::Q, $q, false);
+        return $n;
+    }
+    static function tick() {
+        $now = new DateTime('now', new DateTimeZone('Asia/Riyadh'));
+        if ((int) $now->format('G') >= self::HOUR && get_option('mwc_social_day') !== $now->format('Y-m-d')) {
+            update_option('mwc_social_day', $now->format('Y-m-d'), false);
+            if (self::chans()) self::queue_all('daily');
+        }
+        self::drain(3);
+    }
+    static function drain($max) {
+        $q = get_option(self::Q, []); if (!is_array($q) || !$q) return;
+        if (get_transient('mwc_soc_lock')) return; set_transient('mwc_soc_lock', 1, 170);
+        $b = MWC_Status::base();
+        for ($i = 0; $i < $max && $q; $i++) {
+            $it = array_shift($q); update_option(self::Q, $q, false);
+            $c = self::chans(); $idx = array_search($it['ch'], array_column($c, 'id'), true); if ($idx === false) continue;
+            $ch = $c[$idx]; $file = $b['dir'] . '/' . $it['f'] . '/' . $it['n']; $url = $b['url'] . '/' . $it['f'] . '/' . rawurlencode($it['n']);
+            if (!is_file($file)) { self::log($ch['name'], $it['f'], $it['n'], false, 'الصورة اتشالت من المكتبة'); continue; }
+            $cap = self::caption($it['f'], $it['n']);
+            try {
+                if ($ch['p'] === 'facebook') $id = self::fb_post($ch, $url, $cap);
+                elseif ($ch['p'] === 'instagram') $id = self::ig_post($ch, $url, $cap);
+                elseif ($ch['p'] === 'x') $id = self::x_post($ch, $file, $cap);
+                elseif ($ch['p'] === 'tiktok') $id = self::tt_post($ch, $url, $cap);
+                else { self::pack($ch, $it['f'], $it['n'], $url, $cap); $id = 'باقة جاهزة'; }
+                $ch['last'] = ['at' => time(), 'ok' => 1, 'msg' => '']; self::log($ch['name'], $it['f'], $it['n'], true, (string) $id);
+            } catch (Exception $e) {
+                $ch['last'] = ['at' => time(), 'ok' => 0, 'msg' => mb_substr($e->getMessage(), 0, 200)]; self::log($ch['name'], $it['f'], $it['n'], false, $e->getMessage());
+            }
+            $c = self::chans(); $idx = array_search($it['ch'], array_column($c, 'id'), true);
+            if ($idx !== false) { $c[$idx]['auth'] = $ch['auth'] ?? null; $c[$idx]['last'] = $ch['last']; $c[$idx]['note'] = $ch['note'] ?? ''; self::put_chans($c); }
+        }
+        delete_transient('mwc_soc_lock');
+    }
+    /** حراج: مالوش نشر أوتوماتيك رسمي، فالسيستم بيجهز الإعلان (صورة + نص) وانت تنسخه وتنزله */
+    static function pack($ch, $f, $n, $url, $cap) {
+        $p = get_option(self::PACK, []); $p = is_array($p) ? $p : [];
+        array_unshift($p, ['id' => wp_generate_password(8, false), 'at' => time(), 'ch' => $ch['name'], 'f' => $f, 'n' => $n, 'url' => $url, 'cap' => $cap, 'done' => 0]);
+        update_option(self::PACK, array_slice($p, 0, 150), false);
+    }
+    static function pack_done(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        $id = (string) ($req->get_json_params()['id'] ?? ''); $p = (array) get_option(self::PACK, []);
+        foreach ($p as &$x) if ($x['id'] === $id) $x['done'] = 1; unset($x);
+        update_option(self::PACK, $p, false); return self::state();
+    }
+    static function channel_save(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        $p = $req->get_json_params() ?: []; $c = self::chans();
+        foreach ($c as $i => &$x) {
+            if ($x['id'] !== ($p['id'] ?? '')) continue;
+            if (!empty($p['remove'])) { unset($c[$i]); break; }
+            if (isset($p['on'])) $x['on'] = (int) !empty($p['on']);
+            if (isset($p['folders'])) $x['folders'] = array_values(array_intersect((array) $p['folders'], array_keys(MWC_Status::FOLDERS)));
+        }
+        unset($x);
+        self::put_chans($c); return self::state();
+    }
+    static function now(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        if (get_transient('mwc_soc_now')) return new WP_Error('wait', 'في نشر لسه شغال — استنى 10 دقايق', ['status' => 429]);
+        set_transient('mwc_soc_now', 1, 600);
+        $n = self::queue_all('manual'); self::drain(2);
+        $s = self::state(); $s['text'] = 'اتحط ' . $n . ' بوست في الطابور — بيتنشروا خلال دقايق (3 كل دقيقة).'; return $s;
+    }
+}
+add_action('rest_api_init', ['MWC_Social', 'routes']);
+add_action('mwc_tick', ['MWC_Social', 'tick']);
