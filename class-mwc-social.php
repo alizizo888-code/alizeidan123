@@ -16,7 +16,8 @@ class MWC_Social {
     const PACK = 'mwc_social_packs';
     const GV = 'v24.0';
     const HOUR = 8;
-    const P = ['facebook' => 'فيسبوك', 'instagram' => 'انستجرام', 'x' => 'X (تويتر)', 'tiktok' => 'تيك توك', 'haraj' => 'حراج'];
+    const P = ['facebook' => 'فيسبوك', 'instagram' => 'انستجرام', 'x' => 'X (تويتر)', 'tiktok' => 'تيك توك', 'youtube' => 'يوتيوب', 'haraj' => 'حراج'];
+    const VID = 'mwc_render_jobs';
 
     static function routes() {
         $auth = ['MWC_Rest', 'auth'];
@@ -27,7 +28,9 @@ class MWC_Social {
         $r('/social/channel', 'POST', [__CLASS__, 'channel_save'], $auth);
         $r('/social/now', 'POST', [__CLASS__, 'now'], $auth);
         $r('/social/pack', 'POST', [__CLASS__, 'pack_done'], $auth);
-        $r('/social/cb/(?P<p>meta|x|tiktok)', 'GET', [__CLASS__, 'callback'], '__return_true');
+        $r('/social/cb/(?P<p>meta|x|tiktok|google)', 'GET', [__CLASS__, 'callback'], '__return_true');
+        $r('/social/render/jobs', 'GET', [__CLASS__, 'render_jobs'], '__return_true');
+        $r('/social/render/done', 'POST', [__CLASS__, 'render_done'], '__return_true');
     }
     static function guard() { return MWC_Users::can('settings') ? null : new WP_Error('mwc_perm', 'ربط المنصات للمالك بس', ['status' => 403]); }
     static function redirect($p) { return rest_url(MWC_NS . '/social/cb/' . $p); }
@@ -44,7 +47,7 @@ class MWC_Social {
     static function state() {
         if ($e = self::guard()) return $e;
         $a = self::apps(); $apps = [];
-        foreach (['meta', 'x', 'tiktok'] as $k) $apps[$k] = ['id' => (string) ($a[$k]['id'] ?? ''), 'config' => (string) ($a[$k]['config'] ?? ''), 'has_secret' => !empty($a[$k]['secret']), 'redirect' => self::redirect($k)];
+        foreach (['meta', 'x', 'tiktok', 'google'] as $k) $apps[$k] = ['id' => (string) ($a[$k]['id'] ?? ''), 'config' => (string) ($a[$k]['config'] ?? ''), 'has_secret' => !empty($a[$k]['secret']), 'redirect' => self::redirect($k)];
         $ch = array_map(function ($c) {
             return ['id' => $c['id'], 'p' => $c['p'], 'pname' => self::P[$c['p']] ?? $c['p'], 'name' => $c['name'], 'on' => !empty($c['on']), 'folders' => array_values((array) ($c['folders'] ?? [])),
                 'last' => $c['last'] ?? null, 'note' => $c['note'] ?? '', 'progress' => self::progress($c)];
@@ -63,7 +66,7 @@ class MWC_Social {
     static function apps_save(WP_REST_Request $req) {
         if ($e = self::guard()) return $e;
         $p = $req->get_json_params() ?: []; $a = self::apps(); $k = (string) ($p['app'] ?? '');
-        if (!in_array($k, ['meta', 'x', 'tiktok'], true)) return new WP_Error('bad', 'منصة غير معروفة', ['status' => 400]);
+        if (!in_array($k, ['meta', 'x', 'tiktok', 'google'], true)) return new WP_Error('bad', 'منصة غير معروفة', ['status' => 400]);
         $a[$k] = $a[$k] ?? [];
         if (isset($p['id'])) $a[$k]['id'] = sanitize_text_field((string) $p['id']);
         if (isset($p['config'])) $a[$k]['config'] = preg_replace('~\D~', '', (string) $p['config']);
@@ -90,6 +93,9 @@ class MWC_Social {
                : ['scope' => 'pages_show_list,pages_read_engagement,pages_manage_posts,instagram_basic,instagram_content_publish,business_management']));
         elseif ($k === 'x') $url = 'https://x.com/i/oauth2/authorize?' . http_build_query(['response_type' => 'code', 'client_id' => $a['id'], 'redirect_uri' => $cb, 'state' => $state,
             'scope' => 'tweet.read tweet.write users.read media.write offline.access', 'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256'], '', '&', PHP_QUERY_RFC3986);
+        elseif ($k === 'google') $url = 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query(['client_id' => $a['id'], 'redirect_uri' => $cb, 'response_type' => 'code', 'state' => $state,
+            'scope' => 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly', 'access_type' => 'offline', 'prompt' => 'consent', 'include_granted_scopes' => 'true',
+            'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256']);
         else $url = 'https://www.tiktok.com/v2/auth/authorize/?' . http_build_query(['client_key' => $a['id'], 'response_type' => 'code', 'redirect_uri' => $cb, 'state' => $state,
             'scope' => 'user.info.basic,video.publish', 'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256']);
         return ['url' => $url];
@@ -105,6 +111,7 @@ class MWC_Social {
         try {
             if ($k === 'meta') $n = self::meta_link($a, $code, $cb);
             elseif ($k === 'x') $n = self::x_link($a, $code, $cb, $t['ver']);
+            elseif ($k === 'google') $n = self::yt_link($a, $code, $cb, $t['ver']);
             else $n = self::tt_link($a, $code, $cb, $t['ver']);
         } catch (Exception $e) { return self::page('❌ الربط ما كملش', esc_html($e->getMessage())); }
         return self::page('✅ اتربط', 'اتضاف ' . (int) $n . ' حساب. ارجع لمركز الواتساب ← 🖼️ ← 🌐 المنصات.');
@@ -230,6 +237,61 @@ class MWC_Social {
         return $r['data']['publish_id'] ?? 'ok';
     }
 
+    /* ---------- يوتيوب (Shorts): الصورة بتتحول لفيديو قصير على الـVPS، وبعدين بيترفع من هنا ---------- */
+    static function g_token($body) {
+        return self::http('POST', 'https://oauth2.googleapis.com/token', ['headers' => ['Content-Type' => 'application/x-www-form-urlencoded'], 'body' => $body]);
+    }
+    static function yt_link($a, $code, $cb, $ver) {
+        $t = self::g_token(['code' => $code, 'client_id' => $a['id'], 'client_secret' => $a['secret'], 'redirect_uri' => $cb, 'grant_type' => 'authorization_code', 'code_verifier' => $ver]);
+        $ch = self::http('GET', 'https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', ['headers' => ['Authorization' => 'Bearer ' . $t['access_token']]]);
+        $n = 0;
+        foreach ((array) ($ch['items'] ?? []) as $c) { self::upsert('youtube', $c['id'], $c['snippet']['title'] ?? $c['id'], ['token' => $t['access_token'], 'refresh' => $t['refresh_token'] ?? '', 'exp' => time() + (int) ($t['expires_in'] ?? 3600) - 120]); $n++; }
+        if (!$n) throw new Exception('الحساب ده مالوش قناة يوتيوب — اعمل قناة الأول');
+        return $n;
+    }
+    static function vid_id($f, $n) { return substr(sha1($f . '/' . $n), 0, 16); }
+    static function vid_path($id) { $u = wp_upload_dir(); return rtrim($u['basedir'], '/') . '/mwc-status-video/' . $id . '.mp4'; }
+    static function vid_need($f, $n) {
+        $id = self::vid_id($f, $n); if (is_file(self::vid_path($id))) return $id;
+        $j = get_option(self::VID, []); $j = is_array($j) ? $j : [];
+        if (empty($j[$id])) { $j[$id] = ['f' => $f, 'n' => $n, 'url' => MWC_Status::base()['url'] . '/' . $f . '/' . rawurlencode($n), 'at' => time()]; update_option(self::VID, $j, false); }
+        return null;
+    }
+    static function key_ok(WP_REST_Request $req) { $k = (string) get_option('mwc_render_key', ''); return $k !== '' && hash_equals($k, (string) ($req->get_param('key') ?: $req->get_header('x-render-key'))); }
+    static function render_jobs(WP_REST_Request $req) {
+        if (!self::key_ok($req)) return new WP_Error('forbidden', 'مفتاح غلط', ['status' => 403]);
+        $out = []; foreach ((array) get_option(self::VID, []) as $id => $j) $out[] = ['id' => $id, 'url' => $j['url']];
+        return ['jobs' => array_slice($out, 0, 10)];
+    }
+    static function render_done(WP_REST_Request $req) {
+        if (!self::key_ok($req)) return new WP_Error('forbidden', 'مفتاح غلط', ['status' => 403]);
+        $p = $req->get_json_params() ?: []; $id = preg_replace('~[^a-f0-9]~', '', (string) ($p['id'] ?? ''));
+        $j = (array) get_option(self::VID, []); if (!$id || empty($j[$id])) return new WP_Error('bad', 'job غير معروف', ['status' => 404]);
+        $bin = base64_decode((string) ($p['data'] ?? ''), true); if (!$bin || strlen($bin) < 1000 || substr($bin, 4, 4) !== 'ftyp') return new WP_Error('bad', 'فيديو غير صالح', ['status' => 400]);
+        wp_mkdir_p(dirname(self::vid_path($id))); file_put_contents(self::vid_path($id), $bin);
+        unset($j[$id]); update_option(self::VID, $j, false);
+        return ['ok' => 1];
+    }
+    static function yt_post(&$c, $f, $n, $cap) {
+        $id = self::vid_need($f, $n); if (!$id) return null;   // لسه بيتعمل فيديو
+        if (($c['auth']['exp'] ?? 0) < time()) {
+            $a = self::apps()['google'] ?? []; if (empty($c['auth']['refresh'])) throw new Exception('الربط انتهى — اربط يوتيوب تاني');
+            $t = self::g_token(['client_id' => $a['id'], 'client_secret' => $a['secret'], 'refresh_token' => $c['auth']['refresh'], 'grant_type' => 'refresh_token']);
+            $c['auth']['token'] = $t['access_token']; $c['auth']['exp'] = time() + (int) ($t['expires_in'] ?? 3600) - 120;
+        }
+        $file = self::vid_path($id); $len = filesize($file);
+        $title = mb_substr(trim(preg_replace('~\s+~u', ' ', preg_replace('~https?://\S+~u', '', $cap))), 0, 88) . ' #Shorts';
+        $meta = ['snippet' => ['title' => $title, 'description' => $cap . "\n\n#صيانة_مكيفات #مكة #جدة #أكسجين", 'categoryId' => '22'], 'status' => ['privacyStatus' => 'public', 'selfDeclaredMadeForKids' => false]];
+        $r = wp_remote_post('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', ['timeout' => 60, 'headers' => ['Authorization' => 'Bearer ' . $c['auth']['token'],
+            'Content-Type' => 'application/json; charset=UTF-8', 'X-Upload-Content-Type' => 'video/mp4', 'X-Upload-Content-Length' => (string) $len], 'body' => wp_json_encode($meta)]);
+        if (is_wp_error($r)) throw new Exception($r->get_error_message());
+        $loc = wp_remote_retrieve_header($r, 'location');
+        if (!$loc) { $b = json_decode(wp_remote_retrieve_body($r), true); throw new Exception('HTTP ' . wp_remote_retrieve_response_code($r) . ': ' . mb_substr((string) ($b['error']['message'] ?? wp_remote_retrieve_body($r)), 0, 200)); }
+        $v = self::http('PUT', $loc, ['timeout' => 180, 'headers' => ['Authorization' => 'Bearer ' . $c['auth']['token'], 'Content-Type' => 'video/mp4'], 'body' => file_get_contents($file)]);
+        if (($v['status']['privacyStatus'] ?? '') !== 'public') $c['note'] = 'يوتيوب بينزل الفيديو «خاص» لحد ما جوجل يراجع التطبيق (YouTube API audit).';
+        return $v['id'] ?? 'ok';
+    }
+
     /* ---------- المكتبة والدور ---------- */
     static function lib($f) {
         return array_values(array_filter(MWC_Status::files($f), function ($x) use ($f) { $m = MWC_Status::meta_of($f, $x['name']); return !in_array($m['state'] ?? 'ready', ['pending', 'archived'], true) && empty($m['acc']); }));
@@ -274,18 +336,27 @@ class MWC_Social {
     static function drain($max) {
         $q = get_option(self::Q, []); if (!is_array($q) || !$q) return;
         if (get_transient('mwc_soc_lock')) return; set_transient('mwc_soc_lock', 1, 170);
-        $b = MWC_Status::base();
-        for ($i = 0; $i < $max && $q; $i++) {
-            $it = array_shift($q); update_option(self::Q, $q, false);
+        $b = MWC_Status::base(); $done = 0; $seen = 0; $total = count($q);
+        while ($done < $max && $seen < $total && $q) {
+            $it = array_shift($q); $seen++;
+            if (($it['due'] ?? 0) > time()) { $q[] = $it; continue; }
+            update_option(self::Q, $q, false);
             $c = self::chans(); $idx = array_search($it['ch'], array_column($c, 'id'), true); if ($idx === false) continue;
             $ch = $c[$idx]; $file = $b['dir'] . '/' . $it['f'] . '/' . $it['n']; $url = $b['url'] . '/' . $it['f'] . '/' . rawurlencode($it['n']);
             if (!is_file($file)) { self::log($ch['name'], $it['f'], $it['n'], false, 'الصورة اتشالت من المكتبة'); continue; }
-            $cap = self::caption($it['f'], $it['n']);
+            $cap = self::caption($it['f'], $it['n']); $done++;
             try {
                 if ($ch['p'] === 'facebook') $id = self::fb_post($ch, $url, $cap);
                 elseif ($ch['p'] === 'instagram') $id = self::ig_post($ch, $url, $cap);
                 elseif ($ch['p'] === 'x') $id = self::x_post($ch, $file, $cap);
                 elseif ($ch['p'] === 'tiktok') $id = self::tt_post($ch, $url, $cap);
+                elseif ($ch['p'] === 'youtube') {
+                    $id = self::yt_post($ch, $it['f'], $it['n'], $cap);
+                    if ($id === null) { $it['tries'] = (int) ($it['tries'] ?? 0) + 1; $done--;
+                        if ($it['tries'] < 60) { $it['due'] = time() + 90; $q[] = $it; update_option(self::Q, $q, false); }
+                        else self::log($ch['name'], $it['f'], $it['n'], false, 'الفيديو ما اتعملش على السيرفر (الـVPS) خلال ساعة ونص');
+                        continue; }
+                }
                 else { self::pack($ch, $it['f'], $it['n'], $url, $cap); $id = 'باقة جاهزة'; }
                 $ch['last'] = ['at' => time(), 'ok' => 1, 'msg' => '']; self::log($ch['name'], $it['f'], $it['n'], true, (string) $id);
             } catch (Exception $e) {
@@ -294,6 +365,7 @@ class MWC_Social {
             $c = self::chans(); $idx = array_search($it['ch'], array_column($c, 'id'), true);
             if ($idx !== false) { $c[$idx]['auth'] = $ch['auth'] ?? null; $c[$idx]['last'] = $ch['last']; $c[$idx]['note'] = $ch['note'] ?? ''; self::put_chans($c); }
         }
+        update_option(self::Q, $q, false);
         delete_transient('mwc_soc_lock');
     }
     /** حراج: مالوش نشر أوتوماتيك رسمي، فالسيستم بيجهز الإعلان (صورة + نص) وانت تنسخه وتنزله */
