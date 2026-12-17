@@ -1,8 +1,7 @@
 # مكتبة nakheel
 
-المنشور: 46 · المعاد تدويره: 0
+المنشور: 47 · المعاد تدويره: 0
 
-- 32. [المكيفات المركزية والباكج: المكيف يعمل ولا يبرد كما ينبغي في الشقق والعمائر السكنية | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_14.html) — 1835 كلمة — claude-code — compare — 2026-12-15
 - 33. [المكيفات المركزية والباكج: تجمد ملف التبريد وخروج الثلج في الشقق والعمائر السكنية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_660.html) — 1674 كلمة — claude-code — story — 2026-12-15
 - 34. [المكيفات المركزية والباكج: المكيف يفصل ويشتغل كل بضع دقائق في الشقق والعمائر السكنية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_367.html) — 1796 كلمة — claude-code — compare — 2026-12-15
 - 35. [المكيفات المركزية والباكج: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الشقق والعمائر السكنية | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_911.html) — 1728 كلمة — claude-code — story — 2026-12-15
@@ -17,9 +16,9 @@
 - 44. [المكيفات المركزية والباكج: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الشقق والعمائر السكنية | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_536.html) — 1389 كلمة — claude-code — story — 2026-12-17
 - 45. [المكيفات المركزية والباكج: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الشقق والعمائر السكنية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_386.html) — 1513 كلمة — claude-code — compare — 2026-12-17
 - 46. [المكيفات المركزية والباكج: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المكاتب والشركات | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_502.html) — 1606 كلمة — claude-code — mistakes — 2026-12-17
+- 47. [المكيفات المركزية والباكج: أسباب تسرب الماء من الوحدة الداخلية في المكاتب والشركات | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_17.html) — 1918 كلمة — claude-code — guide — 2026-12-18
 
 ## آخر الأحداث
-- 2026-12-15 06:24 published 35: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_911.html
 - 2026-12-15 08:24 published 36: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_754.html
 - 2026-12-16 00:31 published 37: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_15.html
 - 2026-12-16 02:22 published 38: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_39.html
@@ -31,3 +30,4 @@
 - 2026-12-17 04:24 published 44: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_536.html
 - 2026-12-17 06:20 published 45: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_386.html
 - 2026-12-17 08:24 published 46: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_502.html
+- 2026-12-18 01:43 published 47: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_17.html

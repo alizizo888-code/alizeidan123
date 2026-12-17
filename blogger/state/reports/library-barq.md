@@ -1,6 +1,6 @@
 # مكتبة barq
 
-المنشور: 13 · المعاد تدويره: 0
+المنشور: 14 · المعاد تدويره: 0
 
 - 1. [صيانة المكيفات السبليت: جدول صيانة دورية على مدار السنة في الفنادق والشقق المفروشة | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post.html) — 1220 كلمة — claude-code — checklist — 2026-12-09
 - 2. [صيانة المكيفات السبليت: المكيف يعمل ولا يبرد كما ينبغي في الفنادق والشقق المفروشة | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1548 كلمة — gemini — story — 2026-12-09
@@ -15,9 +15,9 @@
 - 11. [صيانة المكيفات السبليت: متى يكون الاستبدال أوفر من الإصلاح؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_948.html) — 1530 كلمة — claude-code — mistakes — 2026-12-17
 - 12. [صيانة المكيفات السبليت: ضعف التبريد في غرفة دون أخرى في الفنادق والشقق المفروشة | جدة](https://barq-ac-care.blogspot.com/2026/12/blog-post_630.html) — 1869 كلمة — claude-code — guide — 2026-12-17
 - 13. [صيانة المكيفات السبليت: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الفنادق والشقق المفروشة | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_162.html) — 1540 كلمة — claude-code — mistakes — 2026-12-17
+- 14. [صيانة المكيفات السبليت: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_147.html) — 1516 كلمة — claude-code — checklist — 2026-12-18
 
 ## آخر الأحداث
-- 2026-12-09 17:26 published 3: https://barq-ac-care.blogspot.com/2026/12/blog-post_63.html
 - 2026-12-09 20:20 published 4: https://barq-ac-care.blogspot.com/2026/12/blog-post_715.html
 - 2026-12-09 22:25 published 5: https://barq-ac-care.blogspot.com/2026/12/blog-post_163.html
 - 2026-12-10 00:28 plan 6 rejected: short: 1165 words
@@ -29,3 +29,4 @@
 - 2026-12-17 12:17 published 11: https://barq-ac-care.blogspot.com/2026/12/blog-post_948.html
 - 2026-12-17 13:22 published 12: https://barq-ac-care.blogspot.com/2026/12/blog-post_630.html
 - 2026-12-17 14:19 published 13: https://barq-ac-care.blogspot.com/2026/12/blog-post_162.html
+- 2026-12-18 01:20 published 14: https://barq-ac-care.blogspot.com/2026/12/blog-post_147.html

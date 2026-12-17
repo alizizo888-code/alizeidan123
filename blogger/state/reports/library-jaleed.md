@@ -19,7 +19,6 @@
 - 45. [تعبئة الفريون وكشف التسريب: تأثير الغبار والرطوبة على أداء المكيف في المطاعم والمقاهي | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_820.html) — 1423 كلمة — claude-code — mistakes — 2026-12-17
 
 ## آخر الأحداث
-- 2026-12-15 08:17 published 34: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_169.html
 - 2026-12-15 09:26 published 35: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_650.html
 - 2026-12-16 00:21 published 36: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_15.html
 - 2026-12-16 03:18 published 37: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_93.html
@@ -31,3 +30,4 @@
 - 2026-12-17 04:17 published 43: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_697.html
 - 2026-12-17 07:17 published 44: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_739.html
 - 2026-12-17 08:17 published 45: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_820.html
+- 2026-12-18 01:25 plan 46 rejected: short: 1165 words
