@@ -1,8 +1,7 @@
 # مكتبة nasaem
 
-المنشور: 42 · المعاد تدويره: 0
+المنشور: 43 · المعاد تدويره: 0
 
-- 28. [صيانة مكيفات مكة المكرمة: جدول صيانة دورية على مدار السنة في الفنادق والشقق المفروشة | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_514.html) — 2077 كلمة — claude-code — checklist — 2026-12-14
 - 29. [صيانة مكيفات مكة المكرمة: المكيف يعمل ولا يبرد كما ينبغي في الفنادق والشقق المفروشة | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_967.html) — 1592 كلمة — claude-code — qa — 2026-12-14
 - 30. [صيانة مكيفات مكة المكرمة: تجمد ملف التبريد وخروج الثلج في الفنادق والشقق المفروشة | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_584.html) — 1608 كلمة — claude-code — mistakes — 2026-12-14
 - 31. [صيانة مكيفات مكة المكرمة: المكيف يفصل ويشتغل كل بضع دقائق في الفنادق والشقق المفروشة | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_14.html) — 1627 كلمة — claude-code — guide — 2026-12-15
@@ -17,9 +16,9 @@
 - 40. [صيانة مكيفات مكة المكرمة: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الفنادق والشقق المفروشة | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_71.html) — 1627 كلمة — claude-code — checklist — 2026-12-16
 - 41. [صيانة مكيفات مكة المكرمة: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_16.html) — 1686 كلمة — claude-code — qa — 2026-12-17
 - 42. [صيانة مكيفات مكة المكرمة: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الفنادق والشقق المفروشة | جدة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_300.html) — 1491 كلمة — claude-code — compare — 2026-12-17
+- 43. [صيانة مكيفات مكة المكرمة: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_982.html) — 1848 كلمة — claude-code — story — 2026-12-17
 
 ## آخر الأحداث
-- 2026-12-15 00:24 published 31: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_14.html
 - 2026-12-15 01:32 published 32: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_4697.html
 - 2026-12-15 03:25 published 33: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_210.html
 - 2026-12-15 04:33 published 34: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_943.html
@@ -31,3 +30,4 @@
 - 2026-12-16 07:28 published 40: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_71.html
 - 2026-12-17 01:25 published 41: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_16.html
 - 2026-12-17 02:32 published 42: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_300.html
+- 2026-12-17 03:33 published 43: https://nasaem-alharam-ac.blogspot.com/2026/12/blog-post_982.html
