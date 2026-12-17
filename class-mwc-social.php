@@ -264,7 +264,9 @@ class MWC_Social {
     static function key_ok(WP_REST_Request $req) { $k = (string) get_option('mwc_render_key', ''); return $k !== '' && hash_equals($k, (string) ($req->get_param('key') ?: $req->get_header('x-render-key'))); }
     static function render_jobs(WP_REST_Request $req) {
         if (!self::key_ok($req)) return new WP_Error('forbidden', 'مفتاح غلط', ['status' => 403]);
-        $out = []; foreach ((array) get_option(self::VID, []) as $id => $j) $out[] = ['id' => $id, 'url' => $j['url']];
+        $all = (array) get_option(self::VID, []); $d = MWC_Status::base()['dir']; $out = []; $keep = [];
+        foreach ($all as $id => $j) { if (!is_file($d . '/' . $j['f'] . '/' . $j['n']) || ($j['at'] ?? 0) < time() - 3 * 86400) continue; $keep[$id] = $j; $out[] = ['id' => $id, 'url' => $j['url']]; }   // صورة اتنقلت أو اتشالت = الطلب يتلغي
+        if (count($keep) !== count($all)) update_option(self::VID, $keep, false);
         return ['jobs' => array_slice($out, 0, 10)];
     }
     static function render_done(WP_REST_Request $req) {
