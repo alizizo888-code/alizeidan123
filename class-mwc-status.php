@@ -175,7 +175,11 @@ https://oxygen11.com/wa-center/
 - أي مشاكل أو صلاحيات منعت إكمال التنفيذ.
 
 ابدأ الآن بالفحص والجرد، ثم نفّذ المهمة على المشروع الموجود مع الحفاظ الكامل على بياناته وصوره وحساباته.';
-    const FOLDERS = ['ac-maint' => 'صيانة مكيفات', 'ac-wash' => 'غسيل مكيفات', 'ac-install' => 'تركيب مكيفات', 'cold-maint' => 'صيانة غرف التبريد والتجميد'];
+    const FOLDERS = ['ac-maint' => 'صيانة وإصلاح المكيفات', 'ac-wash' => 'غسيل مكيفات', 'ac-install' => 'تركيب مكيفات', 'cold-maint' => 'غرف التبريد والتجميد',
+        'brand' => 'إعلانات أكسجين العامة', 'tips-general' => 'نصائح عامة', 'tips-guide' => 'نصائح إرشادية (تنبيهات وجداول وتذكير)', 'inbox' => 'غير مصنّفة (محتاجة تصنيف)'];
+    /** جدول النشر اليومي (علي 2026-12-17): كل يوم صورة من كل تخصص وصورة من كل بند نصايح — بتوقيت الرياض */
+    const PLAN = [['h' => 8, 'f' => 'ac-maint'], ['h' => 10, 'f' => 'ac-wash'], ['h' => 12, 'f' => 'ac-install'], ['h' => 14, 'f' => 'cold-maint'],
+        ['h' => 16, 'f' => 'brand'], ['h' => 18, 'f' => 'tips-general'], ['h' => 20, 'f' => 'tips-guide']];
     const CFG = 'mwc_status_cfg';
     const READY = 'mwc_ready_replies';
     const EXT = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
@@ -189,6 +193,9 @@ https://oxygen11.com/wa-center/
         $r('/status-media/config', 'POST', [__CLASS__, 'config'], $auth);
         $r('/status-media/feed', 'GET', [__CLASS__, 'feed'], '__return_true');
         $r('/status-media/meta', 'POST', [__CLASS__, 'meta_save'], $auth);
+        $r('/status-media/zip', 'POST', [__CLASS__, 'zip'], $auth);
+        $r('/status-media/publish', 'POST', [__CLASS__, 'publish'], $auth);
+        $r('/status-media/ext/zip', 'POST', [__CLASS__, 'ext_zip'], '__return_true');
         $r('/status-media/key', 'POST', [__CLASS__, 'key_make'], $auth);
         $r('/status-media/ext/brief', 'GET', [__CLASS__, 'ext_brief'], '__return_true');
         $r('/status-media/ext/upload', 'POST', [__CLASS__, 'ext_upload'], '__return_true');
@@ -199,8 +206,82 @@ https://oxygen11.com/wa-center/
 
     /* ---------------- الفولدرات ---------------- */
     static function base() { $u = wp_upload_dir(); return ['dir' => rtrim($u['basedir'], '/') . '/mwc-status', 'url' => rtrim($u['baseurl'], '/') . '/mwc-status']; }
-    static function cfg() { $c = get_option(self::CFG, []); $c = is_array($c) ? $c : []; return ['cold' => (int) !empty($c['cold'])]; }
-    static function enabled() { $c = self::cfg(); return array_values(array_filter(array_keys(self::FOLDERS), function ($f) use ($c) { return $f !== 'cold-maint' || $c['cold']; })); }
+    static function cfg() { $c = get_option(self::CFG, []); $c = is_array($c) ? $c : []; return ['cold' => array_key_exists('cold', $c) ? (int) !empty($c['cold']) : 1, 'off' => array_values((array) ($c['off'] ?? []))]; }
+    static function plan() { $c = self::cfg(); return array_values(array_filter(self::PLAN, function ($p) use ($c) { return !in_array($p['f'], $c['off'], true) && ($p['f'] !== 'cold-maint' || $c['cold']); })); }
+    static function enabled() { return array_values(array_unique(array_column(self::plan(), 'f'))); }
+
+    /* ---------------- التصنيف التلقائي من اسم الملف/الفولدر (الزيب) ---------------- */
+    static function an($t) { $t = preg_replace('/[\x{064B}-\x{0652}\x{0640}]/u', '', (string) $t); return str_replace(['أ', 'إ', 'آ', 'ة', 'ى', '_', '-'], ['ا', 'ا', 'ا', 'ه', 'ي', ' ', ' '], mb_strtolower($t)); }
+    static function classify($path) {
+        $n = self::an($path);
+        $rules = [
+            'cold-maint' => '/(تبريد|تجميد|ثلاجات|مخازن|غرف|cold|freez)/u',
+            'tips-guide' => '/(جدول|تنبيه|تذكير|علامات|قبل الصيف|خطوات|ارشاد|توجيه|guide|alert|remind|schedule)/u',
+            'tips-general' => '/(نصيحه|نصائح|نصايح|هل تعلم|حراره|فاتوره|متي|معلومه|tips?\b|tip )/u',
+            'ac-wash' => '/(غسيل|تنظيف|نظف|الوحده الخارجيه|wash|clean)/u',
+            'ac-install' => '/(تركيب|مواسير|عزل|شباك|نقل|install)/u',
+            'ac-maint' => '/(صيانه|اصلاح|اعطال|عطل|فريون|بيفصل|يفصل|ضغط|maint|repair|gas)/u',
+            'brand' => '/(اكسجين|خدمات|خدماتنا|حجز|محلات|مكاتب|ليه|اعلان|oxygen|brand|offer|عرض)/u',
+        ];
+        foreach ($rules as $f => $re) if (preg_match($re, $n)) return $f;
+        return 'inbox';
+    }
+    static function cat_of($path, $folder) {
+        $n = self::an($path);
+        if (preg_match('/(عرض|خصم|offer)/u', $n)) return 'offers';
+        if (preg_match('/(تذكير|قبل الصيف|remind)/u', $n)) return 'reminder';
+        if (preg_match('/(اصلاح|عطل|اعطال|بيفصل|علامات|مش بيبرد|بتنقط|صوت)/u', $n)) return 'faults';
+        if (preg_match('/(دوريه|جدول الصيانه|وقائ)/u', $n)) return 'preventive';
+        if ($folder === 'tips-general' || $folder === 'tips-guide') return 'tips';
+        if ($folder === 'brand') return preg_match('/(ليه|اكسجين)$/u', trim($n)) ? 'slogans' : 'ads';
+        return 'ads';
+    }
+
+    /** يفتح الزيب ويوزّع الصور على الفولدرات (ومن غير ما يكرر صورة موجودة). */
+    static function import_zip($file, $src, $state) {
+        if (!class_exists('ZipArchive')) return new WP_Error('zip', 'السيرفر مش بيفتح ZIP', ['status' => 500]);
+        $z = new ZipArchive(); if ($z->open($file) !== true) return new WP_Error('zip', 'الملف مش ZIP سليم', ['status' => 400]);
+        $rep = ['total' => 0, 'added' => 0, 'dup' => 0, 'skipped' => 0, 'by' => [], 'files' => []];
+        @set_time_limit(300);
+        for ($i = 0; $i < $z->numFiles; $i++) {
+            $path = (string) $z->getNameIndex($i);
+            if (substr($path, -1) === '/' || strpos($path, '__MACOSX') !== false || basename($path)[0] === '.') continue;
+            if (!isset(self::EXT[strtolower(pathinfo($path, PATHINFO_EXTENSION))])) { $rep['skipped']++; continue; }
+            $rep['total']++;
+            $raw = $z->getFromIndex($i);
+            $folder = self::classify($path);
+            $res = self::store($folder, (string) $raw, basename($path), ['cat' => self::cat_of($path, $folder), 'state' => $folder === 'inbox' ? 'pending' : $state, 'src' => $src, 'orig' => mb_substr(basename($path), 0, 120)]);
+            if (is_wp_error($res)) { $res->get_error_code() === 'dup' ? $rep['dup']++ : $rep['skipped']++; $rep['files'][] = ['name' => basename($path), 'error' => $res->get_error_message()]; continue; }
+            $rep['added']++; $rep['by'][$folder] = ($rep['by'][$folder] ?? 0) + 1;
+            $rep['files'][] = ['name' => basename($path), 'folder' => $folder, 'cat' => $res['meta']['cat']];
+        }
+        $z->close();
+        $log = get_option('mwc_status_imports', []); $log = is_array($log) ? $log : [];
+        array_unshift($log, ['at' => time(), 'src' => $src, 'total' => $rep['total'], 'added' => $rep['added'], 'dup' => $rep['dup'], 'by' => $rep['by']]);
+        update_option('mwc_status_imports', array_slice($log, 0, 50), false);
+        return $rep;
+    }
+    static function zip_from_req($req) {
+        $f = $req->get_file_params();
+        if (!empty($f['file']['tmp_name']) && is_uploaded_file($f['file']['tmp_name'])) return $f['file']['tmp_name'];
+        $url = (string) ($req->get_param('url') ?? '');
+        if (preg_match('#^https://#', $url)) {
+            $tmp = wp_tempnam('mwc-zip');
+            $r = wp_safe_remote_get($url, ['timeout' => 120, 'stream' => true, 'filename' => $tmp, 'limit_response_size' => 200 * 1024 * 1024]);
+            if (!is_wp_error($r) && (int) wp_remote_retrieve_response_code($r) === 200) return $tmp;
+        }
+        return '';
+    }
+    static function zip(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        $tmp = self::zip_from_req($req); if (!$tmp) return new WP_Error('bad', 'ابعت الملف المضغوط (file) أو رابطه (url)', ['status' => 400]);
+        return self::import_zip($tmp, 'zip', 'ready');
+    }
+    static function ext_zip(WP_REST_Request $req) {
+        if (!self::key_ok($req)) return new WP_Error('forbidden', 'مفتاح غلط', ['status' => 403]);
+        $tmp = self::zip_from_req($req); if (!$tmp) return new WP_Error('bad', 'ابعت الملف المضغوط (file) أو رابطه (url)', ['status' => 400]);
+        return self::import_zip($tmp, 'chatgpt-zip', 'pending');
+    }
     static function files($folder) {
         $b = self::base(); $d = $b['dir'] . '/' . $folder; $out = [];
         if (!is_dir($d)) return $out;
@@ -218,7 +299,7 @@ https://oxygen11.com/wa-center/
         if ($e = self::guard()) return $e;
         $out = [];
         foreach (self::FOLDERS as $k => $n) $out[] = ['key' => $k, 'name' => $n, 'files' => array_map(function ($f) use ($k) { return $f + ['meta' => self::meta_of($k, $f['name']) + ['cat' => 'ready', 'acc' => 0, 'state' => 'ready', 'caption' => '', 'src' => 'center']]; }, self::files($k))];
-        return ['folders' => $out, 'cfg' => self::cfg(), 'enabled' => self::enabled(), 'slots' => ['08:00' => 'صيانة', '13:00' => 'غسيل', '19:00' => 'تركيب'], 'cats' => self::CATS, 'states' => self::STATES, 'accounts' => self::accounts_pub(), 'has_key' => get_option(self::KEY, '') !== ''];
+        return ['folders' => $out, 'cfg' => self::cfg(), 'enabled' => self::enabled(), 'slots' => ['08:00' => 'صيانة', '13:00' => 'غسيل', '19:00' => 'تركيب'], 'cats' => self::CATS, 'states' => self::STATES, 'accounts' => self::accounts_pub(), 'has_key' => get_option(self::KEY, '') !== '', 'plan' => self::plan(), 'imports' => array_slice((array) get_option('mwc_status_imports', []), 0, 10), 'publog' => array_slice((array) get_option('mwc_status_publog', []), 0, 30), 'pubq' => count((array) get_option(self::PQ, []))];
     }
 
     static function upload(WP_REST_Request $req) {
@@ -244,8 +325,9 @@ https://oxygen11.com/wa-center/
         if (!MWC_Users::can('settings')) return new WP_Error('mwc_perm', 'للمالك والإدارة', ['status' => 403]);
         $p = $req->get_json_params() ?: [];
         $c = self::cfg(); if (isset($p['cold'])) $c['cold'] = (int) !empty($p['cold']);
+        if (isset($p['off'])) $c['off'] = array_values(array_intersect(array_keys(self::FOLDERS), (array) $p['off']));
         update_option(self::CFG, $c, false);
-        return ['ok' => 1, 'cfg' => self::cfg(), 'enabled' => self::enabled()];
+        return ['ok' => 1, 'cfg' => self::cfg(), 'enabled' => self::enabled(), 'plan' => self::plan()];
     }
 
     /** للسيرفر: صور عامة أصلًا (هتتنشر ستوري)، فالقايمة مفتوحة للقراية بس. */
@@ -260,7 +342,8 @@ https://oxygen11.com/wa-center/
                 $out[$k][] = ['name' => $f['name'], 'url' => $f['url'], 'acc' => (string) ($inst[(int) ($m['acc'] ?? 0)] ?? ''), 'caption' => (string) ($m['caption'] ?? '')];
             }
         }
-        return ['folders' => $out, 'enabled' => self::enabled(), 'captions' => [
+        return ['folders' => $out, 'enabled' => self::enabled(), 'plan' => self::plan(), 'captions' => [
+            'brand' => 'أكسجين للصيانة والمقاولات العامة — مكة وجدة — راسلنا على الواتساب', 'tips-general' => 'نصيحة من أكسجين للصيانة — راسلنا على الواتساب', 'tips-guide' => 'تنبيه من أكسجين للصيانة — راسلنا على الواتساب',
             'ac-maint' => 'صيانة مكيفات في مكة وجدة — راسلنا على الواتساب', 'ac-wash' => 'غسيل مكيفات في مكة وجدة — راسلنا على الواتساب',
             'ac-install' => 'تركيب مكيفات في مكة وجدة — راسلنا على الواتساب', 'cold-maint' => 'صيانة غرف تبريد وتجميد في مكة وجدة — راسلنا على الواتساب']];
     }
@@ -312,12 +395,97 @@ https://oxygen11.com/wa-center/
         $p = $req->get_json_params() ?: [];
         $folder = (string) ($p['folder'] ?? ''); $name = basename((string) ($p['name'] ?? ''));
         if (!isset(self::FOLDERS[$folder]) || !is_file(self::base()['dir'] . '/' . $folder . '/' . $name)) return new WP_Error('bad', 'ملف غير معروف', ['status' => 400]);
+        $to = (string) ($p['move'] ?? '');
+        if ($to !== '' && $to !== $folder && isset(self::FOLDERS[$to])) {
+            $b = self::base(); wp_mkdir_p($b['dir'] . '/' . $to);
+            if (!@rename($b['dir'] . '/' . $folder . '/' . $name, $b['dir'] . '/' . $to . '/' . $name)) return new WP_Error('fs', 'تعذّر النقل', ['status' => 500]);
+            $m = self::metas(); $old = $m[$folder . '/' . $name] ?? []; unset($m[$folder . '/' . $name]); update_option(self::META, $m, false);
+            $f = self::clean_meta($p); if (($old['state'] ?? '') === 'pending' && $folder === 'inbox' && !isset($f['state'])) $f['state'] = 'ready';
+            return ['ok' => 1, 'moved' => $to, 'meta' => self::meta_put($to, $name, array_merge($old, $f))];
+        }
         return ['ok' => 1, 'meta' => self::meta_put($folder, $name, self::clean_meta($p))];
     }
     static function accounts_pub() {
         $out = [];
         foreach (MWC_Store::accounts() as $a) if (!empty($a['active'])) $out[] = ['id' => (int) $a['id'], 'label' => (string) $a['label'], 'phone' => '0' . substr(preg_replace('/\D/', '', (string) $a['phone']), -9), 'instance' => (string) ($a['config']['instance'] ?? ''), 'status' => (string) $a['status'], 'provider' => (string) $a['provider']];
         return $out;
+    }
+
+
+    /* ---------------- النشر اليدوي «انشر الآن» (علي 2026-12-17): من غير ما يستنى المواعيد ---------------- */
+    const PQ = 'mwc_status_pubq';
+    static function evo_cfg($acc) {
+        $c = is_array($acc['config'] ?? null) ? $acc['config'] : (json_decode((string) ($acc['config'] ?? ''), true) ?: []);
+        $def = get_option('mwc_evo_default'); $def = is_array($def) ? $def : [];
+        return ['base' => rtrim((string) (($c['base_url'] ?? '') ?: ($def['base_url'] ?? '')), '/'), 'key' => (string) (($c['apikey'] ?? '') ?: ($def['apikey'] ?? '')), 'inst' => (string) ($c['instance'] ?? ('mwc' . $acc['id']))];
+    }
+    /** الأرقام اللي تنشر عليها: المتصلة على السيرفر (Evolution)، رقم واحد لكل خط */
+    static function pub_accounts($only = []) {
+        $out = []; $seen = [];
+        foreach (MWC_Store::accounts(true) as $a) {
+            if (empty($a['active']) || ($a['provider'] ?? '') !== 'evolution' || ($a['status'] ?? '') !== 'open') continue;
+            if ($only && !in_array((int) $a['id'], array_map('intval', $only), true)) continue;
+            $t = substr(preg_replace('/\D/', '', (string) $a['phone']), -9); if (isset($seen[$t])) continue; $seen[$t] = 1;
+            $out[] = $a;
+        }
+        return $out;
+    }
+    static function send_status($acc, $url, $caption) {
+        $e = self::evo_cfg($acc); if ($e['base'] === '' || $e['key'] === '') return 'إعدادات سيرفر الواتساب ناقصة';
+        $r = wp_remote_post($e['base'] . '/message/sendStatus/' . rawurlencode($e['inst']), ['timeout' => 90, 'headers' => ['apikey' => $e['key'], 'Content-Type' => 'application/json'],
+            'body' => wp_json_encode(['type' => 'image', 'content' => $url, 'caption' => $caption, 'allContacts' => true])]);
+        if (is_wp_error($r)) return $r->get_error_message();
+        $code = (int) wp_remote_retrieve_response_code($r);
+        return $code >= 200 && $code < 300 ? true : ('HTTP ' . $code . ' ' . mb_substr(wp_strip_all_tags((string) wp_remote_retrieve_body($r)), 0, 120));
+    }
+    static function publish(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        $p = $req->get_json_params() ?: [];
+        $items = [];
+        if (!empty($p['folder']) && empty($p['name'])) {   // «انشر صورة من الفولدر ده دلوقتي» = الصورة الجاية في الدور
+            $f = (string) $p['folder']; if (!isset(self::FOLDERS[$f])) return new WP_Error('bad', 'فولدر غير معروف', ['status' => 400]);
+            $L = array_values(array_filter(self::files($f), function ($x) use ($f) { $m = self::meta_of($f, $x['name']); return !in_array($m['state'] ?? 'ready', ['pending', 'archived'], true); }));
+            if (!$L) return new WP_Error('empty', 'مفيش صور جاهزة في الفولدر ده', ['status' => 400]);
+            $cur = (array) get_option('mwc_status_manual_cur', []); $i = (int) ($cur[$f] ?? 0); $cur[$f] = $i + 1; update_option('mwc_status_manual_cur', $cur, false);
+            $items[] = [$f, $L[$i % count($L)]['name']];
+        } else {
+            $f = (string) ($p['folder'] ?? ''); $n = basename((string) ($p['name'] ?? ''));
+            if (!isset(self::FOLDERS[$f]) || !is_file(self::base()['dir'] . '/' . $f . '/' . $n)) return new WP_Error('bad', 'ملف غير معروف', ['status' => 400]);
+            $items[] = [$f, $n];
+        }
+        $q = get_option(self::PQ, []); $q = is_array($q) ? $q : []; $n = 0;
+        foreach ($items as [$f, $name]) {
+            $m = self::meta_of($f, $name);
+            $only = !empty($p['accounts']) ? (array) $p['accounts'] : (!empty($m['acc']) ? [(int) $m['acc']] : []);
+            $accs = self::pub_accounts($only);
+            if (!$accs) return new WP_Error('acc', 'مفيش رقم متصل للنشر عليه دلوقتي', ['status' => 400]);
+            $url = self::base()['url'] . '/' . $f . '/' . rawurlencode($name);
+            $cap = trim((string) ($m['caption'] ?? '')) ?: ((self::feed(new WP_REST_Request())['captions'][$f]) ?? '');
+            foreach ($accs as $a) { $q[] = ['acc' => (int) $a['id'], 'f' => $f, 'n' => $name, 'url' => $url, 'cap' => $cap, 'by' => MWC_Users::name(), 'at' => time()]; $n++; }
+            self::meta_put($f, $name, ['state' => 'scheduled']);
+        }
+        update_option(self::PQ, $q, false);
+        $done = self::drain_pub(2);   // أول رقمين على طول، والباقي على نبض المركز كل دقيقة (فاصل بين الأرقام عشان ما تتحظرش)
+        return ['ok' => 1, 'queued' => $n, 'sent_now' => $done, 'text' => 'اتبعت على ' . $done['ok'] . ' رقم دلوقتي' . ($n - $done['ok'] - $done['fail'] > 0 ? '، والباقي (' . ($n - $done['ok'] - $done['fail']) . ') خلال دقايق' : '') . ($done['fail'] ? ' — فشل ' . $done['fail'] . ': ' . $done['err'] : '')];
+    }
+    static function drain_pub($max = 2) {
+        $res = ['ok' => 0, 'fail' => 0, 'err' => ''];
+        $q = get_option(self::PQ, []); if (!is_array($q) || !$q) return $res;
+        if (get_transient('mwc_pub_lock')) return $res; set_transient('mwc_pub_lock', 1, 170);
+        $log = get_option('mwc_status_publog', []); $log = is_array($log) ? $log : [];
+        for ($i = 0; $i < $max && $q; $i++) {
+            $it = array_shift($q); update_option(self::PQ, $q, false);
+            $acc = MWC_Store::account((int) $it['acc']); if (!$acc) continue;
+            foreach (MWC_Store::accounts(true) as $a) if ((int) $a['id'] === (int) $it['acc']) { $acc = $a; break; }
+            $r = self::send_status($acc, $it['url'], $it['cap']);
+            if ($r === true) { $res['ok']++; self::meta_put($it['f'], $it['n'], ['state' => 'published', 'last_pub' => time()]); }
+            else { $res['fail']++; $res['err'] = (string) $r; }
+            array_unshift($log, ['at' => time(), 'acc' => (string) $acc['label'], 'f' => $it['f'], 'n' => $it['n'], 'ok' => $r === true, 'err' => $r === true ? '' : mb_substr((string) $r, 0, 140), 'by' => $it['by'] ?? '', 'manual' => 1]);
+            if ($q && $i + 1 < $max) sleep(4);
+        }
+        update_option('mwc_status_publog', array_slice($log, 0, 200), false);
+        delete_transient('mwc_pub_lock');
+        return $res;
     }
 
     /* ---------------- باب ChatGPT (أو أي أداة توليد): مفتاح سري بيعمله المالك من المركز ---------------- */
@@ -417,3 +585,4 @@ https://oxygen11.com/wa-center/
     }
 }
 add_action('rest_api_init', ['MWC_Status', 'routes']);
+add_action('mwc_tick', function () { MWC_Status::drain_pub(2); });
