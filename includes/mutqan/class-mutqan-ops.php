@@ -62,6 +62,21 @@ final class Mutqan_Ops {
         if (in_array($op, ['agent', 'agent_ok', 'agent_cfg'], true) && class_exists('Mutqan_OpsAgent')) { return Mutqan_OpsAgent::op($op, $in, $p); }
         // paid-ad pages: visitors report, ad spend, Google tag ids (owner, 2026-12-03)
         if (strpos($op, 'adv_') === 0) { return Mutqan_AdVisits::op($op, $in, $p); }
+        // «زرار التحميل مش شغال في التطبيق» (owner, 2026-12-18): the Android app can't save a blob or open a blank window,
+        // so the PDF made on the phone is kept here for two hours and the phone's own browser opens it (download / print / share)
+        if ($op === 'tmp_doc') {
+            if (empty($p['role'])) { throw new Mutqan_Error('forbidden', 'سجّل دخول الأول.', 403); }
+            if (!preg_match('~^data:application/pdf(?:;[^,]*)?;base64,(.+)$~s', (string) ($in['data'] ?? ''), $m)) { throw new Mutqan_Error('bad_input', 'ملف PDF غير صالح.', 400); }
+            $bin = base64_decode($m[1], true);
+            if ($bin === false || strlen($bin) > 20 * 1048576 || strncmp($bin, '%PDF', 4) !== 0) { throw new Mutqan_Error('bad_input', 'ملف PDF غير صالح أو كبير.', 400); }
+            $u = wp_upload_dir(); $base = rtrim((string) $u['basedir'], '/') . '/mutqan-tmp';
+            if (is_dir($base)) { foreach ((array) glob($base . '/*', GLOB_ONLYDIR) as $d) { if (@filemtime($d) < time() - 7200) { array_map('unlink', (array) glob($d . '/*')); @rmdir($d); } } }
+            $dir = wp_generate_password(24, false, false); wp_mkdir_p($base . '/' . $dir);
+            if (!is_file($base . '/index.html')) { @file_put_contents($base . '/index.html', ''); }
+            $fn = (sanitize_file_name(preg_replace('~\.pdf$~i', '', (string) ($in['name'] ?? ''))) ?: 'document') . '.pdf';
+            file_put_contents($base . '/' . $dir . '/' . $fn, $bin);
+            return ['url' => rtrim((string) $u['baseurl'], '/') . '/mutqan-tmp/' . $dir . '/' . rawurlencode($fn)];
+        }
         // invoices: plain and tax (owner, 2026-11-22)
         if (strpos($op, 'invoice_') === 0) { return Mutqan_Invoice::op($op, $in, $p); }
         // quotations, their wordings, the AI writer and the document reader (owner, 2026-11-22)
