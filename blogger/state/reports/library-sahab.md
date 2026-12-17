@@ -1,6 +1,6 @@
 # مكتبة sahab
 
-المنشور: 6 · المعاد تدويره: 0
+المنشور: 7 · المعاد تدويره: 0
 
 - 1. [تنظيف دكت المكيفات: ضعف التبريد في غرفة دون أخرى في المدارس والمعاهد | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post.html) — 1268 كلمة — claude-code — story — 2026-12-09
 - 2. [تنظيف دكت المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المدارس والمعاهد | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1388 كلمة — claude-code — checklist — 2026-12-09
@@ -8,6 +8,7 @@
 - 4. [تنظيف دكت المكيفات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المدارس والمعاهد | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_529.html) — 1329 كلمة — claude-code — guide — 2026-12-09
 - 5. [تنظيف دكت المكيفات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في العيادات والمراكز الطبية | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_682.html) — 1219 كلمة — claude-code — mistakes — 2026-12-10
 - 6. [تنظيف دكت المكيفات: أسباب تسرب الماء من الوحدة الداخلية في العيادات والمراكز الطبية | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_766.html) — 1296 كلمة — claude-code — compare — 2026-12-10
+- 7. [تنظيف دكت المكيفات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_16.html) — 1560 كلمة — claude-code — story — 2026-12-17
 
 ## آخر الأحداث
 - 2026-12-09 10:31 published 1: https://alsahab-ac-care.blogspot.com/2026/12/blog-post.html
@@ -16,3 +17,4 @@
 - 2026-12-09 19:25 published 4: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_529.html
 - 2026-12-10 02:29 published 5: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_682.html
 - 2026-12-10 06:27 published 6: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_766.html
+- 2026-12-17 10:18 published 7: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_16.html

@@ -1,6 +1,6 @@
 # مكتبة nadeem
 
-المنشور: 6 · المعاد تدويره: 0
+المنشور: 7 · المعاد تدويره: 0
 
 - 1. [تركيب وفك المكيفات: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post.html) — 1424 كلمة — claude-code — guide — 2026-12-09
 - 2. [تركيب وفك المكيفات: الريموت والحساسات ومشاكل التحكم في الفنادق والشقق المفروشة | جدة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_09.html) — 1222 كلمة — claude-code — qa — 2026-12-09
@@ -8,6 +8,7 @@
 - 4. [تركيب وفك المكيفات: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الفنادق والشقق المفروشة | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_69.html) — 1232 كلمة — claude-code — qa — 2026-12-09
 - 5. [تركيب وفك المكيفات: صوت اهتزاز من الوحدة الخارجية في الفنادق والشقق المفروشة | جدة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_873.html) — 1240 كلمة — claude-code — checklist — 2026-12-10
 - 6. [تركيب وفك المكيفات: تأثير الغبار والرطوبة على أداء المكيف في الفنادق والشقق المفروشة | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_363.html) — 1328 كلمة — claude-code — story — 2026-12-10
+- 7. [تركيب وفك المكيفات: متى يكون الاستبدال أوفر من الإصلاح؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_16.html) — 2013 كلمة — claude-code — compare — 2026-12-17
 
 ## آخر الأحداث
 - 2026-12-09 09:36 published 1: https://alnadeem-ac.blogspot.com/2026/12/blog-post.html
@@ -21,3 +22,4 @@
 - 2026-12-10 08:27 publish failed, draft kept for next hour: 403 The caller does not have permission [keys listing this blog: 1, forbidden]
 - 2026-12-10 09:18 publish failed, draft kept: 403 The caller does not have permission [keys listing this blog: 1, forbidden]
 - 2026-12-10 09:18 403 from Google: this blog and its whole Gmail account are paused for 7 days (policy block risk)
+- 2026-12-17 10:17 published 7: https://alnadeem-ac.blogspot.com/2026/12/blog-post_16.html
