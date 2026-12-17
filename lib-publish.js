@@ -1,0 +1,227 @@
+/* مكتبة الحالات + المنصات + البوستات والهاشتاجات (علي 2026-12-17)
+ * نفس الكود بيشتغل جوه مركز الواتساب (/wa-center/) وفي صفحة «مركز النشر» (/publish/) — نفس الربط ونفس الإعدادات.
+ * محتاج من الصفحة: $, $$, esc, toast, modal, alertBox, can, API, window.MWC_API */
+(function () {
+  'use strict';
+  if (typeof API === 'undefined' || !API.req) return;
+  /* ---------- مكتبة الحالات (فولدرات الستوري) ---------- */
+  const STC = {ready: '#00a884', pending: '#f59e0b', scheduled: '#53bdeb', published: '#7c3aed', archived: '#8696a0'};
+  async function statusFolders(tab) {
+    const m = modal('🖼️ مكتبة حالات الواتساب', '<div id="smb"><div class="muted">بيحمّل…</div></div>', '<button class="btn ghost" data-close>قفل</button>', true);
+    let D, cur = tab || 'ac-maint', fCat = '', fSt = '', fAcc = '';
+    const fin = document.createElement('input'); fin.type = 'file'; fin.accept = 'image/jpeg,image/png,image/webp'; fin.multiple = true; fin.hidden = true; m.append(fin);
+    const zin = document.createElement('input'); zin.type = 'file'; zin.accept = '.zip,application/zip'; zin.hidden = true; m.append(zin);
+    zin.onchange = async () => {
+      const f = zin.files[0]; zin.value = ''; if (!f) return;
+      $('#smst', m).textContent = '🗜️ برفع الملف المضغوط وبفرز الصور…';
+      try {
+        const fd = new FormData(); fd.append('file', f, f.name);
+        const res = await fetch(window.MWC_API + '/status-media/zip', {method: 'POST', headers: API.tok ? {'X-Mwc-Token': API.tok} : {}, body: fd, credentials: 'same-origin'});
+        const r = await res.json(); if (!res.ok) throw new Error(r.message || ('HTTP ' + res.status));
+        await reload();
+        alertBox('🗜️ اتوزّعت الصور', `<p>${r.added} صورة اتضافت من ${r.total}${r.dup ? ` — ${r.dup} كانت موجودة قبل كده واتسابت` : ''}.</p>` + Object.entries(r.by || {}).map(([k, v]) => `<div>• ${esc(fname(k))}: <b>${v}</b></div>`).join('') + ((r.by || {}).inbox ? '<p class="muted">اللي في «غير مصنّفة» افتحها وانقلها للفولدر الصح من ✏️.</p>' : ''));
+      } catch (e) { toast('⚠️ ' + e.message, 6000); $('#smst', m).textContent = ''; }
+    };
+    const fname = k => (D.folders.find(f => f.key === k) || {}).name || k;
+    const accName = id => { const a = (D.accounts || []).find(x => x.id == id); return a ? a.label + ' ' + a.phone : 'كل الأرقام'; };
+    const draw = () => {
+      const F = D.folders.find(f => f.key === cur) || D.folders[0];
+      const L = F.files.filter(x => (!fCat || x.meta.cat === fCat) && (!fSt || x.meta.state === fSt) && (!fAcc || String(x.meta.acc) === fAcc));
+      const pend = D.folders.reduce((n, f) => n + f.files.filter(x => x.meta.state === 'pending').length, 0);
+      const fname = k => (D.folders.find(f => f.key === k) || {}).name || k;
+      const bh = D.burst_hour || 8, plan = (D.plan || []).map(x => fname(x.f)).join('، ');
+      $('#smb', m).innerHTML = `<p class="muted" style="margin-top:0">📅 كل يوم الساعة ${bh > 12 ? bh - 12 : bh}${bh < 12 ? 'ص' : 'م'} كل الأرقام المتصلة بتتحدث مرة واحدة: كل رقم بياخد صورة من كل فولدر (${esc(plan)})، والصور مختلفة بين رقم والتاني. ♾️ الجدولة مفتوحة: كل فولدر بيلف على صوره بالترتيب من أول صورة اترفعت لآخر صورة، ولما يخلص يبدأ من الأول تاني، وأي صورة جديدة بترفعها بتدخل في الدور على طول. الصورة المتربوطة برقم بتتنشر على الرقم ده بس. «تحت المراجعة» ما بتتنشرش غير لما توافق.${pend ? ` <b style="color:#f59e0b">في ${pend} صورة مستنية موافقتك/تصنيف.</b>` : ''}${D.pubq ? ` • 🚀 في الطابور: ${D.pubq}` : ''}</p>
+        <div class="sm-tabs">${D.folders.map(f => `<button data-f="${f.key}" class="${f.key === cur ? 'on' : ''}">${f.custom ? '🗂️ ' : ''}${esc(f.name)} (${f.files.filter(x => x.meta.state !== 'archived').length})${f.key === 'cold-maint' && !D.cfg.cold ? ' ⏸' : ''}</button>`).join('')}<button id="smnewf" title="فولدر خاص لحساب أو تخصص معيّن (مثلاً الشعر)">➕ فولدر خاص</button></div>
+        ${F.custom ? `<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><span class="muted">🗂️ فولدر خاص: بيتنشر بس على الحسابات والأرقام اللي تختاره ليها.</span><button class="btn ghost" id="smrenf">✏️ تغيير الاسم</button><button class="btn ghost" id="smdelf">🗑️ حذف الفولدر (لو فاضي)</button></div>` : ''}
+        <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">
+          <select id="smcat" style="width:auto"><option value="">كل التصنيفات</option>${Object.entries(D.cats).map(([k, v]) => `<option value="${k}" ${fCat === k ? 'selected' : ''}>${esc(v)} (${F.files.filter(x => x.meta.cat === k).length})</option>`).join('')}</select>
+          <select id="smst2" style="width:auto"><option value="">كل الحالات</option>${Object.entries(D.states).map(([k, v]) => `<option value="${k}" ${fSt === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
+          <select id="smacc" style="width:auto"><option value="">كل الأرقام</option>${(D.accounts || []).map(a => `<option value="${a.id}" ${fAcc == a.id ? 'selected' : ''}>${esc(a.label)} ${esc(a.phone)}</option>`).join('')}</select>
+        </div>
+        ${F.key === 'cold-maint' ? `<label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="smcold" ${D.cfg.cold ? 'checked' : ''} ${can('settings') ? '' : 'disabled'}> نشر صور غرف التبريد والتجميد مع الباقي</label>` : ''}
+        <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="smup">⬆️ رفع صور على «${esc(F.name)}»</button><button class="btn" id="smzip">🗜️ رفع ملف مضغوط (ZIP) ويتوزع لوحده</button>${F.key !== 'inbox' ? '<button class="btn ghost" id="smnow">🚀 انشر صورة من الفولدر ده دلوقتي</button>' : ''}<button class="btn" id="small2" style="background:#7c3aed">🚀 انشر الكل على كل الأرقام دلوقتي</button>${can('settings') ? '<button class="btn" id="smsoc" style="background:#0ea5e9">🌐 المنصات (فيسبوك • انستجرام • يوتيوب • X • تيك توك • حراج)</button>' : ''}<button class="btn ghost" id="smaccf">📱 فولدرات كل رقم واتساب</button><button class="btn ghost" id="smpl">#️⃣ مكتبة البوستات والهاشتاجات</button><button class="btn ghost" id="smlog">📜 سجل النشر والاستيراد</button>${L.length ? '<button class="btn ghost" id="small">⬇️ تنزيل المعروض</button>' : ''}${can('settings') ? `<button class="btn ghost" id="smkey">🤖 ربط ChatGPT${D.has_key ? ' ✓' : ''}</button>` : ''}<span class="muted" id="smst"></span></div>
+        <div class="sm-grid">${L.map(x => `<figure data-n="${esc(x.name)}"><img loading="lazy" src="${esc(x.url)}" data-view="1"><div style="padding:4px 6px;font-size:11.5px;line-height:1.5"><span style="background:${STC[x.meta.state] || '#888'};color:#fff;border-radius:8px;padding:1px 6px">${esc(D.states[x.meta.state] || x.meta.state)}</span> ${esc(D.cats[x.meta.cat] || '')}<br><span class="muted">📱 ${esc(accName(x.meta.acc))} • ${x.meta.src === 'chatgpt' ? '🤖 ChatGPT' : 'رفع يدوي'} • ${new Date((x.meta.added || x.ts) * 1000).toLocaleDateString('ar-EG')}</span></div><figcaption>${x.meta.state === 'pending' ? '<button data-ok="1">✅ موافقة</button>' : (x.meta.state !== 'archived' && cur !== 'inbox' ? '<button data-pub="1" title="انشر دلوقتي">🚀</button>' : '')}<button data-ed="1">✏️</button><a href="${esc(x.url)}" download="${esc(x.name)}" target="_blank">⬇️</a>${x.meta.state === 'archived' ? '<button data-re="1">↩️</button>' : '<button data-del="1">🗄️</button>'}</figcaption></figure>`).join('') || '<p class="muted">مفيش صور بالفلتر ده.</p>'}</div>`;
+      $$('[data-f]', m).forEach(b => b.onclick = () => { cur = b.dataset.f; draw(); });
+      $('#smcat', m).onchange = e => { fCat = e.target.value; draw(); }; $('#smst2', m).onchange = e => { fSt = e.target.value; draw(); }; $('#smacc', m).onchange = e => { fAcc = e.target.value; draw(); };
+      $('#smcold', m) && ($('#smcold', m).onchange = async e => { try { const r = await API.req('POST', '/status-media/config', {cold: e.target.checked ? 1 : 0}); D.cfg = r.cfg; draw(); } catch (x) { toast(x.message); } });
+      $('#smup', m).onclick = () => fin.click();
+      $('#smzip', m).onclick = () => zin.click();
+      const pub = async (body, label) => { if (!confirm(label)) return; try { const r = await API.req('POST', '/status-media/publish', body); toast('🚀 ' + r.text, 6000); await reload(); } catch (e) { toast(e.message, 5000); } };
+      $('#smnow', m) && ($('#smnow', m).onclick = () => pub({folder: cur}, 'تنشر الصورة الجاية من «' + F.name + '» دلوقتي على كل الأرقام المتصلة؟'));
+      $('#small2', m).onclick = async () => { if (!confirm('تنشر دلوقتي على كل الأرقام المتصلة مرة واحدة؟ كل رقم هياخد صورة من كل فولدر، والصور مختلفة بين الأرقام.')) return; try { const r = await API.req('POST', '/status-media/burst', {}); toast('🚀 ' + r.text, 8000); await reload(); } catch (e) { toast(e.message, 6000); } };
+      $('#smlog', m).onclick = () => alertBox('📜 السجل', '<h4 style="margin-top:0">النشر اليدوي</h4>' + ((D.publog || []).map(l => `<div class="muted" style="font-size:12.5px">${new Date(l.at * 1000).toLocaleString('ar-EG')} — ${l.ok ? '✅' : '⚠️'} ${esc(l.acc)} • ${esc(fname(l.f))}${l.err ? ' — ' + esc(l.err) : ''}</div>`).join('') || '<p class="muted">لسه مفيش.</p>')
+        + '<h4>الملفات المضغوطة</h4>' + ((D.imports || []).map(l => `<div class="muted" style="font-size:12.5px">${new Date(l.at * 1000).toLocaleString('ar-EG')} — ${l.added} اتضافت من ${l.total}${l.dup ? ' (' + l.dup + ' مكررة)' : ''}: ${Object.entries(l.by || {}).map(([k, v]) => esc(fname(k)) + ' ' + v).join('، ')}</div>`).join('') || '<p class="muted">لسه مفيش.</p>'));
+      $('#smkey', m) && ($('#smkey', m).onclick = chatgptKey);
+      $('#smsoc', m) && ($('#smsoc', m).onclick = socialPanel);
+      $('#smnewf', m).onclick = async () => { const n = prompt('اسم الفولدر الخاص (مثلاً: الشعر، عروض رمضان):'); if (!n) return; try { const r = await API.req('POST', '/status-media/folder', {name: n}); cur = r.key; await reload(); toast('اتعمل الفولدر ✅ — اختاره للحسابات اللي هتنشر منه'); } catch (e) { toast(e.message, 5000); } };
+      $('#smrenf', m) && ($('#smrenf', m).onclick = async () => { const n = prompt('الاسم الجديد:', F.name); if (!n) return; try { await API.req('POST', '/status-media/folder', {key: cur, name: n}); await reload(); } catch (e) { toast(e.message, 5000); } });
+      $('#smdelf', m) && ($('#smdelf', m).onclick = async () => { if (!confirm('تحذف الفولدر الخاص «' + F.name + '»؟ (لازم يكون فاضي)')) return; try { await API.req('POST', '/status-media/folder', {key: cur, remove: 1}); cur = 'ac-maint'; await reload(); } catch (e) { toast(e.message, 6000); } });
+      $('#smaccf', m).onclick = accfPanel;
+      $('#smpl', m).onclick = postLib;
+      $('#small', m) && ($('#small', m).onclick = () => L.forEach((x, i) => setTimeout(() => { const a = document.createElement('a'); a.href = x.url; a.download = x.name; a.target = '_blank'; document.body.append(a); a.click(); a.remove(); }, i * 400)));
+      const fx = el => { const n = el.closest('[data-n]').dataset.n; return F.files.find(x => x.name === n); };
+      const put = async (x, f) => { try { const r = await API.req('POST', '/status-media/meta', Object.assign({folder: cur, name: x.name}, f)); x.meta = Object.assign(x.meta, r.meta); draw(); } catch (e) { toast(e.message); } };
+      $$('[data-ok]', m).forEach(b => b.onclick = () => put(fx(b), {state: 'ready'}));
+      $$('[data-pub]', m).forEach(b => b.onclick = () => pub({folder: cur, name: fx(b).name}, 'تنشر الصورة دي دلوقتي ستوري' + (fx(b).meta.acc ? ' على ' + accName(fx(b).meta.acc) : ' على كل الأرقام المتصلة') + '؟'));
+      $$('[data-del]', m).forEach(b => b.onclick = () => { if (confirm('تأرشف الصورة؟ (الملف الأصلي بيفضل محفوظ، بس ما بيتنشرش)')) put(fx(b), {state: 'archived'}); });
+      $$('[data-re]', m).forEach(b => b.onclick = () => put(fx(b), {state: 'ready'}));
+      $$('[data-view]', m).forEach(i => i.onclick = () => { const x = fx(i); alertBox('معاينة', `<img src="${esc(x.url)}" style="max-width:100%;max-height:70dvh;display:block;margin:auto;border-radius:10px"><p>📱 ${esc(accName(x.meta.acc))}</p>${x.meta.caption ? `<p>${esc(x.meta.caption)}</p>` : ''}`); });
+      $$('[data-ed]', m).forEach(b => b.onclick = () => { const x = fx(b);
+        const e = modal('✏️ بيانات الصورة', `<img src="${esc(x.url)}" style="max-height:30dvh;display:block;margin:0 auto 8px;border-radius:8px">
+          <div class="fld"><label>الفولدر</label><select id="ef">${D.folders.map(f => `<option value="${f.key}" ${f.key === cur ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></div>
+          <div class="fld"><label>التصنيف</label><select id="ec">${Object.entries(D.cats).map(([k, v]) => `<option value="${k}" ${x.meta.cat === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
+          <div class="fld"><label>رقم النشر (لازم يطابق الرقم المكتوب في الصورة)</label><select id="ea"><option value="0">كل الأرقام</option>${(D.accounts || []).map(a => `<option value="${a.id}" ${x.meta.acc == a.id ? 'selected' : ''}>${esc(a.label)} ${esc(a.phone)}</option>`).join('')}</select></div>
+          <div class="fld"><label>الحالة</label><select id="es">${Object.entries(D.states).map(([k, v]) => `<option value="${k}" ${x.meta.state === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
+          <div class="fld"><label>نص الحالة (الكابشن)</label><textarea id="et" rows="3">${esc(x.meta.caption || '')}</textarea></div>`, '<button class="btn" id="esv">حفظ</button><button class="btn ghost" data-close>إلغاء</button>');
+        $('#esv', e).onclick = async () => { const to = $('#ef', e).value; const f = {cat: $('#ec', e).value, acc: +$('#ea', e).value, state: $('#es', e).value, caption: $('#et', e).value};
+          if (to !== cur) { try { await API.req('POST', '/status-media/meta', Object.assign({folder: cur, name: x.name, move: to}, f)); e.remove(); await reload(); toast('اتنقلت ✅'); } catch (er) { toast(er.message); } return; }
+          await put(x, f); e.remove(); }; });
+    };
+    const reload = async () => { D = await API.req('GET', '/status-media'); draw(); };
+    fin.onchange = async () => {
+      const fs = [...fin.files]; fin.value = ''; let ok = 0;
+      for (const f of fs) {
+        $('#smst', m).textContent = `برفع ${ok + 1}/${fs.length}…`;
+        try { const data = await shrink(f); await API.req('POST', '/status-media/upload', {folder: cur, name: f.name, data, cat: fCat || 'ready', acc: fAcc ? +fAcc : 0}); ok++; } catch (e) { toast(f.name + ': ' + e.message, 4000); }
+      }
+      await reload(); toast(`✅ اترفع ${ok} من ${fs.length}`);
+    };
+    /* ---------- 📱 فولدرات كل رقم واتساب: «زي الكل» أو «مخصص» ---------- */
+    function folderChecks(attr, id, sel) { return D.folders.filter(f => f.key !== 'inbox').map(f => `<label style="display:inline-block;margin:2px 10px 2px 0"><input type="checkbox" ${attr}="${esc(id)}" value="${esc(f.key)}" ${sel.includes(f.key) ? 'checked' : ''}> ${f.custom ? '🗂️ ' : ''}${esc(f.name)}</label>`).join(''); }
+    function accfPanel() {
+      const k = modal('📱 فولدرات كل رقم واتساب', '<div id="afb"></div>', '<button class="btn ghost" data-close>قفل</button>', true);
+      const draw3 = () => { const A = D.accf || {};
+        $('#afb', k).innerHTML = '<p class="muted" style="margin-top:0">«زي الكل» = الرقم بينشر من الفولدرات العامة. «مخصص» = تختار فولدراته بنفسك (ممكن تديله فولدر خاص زي «الشعر»).</p>' + (D.accounts || []).map(a => { const x = A[a.id], cus = x && x.mode === 'custom', sel = cus ? x.folders : (D.enabled || []);
+          return `<div class="card" style="padding:10px;margin:6px 0;border:1px solid #2a3942;border-radius:10px"><b>📱 ${esc(a.label)} ${esc(a.phone)}</b>
+            <span style="margin-inline-start:10px"><label><input type="radio" name="am${a.id}" data-am="${a.id}" value="all" ${cus ? '' : 'checked'}> زي الكل</label> <label><input type="radio" name="am${a.id}" data-am="${a.id}" value="custom" ${cus ? 'checked' : ''}> مخصص</label></span>
+            <div style="font-size:12.5px;margin-top:6px;${cus ? '' : 'opacity:.5;pointer-events:none'}">${folderChecks('data-af', a.id, sel)}</div></div>`; }).join('');
+        const save = async id => { const mode = ($(`[data-am="${id}"]:checked`, k) || {}).value || 'all'; const fs = $$(`[data-af="${id}"]`, k).filter(x => x.checked).map(x => x.value);
+          try { const r = await API.req('POST', '/status-media/accf', {id, mode, folders: fs}); D.accf = r.accf; draw3(); } catch (e) { toast(e.message, 5000); } };
+        $$('[data-am]', k).forEach(b => b.onchange = () => save(b.dataset.am)); $$('[data-af]', k).forEach(b => b.onchange = () => save(b.dataset.af)); };
+      draw3();
+    }
+    /* ---------- #️⃣ مكتبة البوستات والهاشتاجات + توليد آلي ---------- */
+    async function postLib() {
+      const k = modal('#️⃣ مكتبة البوستات والهاشتاجات', '<div id="plb"><div class="muted">بيحمّل…</div></div>', '<button class="btn ghost" data-close>قفل</button>', true);
+      let P, ff = '';
+      const fnm = f => f === '*' ? 'كل الفولدرات' : ((P.folders || {})[f] || f);
+      const draw4 = () => {
+        const posts = P.posts.filter(x => !ff || x.f === ff);
+        $('#plb', k).innerHTML = `<p class="muted" style="margin-top:0">وقت النشر كل صورة بتاخد بوست من هنا بالدور + هاشتاجات مناسبة لفولدرها وللمنصة (انستجرام ${P.count.instagram}، تيك توك ${P.count.tiktok}، فيسبوك ${P.count.facebook}، واتساب ${P.count.whatsapp}، X ${P.count.x}، يوتيوب ${P.count.youtube}). الصورة اللي مكتوب لها كابشن خاص بتاخده هو.</p>
+          <div class="card" style="padding:10px;border:1px solid #2a3942;border-radius:10px"><b>🤖 توليد آلي</b>
+            <textarea id="plidea" rows="2" placeholder="اكتب الفكرة: مثلاً «عرض غسيل مكيفين بسعر واحد الأسبوع ده، وركّز على توفير الكهرباء»" style="width:100%;margin-top:6px"></textarea>
+            <div style="font-size:12.5px;margin:6px 0">${Object.entries(P.folders).filter(([f]) => f !== 'inbox').map(([f, n]) => `<label style="display:inline-block;margin:2px 10px 2px 0"><input type="checkbox" data-gf value="${esc(f)}" checked> ${esc(n)}</label>`).join('')}</div>
+            <label>عدد البوستات لكل فولدر <input id="plper" type="number" min="2" max="8" value="4" style="width:70px"></label>
+            <button class="btn" id="plgo" style="margin-inline-start:8px">✨ ولّد بوستات وهاشتاجات</button>${P.ai ? '' : ' <span class="muted">(التوليد مش متاح على الموقع ده)</span>'}<span class="muted" id="plst"></span></div>
+          <h4>📝 البوستات (${P.posts.length})</h4>
+          <div class="row" style="gap:6px;flex-wrap:wrap"><select id="plff" style="width:auto"><option value="">كل الفولدرات</option>${Object.entries(P.folders).map(([f, n]) => `<option value="${esc(f)}" ${ff === f ? 'selected' : ''}>${esc(n)} (${P.posts.filter(x => x.f === f).length})</option>`).join('')}</select><button class="btn ghost" id="pladd">+ بوست يدوي</button><button class="btn ghost" id="plprev">👁️ معاينة على كل المنصات</button></div>
+          ${posts.map(x => `<div style="border-bottom:1px solid #2a3942;padding:8px 0;display:flex;gap:8px"><div style="flex:1;white-space:pre-wrap;font-size:13.5px">${esc(x.text)}<div class="muted" style="font-size:11.5px">${esc(fnm(x.f))}${x.idea ? ' • 💡 ' + esc(x.idea) : ''}</div></div><button class="btn ghost" data-pe="${esc(x.id)}">✏️</button><button class="btn ghost" data-pd="${esc(x.id)}">🗑️</button></div>`).join('') || '<p class="muted">لسه مفيش بوستات — ولّد أو ضيف يدوي.</p>'}
+          <h4>#️⃣ الهاشتاجات</h4>
+          ${Object.entries(P.groups).map(([g, n]) => `<div class="fld"><label>${esc(n)}</label><textarea data-tg="${g}" rows="2">${esc((P.tags[g] || []).join(' '))}</textarea></div>`).join('')}
+          ${Object.entries(P.platforms).map(([pl, n]) => `<div class="fld"><label>خاص بـ ${esc(n)} (بيتحط أول واحد)</label><textarea data-tg="_${pl}" rows="1">${esc((P.tags['_' + pl] || []).join(' '))}</textarea></div>`).join('')}
+          <button class="btn" id="pltsv">💾 حفظ الهاشتاجات</button>`;
+        $('#plff', k).onchange = e => { ff = e.target.value; draw4(); };
+        $('#plgo', k).onclick = async () => { const fs = $$('[data-gf]', k).filter(x => x.checked).map(x => x.value); $('#plst', k).textContent = ' ⏳ بيولّد… (ممكن ياخد دقيقة)';
+          try { P = await API.req('POST', '/postlib/generate', {idea: $('#plidea', k).value, folders: fs, per: +$('#plper', k).value || 4}); draw4(); toast('✨ ' + P.text, 6000); } catch (e) { $('#plst', k).textContent = ''; toast(e.message, 6000); } };
+        const savePosts = async list => { try { P = await API.req('POST', '/postlib/save', {posts: list}); draw4(); } catch (e) { toast(e.message, 5000); } };
+        $('#pladd', k).onclick = () => { const t = prompt('نص البوست:'); if (!t) return; savePosts(P.posts.concat([{text: t, f: ff || '*'}])); };
+        $$('[data-pd]', k).forEach(b => b.onclick = () => { if (confirm('تمسح البوست ده من المكتبة؟')) savePosts(P.posts.filter(x => x.id !== b.dataset.pd)); });
+        $$('[data-pe]', k).forEach(b => b.onclick = () => { const x = P.posts.find(y => y.id === b.dataset.pe); const t = prompt('تعديل البوست:', x.text); if (t === null) return; savePosts(P.posts.map(y => y.id === x.id ? Object.assign({}, y, {text: t}) : y)); });
+        $('#pltsv', k).onclick = async () => { const t = {}; $$('[data-tg]', k).forEach(a => t[a.dataset.tg] = a.value.split(/[\s،,]+/).filter(Boolean)); try { P = await API.req('POST', '/postlib/save', {tags: t}); draw4(); toast('اتحفظت ✅'); } catch (e) { toast(e.message, 5000); } };
+        $('#plprev', k).onclick = async () => { const f = ff && ff !== '*' ? ff : 'ac-maint'; try { const r = await API.req('POST', '/postlib/preview', {folder: f}); alertBox('👁️ معاينة «' + fnm(f) + '»', Object.entries(r.preview).map(([pl, t]) => `<h4 style="margin:10px 0 4px">${esc(P.platforms[pl])}</h4><div style="white-space:pre-wrap;font-size:13px;border:1px solid #2a3942;border-radius:8px;padding:8px">${esc(t)}</div>`).join('')); } catch (e) { toast(e.message, 5000); } };
+      };
+      try { P = await API.req('GET', '/postlib'); draw4(); } catch (e) { $('#plb', k).innerHTML = '<p class="muted">' + esc(e.message) + '</p>'; }
+    }
+    /* ---------- 🌐 المنصات: نفس الفولدرات ونفس الجدولة المفتوحة على فيسبوك/انستجرام/X/تيك توك + حراج يدوي ---------- */
+    async function socialPanel() {
+      const ICON = {facebook: '📘', instagram: '📸', x: '✖️', tiktok: '🎵', youtube: '▶️', haraj: '🛒'};
+      const APP = {meta: {t: 'Meta (فيسبوك + انستجرام)', id: 'App ID', sec: 'App Secret', dev: 'https://developers.facebook.com/apps', how: 'اعمل تطبيق Business، ضيف «Facebook Login for Business» و«Instagram Graph API»، وحط رابط الرجوع ده في Valid OAuth Redirect URIs. حساب الانستجرام لازم يكون Business/Creator ومربوط بصفحة الفيسبوك.'},
+        x: {t: 'X (تويتر)', id: 'Client ID', sec: 'Client Secret', dev: 'https://developer.x.com/en/portal/dashboard', how: 'في إعدادات التطبيق: User authentication ← OAuth 2.0، النوع Web App، الصلاحية Read and write، وحط رابط الرجوع ده في Callback URL. النشر على X مدفوع بالرسالة (اشحن رصيد Credits).'},
+        google: {t: 'يوتيوب (جوجل)', id: 'Client ID', sec: 'Client Secret', dev: 'https://console.cloud.google.com/apis/credentials', how: 'في Google Cloud: فعّل YouTube Data API v3، واعمل OAuth client من نوع Web application، وحط رابط الرجوع ده في Authorized redirect URIs. كل صورة بتتحول على السيرفر لفيديو Shorts قصير (8 ثواني) وبيترفع. لحد ما جوجل يراجع التطبيق، الفيديوهات بتنزل «خاص».'},
+        tiktok: {t: 'تيك توك', id: 'Client Key', sec: 'Client Secret', dev: 'https://developers.tiktok.com/apps', how: 'ضيف Login Kit و Content Posting API (فعّل Direct Post)، وحط رابط الرجوع ده في Redirect URI، ووثّق الدومين في URL properties. لحد ما تيك توك يوافق على التطبيق (audit) النشر بيبقى «لصاحب الحساب بس».'}};
+      const k = modal('🌐 النشر على المنصات', '<div id="sob"><div class="muted">بيحمّل…</div></div>', '<button class="btn ghost" data-close>قفل</button>', true);
+      let S2;
+      const load = async () => { S2 = await API.req('GET', '/social'); draw2(); };
+      const fn = f => (S2.folders || {})[f] || f;
+      const draw2 = () => {
+        const ch = S2.channels.map(c => `<div class="card" style="padding:10px;margin:6px 0;border:1px solid #2a3942;border-radius:10px">
+          <div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap"><b>${ICON[c.p] || ''} ${esc(c.pname)} — ${esc(c.name)}</b>
+          <span><label><input type="checkbox" data-on="${esc(c.id)}" ${c.on ? 'checked' : ''}> شغال</label> <button class="btn ghost" data-rm="${esc(c.id)}">حذف</button></span></div>
+          <div class="muted" style="font-size:12.5px;margin-top:4px">${c.last ? (c.last.ok ? '✅ آخر نشر ' : '⚠️ آخر محاولة ') + new Date(c.last.at * 1000).toLocaleString('ar-EG') + (c.last.msg ? ' — ' + esc(c.last.msg) : '') : 'لسه ما نشرش'}${c.note ? '<br>ℹ️ ' + esc(c.note) : ''}</div>
+          <div style="font-size:12.5px;margin-top:6px"><label><input type="radio" name="cm${esc(c.id)}" data-cm="${esc(c.id)}" value="all" ${c.mode !== 'custom' ? 'checked' : ''}> زي الكل</label> <label><input type="radio" name="cm${esc(c.id)}" data-cm="${esc(c.id)}" value="custom" ${c.mode === 'custom' ? 'checked' : ''}> مخصص</label>
+            <label style="margin-inline-start:12px">📅 بوستات في اليوم: <input type="number" min="0" max="48" data-pd2="${esc(c.id)}" value="${c.per_day || ''}" placeholder="تلقائي" style="width:80px"></label> <span class="muted">(فاضي = بوست من كل فولدر الساعة ${S2.hour}ص، رقم = يتوزعوا من ${S2.hour}ص لـ 10م)</span></div>
+          <div style="font-size:12.5px;margin-top:6px;${c.mode === 'custom' ? '' : 'opacity:.55;pointer-events:none'}">${Object.entries(S2.folders).filter(([f]) => f !== 'inbox').map(([f, n]) => { const g = c.progress[f]; return `<label style="display:inline-block;margin:2px 8px 2px 0"><input type="checkbox" data-f="${esc(c.id)}" value="${esc(f)}" ${c.folders.includes(f) ? 'checked' : ''}> ${(S2.custom || {})[f] ? '🗂️ ' : ''}${esc(n)}${g ? ` <span class="muted">(دورة ${g.round || 1}: ${g.done || 0}/${g.of || 0})</span>` : ''}</label>`; }).join('')}</div></div>`).join('') || '<p class="muted">لسه مفيش حسابات مربوطة.</p>';
+        const apps = Object.entries(APP).map(([a, d]) => { const A = S2.apps[a]; return `<details style="margin:6px 0"><summary><b>${esc(d.t)}</b> ${A.id && A.has_secret ? '✓ جاهز' : '— محتاج بيانات التطبيق'}</summary>
+          <p class="muted" style="font-size:12.5px">${esc(d.how)} <a href="${d.dev}" target="_blank" rel="noopener">صفحة المطورين</a></p>
+          <div class="muted" style="font-size:12px">رابط الرجوع (انسخه زي ما هو):</div><input readonly value="${esc(A.redirect)}" style="direction:ltr;width:100%;font-size:12px" onclick="this.select()">
+          <input data-aid="${a}" placeholder="${esc(d.id)}" value="${esc(A.id)}" style="direction:ltr;width:100%;margin-top:6px">${a === 'meta' ? `<input data-acfg="meta" placeholder="Configuration ID (تسجيل دخول فيسبوك للأعمال ← عمليات التكوين)" value="${esc(A.config || '')}" style="direction:ltr;width:100%;margin-top:6px">` : ''}
+          <input data-asec="${a}" type="password" autocomplete="new-password" placeholder="${esc(d.sec)}${A.has_secret ? ' (محفوظ — سيبه فاضي لو مش هتغيره)' : ''}" style="direction:ltr;width:100%;margin-top:6px">
+          <button class="btn ghost" data-asave="${a}" style="margin-top:6px">حفظ</button></details>`; }).join('');
+        const packs = (S2.packs || []).map(p => `<div class="row" style="gap:8px;align-items:center;margin:6px 0"><img src="${esc(p.url)}" style="width:56px;height:56px;object-fit:cover;border-radius:8px">
+          <div style="flex:1;font-size:12.5px">${esc(fn(p.f))}<br><span class="muted">${esc(p.cap)}</span></div>
+          <a class="btn ghost" href="${esc(p.url)}" download target="_blank">⬇️</a><button class="btn" data-psh="${esc(p.id)}">📤 شارك على حراج</button><button class="btn ghost" data-pcp="${esc(p.id)}">📋 النص</button><button class="btn ghost" data-pok="${esc(p.id)}">✓ نزّلته</button></div>`).join('');
+        $('#sob', k).innerHTML = `<p class="muted" style="margin-top:0">كل يوم الساعة ${S2.hour}ص كل حساب مربوط بياخد صورة من كل فولدر متعلّم عليه — بنفس الجدولة المفتوحة: من أول صورة اترفعت لآخرها وبعدين من الأول، والجديد بيدخل في الدور. كل حساب ليه دورته، فالحسابات ما بتنشرش نفس الصورة في نفس اليوم.${S2.queue ? ' • في الطابور: ' + S2.queue : ''}</p>
+          <div class="row" style="gap:8px;flex-wrap:wrap">${['meta', 'google', 'x', 'tiktok'].map(a => { const A = S2.apps[a], ok = A && A.id && A.has_secret, L = {meta: '➕ حساب فيسبوك/انستجرام', google: '➕ قناة يوتيوب (Gmail)', x: '➕ حساب X', tiktok: '➕ حساب تيك توك'}[a]; return `<button class="btn${ok ? '' : ' ghost'}" data-con="${a}">${L}${ok ? '' : ' (محتاج إعداد ⚙️)'}</button>`; }).join('')}<button class="btn ghost" data-con="haraj">➕ حساب حراج</button><button class="btn" id="sonow" style="background:#7c3aed">🚀 انشر دلوقتي على المنصات</button><button class="btn ghost" id="sorel">🔄</button></div>
+          <h4>الحسابات المربوطة</h4>${ch}
+          ${packs ? '<h4>🛒 إعلانات حراج الجاهزة</h4><p class="muted" style="font-size:12.5px">حراج مالوش نشر أوتوماتيك رسمي، فالسيستم بيجهزلك الإعلان كل يوم: نزّل الصورة وانسخ النص وانشره من تطبيق حراج.</p>' + packs : ''}
+          <h4>⚙️ بيانات تطبيقات المنصات (مرة واحدة)</h4><p class="muted" style="font-size:12.5px">الربط رسمي: بتدوس «ربط»، صفحة المنصة نفسها بتفتح، توافق، وترجع. المفاتيح بتتحفظ على السيرفر بس وما بتظهرش تاني.</p>${apps}
+          <h4>📜 السجل</h4>${(S2.log || []).slice(0, 25).map(l => `<div class="muted" style="font-size:12px">${new Date(l.at * 1000).toLocaleString('ar-EG')} — ${l.ok ? '✅' : '⚠️'} ${esc(l.ch)} • ${esc(fn(l.f))}${l.msg && !l.ok ? ' — ' + esc(l.msg) : ''}</div>`).join('') || '<p class="muted">لسه مفيش.</p>'}`;
+        $$('[data-con]', k).forEach(b => b.onclick = async () => {
+          const a = b.dataset.con; let body = {app: a};
+          if (a === 'haraj') { const n = prompt('اسم حساب حراج (للتمييز بس):', 'حراج'); if (n === null) return; body.name = n; }
+          else { const A = S2.apps[a]; if (!A || !A.id || !A.has_secret) { const d = $(`[data-aid="${a}"]`, k).closest('details'); d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'center'}); d.style.outline = '2px solid #f59e0b';
+            return alertBox('⚙️ محتاج خطوة قبل الربط', `<p>${esc(APP[a].t)} مش بيتربط بتسجيل دخول عادي. لازم الأول تعمل «تطبيق مطوّر» على صفحة المطورين بتاعة المنصة، وتحط الـ${esc(APP[a].id)} والـ${esc(APP[a].sec)} في الخانة اللي اتفتحت تحت ودوس «حفظ».</p><p>بعدها زرار «ربط» هيفتح صفحة المنصة نفسها توافق فيها، وترجع.</p>`); } }
+          try {
+            const r = await API.req('POST', '/social/connect', body);
+            if (!r.url) { S2 = r; draw2(); return; }
+            const w = window.open(r.url, '_blank');   // في تطبيق الموبايل بيفتح متصفح الجهاز على صفحة المنصة مباشرة
+            if (!w) location.href = r.url;
+            toast('كمّل الموافقة في صفحة المنصة، وبعدين ارجع هنا ودوس 🔄', 8000);
+          } catch (e) { toast(e.message, 6000); }
+        });
+        $$('[data-asave]', k).forEach(b => b.onclick = async () => { const a = b.dataset.asave; try { S2 = await API.req('POST', '/social/apps', Object.assign({app: a, id: $(`[data-aid="${a}"]`, k).value.trim(), secret: $(`[data-asec="${a}"]`, k).value.trim()}, $(`[data-acfg="${a}"]`, k) ? {config: $(`[data-acfg="${a}"]`, k).value.trim()} : {})); draw2(); toast('اتحفظ ✅'); } catch (e) { toast(e.message, 5000); } });
+        $$('[data-on]', k).forEach(b => b.onchange = async () => { S2 = await API.req('POST', '/social/channel', {id: b.dataset.on, on: b.checked ? 1 : 0}); draw2(); });
+        $$('[data-rm]', k).forEach(b => b.onclick = async () => { if (!confirm('تشيل الحساب ده من النشر؟')) return; S2 = await API.req('POST', '/social/channel', {id: b.dataset.rm, remove: 1}); draw2(); });
+        $$('[data-cm]', k).forEach(b => b.onchange = async () => { S2 = await API.req('POST', '/social/channel', {id: b.dataset.cm, mode: b.value, folders: b.value === 'custom' ? $$(`[data-f="${b.dataset.cm}"]`, k).filter(x => x.checked).map(x => x.value) : undefined}); draw2(); });
+        $$('[data-pd2]', k).forEach(b => b.onchange = async () => { S2 = await API.req('POST', '/social/channel', {id: b.dataset.pd2, per_day: +b.value || 0}); draw2(); toast(+b.value ? '📅 ' + b.value + ' بوست في اليوم متوزعين' : 'رجع للنشر اليومي العادي'); });
+        $$('[data-f]', k).forEach(b => b.onchange = async () => { const id = b.dataset.f; const fs = $$(`[data-f="${id}"]`, k).filter(x => x.checked).map(x => x.value); S2 = await API.req('POST', '/social/channel', {id, folders: fs}); draw2(); });
+        $$('[data-pok]', k).forEach(b => b.onclick = async () => { S2 = await API.req('POST', '/social/pack', {id: b.dataset.pok}); draw2(); });
+        $$('[data-psh]', k).forEach(b => b.onclick = async () => { const p = S2.packs.find(x => x.id === b.dataset.psh);
+          try { await navigator.clipboard.writeText(p.cap); } catch (e) {}
+          try { const bl = await (await fetch(p.url)).blob(); const file = new File([bl], 'oxygen.jpg', {type: bl.type || 'image/jpeg'});
+            if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], text: p.cap}); toast('اختار «حراج» من قايمة المشاركة — النص اتنسخ كمان', 7000); return; } } catch (e) { if (e.name === 'AbortError') return; }
+          toast('المشاركة المباشرة مش مدعومة هنا — النص اتنسخ، نزّل الصورة بـ ⬇️ وانشرها من تطبيق حراج', 8000); });
+        $$('[data-pcp]', k).forEach(b => b.onclick = async () => { const p = S2.packs.find(x => x.id === b.dataset.pcp); try { await navigator.clipboard.writeText(p.cap); toast('اتنسخ ✅'); } catch (e) { prompt('انسخ النص:', p.cap); } });
+        $('#sorel', k).onclick = () => load().catch(e => toast(e.message));
+        $('#sonow', k).onclick = async () => { if (!confirm('تنشر دلوقتي صورة من كل فولدر على كل الحسابات المربوطة؟')) return; try { S2 = await API.req('POST', '/social/now', {}); draw2(); toast('🚀 ' + S2.text, 7000); } catch (e) { toast(e.message, 6000); } };
+      };
+      window.addEventListener('message', e => { if (e.data === 'mwc-social' && document.body.contains(k)) load(); });
+      try { await load(); } catch (e) { $('#sob', k).innerHTML = '<p class="muted">' + esc(e.message) + '</p>'; }
+    }
+    async function chatgptKey() {
+      let r; try { r = await API.req('POST', '/status-media/key', {}); } catch (e) { return toast(e.message); }
+      const txt = `ارفع صور حالات واتساب لأكسجين على المكتبة دي.\n1) اقرا التعليمات والحسابات والأرقام الأول (GET):\n${r.brief}?key=${r.key}\n2) ارفع كل صورة (POST JSON) على:\n${r.upload}?key=${r.key}\nالمفتاح في الرابط نفسه (مش محتاج هيدر). الحقول: folder, category, account_id, caption, name, و data (الصورة base64) أو url (رابط https للصورة) — التفاصيل في رد التعليمات.`;
+      const k = modal('🤖 ربط ChatGPT بالمكتبة', `<p class="muted" style="margin-top:0">انسخ الكلام ده والصقه لـ ChatGPT (الإصدار اللي بيقدر يبعت طلبات للإنترنت، زي GPT مخصص بـ Action). الصور اللي بيرفعها بتدخل «تحت المراجعة» وما تتنشرش غير بموافقتك. المفتاح سري — ما تنشرهوش.</p><textarea id="kt" rows="9" readonly style="direction:ltr;font-size:12px">${esc(txt)}</textarea>`,
+        '<button class="btn" id="kcp">📋 نسخ</button><button class="btn ghost" id="knew">مفتاح جديد</button><button class="btn ghost" id="koff">إلغاء الربط</button><button class="btn ghost" data-close>قفل</button>');
+      $('#kcp', k).onclick = async () => { try { await navigator.clipboard.writeText($('#kt', k).value); toast('اتنسخ ✅'); } catch (e) { $('#kt', k).select(); document.execCommand('copy'); toast('اتنسخ'); } };
+      $('#knew', k).onclick = async () => { if (!confirm('المفتاح القديم هيبطل يشتغل. تكمل؟')) return; await API.req('POST', '/status-media/key', {new: 1}); k.remove(); chatgptKey(); };
+      $('#koff', k).onclick = async () => { if (!confirm('تقفل ربط ChatGPT؟')) return; await API.req('POST', '/status-media/key', {revoke: 1}); k.remove(); toast('اتقفل'); reload(); };
+      D.has_key = true;
+    }
+    try { await reload(); } catch (e) { $('#smb', m).innerHTML = '<p class="muted">' + esc(e.message) + '</p>'; }
+  }
+  // صورة الستوري: أقصى ضلع 1920 بكسل وJPEG — أخف في الرفع والإرسال، ونفس الجودة على الموبايل
+  function shrink(file) {
+    return new Promise((ok, bad) => {
+      const fr = new FileReader(); fr.onerror = () => bad(new Error('تعذّر قراءة الملف'));
+      fr.onload = () => { const img = new Image(); img.onerror = () => bad(new Error('مش صورة'));
+        img.onload = () => { const k = Math.min(1, 1920 / Math.max(img.width, img.height)); if (k === 1 && file.size < 1.5e6) return ok(fr.result);
+          const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); ok(cv.toDataURL('image/jpeg', 0.88)); };
+        img.src = fr.result; };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  window.MWCPub = {statusFolders};
+})();

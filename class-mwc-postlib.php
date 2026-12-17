@@ -1,0 +1,149 @@
+<?php
+/**
+ * مكتبة البوستات والهاشتاجات (علي 2026-12-17):
+ * - علي بيكتب الفكرة، والتوليد الآلي (Mutqan_AI) بيطلّع نصوص بوستات مختلفة لكل فولدر + هاشتاجات لكل مجموعة.
+ * - وقت النشر كل صورة بتاخد نص من المكتبة بالدور + هاشتاجات مناسبة للفولدر وللمنصة (عدد وأسلوب مختلف لكل منصة).
+ * - الكابشن المكتوب على الصورة نفسها له الأولوية دايماً.
+ */
+if (!defined('ABSPATH')) exit;
+
+class MWC_PostLib {
+    const POSTS = 'mwc_postlib_posts';
+    const TAGS = 'mwc_postlib_tags';
+    const CUR = 'mwc_postlib_cur';
+    const GROUPS = ['maint' => 'صيانة', 'wash' => 'غسيل', 'install' => 'تركيب', 'cold' => 'غرف تبريد وتجميد', 'offers' => 'عروض', 'savings' => 'توفير',
+        'orders' => 'طلبات وحجز', 'features' => 'مميزات', 'tips' => 'نصايح', 'guide' => 'تعليمات وتنبيهات', 'call' => 'اتصال وتواصل', 'knowledge' => 'معرفة',
+        'trends' => 'ترند', 'local' => 'مكة وجدة'];
+    const PLATFORMS = ['whatsapp' => 'واتساب', 'facebook' => 'فيسبوك', 'instagram' => 'انستجرام', 'tiktok' => 'تيك توك', 'x' => 'X', 'youtube' => 'يوتيوب', 'haraj' => 'حراج'];
+    /** عدد الهاشتاجات لكل منصة */
+    const COUNT = ['whatsapp' => 3, 'facebook' => 4, 'instagram' => 12, 'tiktok' => 5, 'x' => 2, 'youtube' => 3, 'haraj' => 5];
+    const FMAP = ['ac-maint' => ['maint', 'features', 'orders'], 'ac-wash' => ['wash', 'savings', 'offers'], 'ac-install' => ['install', 'features', 'orders'],
+        'cold-maint' => ['cold', 'maint', 'features'], 'brand' => ['offers', 'features', 'orders'], 'tips-general' => ['tips', 'knowledge', 'savings'], 'tips-guide' => ['guide', 'tips', 'knowledge']];
+    const DEF = [
+        'maint' => ['#صيانة_مكيفات', '#صيانة_تكييف', '#اصلاح_مكيفات', '#فني_تكييف', '#تصليح_مكيفات', '#صيانة_سبليت'],
+        'wash' => ['#غسيل_مكيفات', '#تنظيف_مكيفات', '#غسيل_سبليت', '#تنظيف_التكييف'],
+        'install' => ['#تركيب_مكيفات', '#تركيب_سبليت', '#فك_وتركيب_مكيفات', '#تأسيس_تكييف'],
+        'cold' => ['#غرف_تبريد', '#غرف_تجميد', '#صيانة_غرف_التبريد', '#ثلاجات_تجارية'],
+        'offers' => ['#عروض', '#عرض_خاص', '#خصومات', '#عروض_الصيف'],
+        'savings' => ['#توفير_الكهرباء', '#فاتورة_الكهرباء', '#توفير', '#كفاءة_الطاقة'],
+        'orders' => ['#احجز_الآن', '#اطلب_فني', '#خدمة_منزلية', '#حجز_موعد'],
+        'features' => ['#ضمان', '#فنيين_محترفين', '#خدمة_سريعة', '#أسعار_مناسبة'],
+        'tips' => ['#نصائح', '#نصيحة_اليوم', '#نصائح_التكييف', '#هل_تعلم'],
+        'guide' => ['#تنبيه', '#تعليمات', '#سلامتك', '#إرشادات'],
+        'call' => ['#اتصل_بنا', '#واتساب', '#تواصل_معنا', '#خدمة_العملاء'],
+        'knowledge' => ['#معلومة', '#ثقافة_تكييف', '#اعرف_مكيفك', '#معلومات_مفيدة'],
+        'trends' => ['#اكسبلور', '#السعودية', '#ترند', '#explore'],
+        'local' => ['#مكة', '#جدة', '#مكة_المكرمة', '#جده', '#صيانة_مكيفات_مكة', '#صيانة_مكيفات_جدة'],
+        '_tiktok' => ['#fyp', '#foryou', '#تيك_توك'], '_instagram' => ['#reels', '#explorepage'], '_youtube' => ['#Shorts'], '_x' => [], '_facebook' => [], '_whatsapp' => [], '_haraj' => ['#حراج'],
+    ];
+
+    static function routes() {
+        $auth = ['MWC_Rest', 'auth'];
+        $r = function ($path, $m, $cb) use ($auth) { register_rest_route(MWC_NS, $path, ['methods' => $m, 'callback' => $cb, 'permission_callback' => $auth]); };
+        $r('/postlib', 'GET', [__CLASS__, 'state']);
+        $r('/postlib/generate', 'POST', [__CLASS__, 'generate']);
+        $r('/postlib/save', 'POST', [__CLASS__, 'save']);
+        $r('/postlib/preview', 'POST', [__CLASS__, 'preview']);
+    }
+    static function guard() { return MWC_Users::can('settings') || MWC_Users::can('campaigns') ? null : new WP_Error('mwc_perm', 'مكتبة البوستات للمالك والإدارة', ['status' => 403]); }
+    static function posts() { $p = get_option(self::POSTS, []); return is_array($p) ? $p : []; }
+    static function tags() { $t = get_option(self::TAGS, []); $t = is_array($t) ? $t : []; foreach (self::DEF as $g => $l) if (!isset($t[$g])) $t[$g] = $l; return $t; }
+    static function state() {
+        if ($e = self::guard()) return $e;
+        return ['posts' => self::posts(), 'tags' => self::tags(), 'groups' => self::GROUPS, 'platforms' => self::PLATFORMS, 'count' => self::COUNT, 'fmap' => self::FMAP,
+            'folders' => MWC_Status::all_folders(), 'ai' => class_exists('Mutqan_AI')];
+    }
+    static function save(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        $p = $req->get_json_params() ?: [];
+        if (isset($p['posts'])) {
+            $out = [];
+            foreach ((array) $p['posts'] as $x) { $t = trim(wp_strip_all_tags((string) ($x['text'] ?? ''))); if ($t === '') continue;
+                $out[] = ['id' => preg_replace('~\W~', '', (string) ($x['id'] ?? '')) ?: wp_generate_password(8, false), 'f' => (string) ($x['f'] ?? '*'), 'text' => mb_substr($t, 0, 1500), 'at' => (int) ($x['at'] ?? time())]; }
+            update_option(self::POSTS, array_slice($out, 0, 800), false);
+        }
+        if (isset($p['tags']) && is_array($p['tags'])) {
+            $t = [];
+            foreach ($p['tags'] as $g => $l) { if (!isset(self::DEF[$g])) continue; $t[$g] = array_values(array_unique(array_filter(array_map([__CLASS__, 'tag'], (array) $l)))); }
+            update_option(self::TAGS, $t, false);
+        }
+        return self::state();
+    }
+    static function tag($s) { $s = trim(preg_replace('~\s+~u', '_', trim((string) $s, " \t#،,"))); return $s === '' ? '' : '#' . mb_substr($s, 0, 40); }
+
+    /** توليد آلي: الفكرة → بوستات مختلفة لكل فولدر + هاشتاجات لكل مجموعة (بتتضاف على الموجود) */
+    static function generate(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        if (!class_exists('Mutqan_AI')) return new WP_Error('ai', 'التوليد الآلي مش متاح على الموقع ده', ['status' => 503]);
+        $p = $req->get_json_params() ?: []; $idea = trim((string) ($p['idea'] ?? '')); $per = max(2, min(8, (int) ($p['per'] ?? 4)));
+        $fs = array_values(array_intersect((array) ($p['folders'] ?? []), array_keys(MWC_Status::all_folders()))) ?: array_keys(MWC_Status::FOLDERS);
+        $names = []; foreach ($fs as $f) $names[$f] = MWC_Status::all_folders()[$f];
+        $sys = "انت كاتب محتوى سوشيال ميديا لشركة «أكسجين للصيانة والمقاولات العامة» (صيانة وغسيل وتركيب مكيفات وغرف تبريد وتجميد في مكة وجدة).\n"
+            . "اكتب بالعربي السعودي البسيط، جمل قصيرة، من غير أرقام تليفونات ولا روابط ولا أسعار مش مذكورة، ومن غير ما تذكر نساء.\n"
+            . "فكرة علي: " . ($idea !== '' ? $idea : 'بوستات متنوعة تجيب طلبات واتصالات') . "\n"
+            . "1) لكل فولدر من دول اكتب {$per} بوستات مختلفة في الزاوية والأسلوب (عرض، توفير، ميزة، نصيحة، دعوة للطلب، معلومة): " . wp_json_encode($names, JSON_UNESCAPED_UNICODE) . "\n"
+            . "كل بوست 1-3 سطور، آخره دعوة للتواصل على الواتساب.\n"
+            . "2) هاشتاجات عربية (وبعضها إنجليزي للترند) لكل مجموعة من دول، 6-10 لكل مجموعة، بدون تكرار: " . wp_json_encode(self::GROUPS, JSON_UNESCAPED_UNICODE) . "\n"
+            . "رجّع JSON بس بالشكل ده: {\"posts\":[{\"f\":\"مفتاح الفولدر\",\"text\":\"...\"}],\"tags\":{\"مفتاح المجموعة\":[\"#...\"]}}";
+        $who = ['id' => 'system', 'role' => 'owner', 'powers' => ['read'], 'kind' => 'user'];
+        try { $r = Mutqan_AI::run($sys, ['json' => true, 'tier' => 'low', 'temperature' => 0.9, 'feature' => 'postlib', 'max_tokens' => 3500, 'kb' => false], $who); }
+        catch (\Throwable $e) { return new WP_Error('ai', 'التوليد ما اشتغلش: ' . mb_substr($e->getMessage(), 0, 140), ['status' => 502]); }
+        $j = $r['json'] ?? null; if (!is_array($j)) return new WP_Error('ai', 'التوليد رجّع رد مش مفهوم — جرّب تاني', ['status' => 502]);
+        $posts = self::posts(); $n = 0;
+        foreach ((array) ($j['posts'] ?? []) as $x) { $f = (string) ($x['f'] ?? ''); $t = trim(wp_strip_all_tags((string) ($x['text'] ?? '')));
+            if ($t === '' || !isset($names[$f])) continue; $t = preg_replace('~https?://\S+|\+?\d[\d\s-]{7,}~u', '', $t);
+            $posts[] = ['id' => wp_generate_password(8, false), 'f' => $f, 'text' => mb_substr($t, 0, 1500), 'at' => time(), 'idea' => mb_substr($idea, 0, 120)]; $n++; }
+        update_option(self::POSTS, array_slice($posts, -800), false);
+        $tags = self::tags(); $m = 0;
+        foreach ((array) ($j['tags'] ?? []) as $g => $l) { if (!isset(self::GROUPS[$g])) continue;
+            foreach ((array) $l as $t) { $t = self::tag($t); if ($t && !in_array($t, $tags[$g], true)) { $tags[$g][] = $t; $m++; } } }
+        update_option(self::TAGS, $tags, false);
+        $s = self::state(); $s['text'] = "اتضاف {$n} بوست و{$m} هاشتاج جديد."; return $s;
+    }
+
+    /* ---------- التركيب وقت النشر ---------- */
+    static function seeded($arr, $seed) { $arr = array_values($arr); $n = count($arr); $h = crc32((string) $seed);
+        for ($i = $n - 1; $i > 0; $i--) { $h = ($h * 1103515245 + 12345) & 0x7fffffff; $j = $h % ($i + 1); [$arr[$i], $arr[$j]] = [$arr[$j], $arr[$i]]; } return $arr; }
+    static function hashtags($platform, $folder, $seed) {
+        $t = self::tags(); $gs = array_merge(self::FMAP[$folder] ?? [], ['call', 'local', 'trends']); $out = [];
+        $plat = self::seeded((array) ($t['_' . $platform] ?? []), $seed . 'p');
+        $want = self::COUNT[$platform] ?? 4;
+        // من كل مجموعة واحد بالدور لحد ما نوصل للعدد: الفولدر الأول، وبعدين اتصال ومكان وترند
+        $pools = []; foreach ($gs as $g) $pools[$g] = self::seeded((array) ($t[$g] ?? []), $seed . $g);
+        if ($plat) $out[] = array_shift($plat);
+        for ($round = 0; count($out) < $want && $round < 12; $round++) foreach ($pools as $g => &$pl) { if (count($out) >= $want) break; $x = array_shift($pl); if ($x && !in_array($x, $out, true)) $out[] = $x; }
+        unset($pl);
+        return array_slice($out, 0, $want);
+    }
+    /** نص البوست للصورة دي على المنصة دي: كابشن الصورة لو مكتوب، وإلا بوست من المكتبة بالدور، وإلا كابشن الفولدر */
+    static function text_for($folder, $fallback, $key) {
+        $L = array_values(array_filter(self::posts(), function ($x) use ($folder) { return $x['f'] === $folder || $x['f'] === '*'; }));
+        if (!$L) return $fallback;
+        $cur = get_option(self::CUR, []); $cur = is_array($cur) ? $cur : []; $i = (int) ($cur[$key] ?? 0); $cur[$key] = $i + 1; update_option(self::CUR, $cur, false);
+        return $L[$i % count($L)]['text'];
+    }
+    static function compose($platform, $folder, $name, $own, $fallback, $key = null) {
+        $seed = $platform . '|' . $folder . '|' . $name . '|' . gmdate('Ymd');
+        $text = trim((string) $own) !== '' ? trim($own) : self::text_for($folder, $fallback, $key ?? ($platform . '|' . $folder));
+        $tags = self::hashtags($platform, $folder, $seed);
+        $cap = $text . ($tags ? "\n\n" . implode(' ', $tags) : '');
+        if ($platform === 'x') { $cap = preg_replace('~https?://\S+~u', '', $cap); while (mb_strlen($cap) > 270 && $tags) { array_pop($tags); $cap = $text . ($tags ? "\n\n" . implode(' ', $tags) : ''); } $cap = mb_substr($cap, 0, 270); }
+        return $cap;
+    }
+    /** للواتساب على الـVPS: قايمة كابشنات جاهزة لكل فولدر (الـVPS بيختار منها بالدور) */
+    static function pool($folder, $fallback, $n = 12) {
+        $L = array_values(array_filter(self::posts(), function ($x) use ($folder) { return $x['f'] === $folder || $x['f'] === '*'; }));
+        if (!$L) $L = [['text' => $fallback]];
+        $out = []; $d = gmdate('Ymd');
+        for ($i = 0; $i < min($n, max(count($L), 3)); $i++) { $t = $L[$i % count($L)]['text']; $tags = self::hashtags('whatsapp', $folder, $d . $i); $out[] = $t . ($tags ? "\n\n" . implode(' ', $tags) : ''); }
+        return $out;
+    }
+    static function preview(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        $p = $req->get_json_params() ?: []; $f = (string) ($p['folder'] ?? 'ac-maint'); $out = [];
+        $fd = MWC_Status::feed(new WP_REST_Request()); $fb = $fd['captions'][$f] ?? 'أكسجين للصيانة';
+        foreach (array_keys(self::PLATFORMS) as $pl) $out[$pl] = self::compose($pl, $f, 'preview' . wp_rand(1, 9999), '', $fb, 'preview|' . $f);
+        return ['preview' => $out];
+    }
+}
+add_action('rest_api_init', ['MWC_PostLib', 'routes']);

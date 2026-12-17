@@ -2,19 +2,27 @@
 /**
  * Plugin Name: مركز الواتساب — إضافات (ردود جاهزة بالصوت + فولدرات الستوري)
  * Description: «🤖 مساعد الواتساب» بينفّذ أوامر جوه المركز بس (بحث، إرسال، جماعي، إيقاف/تشغيل الرد الآلي)؛ «🎙️ ردود جاهزة» نص + صوت لكل الحالات، تتبعت في المحادثة أو لرقم تاني؛ و«🖼️ فولدرات الستوري» رفع/تنزيل صور حالات الواتساب اللي بتتنشر 3 مرات في اليوم. بيشتغل فوق «مركز الواتساب» من غير ما يعدّل ملفاته — قفل الإضافة دي = رجوع كامل.
- * Version: 1.5.0
+ * Version: 1.6.0
  * Author: Oxygen / Mutqan
  * Requires PHP: 7.4
  */
 if (!defined('ABSPATH')) exit;
-define('MWCA_VER', '1.5.0');
+define('MWCA_VER', '1.6.0');
 
 add_action('plugins_loaded', function () {
     if (!defined('MWC_NS') || !class_exists('MWC_Users')) return;   // مركز الواتساب لازم يكون شغال
     require_once __DIR__ . '/class-mwc-status.php';
     require_once __DIR__ . '/class-mwc-agent.php';
     require_once __DIR__ . '/class-mwc-social.php';
+    require_once __DIR__ . '/class-mwc-postlib.php';
+    require_once __DIR__ . '/page-publish.php';
 }, 20);
+
+/* «مركز النشر» صفحة مستقلة: /publish/ */
+add_action('init', function () {
+    $path = rtrim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), '/');
+    if ($path === '/publish' && function_exists('mwca_publish_page')) mwca_publish_page();
+}, 1);
 
 /* حقن السكربت في صفحة المركز (/wa-center/) — بنفس طريقة زرار 🤖: من العنوان، buffer بيتحقن قبل </body> */
 add_action('init', function () {
@@ -22,8 +30,9 @@ add_action('init', function () {
     $app = strpos($uri, '/wa-center') === 0 || (isset($_GET['mwc_app']) && !isset($_GET['versions']));
     if (!$app || is_admin() || strpos($uri, 'sw.js') !== false || isset($_GET['mwc_sw']) || isset($_GET['mwc_manifest'])) return;
     $src = plugins_url('ready.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/ready.js');
-    ob_start(function ($html) use ($src) {
+    $lib = plugins_url('lib-publish.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/lib-publish.js');
+    ob_start(function ($html) use ($src, $lib) {
         if (stripos($html, '</body>') === false || strpos($html, 'mutqan-wa-addon/ready.js') !== false) return $html;
-        return str_ireplace('</body>', '<script src="' . esc_url($src) . '"></script></body>', $html);
+        return str_ireplace('</body>', '<script src="' . esc_url($lib) . '"></script><script src="' . esc_url($src) . '"></script></body>', $html);
     });
 }, 0);

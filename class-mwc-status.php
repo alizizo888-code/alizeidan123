@@ -199,6 +199,8 @@ https://oxygen11.com/wa-center/
         $r('/status-media/publish', 'POST', [__CLASS__, 'publish'], $auth);
         $r('/status-media/burst', 'POST', [__CLASS__, 'burst'], $auth);
         $r('/tmpfile', 'POST', [__CLASS__, 'tmpfile'], $auth);
+        $r('/status-media/folder', 'POST', [__CLASS__, 'folder_save'], $auth);
+        $r('/status-media/accf', 'POST', [__CLASS__, 'accf_save'], $auth);
         $r('/status-media/ext/zip', 'POST', [__CLASS__, 'ext_zip'], '__return_true');
         $r('/status-media/key', 'POST', [__CLASS__, 'key_make'], $auth);
         $r('/status-media/ext/brief', 'GET', [__CLASS__, 'ext_brief'], '__return_true');
@@ -209,6 +211,35 @@ https://oxygen11.com/wa-center/
     }
 
     /* ---------------- الفولدرات ---------------- */
+    /** فولدرات خاصة (علي 2026-12-17): مثلاً «الشعر» لصفحة فيسبوك معيّنة — بتتنشر بس على الحسابات اللي تختارها */
+    static function custom() { $c = get_option('mwc_status_custom', []); return is_array($c) ? $c : []; }
+    static function all_folders() { return self::FOLDERS + self::custom(); }
+    static function folder_save(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        $p = $req->get_json_params() ?: []; $c = self::custom(); $name = trim(sanitize_text_field((string) ($p['name'] ?? '')));
+        if (!empty($p['key'])) {
+            $k = (string) $p['key']; if (!isset($c[$k])) return new WP_Error('bad', 'ده مش فولدر خاص', ['status' => 400]);
+            if (!empty($p['remove'])) {
+                if (self::files($k)) return new WP_Error('busy', 'الفولدر فيه صور — انقلها أو أرشفها الأول (الصور الأصلية ما بتتمسحش)', ['status' => 409]);
+                unset($c[$k]);
+            } elseif ($name !== '') $c[$k] = $name;
+        } else {
+            if ($name === '') return new WP_Error('bad', 'اكتب اسم الفولدر', ['status' => 400]);
+            $k = 'x-' . substr(md5($name . microtime()), 0, 8); $c[$k] = $name; wp_mkdir_p(self::base()['dir'] . '/' . $k);
+        }
+        update_option('mwc_status_custom', $c, false);
+        return ['ok' => 1, 'custom' => $c, 'key' => $k];
+    }
+    /** فولدرات كل رقم واتساب: «زي الكل» أو «مخصص» (قايمة فولدرات خاصة بيه) */
+    static function accf() { $a = get_option('mwc_status_accf', []); return is_array($a) ? $a : []; }
+    static function accf_save(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        $p = $req->get_json_params() ?: []; $a = self::accf(); $id = (int) ($p['id'] ?? 0); if (!$id) return new WP_Error('bad', 'رقم غير معروف', ['status' => 400]);
+        if (($p['mode'] ?? '') === 'all') unset($a[$id]);
+        else $a[$id] = ['mode' => 'custom', 'folders' => array_values(array_intersect((array) ($p['folders'] ?? []), array_keys(self::all_folders())))];
+        update_option('mwc_status_accf', $a, false);
+        return ['ok' => 1, 'accf' => $a];
+    }
     static function base() { $u = wp_upload_dir(); return ['dir' => rtrim($u['basedir'], '/') . '/mwc-status', 'url' => rtrim($u['baseurl'], '/') . '/mwc-status']; }
     static function cfg() { $c = get_option(self::CFG, []); $c = is_array($c) ? $c : []; return ['cold' => array_key_exists('cold', $c) ? (int) !empty($c['cold']) : 1, 'off' => array_values((array) ($c['off'] ?? []))]; }
     static function plan() { $c = self::cfg(); return array_values(array_filter(self::PLAN, function ($p) use ($c) { return !in_array($p['f'], $c['off'], true) && ($p['f'] !== 'cold-maint' || $c['cold']); })); }
@@ -303,8 +334,9 @@ https://oxygen11.com/wa-center/
     static function media_list(WP_REST_Request $req) {
         if ($e = self::guard()) return $e;
         $out = [];
-        foreach (self::FOLDERS as $k => $n) $out[] = ['key' => $k, 'name' => $n, 'files' => array_map(function ($f) use ($k) { return $f + ['meta' => self::meta_of($k, $f['name']) + ['cat' => 'ready', 'acc' => 0, 'state' => 'ready', 'caption' => '', 'src' => 'center']]; }, self::files($k))];
-        return ['folders' => $out, 'cfg' => self::cfg(), 'enabled' => self::enabled(), 'slots' => ['08:00' => 'صيانة', '13:00' => 'غسيل', '19:00' => 'تركيب'], 'cats' => self::CATS, 'states' => self::STATES, 'accounts' => self::accounts_pub(), 'has_key' => get_option(self::KEY, '') !== '', 'plan' => self::plan(), 'burst_hour' => self::BURST_H, 'burst' => (int) get_option('mwc_status_burst', 0), 'imports' => array_slice((array) get_option('mwc_status_imports', []), 0, 10), 'publog' => array_slice((array) get_option('mwc_status_publog', []), 0, 30), 'pubq' => count((array) get_option(self::PQ, []))];
+        $cus = self::custom();
+        foreach (self::all_folders() as $k => $n) $out[] = ['key' => $k, 'name' => $n, 'custom' => isset($cus[$k]) ? 1 : 0, 'files' => array_map(function ($f) use ($k) { return $f + ['meta' => self::meta_of($k, $f['name']) + ['cat' => 'ready', 'acc' => 0, 'state' => 'ready', 'caption' => '', 'src' => 'center']]; }, self::files($k))];
+        return ['folders' => $out, 'cfg' => self::cfg(), 'enabled' => self::enabled(), 'slots' => ['08:00' => 'صيانة', '13:00' => 'غسيل', '19:00' => 'تركيب'], 'cats' => self::CATS, 'states' => self::STATES, 'accounts' => self::accounts_pub(), 'has_key' => get_option(self::KEY, '') !== '', 'plan' => self::plan(), 'burst_hour' => self::BURST_H, 'burst' => (int) get_option('mwc_status_burst', 0), 'imports' => array_slice((array) get_option('mwc_status_imports', []), 0, 10), 'publog' => array_slice((array) get_option('mwc_status_publog', []), 0, 30), 'pubq' => count((array) get_option(self::PQ, [])), 'accf' => self::accf()];
     }
 
     static function upload(WP_REST_Request $req) {
@@ -319,7 +351,7 @@ https://oxygen11.com/wa-center/
         if ($e = self::guard()) return $e;
         $p = $req->get_json_params() ?: [];
         $folder = (string) ($p['folder'] ?? ''); $name = basename((string) ($p['name'] ?? ''));
-        if (!isset(self::FOLDERS[$folder]) || $name === '' || !isset(self::EXT[strtolower(pathinfo($name, PATHINFO_EXTENSION))])) return new WP_Error('bad', 'ملف غير معروف', ['status' => 400]);
+        if (!isset(self::all_folders()[$folder]) || $name === '' || !isset(self::EXT[strtolower(pathinfo($name, PATHINFO_EXTENSION))])) return new WP_Error('bad', 'ملف غير معروف', ['status' => 400]);
         $f = self::base()['dir'] . '/' . $folder . '/' . $name;
         // ممنوع حذف الأصل (علي): «مسح» = أرشفة — الملف بيفضل، وما بيتنشرش
         if (is_file($f)) self::meta_put($folder, $name, ['state' => 'archived']);
@@ -339,7 +371,7 @@ https://oxygen11.com/wa-center/
     static function feed(WP_REST_Request $req) {
         $out = [];
         $inst = []; foreach (self::accounts_pub() as $a) $inst[$a['id']] = $a['instance'];
-        foreach (self::enabled() as $k) {
+        foreach (array_unique(array_merge(self::enabled(), array_keys(self::custom()))) as $k) {
             $out[$k] = [];
             foreach (self::files($k) as $f) {
                 $m = self::meta_of($k, $f['name']); $st = $m['state'] ?? 'ready';
@@ -347,7 +379,10 @@ https://oxygen11.com/wa-center/
                 $out[$k][] = ['name' => $f['name'], 'url' => $f['url'], 'acc' => (string) ($inst[(int) ($m['acc'] ?? 0)] ?? ''), 'caption' => (string) ($m['caption'] ?? '')];
             }
         }
-        return ['folders' => $out, 'enabled' => self::enabled(), 'plan' => self::plan(), 'mode' => 'burst', 'burst_hour' => self::BURST_H, 'burst' => (int) get_option('mwc_status_burst', 0), 'captions' => [
+        $af = []; foreach (self::accf() as $id => $x) if (isset($inst[(int) $id]) && ($x['mode'] ?? '') === 'custom') $af[$inst[(int) $id]] = array_values((array) $x['folders']);
+        $cp = []; $caps = ['brand' => 'أكسجين للصيانة والمقاولات العامة — مكة وجدة — راسلنا على الواتساب'];
+        if (class_exists('MWC_PostLib')) foreach (array_keys($out) as $k) $cp[$k] = MWC_PostLib::pool($k, 'أكسجين للصيانة — مكة وجدة — راسلنا على الواتساب');
+        return ['folders' => $out, 'enabled' => self::enabled(), 'acc_folders' => $af, 'cap_pool' => $cp, 'names' => self::all_folders(), 'plan' => self::plan(), 'mode' => 'burst', 'burst_hour' => self::BURST_H, 'burst' => (int) get_option('mwc_status_burst', 0), 'captions' => [
             'brand' => 'أكسجين للصيانة والمقاولات العامة — مكة وجدة — راسلنا على الواتساب', 'tips-general' => 'نصيحة من أكسجين للصيانة — راسلنا على الواتساب', 'tips-guide' => 'تنبيه من أكسجين للصيانة — راسلنا على الواتساب',
             'ac-maint' => 'صيانة مكيفات في مكة وجدة — راسلنا على الواتساب', 'ac-wash' => 'غسيل مكيفات في مكة وجدة — راسلنا على الواتساب',
             'ac-install' => 'تركيب مكيفات في مكة وجدة — راسلنا على الواتساب', 'cold-maint' => 'صيانة غرف تبريد وتجميد في مكة وجدة — راسلنا على الواتساب']];
@@ -371,7 +406,7 @@ https://oxygen11.com/wa-center/
     static function dup($sha) { foreach (self::metas() as $k => $v) if (($v['sha'] ?? '') === $sha) return $k; return ''; }
     /** يحفظ صورة في فولدر بعد ما يتأكد إنها صورة ومش مكررة (بصمة sha1). */
     static function store($folder, $raw, $fname, $meta) {
-        if (!isset(self::FOLDERS[$folder])) return new WP_Error('bad', 'فولدر غير معروف: ' . implode(' / ', array_keys(self::FOLDERS)), ['status' => 400]);
+        if (!isset(self::all_folders()[$folder])) return new WP_Error('bad', 'فولدر غير معروف: ' . implode(' / ', array_keys(self::all_folders())), ['status' => 400]);
         if (!$raw || strlen($raw) < 200) return new WP_Error('bad', 'الصورة فاضية', ['status' => 400]);
         if (strlen($raw) > 8 * 1024 * 1024) return new WP_Error('big', 'الصورة أكبر من 8 ميجا', ['status' => 400]);
         $info = @getimagesizefromstring($raw); $ext = array_search($info['mime'] ?? '', self::EXT, true);
@@ -399,9 +434,9 @@ https://oxygen11.com/wa-center/
         if ($e = self::guard()) return $e;
         $p = $req->get_json_params() ?: [];
         $folder = (string) ($p['folder'] ?? ''); $name = basename((string) ($p['name'] ?? ''));
-        if (!isset(self::FOLDERS[$folder]) || !is_file(self::base()['dir'] . '/' . $folder . '/' . $name)) return new WP_Error('bad', 'ملف غير معروف', ['status' => 400]);
+        if (!isset(self::all_folders()[$folder]) || !is_file(self::base()['dir'] . '/' . $folder . '/' . $name)) return new WP_Error('bad', 'ملف غير معروف', ['status' => 400]);
         $to = (string) ($p['move'] ?? '');
-        if ($to !== '' && $to !== $folder && isset(self::FOLDERS[$to])) {
+        if ($to !== '' && $to !== $folder && isset(self::all_folders()[$to])) {
             $b = self::base(); wp_mkdir_p($b['dir'] . '/' . $to);
             if (!@rename($b['dir'] . '/' . $folder . '/' . $name, $b['dir'] . '/' . $to . '/' . $name)) return new WP_Error('fs', 'تعذّر النقل', ['status' => 500]);
             $m = self::metas(); $old = $m[$folder . '/' . $name] ?? []; unset($m[$folder . '/' . $name]); update_option(self::META, $m, false);
@@ -482,14 +517,14 @@ https://oxygen11.com/wa-center/
         $p = $req->get_json_params() ?: [];
         $items = [];
         if (!empty($p['folder']) && empty($p['name'])) {   // «انشر صورة من الفولدر ده دلوقتي» = الصورة الجاية في الدور
-            $f = (string) $p['folder']; if (!isset(self::FOLDERS[$f])) return new WP_Error('bad', 'فولدر غير معروف', ['status' => 400]);
+            $f = (string) $p['folder']; if (!isset(self::all_folders()[$f])) return new WP_Error('bad', 'فولدر غير معروف', ['status' => 400]);
             $L = array_values(array_filter(self::files($f), function ($x) use ($f) { $m = self::meta_of($f, $x['name']); return !in_array($m['state'] ?? 'ready', ['pending', 'archived'], true); }));
             if (!$L) return new WP_Error('empty', 'مفيش صور جاهزة في الفولدر ده', ['status' => 400]);
             $cur = (array) get_option('mwc_status_manual_cur', []); $i = (int) ($cur[$f] ?? 0); $cur[$f] = $i + 1; update_option('mwc_status_manual_cur', $cur, false);
             $items[] = [$f, $L[$i % count($L)]['name']];
         } else {
             $f = (string) ($p['folder'] ?? ''); $n = basename((string) ($p['name'] ?? ''));
-            if (!isset(self::FOLDERS[$f]) || !is_file(self::base()['dir'] . '/' . $f . '/' . $n)) return new WP_Error('bad', 'ملف غير معروف', ['status' => 400]);
+            if (!isset(self::all_folders()[$f]) || !is_file(self::base()['dir'] . '/' . $f . '/' . $n)) return new WP_Error('bad', 'ملف غير معروف', ['status' => 400]);
             $items[] = [$f, $n];
         }
         $q = get_option(self::PQ, []); $q = is_array($q) ? $q : []; $n = 0;

@@ -49,17 +49,17 @@ class MWC_Social {
         $a = self::apps(); $apps = [];
         foreach (['meta', 'x', 'tiktok', 'google'] as $k) $apps[$k] = ['id' => (string) ($a[$k]['id'] ?? ''), 'config' => (string) ($a[$k]['config'] ?? ''), 'has_secret' => !empty($a[$k]['secret']), 'redirect' => self::redirect($k)];
         $ch = array_map(function ($c) {
-            return ['id' => $c['id'], 'p' => $c['p'], 'pname' => self::P[$c['p']] ?? $c['p'], 'name' => $c['name'], 'on' => !empty($c['on']), 'folders' => array_values((array) ($c['folders'] ?? [])),
+            return ['id' => $c['id'], 'p' => $c['p'], 'pname' => self::P[$c['p']] ?? $c['p'], 'name' => $c['name'], 'on' => !empty($c['on']), 'per_day' => (int) ($c['per_day'] ?? 0), 'mode' => $c['mode'] ?? 'all', 'folders' => ($c['mode'] ?? 'all') === 'custom' ? array_values((array) ($c['folders'] ?? [])) : MWC_Status::enabled(),
                 'last' => $c['last'] ?? null, 'note' => $c['note'] ?? '', 'progress' => self::progress($c)];
         }, self::chans());
         $packs = get_option(self::PACK, []); $packs = is_array($packs) ? array_values(array_filter($packs, function ($x) { return empty($x['done']); })) : [];
-        return ['apps' => $apps, 'channels' => $ch, 'folders' => MWC_Status::FOLDERS, 'enabled' => MWC_Status::enabled(), 'hour' => self::HOUR,
+        return ['apps' => $apps, 'channels' => $ch, 'folders' => MWC_Status::all_folders(), 'custom' => MWC_Status::custom(), 'enabled' => MWC_Status::enabled(), 'hour' => self::HOUR,
             'queue' => count((array) get_option(self::Q, [])), 'log' => array_slice((array) get_option(self::LOG, []), 0, 60), 'packs' => array_slice($packs, 0, 40),
             'domain' => wp_parse_url(home_url(), PHP_URL_HOST), 'site' => home_url('/')];
     }
     static function progress($c) {
         $out = [];
-        foreach (MWC_Status::enabled() as $f) { $n = count(self::lib($f)); $u = count(array_intersect((array) ($c['used'][$f] ?? []), array_column(self::lib($f), 'name'))); $out[$f] = ['done' => $u, 'of' => $n, 'round' => (int) ($c['round'][$f] ?? 1)]; }
+        foreach (self::eff($c) as $f) { $n = count(self::lib($f)); $u = count(array_intersect((array) ($c['used'][$f] ?? []), array_column(self::lib($f), 'name'))); $out[$f] = ['done' => $u, 'of' => $n, 'round' => (int) ($c['round'][$f] ?? 1)]; }
         return $out;
     }
 
@@ -94,7 +94,7 @@ class MWC_Social {
         elseif ($k === 'x') $url = 'https://x.com/i/oauth2/authorize?' . http_build_query(['response_type' => 'code', 'client_id' => $a['id'], 'redirect_uri' => $cb, 'state' => $state,
             'scope' => 'tweet.read tweet.write users.read media.write offline.access', 'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256'], '', '&', PHP_QUERY_RFC3986);
         elseif ($k === 'google') $url = 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query(['client_id' => $a['id'], 'redirect_uri' => $cb, 'response_type' => 'code', 'state' => $state,
-            'scope' => 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly', 'access_type' => 'offline', 'prompt' => 'consent', 'include_granted_scopes' => 'true',
+            'scope' => 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly', 'access_type' => 'offline', 'prompt' => 'select_account consent', 'include_granted_scopes' => 'true',
             'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256']);
         else $url = 'https://www.tiktok.com/v2/auth/authorize/?' . http_build_query(['client_key' => $a['id'], 'response_type' => 'code', 'redirect_uri' => $cb, 'state' => $state,
             'scope' => 'user.info.basic,video.publish', 'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256']);
@@ -306,17 +306,18 @@ class MWC_Social {
         $used[] = $n; $c['used'][$f] = $used;
         return $n;
     }
-    static function caption($f, $n) {
-        $m = MWC_Status::meta_of($f, $n); $cap = trim((string) ($m['caption'] ?? ''));
-        if ($cap === '') { $fd = MWC_Status::feed(new WP_REST_Request()); $cap = $fd['captions'][$f] ?? 'أكسجين للصيانة — مكة وجدة'; }
-        return $cap;
+    static function caption($f, $n, $platform = 'facebook') {
+        $m = MWC_Status::meta_of($f, $n); $fd = MWC_Status::feed(new WP_REST_Request()); $fb = $fd['captions'][$f] ?? 'أكسجين للصيانة — مكة وجدة';
+        return class_exists('MWC_PostLib') ? MWC_PostLib::compose($platform, $f, $n, (string) ($m['caption'] ?? ''), $fb) : (trim((string) ($m['caption'] ?? '')) ?: $fb);
     }
+    /** «زي الكل» = فولدرات النشر العامة، «مخصص» = اللي متعلّم عليه للحساب ده (ممكن فيه فولدرات خاصة) */
+    static function eff($c) { return ($c['mode'] ?? 'all') === 'custom' ? array_values(array_intersect((array) ($c['folders'] ?? []), array_keys(MWC_Status::all_folders()))) : MWC_Status::enabled(); }
     static function queue_all($why) {
         $c = self::chans(); $q = get_option(self::Q, []); $q = is_array($q) ? $q : []; $n = 0;
         foreach ($c as $k => &$ch) {
             if (empty($ch['on'])) continue;
-            foreach (MWC_Status::enabled() as $f) {
-                if (!in_array($f, (array) ($ch['folders'] ?? []), true)) continue;
+            if ($why === 'daily' && !empty($ch['per_day'])) continue;   // الحساب ده ليه معدل خاص بيتوزع على اليوم
+            foreach (self::eff($ch) as $f) {
                 $name = self::pick($ch, $f, $k); if (!$name) continue;
                 $q[] = ['ch' => $ch['id'], 'f' => $f, 'n' => $name, 'why' => $why]; $n++;
             }
@@ -331,7 +332,27 @@ class MWC_Social {
             update_option('mwc_social_day', $now->format('Y-m-d'), false);
             if (self::chans()) self::queue_all('daily');
         }
+        self::rate_tick($now);
         self::drain(3);
+    }
+    /** معدل خاص لكل حساب: N بوست في اليوم متوزعين من 8ص لـ 10م، كل بوست من الفولدر اللي عليه الدور */
+    static function rate_tick(DateTime $now) {
+        $c = self::chans(); $q = get_option(self::Q, []); $q = is_array($q) ? $q : []; $day = $now->format('Y-m-d'); $mins = (int) $now->format('G') * 60 + (int) $now->format('i'); $ch_changed = false;
+        foreach ($c as $k => &$ch) {
+            $n = (int) ($ch['per_day'] ?? 0); if (empty($ch['on']) || $n < 1) continue;
+            if (($ch['rate_day'] ?? '') !== $day) { $ch['rate_day'] = $day; $ch['rate_done'] = 0; $ch_changed = true; }
+            $start = self::HOUR * 60; $span = 22 * 60 - $start; $step = $n > 1 ? $span / $n : 0;
+            $due = $mins < $start ? 0 : min($n, (int) floor(($mins - $start) / max(1, $step)) + 1);
+            if ($n === 1) $due = $mins >= $start ? 1 : 0;
+            $fs = self::eff($ch); if (!$fs) continue;
+            while ((int) $ch['rate_done'] < $due) {
+                $i = (int) ($ch['rate_i'] ?? 0); $ch['rate_i'] = $i + 1; $f = $fs[$i % count($fs)];
+                $name = self::pick($ch, $f, $k); $ch['rate_done'] = (int) $ch['rate_done'] + 1; $ch_changed = true;
+                if ($name) $q[] = ['ch' => $ch['id'], 'f' => $f, 'n' => $name, 'why' => 'rate'];
+            }
+        }
+        unset($ch);
+        if ($ch_changed) { self::put_chans($c); update_option(self::Q, $q, false); }
     }
     static function drain($max) {
         $q = get_option(self::Q, []); if (!is_array($q) || !$q) return;
@@ -344,7 +365,7 @@ class MWC_Social {
             $c = self::chans(); $idx = array_search($it['ch'], array_column($c, 'id'), true); if ($idx === false) continue;
             $ch = $c[$idx]; $file = $b['dir'] . '/' . $it['f'] . '/' . $it['n']; $url = $b['url'] . '/' . $it['f'] . '/' . rawurlencode($it['n']);
             if (!is_file($file)) { self::log($ch['name'], $it['f'], $it['n'], false, 'الصورة اتشالت من المكتبة'); continue; }
-            $cap = self::caption($it['f'], $it['n']); $done++;
+            $cap = self::caption($it['f'], $it['n'], $ch['p']); $done++;
             try {
                 if ($ch['p'] === 'facebook') $id = self::fb_post($ch, $url, $cap);
                 elseif ($ch['p'] === 'instagram') $id = self::ig_post($ch, $url, $cap);
@@ -387,7 +408,9 @@ class MWC_Social {
             if ($x['id'] !== ($p['id'] ?? '')) continue;
             if (!empty($p['remove'])) { unset($c[$i]); break; }
             if (isset($p['on'])) $x['on'] = (int) !empty($p['on']);
-            if (isset($p['folders'])) $x['folders'] = array_values(array_intersect((array) $p['folders'], array_keys(MWC_Status::FOLDERS)));
+            if (isset($p['mode'])) $x['mode'] = $p['mode'] === 'custom' ? 'custom' : 'all';
+            if (isset($p['per_day'])) $x['per_day'] = max(0, min(48, (int) $p['per_day']));
+            if (isset($p['folders'])) $x['folders'] = array_values(array_intersect((array) $p['folders'], array_keys(MWC_Status::all_folders())));
         }
         unset($x);
         self::put_chans($c); return self::state();
