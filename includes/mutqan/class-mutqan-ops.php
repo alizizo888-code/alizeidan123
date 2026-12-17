@@ -64,18 +64,36 @@ final class Mutqan_Ops {
         if (strpos($op, 'adv_') === 0) { return Mutqan_AdVisits::op($op, $in, $p); }
         // «زرار التحميل مش شغال في التطبيق» (owner, 2026-12-18): the Android app can't save a blob or open a blank window,
         // so the PDF made on the phone is kept here for two hours and the phone's own browser opens it (download / print / share)
-        if ($op === 'tmp_doc') {
+        if ($op === 'tmp_doc' || $op === 'wa_doc') {
             if (empty($p['role'])) { throw new Mutqan_Error('forbidden', 'سجّل دخول الأول.', 403); }
             if (!preg_match('~^data:application/pdf(?:;[^,]*)?;base64,(.+)$~s', (string) ($in['data'] ?? ''), $m)) { throw new Mutqan_Error('bad_input', 'ملف PDF غير صالح.', 400); }
             $bin = base64_decode($m[1], true);
             if ($bin === false || strlen($bin) > 20 * 1048576 || strncmp($bin, '%PDF', 4) !== 0) { throw new Mutqan_Error('bad_input', 'ملف PDF غير صالح أو كبير.', 400); }
             $u = wp_upload_dir(); $base = rtrim((string) $u['basedir'], '/') . '/mutqan-tmp';
             if (is_dir($base)) { foreach ((array) glob($base . '/*', GLOB_ONLYDIR) as $d) { if (@filemtime($d) < time() - 7200) { array_map('unlink', (array) glob($d . '/*')); @rmdir($d); } } }
-            $dir = wp_generate_password(24, false, false); wp_mkdir_p($base . '/' . $dir);
+            wp_mkdir_p($base);
             if (!is_file($base . '/index.html')) { @file_put_contents($base . '/index.html', ''); }
-            $fn = (sanitize_file_name(preg_replace('~\.pdf$~i', '', (string) ($in['name'] ?? ''))) ?: 'document') . '.pdf';
+            // the phone's browser saves the file straight to «التنزيلات» instead of showing a page (owner, 2026-12-18)
+            if (!is_file($base . '/.htaccess')) { @file_put_contents($base . '/.htaccess', "<IfModule mod_headers.c>\n<FilesMatch \"\\.pdf$\">\nHeader set Content-Disposition attachment\nHeader set Content-Type application/pdf\n</FilesMatch>\n</IfModule>\n"); }
+            $dir = wp_generate_password(24, false, false); wp_mkdir_p($base . '/' . $dir);
+            $fn = (sanitize_file_name(preg_replace('~\\.pdf$~i', '', (string) ($in['name'] ?? ''))) ?: 'document') . '.pdf';
             file_put_contents($base . '/' . $dir . '/' . $fn, $bin);
-            return ['url' => rtrim((string) $u['baseurl'], '/') . '/mutqan-tmp/' . $dir . '/' . rawurlencode($fn)];
+            $url = rtrim((string) $u['baseurl'], '/') . '/mutqan-tmp/' . $dir . '/' . rawurlencode($fn);
+            if ($op === 'tmp_doc') { return ['url' => $url]; }
+            // «واتساب PDF»: the file itself, sent to the customer from the company's WhatsApp (not a link) — owner, 2026-12-18
+            if (!class_exists('MWC_Route') || !class_exists('MWC_Rest') || !class_exists('MWC_Store')) { throw new Mutqan_Error('unavailable', 'مركز الواتساب مش على الموقع ده.', 503); }
+            $phone = preg_replace('/\D/', '', (string) ($in['phone'] ?? ''));
+            if (strlen($phone) < 9) { throw new Mutqan_Error('bad_input', 'اكتب رقم واتساب العميل.', 400); }
+            if (strpos($phone, '05') === 0) { $phone = '966' . substr($phone, 1); } elseif (strlen($phone) === 9 && $phone[0] === '5') { $phone = '966' . $phone; }
+            $acc = MWC_Route::manager_account();
+            if (!$acc) { throw new Mutqan_Error('unavailable', 'مفيش رقم واتساب متوصل في المركز دلوقتي.', 503); }
+            $cid = MWC_Store::contact_upsert($phone, []);
+            $chat = MWC_Store::chat_get_or_create($acc['id'], $cid);
+            $GLOBALS['mwc_user_obj'] = MWC_Users::owner() + ['name' => (string) ($p['name'] ?? 'متقن')];
+            $r = MWC_Rest::do_send($chat, ['type' => 'document', 'body' => mb_substr((string) ($in['text'] ?? ''), 0, 900), 'media_url' => $url, 'mime' => 'application/pdf', 'file_name' => $fn], (string) ($p['name'] ?? 'متقن'));
+            if (is_wp_error($r)) { throw new Mutqan_Error('send_failed', 'الإرسال فشل: ' . $r->get_error_message(), 502); }
+            if (($r['status'] ?? '') === 'failed') { throw new Mutqan_Error('send_failed', 'الواتساب رفض الإرسال: ' . (string) ($r['error'] ?? ''), 502); }
+            return ['ok' => true, 'from' => (string) ($acc['phone'] ?? ''), 'url' => $url];
         }
         // invoices: plain and tax (owner, 2026-11-22)
         if (strpos($op, 'invoice_') === 0) { return Mutqan_Invoice::op($op, $in, $p); }
