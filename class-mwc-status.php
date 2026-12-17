@@ -176,7 +176,8 @@ https://oxygen11.com/wa-center/
 
 ابدأ الآن بالفحص والجرد، ثم نفّذ المهمة على المشروع الموجود مع الحفاظ الكامل على بياناته وصوره وحساباته.';
     const FOLDERS = ['ac-maint' => 'صيانة وإصلاح المكيفات', 'ac-wash' => 'غسيل مكيفات', 'ac-install' => 'تركيب مكيفات', 'cold-maint' => 'غرف التبريد والتجميد',
-        'brand' => 'إعلانات أكسجين العامة', 'tips-general' => 'نصائح عامة', 'tips-guide' => 'نصائح إرشادية (تنبيهات وجداول وتذكير)', 'inbox' => 'غير مصنّفة (محتاجة تصنيف)'];
+        'brand' => 'إعلانات أكسجين العامة', 'tips-general' => 'نصائح عامة', 'tips-guide' => 'نصائح إرشادية (تنبيهات وجداول وتذكير)', 'inbox' => 'غير مصنّفة (محتاجة تصنيف)',
+        'videos' => '🎬 فيديوهات (ريلز وستوري وبوست وحالة)'];
     /** جدول النشر اليومي (علي 2026-12-17): كل يوم صورة من كل تخصص وصورة من كل بند نصايح — بتوقيت الرياض */
     const PLAN = [['h' => 8, 'f' => 'ac-maint'], ['h' => 10, 'f' => 'ac-wash'], ['h' => 12, 'f' => 'ac-install'], ['h' => 14, 'f' => 'cold-maint'],
         ['h' => 16, 'f' => 'brand'], ['h' => 18, 'f' => 'tips-general'], ['h' => 20, 'f' => 'tips-guide']];
@@ -185,6 +186,12 @@ https://oxygen11.com/wa-center/
     const CFG = 'mwc_status_cfg';
     const READY = 'mwc_ready_replies';
     const EXT = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
+    /** فولدر الفيديوهات (علي 2026-12-17): كل فيديو بيتنشر ريلز + ستوري + بوست على المنصات وحالة على الواتساب، ولكل فيديو «يروح لمين» */
+    const VF = 'videos';
+    const VEXT = ['mp4' => 'video/mp4', 'mov' => 'video/quicktime'];
+    const VMAX = 250 * 1024 * 1024;
+    static function exts($folder) { return $folder === self::VF ? self::VEXT : self::EXT; }
+    static function is_video($name) { return isset(self::VEXT[strtolower(pathinfo((string) $name, PATHINFO_EXTENSION))]); }
 
     static function routes() {
         $auth = ['MWC_Rest', 'auth'];
@@ -201,6 +208,8 @@ https://oxygen11.com/wa-center/
         $r('/tmpfile', 'POST', [__CLASS__, 'tmpfile'], $auth);
         $r('/status-media/folder', 'POST', [__CLASS__, 'folder_save'], $auth);
         $r('/status-media/accf', 'POST', [__CLASS__, 'accf_save'], $auth);
+        $r('/status-media/chunk', 'POST', [__CLASS__, 'chunk'], $auth);
+        $r('/status-media/vdist', 'POST', [__CLASS__, 'vdist'], $auth);
         $r('/status-media/ext/zip', 'POST', [__CLASS__, 'ext_zip'], '__return_true');
         $r('/status-media/key', 'POST', [__CLASS__, 'key_make'], $auth);
         $r('/status-media/ext/brief', 'GET', [__CLASS__, 'ext_brief'], '__return_true');
@@ -323,7 +332,7 @@ https://oxygen11.com/wa-center/
         if (!is_dir($d)) return $out;
         foreach ((array) scandir($d) as $f) {
             $ext = strtolower(pathinfo($f, PATHINFO_EXTENSION));
-            if ($f[0] === '.' || !isset(self::EXT[$ext])) continue;
+            if ($f[0] === '.' || !isset(self::exts($folder)[$ext])) continue;
             $out[] = ['name' => $f, 'url' => $b['url'] . '/' . $folder . '/' . rawurlencode($f), 'size' => (int) filesize($d . '/' . $f), 'ts' => (int) filemtime($d . '/' . $f)];
         }
         usort($out, function ($a, $b) { return strcmp($a['name'], $b['name']); });
@@ -336,7 +345,7 @@ https://oxygen11.com/wa-center/
         $out = [];
         $cus = self::custom();
         foreach (self::all_folders() as $k => $n) $out[] = ['key' => $k, 'name' => $n, 'custom' => isset($cus[$k]) ? 1 : 0, 'files' => array_map(function ($f) use ($k) { return $f + ['meta' => self::meta_of($k, $f['name']) + ['cat' => 'ready', 'acc' => 0, 'state' => 'ready', 'caption' => '', 'src' => 'center']]; }, self::files($k))];
-        return ['folders' => $out, 'cfg' => self::cfg(), 'enabled' => self::enabled(), 'slots' => ['08:00' => 'صيانة', '13:00' => 'غسيل', '19:00' => 'تركيب'], 'cats' => self::CATS, 'states' => self::STATES, 'accounts' => self::accounts_pub(), 'has_key' => get_option(self::KEY, '') !== '', 'plan' => self::plan(), 'burst_hour' => self::BURST_H, 'burst' => (int) get_option('mwc_status_burst', 0), 'imports' => array_slice((array) get_option('mwc_status_imports', []), 0, 10), 'publog' => array_slice((array) get_option('mwc_status_publog', []), 0, 30), 'pubq' => count((array) get_option(self::PQ, [])), 'accf' => self::accf()];
+        return ['folders' => $out, 'cfg' => self::cfg(), 'enabled' => self::enabled(), 'slots' => ['08:00' => 'صيانة', '13:00' => 'غسيل', '19:00' => 'تركيب'], 'cats' => self::CATS, 'states' => self::STATES, 'accounts' => self::accounts_pub(), 'has_key' => get_option(self::KEY, '') !== '', 'plan' => self::plan(), 'burst_hour' => self::BURST_H, 'burst' => (int) get_option('mwc_status_burst', 0), 'imports' => array_slice((array) get_option('mwc_status_imports', []), 0, 10), 'publog' => array_slice((array) get_option('mwc_status_publog', []), 0, 30), 'pubq' => count((array) get_option(self::PQ, [])), 'accf' => self::accf(), 'targets' => self::targets()];
     }
 
     static function upload(WP_REST_Request $req) {
@@ -351,7 +360,7 @@ https://oxygen11.com/wa-center/
         if ($e = self::guard()) return $e;
         $p = $req->get_json_params() ?: [];
         $folder = (string) ($p['folder'] ?? ''); $name = basename((string) ($p['name'] ?? ''));
-        if (!isset(self::all_folders()[$folder]) || $name === '' || !isset(self::EXT[strtolower(pathinfo($name, PATHINFO_EXTENSION))])) return new WP_Error('bad', 'ملف غير معروف', ['status' => 400]);
+        if (!isset(self::all_folders()[$folder]) || $name === '' || !isset(self::exts($folder)[strtolower(pathinfo($name, PATHINFO_EXTENSION))])) return new WP_Error('bad', 'ملف غير معروف', ['status' => 400]);
         $f = self::base()['dir'] . '/' . $folder . '/' . $name;
         // ممنوع حذف الأصل (علي): «مسح» = أرشفة — الملف بيفضل، وما بيتنشرش
         if (is_file($f)) self::meta_put($folder, $name, ['state' => 'archived']);
@@ -382,7 +391,8 @@ https://oxygen11.com/wa-center/
         $af = []; foreach (self::accf() as $id => $x) if (isset($inst[(int) $id]) && ($x['mode'] ?? '') === 'custom') $af[$inst[(int) $id]] = array_values((array) $x['folders']);
         $cp = []; $caps = ['brand' => 'أكسجين للصيانة والمقاولات العامة — مكة وجدة — راسلنا على الواتساب'];
         if (class_exists('MWC_PostLib')) foreach (array_keys($out) as $k) $cp[$k] = MWC_PostLib::pool($k, 'أكسجين للصيانة — مكة وجدة — راسلنا على الواتساب');
-        return ['folders' => $out, 'enabled' => self::enabled(), 'acc_folders' => $af, 'cap_pool' => $cp, 'names' => self::all_folders(), 'plan' => self::plan(), 'mode' => 'burst', 'burst_hour' => self::BURST_H, 'burst' => (int) get_option('mwc_status_burst', 0), 'captions' => [
+        foreach (self::all_folders() as $k => $n0) if (!isset($cp[$k]) && !in_array($k, ['inbox', self::VF], true) && class_exists('MWC_PostLib')) $cp[$k] = MWC_PostLib::pool($k, 'أكسجين للصيانة — مكة وجدة — راسلنا على الواتساب');
+        return ['folders' => $out, 'videos' => self::vfeed($inst), 'vid_now' => array_values((array) get_option('mwc_vid_now', [])), 'enabled' => self::enabled(), 'acc_folders' => $af, 'cap_pool' => $cp, 'names' => self::all_folders(), 'plan' => self::plan(), 'mode' => 'burst', 'burst_hour' => self::BURST_H, 'burst' => (int) get_option('mwc_status_burst', 0), 'captions' => [
             'brand' => 'أكسجين للصيانة والمقاولات العامة — مكة وجدة — راسلنا على الواتساب', 'tips-general' => 'نصيحة من أكسجين للصيانة — راسلنا على الواتساب', 'tips-guide' => 'تنبيه من أكسجين للصيانة — راسلنا على الواتساب',
             'ac-maint' => 'صيانة مكيفات في مكة وجدة — راسلنا على الواتساب', 'ac-wash' => 'غسيل مكيفات في مكة وجدة — راسلنا على الواتساب',
             'ac-install' => 'تركيب مكيفات في مكة وجدة — راسلنا على الواتساب', 'cold-maint' => 'صيانة غرف تبريد وتجميد في مكة وجدة — راسلنا على الواتساب']];
@@ -407,6 +417,7 @@ https://oxygen11.com/wa-center/
     /** يحفظ صورة في فولدر بعد ما يتأكد إنها صورة ومش مكررة (بصمة sha1). */
     static function store($folder, $raw, $fname, $meta) {
         if (!isset(self::all_folders()[$folder])) return new WP_Error('bad', 'فولدر غير معروف: ' . implode(' / ', array_keys(self::all_folders())), ['status' => 400]);
+        if ($folder === self::VF) return new WP_Error('bad', 'فولدر الفيديوهات للفيديو بس — الصور في فولدرات الصور', ['status' => 400]);
         if (!$raw || strlen($raw) < 200) return new WP_Error('bad', 'الصورة فاضية', ['status' => 400]);
         if (strlen($raw) > 8 * 1024 * 1024) return new WP_Error('big', 'الصورة أكبر من 8 ميجا', ['status' => 400]);
         $info = @getimagesizefromstring($raw); $ext = array_search($info['mime'] ?? '', self::EXT, true);
@@ -428,6 +439,8 @@ https://oxygen11.com/wa-center/
         if (isset($p['state']) && isset(self::STATES[$p['state']])) $o['state'] = $p['state'];
         if (isset($p['acc'])) $o['acc'] = (int) $p['acc'];
         if (isset($p['caption'])) $o['caption'] = mb_substr(sanitize_textarea_field((string) $p['caption']), 0, 700);
+        if (isset($p['to'])) { $t = array_values(array_unique(array_filter(array_map('strval', (array) $p['to']), function ($x) { return (bool) preg_match('~^(all|wa:all|wa:\d+|[a-z]+-[\w.-]+)$~', $x); }))); $o['to'] = $t ?: ['all']; }
+        if (isset($p['topic']) && isset(self::all_folders()[$p['topic']]) && !in_array($p['topic'], ['inbox', self::VF], true)) $o['topic'] = (string) $p['topic'];
         return $o;
     }
     static function meta_save(WP_REST_Request $req) {
@@ -436,6 +449,7 @@ https://oxygen11.com/wa-center/
         $folder = (string) ($p['folder'] ?? ''); $name = basename((string) ($p['name'] ?? ''));
         if (!isset(self::all_folders()[$folder]) || !is_file(self::base()['dir'] . '/' . $folder . '/' . $name)) return new WP_Error('bad', 'ملف غير معروف', ['status' => 400]);
         $to = (string) ($p['move'] ?? '');
+        if ($to !== '' && $to !== $folder && isset(self::all_folders()[$to]) && (($to === self::VF) !== ($folder === self::VF))) return new WP_Error('bad', 'الفيديو بيفضل في فولدر الفيديوهات، والصور في فولدرات الصور', ['status' => 400]);
         if ($to !== '' && $to !== $folder && isset(self::all_folders()[$to])) {
             $b = self::base(); wp_mkdir_p($b['dir'] . '/' . $to);
             if (!@rename($b['dir'] . '/' . $folder . '/' . $name, $b['dir'] . '/' . $to . '/' . $name)) return new WP_Error('fs', 'تعذّر النقل', ['status' => 500]);
@@ -560,6 +574,69 @@ https://oxygen11.com/wa-center/
         update_option('mwc_status_publog', array_slice($log, 0, 200), false);
         delete_transient('mwc_pub_lock');
         return $res;
+    }
+
+    /* ---------------- 🎬 الفيديوهات ---------------- */
+    /** الأماكن اللي الفيديو ممكن يروح لها: كل حساب منصة + كل رقم واتساب */
+    static function targets() {
+        $t = [];
+        if (class_exists('MWC_Social')) foreach (MWC_Social::chans() as $c) if ($c['p'] !== 'x') $t[] = ['id' => $c['id'], 'name' => (MWC_Social::P[$c['p']] ?? $c['p']) . ' — ' . $c['name'], 'p' => $c['p']];
+        foreach (self::accounts_pub() as $a) $t[] = ['id' => 'wa:' . $a['id'], 'name' => 'واتساب ' . $a['label'] . ' ' . $a['phone'], 'p' => 'whatsapp'];
+        return $t;
+    }
+    static function goes_to($meta, $id) { $to = (array) ($meta['to'] ?? ['all']); return in_array('all', $to, true) || in_array($id, $to, true) || (strpos($id, 'wa:') === 0 && in_array('wa:all', $to, true)); }
+    /** الفيديوهات الجاهزة (مش تحت المراجعة ولا مؤرشفة) */
+    static function videos() {
+        return array_values(array_filter(self::files(self::VF), function ($x) { $m = self::meta_of(self::VF, $x['name']); return !in_array($m['state'] ?? 'ready', ['pending', 'archived'], true); }));
+    }
+    /** للـVPS: كل فيديو + أرقام الواتساب اللي يروح لها (instance) */
+    static function vfeed($inst) {
+        $out = [];
+        foreach (self::videos() as $v) {
+            $m = self::meta_of(self::VF, $v['name']); $wa = [];
+            if (self::goes_to($m, 'wa:all')) $wa = ['*']; else foreach ($inst as $id => $in) if (self::goes_to($m, 'wa:' . $id)) $wa[] = $in;
+            if ($wa) $out[] = ['name' => $v['name'], 'url' => $v['url'], 'caption' => (string) ($m['caption'] ?? ''), 'topic' => (string) ($m['topic'] ?? 'brand'), 'wa' => $wa];
+        }
+        return $out;
+    }
+    /** رفع فيديو على أجزاء (3 ميجا للجزء) — الموبايل يقدر يرفع فيديو كبير من غير ما الطلب يقع */
+    static function chunk(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        $p = $req->get_json_params() ?: [];
+        $id = preg_replace('~[^a-z0-9]~', '', strtolower((string) ($p['id'] ?? ''))); $i = (int) ($p['i'] ?? 0); $n = (int) ($p['n'] ?? 0); $off = (int) ($p['off'] ?? 0);
+        if (strlen($id) < 8 || $n < 1 || $i < 0 || $i >= $n) return new WP_Error('bad', 'جزء غير صالح', ['status' => 400]);
+        $bin = base64_decode(preg_replace('#^data:[^,]+,#', '', (string) ($p['data'] ?? '')), true); if ($bin === false || $bin === '') return new WP_Error('bad', 'الجزء فاضي', ['status' => 400]);
+        $b = self::base(); $tmp = $b['dir'] . '/.tmp'; wp_mkdir_p($tmp);
+        if (!file_exists($tmp . '/index.php')) { @file_put_contents($tmp . '/index.php', '<?php // silence'); @file_put_contents($tmp . '/.htaccess', "Require all denied\nDeny from all\n"); }
+        $part = $tmp . '/' . $id . '.part';
+        if ($i === 0) { foreach ((array) glob($tmp . '/*.part') as $old) if (filemtime($old) < time() - 86400) @unlink($old); @unlink($part); }
+        clearstatcache(true, $part); $have = is_file($part) ? filesize($part) : 0;
+        if ($have !== $off) return new WP_Error('order', 'الأجزاء وصلت بترتيب غلط — ارفع تاني', ['status' => 409]);
+        if ($have + strlen($bin) > self::VMAX) { @unlink($part); return new WP_Error('big', 'الفيديو أكبر من 250 ميجا', ['status' => 400]); }
+        file_put_contents($part, $bin, FILE_APPEND);
+        if ($i < $n - 1) return ['ok' => 1, 'got' => $have + strlen($bin)];
+        $fh = fopen($part, 'rb'); $head = fread($fh, 12); fclose($fh);
+        if (substr($head, 4, 4) !== 'ftyp') { @unlink($part); return new WP_Error('bad', 'لازم يكون فيديو MP4 أو MOV', ['status' => 400]); }
+        $sha = sha1_file($part); if ($d = self::dup($sha)) { @unlink($part); return new WP_Error('dup', 'الفيديو ده موجود قبل كده: ' . $d, ['status' => 409]); }
+        $ext = strtolower(pathinfo((string) ($p['name'] ?? ''), PATHINFO_EXTENSION)) === 'mov' ? 'mov' : 'mp4';
+        $dir = $b['dir'] . '/' . self::VF; wp_mkdir_p($dir);
+        $stem = sanitize_file_name(pathinfo((string) ($p['name'] ?? 'video'), PATHINFO_FILENAME)) ?: 'video';
+        $name = gmdate('Ymd-His') . '-' . substr($sha, 0, 6) . '-' . mb_substr($stem, 0, 40) . '.' . $ext;
+        if (!@rename($part, $dir . '/' . $name)) return new WP_Error('fs', 'تعذّر الحفظ', ['status' => 500]);
+        $m = self::meta_put(self::VF, $name, array_merge(['to' => ['all'], 'topic' => 'brand'], self::clean_meta($p), ['src' => 'center', 'sha' => $sha, 'added' => time(), 'size' => (int) filesize($dir . '/' . $name)]));
+        return ['ok' => 1, 'file' => ['name' => $name, 'url' => $b['url'] . '/' . self::VF . '/' . rawurlencode($name), 'meta' => $m]];
+    }
+    /** «📤 وزّع دلوقتي»: الفيديو يروح حالا لكل اللي متعلّم عليهم (المنصات من هنا، والواتساب من السيرفر) */
+    static function vdist(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        $n = basename((string) ($req->get_json_params()['name'] ?? '')); $file = self::base()['dir'] . '/' . self::VF . '/' . $n;
+        if (!self::is_video($n) || !is_file($file)) return new WP_Error('bad', 'فيديو غير معروف', ['status' => 400]);
+        $m = self::meta_of(self::VF, $n); if (in_array($m['state'] ?? 'ready', ['pending', 'archived'], true)) return new WP_Error('bad', 'الفيديو ده مش جاهز للنشر (تحت المراجعة أو مؤرشف)', ['status' => 400]);
+        $wa = 0; foreach (self::accounts_pub() as $a) if (self::goes_to($m, 'wa:' . $a['id'])) $wa++;
+        if ($wa) { $vn = array_values(array_filter((array) get_option('mwc_vid_now', []), function ($x) { return ($x['ts'] ?? 0) > time() - 86400; })); $vn[] = ['n' => $n, 'ts' => time()]; update_option('mwc_vid_now', $vn, false); }
+        $soc = class_exists('MWC_Social') ? MWC_Social::queue_video($n) : 0;
+        self::meta_put(self::VF, $n, ['state' => 'scheduled']);
+        return ['ok' => 1, 'text' => 'اتحط ' . $soc . ' نشرة على المنصات (ريلز/ستوري/بوست)' . ($wa ? ' + حالة على ' . $wa . ' رقم واتساب (بتبدأ خلال دقيقة)' : '') . '.'];
     }
 
     /* ---------------- باب ChatGPT (أو أي أداة توليد): مفتاح سري بيعمله المالك من المركز ---------------- */

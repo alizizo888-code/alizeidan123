@@ -10,6 +10,7 @@
     const m = modal('🖼️ مكتبة حالات الواتساب', '<div id="smb"><div class="muted">بيحمّل…</div></div>', '<button class="btn ghost" data-close>قفل</button>', true);
     let D, cur = tab || 'ac-maint', fCat = '', fSt = '', fAcc = '';
     const fin = document.createElement('input'); fin.type = 'file'; fin.accept = 'image/jpeg,image/png,image/webp'; fin.multiple = true; fin.hidden = true; m.append(fin);
+    const vin = document.createElement('input'); vin.type = 'file'; vin.accept = 'video/mp4,video/quicktime,video/*'; vin.multiple = true; vin.hidden = true; m.append(vin);
     const zin = document.createElement('input'); zin.type = 'file'; zin.accept = '.zip,application/zip'; zin.hidden = true; m.append(zin);
     zin.onchange = async () => {
       const f = zin.files[0]; zin.value = ''; if (!f) return;
@@ -25,6 +26,7 @@
     const fname = k => (D.folders.find(f => f.key === k) || {}).name || k;
     const accName = id => { const a = (D.accounts || []).find(x => x.id == id); return a ? a.label + ' ' + a.phone : 'كل الأرقام'; };
     const draw = () => {
+      if (cur === 'videos') return drawV();
       const F = D.folders.find(f => f.key === cur) || D.folders[0];
       const L = F.files.filter(x => (!fCat || x.meta.cat === fCat) && (!fSt || x.meta.state === fSt) && (!fAcc || String(x.meta.acc) === fAcc));
       const pend = D.folders.reduce((n, f) => n + f.files.filter(x => x.meta.state === 'pending').length, 0);
@@ -68,7 +70,7 @@
       $$('[data-view]', m).forEach(i => i.onclick = () => { const x = fx(i); alertBox('معاينة', `<img src="${esc(x.url)}" style="max-width:100%;max-height:70dvh;display:block;margin:auto;border-radius:10px"><p>📱 ${esc(accName(x.meta.acc))}</p>${x.meta.caption ? `<p>${esc(x.meta.caption)}</p>` : ''}`); });
       $$('[data-ed]', m).forEach(b => b.onclick = () => { const x = fx(b);
         const e = modal('✏️ بيانات الصورة', `<img src="${esc(x.url)}" style="max-height:30dvh;display:block;margin:0 auto 8px;border-radius:8px">
-          <div class="fld"><label>الفولدر</label><select id="ef">${D.folders.map(f => `<option value="${f.key}" ${f.key === cur ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></div>
+          <div class="fld"><label>الفولدر</label><select id="ef">${D.folders.filter(f => f.key !== 'videos').map(f => `<option value="${f.key}" ${f.key === cur ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></div>
           <div class="fld"><label>التصنيف</label><select id="ec">${Object.entries(D.cats).map(([k, v]) => `<option value="${k}" ${x.meta.cat === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
           <div class="fld"><label>رقم النشر (لازم يطابق الرقم المكتوب في الصورة)</label><select id="ea"><option value="0">كل الأرقام</option>${(D.accounts || []).map(a => `<option value="${a.id}" ${x.meta.acc == a.id ? 'selected' : ''}>${esc(a.label)} ${esc(a.phone)}</option>`).join('')}</select></div>
           <div class="fld"><label>الحالة</label><select id="es">${Object.entries(D.states).map(([k, v]) => `<option value="${k}" ${x.meta.state === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
@@ -76,6 +78,51 @@
         $('#esv', e).onclick = async () => { const to = $('#ef', e).value; const f = {cat: $('#ec', e).value, acc: +$('#ea', e).value, state: $('#es', e).value, caption: $('#et', e).value};
           if (to !== cur) { try { await API.req('POST', '/status-media/meta', Object.assign({folder: cur, name: x.name, move: to}, f)); e.remove(); await reload(); toast('اتنقلت ✅'); } catch (er) { toast(er.message); } return; }
           await put(x, f); e.remove(); }; });
+    };
+    /* ---------- 🎬 فولدر الفيديوهات: كل فيديو = ريلز + ستوري + بوست على المنصات + حالة واتساب، ولكل فيديو «يروح لمين» ---------- */
+    const tname = id => id === 'all' ? 'كل المنصات وكل الأرقام' : id === 'wa:all' ? 'كل أرقام الواتساب' : ((D.targets || []).find(t => t.id === id) || {}).name || id;
+    function drawV() {
+      const F = D.folders.find(f => f.key === 'videos') || {files: []};
+      const L = F.files.filter(x => (!fSt || x.meta.state === fSt));
+      $('#smb', m).innerHTML = `<div class="sm-tabs">${D.folders.map(f => `<button data-f="${f.key}" class="${f.key === cur ? 'on' : ''}">${f.custom ? '🗂️ ' : ''}${esc(f.name)} (${f.files.filter(x => x.meta.state !== 'archived').length})</button>`).join('')}</div>
+        <p class="muted">🎬 كل فيديو هنا بيتنشر في نفس الوقت: <b>ريلز</b> (وبيظهر بوست في الصفحة) + <b>ستوري</b> على فيسبوك وانستجرام، <b>فيديو</b> على تيك توك ويوتيوب، و<b>حالة</b> على أرقام الواتساب. كل يوم الساعة ${D.burst_hour || 8}ص كل حساب بياخد الفيديو اللي عليه الدور (من الأول للآخر وبعدين من الأول)، أو دوس «📤 وزّع دلوقتي». من ✏️ تختار الفيديو يروح لمين. الحالة على الواتساب بتعرض أول 60–90 ثانية بس.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="vup">⬆️ رفع فيديوهات</button><select id="smst2" style="width:auto"><option value="">كل الحالات</option>${Object.entries(D.states).map(([k, v]) => `<option value="${k}" ${fSt === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select><span class="muted" id="smst"></span></div>
+        <div class="sm-grid">${L.map(x => `<figure data-n="${esc(x.name)}"><video preload="metadata" muted playsinline src="${esc(x.url)}#t=0.5" data-vv="1" style="width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;display:block"></video><div style="padding:4px 6px;font-size:11.5px;line-height:1.5"><span style="background:${STC[x.meta.state] || '#888'};color:#fff;border-radius:8px;padding:1px 6px">${esc(D.states[x.meta.state] || x.meta.state)}</span> ${esc(fname(x.meta.topic || 'brand'))}<br><span class="muted">➡️ ${(x.meta.to || ['all']).map(tname).map(esc).join('، ')}</span></div><figcaption>${x.meta.state === 'archived' ? '<button data-re="1">↩️</button>' : '<button data-vd="1" title="وزّع دلوقتي">📤</button><button data-ved="1">✏️</button><a href="' + esc(x.url) + '" download target="_blank">⬇️</a><button data-del="1">🗄️</button>'}</figcaption></figure>`).join('') || '<p class="muted">لسه مفيش فيديوهات — ارفع من الموبايل أو الكمبيوتر (MP4 أو MOV، لحد 250 ميجا).</p>'}</div>`;
+      $$('[data-f]', m).forEach(b => b.onclick = () => { cur = b.dataset.f; draw(); });
+      $('#smst2', m).onchange = e => { fSt = e.target.value; draw(); };
+      $('#vup', m).onclick = () => vin.click();
+      const fx = el => F.files.find(x => x.name === el.closest('[data-n]').dataset.n);
+      const put = async (x, f) => { try { const r = await API.req('POST', '/status-media/meta', Object.assign({folder: 'videos', name: x.name}, f)); x.meta = Object.assign(x.meta, r.meta); draw(); } catch (e) { toast(e.message, 5000); } };
+      $$('[data-vv]', m).forEach(v => v.onclick = () => { const x = fx(v); alertBox('🎬 معاينة', `<video src="${esc(x.url)}" controls autoplay playsinline style="max-width:100%;max-height:70dvh;display:block;margin:auto;border-radius:10px"></video><p>➡️ ${(x.meta.to || ['all']).map(tname).map(esc).join('، ')}</p>${x.meta.caption ? `<p>${esc(x.meta.caption)}</p>` : ''}`); });
+      $$('[data-vd]', m).forEach(b => b.onclick = async () => { const x = fx(b); if (!confirm('توزّع الفيديو ده دلوقتي على: ' + (x.meta.to || ['all']).map(tname).join('، ') + '؟')) return; try { const r = await API.req('POST', '/status-media/vdist', {name: x.name}); toast('📤 ' + r.text, 8000); await reload(); } catch (e) { toast(e.message, 6000); } });
+      $$('[data-del]', m).forEach(b => b.onclick = () => { if (confirm('تأرشف الفيديو؟ (الملف الأصلي بيفضل محفوظ، بس ما بيتنشرش)')) put(fx(b), {state: 'archived'}); });
+      $$('[data-re]', m).forEach(b => b.onclick = () => put(fx(b), {state: 'ready'}));
+      $$('[data-ved]', m).forEach(b => b.onclick = () => { const x = fx(b), to = x.meta.to || ['all'];
+        const T = (D.targets || []), ic = {facebook: '📘', instagram: '📸', tiktok: '🎵', youtube: '▶️', haraj: '🛒', whatsapp: '💬'};
+        const e = modal('✏️ الفيديو يروح لمين', `<video src="${esc(x.url)}" controls playsinline style="max-height:28dvh;display:block;margin:0 auto 8px;border-radius:8px"></video>
+          <div class="fld"><label><input type="checkbox" id="vall" ${to.includes('all') ? 'checked' : ''}> 🌍 كل حاجة (كل المنصات وكل أرقام الواتساب)</label></div>
+          <div id="vlist" style="${to.includes('all') ? 'opacity:.5;pointer-events:none' : ''}"><label style="display:block;margin:3px 0"><input type="checkbox" data-vt value="wa:all" ${to.includes('wa:all') ? 'checked' : ''}> 💬 كل أرقام الواتساب</label>${T.map(t => `<label style="display:block;margin:3px 0"><input type="checkbox" data-vt value="${esc(t.id)}" ${to.includes(t.id) ? 'checked' : ''}> ${ic[t.p] || ''} ${esc(t.name)}</label>`).join('') || '<p class="muted">لسه مفيش حسابات مربوطة.</p>'}</div>
+          <div class="fld"><label>موضوع الفيديو (للبوست والهاشتاجات)</label><select id="vtp">${D.folders.filter(f => !['inbox', 'videos'].includes(f.key)).map(f => `<option value="${f.key}" ${(x.meta.topic || 'brand') === f.key ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></div>
+          <div class="fld"><label>الحالة</label><select id="vs">${Object.entries(D.states).map(([k, v]) => `<option value="${k}" ${x.meta.state === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
+          <div class="fld"><label>نص خاص للفيديو (فاضي = من مكتبة البوستات والهاشتاجات)</label><textarea id="vt" rows="3">${esc(x.meta.caption || '')}</textarea></div>`, '<button class="btn" id="vsv">حفظ</button><button class="btn ghost" data-close>إلغاء</button>');
+        $('#vall', e).onchange = ev => { $('#vlist', e).style.cssText = ev.target.checked ? 'opacity:.5;pointer-events:none' : ''; };
+        $('#vsv', e).onclick = async () => { const sel = $('#vall', e).checked ? ['all'] : $$('[data-vt]', e).filter(c => c.checked).map(c => c.value); if (!sel.length) return toast('اختار مكان واحد على الأقل'); await put(x, {to: sel, topic: $('#vtp', e).value, state: $('#vs', e).value, caption: $('#vt', e).value}); e.remove(); }; });
+    }
+    async function upVideo(file, i, n) {
+      const CH = 3 * 1024 * 1024, id = Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, '0')).join(''), parts = Math.max(1, Math.ceil(file.size / CH));
+      const b64 = blob => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => bad(new Error('تعذّر قراءة الفيديو')); r.readAsDataURL(blob); });
+      let res;
+      for (let k = 0; k < parts; k++) {
+        $('#smst', m) && ($('#smst', m).textContent = `🎬 ${i}/${n} — ${Math.round(k / parts * 100)}%`);
+        const off = k * CH, data = await b64(file.slice(off, off + CH));
+        for (let t = 0; ; t++) { try { res = await API.req('POST', '/status-media/chunk', {id, i: k, n: parts, off, data, name: file.name, to: ['all']}); break; } catch (e) { if (t >= 2 || /موجود قبل|لازم يكون|أكبر من/.test(e.message)) throw e; await new Promise(r => setTimeout(r, 1500)); } }
+      }
+      return res;
+    }
+    vin.onchange = async () => {
+      const fs = [...vin.files]; vin.value = ''; let ok = 0;
+      for (const [i, f] of fs.entries()) { try { if (f.size > 250 * 1024 * 1024) throw new Error('أكبر من 250 ميجا'); await upVideo(f, i + 1, fs.length); ok++; } catch (e) { toast(f.name + ': ' + e.message, 6000); } }
+      await reload(); toast(`🎬 اترفع ${ok} من ${fs.length} — من ✏️ اختار كل فيديو يروح لمين، أو سيبه «كل حاجة»`, 7000);
     };
     const reload = async () => { D = await API.req('GET', '/status-media'); draw(); };
     fin.onchange = async () => {
@@ -87,7 +134,7 @@
       await reload(); toast(`✅ اترفع ${ok} من ${fs.length}`);
     };
     /* ---------- 📱 فولدرات كل رقم واتساب: «زي الكل» أو «مخصص» ---------- */
-    function folderChecks(attr, id, sel) { return D.folders.filter(f => f.key !== 'inbox').map(f => `<label style="display:inline-block;margin:2px 10px 2px 0"><input type="checkbox" ${attr}="${esc(id)}" value="${esc(f.key)}" ${sel.includes(f.key) ? 'checked' : ''}> ${f.custom ? '🗂️ ' : ''}${esc(f.name)}</label>`).join(''); }
+    function folderChecks(attr, id, sel) { return D.folders.filter(f => f.key !== 'inbox' && f.key !== 'videos').map(f => `<label style="display:inline-block;margin:2px 10px 2px 0"><input type="checkbox" ${attr}="${esc(id)}" value="${esc(f.key)}" ${sel.includes(f.key) ? 'checked' : ''}> ${f.custom ? '🗂️ ' : ''}${esc(f.name)}</label>`).join(''); }
     function accfPanel() {
       const k = modal('📱 فولدرات كل رقم واتساب', '<div id="afb"></div>', '<button class="btn ghost" data-close>قفل</button>', true);
       const draw3 = () => { const A = D.accf || {};
@@ -110,7 +157,7 @@
         $('#plb', k).innerHTML = `<p class="muted" style="margin-top:0">وقت النشر كل صورة بتاخد بوست من هنا بالدور + هاشتاجات مناسبة لفولدرها وللمنصة (انستجرام ${P.count.instagram}، تيك توك ${P.count.tiktok}، فيسبوك ${P.count.facebook}، واتساب ${P.count.whatsapp}، X ${P.count.x}، يوتيوب ${P.count.youtube}). الصورة اللي مكتوب لها كابشن خاص بتاخده هو.</p>
           <div class="card" style="padding:10px;border:1px solid #2a3942;border-radius:10px"><b>🤖 توليد آلي</b>
             <textarea id="plidea" rows="2" placeholder="اكتب الفكرة: مثلاً «عرض غسيل مكيفين بسعر واحد الأسبوع ده، وركّز على توفير الكهرباء»" style="width:100%;margin-top:6px"></textarea>
-            <div style="font-size:12.5px;margin:6px 0">${Object.entries(P.folders).filter(([f]) => f !== 'inbox').map(([f, n]) => `<label style="display:inline-block;margin:2px 10px 2px 0"><input type="checkbox" data-gf value="${esc(f)}" checked> ${esc(n)}</label>`).join('')}</div>
+            <div style="font-size:12.5px;margin:6px 0">${Object.entries(P.folders).filter(([f]) => f !== 'inbox' && f !== 'videos').map(([f, n]) => `<label style="display:inline-block;margin:2px 10px 2px 0"><input type="checkbox" data-gf value="${esc(f)}" checked> ${esc(n)}</label>`).join('')}</div>
             <label>عدد البوستات لكل فولدر <input id="plper" type="number" min="2" max="8" value="4" style="width:70px"></label>
             <button class="btn" id="plgo" style="margin-inline-start:8px">✨ ولّد بوستات وهاشتاجات</button>${P.ai ? '' : ' <span class="muted">(التوليد مش متاح على الموقع ده)</span>'}<span class="muted" id="plst"></span></div>
           <h4>📝 البوستات (${P.posts.length})</h4>
@@ -149,19 +196,22 @@
           <span><label><input type="checkbox" data-on="${esc(c.id)}" ${c.on ? 'checked' : ''}> شغال</label> <button class="btn ghost" data-rm="${esc(c.id)}">حذف</button></span></div>
           <div class="muted" style="font-size:12.5px;margin-top:4px">${c.last ? (c.last.ok ? '✅ آخر نشر ' : '⚠️ آخر محاولة ') + new Date(c.last.at * 1000).toLocaleString('ar-EG') + (c.last.msg ? ' — ' + esc(c.last.msg) : '') : 'لسه ما نشرش'}${c.note ? '<br>ℹ️ ' + esc(c.note) : ''}</div>
           <div style="font-size:12.5px;margin-top:6px"><label><input type="radio" name="cm${esc(c.id)}" data-cm="${esc(c.id)}" value="all" ${c.mode !== 'custom' ? 'checked' : ''}> زي الكل</label> <label><input type="radio" name="cm${esc(c.id)}" data-cm="${esc(c.id)}" value="custom" ${c.mode === 'custom' ? 'checked' : ''}> مخصص</label>
-            <label style="margin-inline-start:12px">📅 بوستات في اليوم: <input type="number" min="0" max="48" data-pd2="${esc(c.id)}" value="${c.per_day || ''}" placeholder="تلقائي" style="width:80px"></label> <span class="muted">(فاضي = بوست من كل فولدر الساعة ${S2.hour}ص، رقم = يتوزعوا من ${S2.hour}ص لـ 10م)</span></div>
-          <div style="font-size:12.5px;margin-top:6px;${c.mode === 'custom' ? '' : 'opacity:.55;pointer-events:none'}">${Object.entries(S2.folders).filter(([f]) => f !== 'inbox').map(([f, n]) => { const g = c.progress[f]; return `<label style="display:inline-block;margin:2px 8px 2px 0"><input type="checkbox" data-f="${esc(c.id)}" value="${esc(f)}" ${c.folders.includes(f) ? 'checked' : ''}> ${(S2.custom || {})[f] ? '🗂️ ' : ''}${esc(n)}${g ? ` <span class="muted">(دورة ${g.round || 1}: ${g.done || 0}/${g.of || 0})</span>` : ''}</label>`; }).join('')}</div></div>`).join('') || '<p class="muted">لسه مفيش حسابات مربوطة.</p>';
+            ${['facebook', 'instagram'].includes(c.p) ? `<label style="margin-inline-start:12px"><input type="checkbox" data-st="${esc(c.id)}" ${c.story ? 'checked' : ''}> 📖 كل بوست يتنشر ستوري كمان</label>` : ''}
+            ${['facebook', 'instagram', 'tiktok', 'youtube', 'haraj'].includes(c.p) ? `<label style="margin-inline-start:12px"><input type="checkbox" data-vd2="${esc(c.id)}" ${c.vid ? 'checked' : ''}> 🎬 ينشر من فولدر الفيديوهات (${c.p === 'instagram' || c.p === 'facebook' ? 'ريلز + ستوري' : 'فيديو'})</label>` : ''}<br>
+            <label>📅 بوستات في اليوم: <input type="number" min="0" max="48" data-pd2="${esc(c.id)}" value="${c.per_day || ''}" placeholder="تلقائي" style="width:80px"></label> <span class="muted">(فاضي = بوست من كل فولدر الساعة ${S2.hour}ص، رقم = يتوزعوا من ${S2.hour}ص لـ 10م)</span></div>
+          <div style="font-size:12.5px;margin-top:6px;${c.mode === 'custom' ? '' : 'opacity:.55;pointer-events:none'}">${Object.entries(S2.folders).filter(([f]) => f !== 'inbox' && f !== 'videos').map(([f, n]) => { const g = c.progress[f]; return `<label style="display:inline-block;margin:2px 8px 2px 0"><input type="checkbox" data-f="${esc(c.id)}" value="${esc(f)}" ${c.folders.includes(f) ? 'checked' : ''}> ${(S2.custom || {})[f] ? '🗂️ ' : ''}${esc(n)}${g ? ` <span class="muted">(دورة ${g.round || 1}: ${g.done || 0}/${g.of || 0})</span>` : ''}</label>`; }).join('')}</div></div>`).join('') || '<p class="muted">لسه مفيش حسابات مربوطة.</p>';
         const apps = Object.entries(APP).map(([a, d]) => { const A = S2.apps[a]; return `<details style="margin:6px 0"><summary><b>${esc(d.t)}</b> ${A.id && A.has_secret ? '✓ جاهز' : '— محتاج بيانات التطبيق'}</summary>
           <p class="muted" style="font-size:12.5px">${esc(d.how)} <a href="${d.dev}" target="_blank" rel="noopener">صفحة المطورين</a></p>
           <div class="muted" style="font-size:12px">رابط الرجوع (انسخه زي ما هو):</div><input readonly value="${esc(A.redirect)}" style="direction:ltr;width:100%;font-size:12px" onclick="this.select()">
           <input data-aid="${a}" placeholder="${esc(d.id)}" value="${esc(A.id)}" style="direction:ltr;width:100%;margin-top:6px">${a === 'meta' ? `<input data-acfg="meta" placeholder="Configuration ID (تسجيل دخول فيسبوك للأعمال ← عمليات التكوين)" value="${esc(A.config || '')}" style="direction:ltr;width:100%;margin-top:6px">` : ''}
           <input data-asec="${a}" type="password" autocomplete="new-password" placeholder="${esc(d.sec)}${A.has_secret ? ' (محفوظ — سيبه فاضي لو مش هتغيره)' : ''}" style="direction:ltr;width:100%;margin-top:6px">
           <button class="btn ghost" data-asave="${a}" style="margin-top:6px">حفظ</button></details>`; }).join('');
-        const packs = (S2.packs || []).map(p => `<div class="row" style="gap:8px;align-items:center;margin:6px 0"><img src="${esc(p.url)}" style="width:56px;height:56px;object-fit:cover;border-radius:8px">
+        const packs = (S2.packs || []).map(p => `<div class="row" style="gap:8px;align-items:center;margin:6px 0">${/\.(mp4|mov)$/i.test(p.url) ? `<video src="${esc(p.url)}#t=0.5" muted preload="metadata" style="width:56px;height:56px;object-fit:cover;border-radius:8px"></video>` : `<img src="${esc(p.url)}" style="width:56px;height:56px;object-fit:cover;border-radius:8px">`}
           <div style="flex:1;font-size:12.5px">${esc(fn(p.f))}<br><span class="muted">${esc(p.cap)}</span></div>
           <a class="btn ghost" href="${esc(p.url)}" download target="_blank">⬇️</a><button class="btn" data-psh="${esc(p.id)}">📤 شارك على حراج</button><button class="btn ghost" data-pcp="${esc(p.id)}">📋 النص</button><button class="btn ghost" data-pok="${esc(p.id)}">✓ نزّلته</button></div>`).join('');
         $('#sob', k).innerHTML = `<p class="muted" style="margin-top:0">كل يوم الساعة ${S2.hour}ص كل حساب مربوط بياخد صورة من كل فولدر متعلّم عليه — بنفس الجدولة المفتوحة: من أول صورة اترفعت لآخرها وبعدين من الأول، والجديد بيدخل في الدور. كل حساب ليه دورته، فالحسابات ما بتنشرش نفس الصورة في نفس اليوم.${S2.queue ? ' • في الطابور: ' + S2.queue : ''}</p>
           <div class="row" style="gap:8px;flex-wrap:wrap">${['meta', 'google', 'x', 'tiktok'].map(a => { const A = S2.apps[a], ok = A && A.id && A.has_secret, L = {meta: '➕ حساب فيسبوك/انستجرام', google: '➕ قناة يوتيوب (Gmail)', x: '➕ حساب X', tiktok: '➕ حساب تيك توك'}[a]; return `<button class="btn${ok ? '' : ' ghost'}" data-con="${a}">${L}${ok ? '' : ' (محتاج إعداد ⚙️)'}</button>`; }).join('')}<button class="btn ghost" data-con="haraj">➕ حساب حراج</button><button class="btn" id="sonow" style="background:#7c3aed">🚀 انشر دلوقتي على المنصات</button><button class="btn ghost" id="sorel">🔄</button></div>
+          <p class="muted" style="font-size:12.5px">➕ أكتر من حساب على نفس المنصة: دوس زرار الإضافة تاني واختار/سجّل دخول بالحساب التاني — صفحة الموافقة بتفتح كل مرة. لو المتصفح دخل على طول بالحساب القديم، اعمل «تسجيل خروج» من المنصة في المتصفح الأول (أو افتح الرابط في متصفح تاني). تيك توك وهو في وضع التجربة: كل حساب جديد لازم يتضاف في «Target users» في صفحة المطورين.</p>
           <h4>الحسابات المربوطة</h4>${ch}
           ${packs ? '<h4>🛒 إعلانات حراج الجاهزة</h4><p class="muted" style="font-size:12.5px">حراج مالوش نشر أوتوماتيك رسمي، فالسيستم بيجهزلك الإعلان كل يوم: نزّل الصورة وانسخ النص وانشره من تطبيق حراج.</p>' + packs : ''}
           <h4>⚙️ بيانات تطبيقات المنصات (مرة واحدة)</h4><p class="muted" style="font-size:12.5px">الربط رسمي: بتدوس «ربط»، صفحة المنصة نفسها بتفتح، توافق، وترجع. المفاتيح بتتحفظ على السيرفر بس وما بتظهرش تاني.</p>${apps}
@@ -183,12 +233,14 @@
         $$('[data-on]', k).forEach(b => b.onchange = async () => { S2 = await API.req('POST', '/social/channel', {id: b.dataset.on, on: b.checked ? 1 : 0}); draw2(); });
         $$('[data-rm]', k).forEach(b => b.onclick = async () => { if (!confirm('تشيل الحساب ده من النشر؟')) return; S2 = await API.req('POST', '/social/channel', {id: b.dataset.rm, remove: 1}); draw2(); });
         $$('[data-cm]', k).forEach(b => b.onchange = async () => { S2 = await API.req('POST', '/social/channel', {id: b.dataset.cm, mode: b.value, folders: b.value === 'custom' ? $$(`[data-f="${b.dataset.cm}"]`, k).filter(x => x.checked).map(x => x.value) : undefined}); draw2(); });
+        $$('[data-st]', k).forEach(b => b.onchange = async () => { S2 = await API.req('POST', '/social/channel', {id: b.dataset.st, story: b.checked ? 1 : 0}); draw2(); });
+        $$('[data-vd2]', k).forEach(b => b.onchange = async () => { S2 = await API.req('POST', '/social/channel', {id: b.dataset.vd2, vid: b.checked ? 1 : 0}); draw2(); });
         $$('[data-pd2]', k).forEach(b => b.onchange = async () => { S2 = await API.req('POST', '/social/channel', {id: b.dataset.pd2, per_day: +b.value || 0}); draw2(); toast(+b.value ? '📅 ' + b.value + ' بوست في اليوم متوزعين' : 'رجع للنشر اليومي العادي'); });
         $$('[data-f]', k).forEach(b => b.onchange = async () => { const id = b.dataset.f; const fs = $$(`[data-f="${id}"]`, k).filter(x => x.checked).map(x => x.value); S2 = await API.req('POST', '/social/channel', {id, folders: fs}); draw2(); });
         $$('[data-pok]', k).forEach(b => b.onclick = async () => { S2 = await API.req('POST', '/social/pack', {id: b.dataset.pok}); draw2(); });
         $$('[data-psh]', k).forEach(b => b.onclick = async () => { const p = S2.packs.find(x => x.id === b.dataset.psh);
           try { await navigator.clipboard.writeText(p.cap); } catch (e) {}
-          try { const bl = await (await fetch(p.url)).blob(); const file = new File([bl], 'oxygen.jpg', {type: bl.type || 'image/jpeg'});
+          try { const bl = await (await fetch(p.url)).blob(); const isv = /\.(mp4|mov)$/i.test(p.url), file = new File([bl], isv ? 'oxygen.mp4' : 'oxygen.jpg', {type: bl.type || (isv ? 'video/mp4' : 'image/jpeg')});
             if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], text: p.cap}); toast('اختار «حراج» من قايمة المشاركة — النص اتنسخ كمان', 7000); return; } } catch (e) { if (e.name === 'AbortError') return; }
           toast('المشاركة المباشرة مش مدعومة هنا — النص اتنسخ، نزّل الصورة بـ ⬇️ وانشرها من تطبيق حراج', 8000); });
         $$('[data-pcp]', k).forEach(b => b.onclick = async () => { const p = S2.packs.find(x => x.id === b.dataset.pcp); try { await navigator.clipboard.writeText(p.cap); toast('اتنسخ ✅'); } catch (e) { prompt('انسخ النص:', p.cap); } });
