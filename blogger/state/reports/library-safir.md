@@ -14,3 +14,5 @@
 - 2026-12-09 23:44 plan 3: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-10 04:19 plan 3: no article (ai-rewrite gemini gemini-3.6-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf | ai-rewrite gemini gemini-3.5-flash: gemini 429 You exceeded your current quota, please check your plan and billing details. For more inf)
 - 2026-12-10 05:17 publish failed, draft kept for next hour: 403 The caller does not have permission
+- 2026-12-17 09:28 publish failed, draft kept: 403 The caller does not have permission [keys listing this blog: 1, forbidden]
+- 2026-12-17 09:28 403 from Google: this blog and its whole Gmail account are paused for 7 days (policy block risk)
