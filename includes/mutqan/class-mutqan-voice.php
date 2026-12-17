@@ -156,8 +156,12 @@ final class Mutqan_Voice {
     }
 
     /** The spoken clip of one alert (made once per sentence and tier, then from the file); '' when the voice is down. */
+    /** علي 2026-12-18: الصوت كان بيقول «جديمة» بدل «جديدة» — التشكيل بيخلي القارئ ينطقها صح */
+    public static function diac($s) {
+        return preg_replace(['/(?<![\p{L}])جديدة(?![\p{L}])/u', '/(?<![\p{L}])جديد(?![\p{L}])/u', '/(?<![\p{L}])رسالة(?![\p{L}])/u'], ['جَدِيدَة', 'جَدِيد', 'رِسَالَة'], (string) $s);
+    }
     public static function speak($m) {
-        $tier = self::tier($m); $text = self::sentence($m);
+        $tier = self::tier($m); $text = self::diac(self::sentence($m));
         $u = wp_upload_dir(); $dir = rtrim((string) $u['basedir'], '/') . '/' . self::DIR . '/say';
         $file = $dir . '/' . md5($tier . '|' . $text) . '.wav';
         if (is_readable($file)) { return (string) file_get_contents($file); }
@@ -211,7 +215,7 @@ final class Mutqan_Voice {
 
     private static function path($key) {
         $u = wp_upload_dir();
-        return [rtrim((string) $u['basedir'], '/') . '/' . self::DIR, rtrim((string) $u['basedir'], '/') . '/' . self::DIR . '/' . $key . '-' . substr(md5(self::KEYS[$key] . self::STYLE), 0, 8) . '.wav'];
+        return [rtrim((string) $u['basedir'], '/') . '/' . self::DIR, rtrim((string) $u['basedir'], '/') . '/' . self::DIR . '/' . $key . '-' . substr(md5(self::diac(self::KEYS[$key]) . self::STYLE), 0, 8) . '.wav'];
     }
 
     /** The clip's bytes (made once, then from the file), or '' when the voice service is not reachable. */
@@ -220,7 +224,7 @@ final class Mutqan_Voice {
         list($dir, $file) = self::path($key);
         if (is_readable($file)) { return (string) file_get_contents($file); }
         if (get_transient('mq_voice_wait_' . $key)) { return ''; }   // just failed: not every request asks again
-        $r = class_exists('Mutqan_AI') ? Mutqan_AI::tts(self::KEYS[$key], self::VOICE, self::STYLE) : ['ok' => false];
+        $r = class_exists('Mutqan_AI') ? Mutqan_AI::tts(self::diac(self::KEYS[$key]), self::VOICE, self::STYLE) : ['ok' => false];
         if (empty($r['ok']) || empty($r['wav'])) { set_transient('mq_voice_wait_' . $key, 1, 600); return ''; }
         $wav = self::louder((string) base64_decode((string) $r['wav']));
         if ((is_dir($dir) || wp_mkdir_p($dir))) { @file_put_contents($file, $wav); }
