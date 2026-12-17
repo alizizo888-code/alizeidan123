@@ -100,7 +100,7 @@ class MWC_Social {
             'scope' => 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly', 'access_type' => 'offline', 'prompt' => 'select_account consent', 'include_granted_scopes' => 'true',
             'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256']);
         else $url = 'https://www.tiktok.com/v2/auth/authorize/?' . http_build_query(['client_key' => $a['id'], 'response_type' => 'code', 'redirect_uri' => $cb, 'state' => $state,
-            'scope' => 'user.info.basic,video.publish', 'disable_auto_auth' => 1, 'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256']);
+            'scope' => 'user.info.basic,video.publish,video.upload', 'disable_auto_auth' => 1, 'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256']);
         return ['url' => $url];
     }
     static function b64u($s) { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
@@ -231,12 +231,14 @@ class MWC_Social {
             $c['auth'] = ['token' => $t['access_token'], 'refresh' => $t['refresh_token'] ?? $c['auth']['refresh'], 'exp' => time() + (int) $t['expires_in'] - 300];
         }
         $h = ['Authorization' => 'Bearer ' . $c['auth']['token'], 'Content-Type' => 'application/json; charset=UTF-8'];
+        if (($c['tt_mode'] ?? '') === 'inbox') return self::tt_inbox($c, $h, $url, $cap, false);
         $ci = self::http('POST', 'https://open.tiktokapis.com/v2/post/publish/creator_info/query/', ['headers' => $h, 'body' => '{}']);
         $opts = (array) ($ci['data']['privacy_level_options'] ?? []);
         $priv = in_array('PUBLIC_TO_EVERYONE', $opts, true) ? 'PUBLIC_TO_EVERYONE' : ($opts[0] ?? 'SELF_ONLY');
-        $r = self::http('POST', 'https://open.tiktokapis.com/v2/post/publish/content/init/', ['headers' => $h, 'body' => wp_json_encode([
+        try { $r = self::http('POST', 'https://open.tiktokapis.com/v2/post/publish/content/init/', ['headers' => $h, 'body' => wp_json_encode([
             'post_info' => ['title' => mb_substr($cap, 0, 85), 'description' => mb_substr($cap, 0, 2000), 'privacy_level' => $priv, 'auto_add_music' => true],
-            'source_info' => ['source' => 'PULL_FROM_URL', 'photo_cover_index' => 0, 'photo_images' => [$url]], 'post_mode' => 'DIRECT_POST', 'media_type' => 'PHOTO'])]);
+            'source_info' => ['source' => 'PULL_FROM_URL', 'photo_cover_index' => 0, 'photo_images' => [$url]], 'post_mode' => 'DIRECT_POST', 'media_type' => 'PHOTO'])]); }
+        catch (Exception $e) { if (!self::tt_unaudited($e)) throw $e; $c['tt_mode'] = 'inbox'; return self::tt_inbox($c, $h, $url, $cap, false); }
         if ($priv !== 'PUBLIC_TO_EVERYONE') $c['note'] = 'تيك توك بينشر «لصاحب الحساب بس» لحد ما التطبيق ياخد موافقة تيك توك (audit).';
         return $r['data']['publish_id'] ?? 'ok';
     }
@@ -367,14 +369,32 @@ class MWC_Social {
         $t = self::tt_token(['client_key' => $a['id'], 'client_secret' => $a['secret'], 'grant_type' => 'refresh_token', 'refresh_token' => $c['auth']['refresh']]);
         $c['auth'] = ['token' => $t['access_token'], 'refresh' => $t['refresh_token'] ?? $c['auth']['refresh'], 'exp' => time() + (int) $t['expires_in'] - 300];
     }
+    /** تيك توك بيرفض النشر المباشر (403) من تطبيق لسه ما خدش موافقتهم (audit) على حساب عام */
+    static function tt_unaudited(Exception $e) { $m = $e->getMessage(); return strpos($m, 'HTTP 403') === 0 && (stripos($m, 'guidelines') !== false || stripos($m, 'unaudited') !== false); }
+    /** بديل لحد الموافقة: البوست/الفيديو بيوصل صندوق الوارد في تطبيق تيك توك (إشعار) — تفتحه وتدوس «نشر» */
+    static function tt_inbox(&$c, $h, $url, $cap, $vid) {
+        try {
+            if ($vid) $r = self::http('POST', 'https://open.tiktokapis.com/v2/post/publish/inbox/video/init/', ['headers' => $h, 'body' => wp_json_encode(['source_info' => ['source' => 'PULL_FROM_URL', 'video_url' => $url]])]);
+            else $r = self::http('POST', 'https://open.tiktokapis.com/v2/post/publish/content/init/', ['headers' => $h, 'body' => wp_json_encode([
+                'post_info' => ['title' => mb_substr($cap, 0, 85), 'description' => mb_substr($cap, 0, 2000)],
+                'source_info' => ['source' => 'PULL_FROM_URL', 'photo_cover_index' => 0, 'photo_images' => [$url]], 'post_mode' => 'MEDIA_UPLOAD', 'media_type' => 'PHOTO'])]);
+        } catch (Exception $e) {
+            if (strpos($e->getMessage(), 'HTTP 401') === 0 || stripos($e->getMessage(), 'scope') !== false) throw new Exception('تيك توك محتاج صلاحية «رفع كمسودة» (video.upload): اربط حساب تيك توك تاني من «➕ حساب تيك توك»');
+            throw $e;
+        }
+        $c['note'] = 'تيك توك لسه ما وافقش على التطبيق (audit)، فالبوستات بتوصلك مسودة في تطبيق تيك توك (إشعار/صندوق الوارد) — افتحها ودوس «نشر».';
+        return 'مسودة ' . ($r['data']['publish_id'] ?? 'ok');
+    }
     static function tt_video(&$c, $url, $cap) {
         self::tt_fresh($c);
         $h = ['Authorization' => 'Bearer ' . $c['auth']['token'], 'Content-Type' => 'application/json; charset=UTF-8'];
+        if (($c['tt_mode'] ?? '') === 'inbox') return self::tt_inbox($c, $h, $url, $cap, true);
         $ci = self::http('POST', 'https://open.tiktokapis.com/v2/post/publish/creator_info/query/', ['headers' => $h, 'body' => '{}']);
         $opts = (array) ($ci['data']['privacy_level_options'] ?? []); $priv = in_array('PUBLIC_TO_EVERYONE', $opts, true) ? 'PUBLIC_TO_EVERYONE' : ($opts[0] ?? 'SELF_ONLY');
-        $r = self::http('POST', 'https://open.tiktokapis.com/v2/post/publish/video/init/', ['headers' => $h, 'body' => wp_json_encode([
+        try { $r = self::http('POST', 'https://open.tiktokapis.com/v2/post/publish/video/init/', ['headers' => $h, 'body' => wp_json_encode([
             'post_info' => ['title' => mb_substr($cap, 0, 2000), 'privacy_level' => $priv, 'disable_duet' => false, 'disable_comment' => false, 'disable_stitch' => false],
-            'source_info' => ['source' => 'PULL_FROM_URL', 'video_url' => $url]])]);
+            'source_info' => ['source' => 'PULL_FROM_URL', 'video_url' => $url]])]); }
+        catch (Exception $e) { if (!self::tt_unaudited($e)) throw $e; $c['tt_mode'] = 'inbox'; return self::tt_inbox($c, $h, $url, $cap, true); }
         if ($priv !== 'PUBLIC_TO_EVERYONE') $c['note'] = 'تيك توك بينشر «لصاحب الحساب بس» لحد ما التطبيق ياخد موافقة تيك توك (audit).';
         return $r['data']['publish_id'] ?? 'ok';
     }
@@ -503,7 +523,7 @@ class MWC_Social {
                 $ch['last'] = ['at' => time(), 'ok' => 0, 'msg' => mb_substr($e->getMessage(), 0, 200)]; self::log($ch['name'], $it['f'], $it['n'], false, $tag . ': ' . $e->getMessage());
             }
             $c = self::chans(); $idx = array_search($it['ch'], array_column($c, 'id'), true);
-            if ($idx !== false) { $c[$idx]['auth'] = $ch['auth'] ?? null; $c[$idx]['last'] = $ch['last']; $c[$idx]['note'] = $ch['note'] ?? ''; self::put_chans($c); }
+            if ($idx !== false) { if (isset($ch['tt_mode'])) $c[$idx]['tt_mode'] = $ch['tt_mode']; $c[$idx]['auth'] = $ch['auth'] ?? null; $c[$idx]['last'] = $ch['last']; $c[$idx]['note'] = $ch['note'] ?? ''; self::put_chans($c); }
         }
         update_option(self::Q, $q, false);
         delete_transient('mwc_soc_lock');
