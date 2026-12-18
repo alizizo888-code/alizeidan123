@@ -95,8 +95,8 @@ final class Mutqan_GPT {
     }
 
     /** Everything ChatGPT may call right now: our own tools + the in-app assistant's, filtered by the mode. */
-    public static function catalog() {
-        $p = self::who(); $own = self::own_tools(); $names = array_column($own, 'name');
+    public static function catalog($p = null) {
+        $p = $p ?: self::who(); $own = self::own_tools(); $names = array_column($own, 'name');
         $agent = class_exists('Mutqan_Agent') ? Mutqan_Agent::tools() : [];
         foreach ($agent as $t) {
             if (in_array($t['name'], $names, true)) { continue; }
@@ -155,8 +155,8 @@ final class Mutqan_GPT {
         return $tool . ' ' . $j($in);
     }
 
-    private static function exec($tool, $in) {
-        $p = self::who();
+    private static function exec($tool, $in, $p = null) {
+        $p = $p ?: self::who();
         switch ($tool) {
             case 'quote_create':
                 $in['staff'] = ['name' => (string) ($in['staffName'] ?? 'مهندس على')];
@@ -241,7 +241,7 @@ final class Mutqan_GPT {
 
     public static function mcp($req) {
         if (!self::key_ok($req)) { return new WP_REST_Response(['error' => 'unauthorized', 'message' => 'مفتاح غلط أو اتلغى — اعمل مفتاح من oxygen11.com/gpt-setup'], 401); }
-        if ($req->get_method() === 'GET') { return new WP_REST_Response(['name' => 'oxygen-mutqan', 'transport' => 'streamable-http', 'mode' => self::mode(), 'tools' => count(self::catalog())], 200); }
+        if ($req->get_method() === 'GET') { $r = new WP_REST_Response(['error' => 'no SSE stream; POST JSON-RPC here'], 405); $r->header('Allow', 'POST, DELETE'); return $r; }
         if ($req->get_method() === 'DELETE') { return new WP_REST_Response(null, 204); }
         $n = (int) get_transient('mq_gpt_rate');
         if ($n > 150) { return new WP_REST_Response(self::rpc(null, null, ['code' => -32000, 'message' => 'طلبات كتير — استنى دقايق.']), 429); }
@@ -265,7 +265,7 @@ final class Mutqan_GPT {
         switch ($method) {
             case 'initialize':
                 $want = (string) ($p['protocolVersion'] ?? '');
-                return self::rpc($id, ['protocolVersion' => in_array($want, ['2024-11-05', '2025-03-26', '2025-06-18'], true) ? $want : '2025-03-26',
+                return self::rpc($id, ['protocolVersion' => in_array($want, ['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'], true) ? $want : '2025-06-18',
                     'capabilities' => ['tools' => ['listChanged' => false]], 'serverInfo' => ['name' => 'oxygen-mutqan', 'version' => '1.0.0'],
                     'instructions' => self::instructions()]);
             case 'ping': return self::rpc($id, (object) []);
@@ -309,6 +309,7 @@ final class Mutqan_GPT {
     /* ------------------------------------------------------------------ owner side (through /ops, logged-in owner) */
 
     public static function op($op, $in, $p) {
+        if ($op === 'gpt_paste' || $op === 'gpt_prompt') { return self::paste_op($op, $in, $p); }
         if (($p['role'] ?? '') !== 'owner') { throw new Mutqan_Error('forbidden', 'ربط ChatGPT للمالك بس.', 403); }
         $c = self::cfg();
         switch ($op) {
@@ -323,6 +324,65 @@ final class Mutqan_GPT {
         }
         return self::status();
     }
+    /* ------------------------------------------------------------------ «أوامر ChatGPT» (free ChatGPT, copy and paste) */
+
+    /** The tools worth pasting: the ones that do something (reads stay in the app). */
+    const PASTE = ['quote_create', 'invoice_create', 'order_create', 'wa_send', 'order_assign', 'order_hold', 'order_update', 'tech_notify', 'customer_notify', 'expense_add', 'intake_set'];
+
+    /** Every «<<<OXYGEN … OXYGEN>>>» block (or a bare JSON command / list) in what ChatGPT wrote. */
+    public static function parse($text) {
+        $text = str_replace(["\r", '“', '”'], ['', '"', '"'], (string) $text);
+        $blocks = preg_match_all('/<<<\s*OXYGEN\s*(.*?)\s*OXYGEN\s*>>>/su', $text, $m) ? $m[1] : [];
+        if (!$blocks && preg_match('/```(?:json)?\s*(.*?)```/su', $text, $mm)) { $blocks = [$mm[1]]; }
+        if (!$blocks) { $blocks = [$text]; }
+        $out = [];
+        foreach ($blocks as $b) {
+            $j = json_decode(trim($b), true);
+            if (!is_array($j)) { $out[] = ['error' => 'الأمر مش مكتوب صح (JSON). اطلب من ChatGPT يكتبه تاني بالشكل المتفق عليه.']; continue; }
+            foreach (isset($j['tool']) ? [$j] : (isset($j[0]) ? $j : (isset($j['commands']) ? (array) $j['commands'] : [$j])) as $c) {
+                $out[] = is_array($c) && !empty($c['tool']) ? ['tool' => preg_replace('/[^a-z0-9_]/', '', strtolower((string) $c['tool'])), 'input' => is_array($c['input'] ?? null) ? $c['input'] : []] : ['error' => 'أمر من غير اسم أداة (tool).'];
+            }
+        }
+        return array_slice($out, 0, 10);
+    }
+
+    private static function paste_op($op, $in, $p) {
+        if (!in_array($p['role'] ?? '', ['owner', 'operations'], true)) { throw new Mutqan_Error('forbidden', 'أوامر ChatGPT للمالك والعمليات.', 403); }
+        $allowed = array_values(array_intersect(self::PASTE, array_column(self::catalog($p), 'name')));
+        if ($op === 'gpt_prompt') { return ['prompt' => self::paste_prompt($p, $allowed)]; }
+        $cmds = self::parse((string) ($in['text'] ?? ''));
+        $run = !empty($in['run']);
+        $res = [];
+        foreach ($cmds as $c) {
+            if (isset($c['error'])) { $res[] = ['ok' => false, 'error' => $c['error']]; continue; }
+            if (!in_array($c['tool'], $allowed, true)) { $res[] = ['ok' => false, 'tool' => $c['tool'], 'error' => 'الأمر «' . $c['tool'] . '» مش من أوامر اللصق المسموحة.']; continue; }
+            $row = ['tool' => $c['tool'], 'summary' => self::summary($c['tool'], $c['input'])];
+            if ($run) {
+                try { $row['result'] = self::exec($c['tool'], $c['input'], $p + ['name' => $p['name'] ?? 'ChatGPT']); $row['ok'] = true; self::log('paste:' . $c['tool'], $c['input'], 'ok', ''); }
+                catch (Throwable $e) { $row['ok'] = false; $row['error'] = $e->getMessage(); self::log('paste:' . $c['tool'], $c['input'], 'error', $e->getMessage()); }
+            } else { $row['ok'] = true; }
+            $res[] = $row;
+        }
+        return ['run' => $run, 'items' => $res];
+    }
+
+    private static function paste_prompt($p, $allowed) {
+        $by = []; foreach (self::catalog($p) as $t) { $by[$t['name']] = $t; }
+        $lines = [];
+        foreach ($allowed as $n) {
+            $props = array_keys((array) ($by[$n]['input']['properties'] ?? []));
+            $lines[] = '- ' . $n . ' — ' . preg_replace('/\s*يحتاج تأكيد\.?/u', '', $by[$n]['description']) . ' (الحقول: ' . implode(', ', $props) . ')';
+        }
+        return "إنت مساعد مكتب لشركة أكسجين/متقن لصيانة المكيفات في مكة وجدة. صاحب الشغل علي، وبيكلمك بالمصري.\n"
+            . "لما علي يطلب حاجة تتنفذ في السيستم (عرض سعر، فاتورة، طلب، رسالة واتساب، توجيه لفني…) اكتب الأمر في بلوك بالشكل ده بالظبط، وهو هينسخه ويلزقه في «أوامر ChatGPT» في تطبيق متقن:\n"
+            . "<<<OXYGEN\n{\"tool\": \"اسم_الأمر\", \"input\": { … }}\nOXYGEN>>>\n"
+            . "- JSON سليم بس جوه البلوك، من غير تعليقات. ممكن أكتر من بلوك لو أكتر من أمر.\n"
+            . "- ما تألفش أرقام ولا أسعار ولا أرقام تليفونات: لو حاجة ناقصة اسأل علي الأول.\n"
+            . "- العملة ريال سعودي، والتليفون زي ما علي كتبه (05xxxxxxxx).\n"
+            . "- مثال عرض سعر: <<<OXYGEN\n{\"tool\":\"quote_create\",\"input\":{\"client\":{\"name\":\"أرامكس - فرع\",\"responsible\":\"المهندس رائد\"},\"items\":[{\"name\":\"صيانة مكيف دولابي\",\"specs\":\"فحص الكهرباء\\nشحن فريون\",\"qty\":1,\"price\":3000}],\"tax\":false,\"extraNote\":\"في حالة طلب الضريبة يضاف 15%\",\"stamped\":true}}\nOXYGEN>>>\n"
+            . "الأوامر المتاحة:\n" . implode("\n", $lines);
+    }
+
     private static function status() {
         $c = self::cfg(); $L = get_option(self::LOG, []);
         return ['linked' => !empty($c['hash']), 'at' => (int) ($c['at'] ?? 0), 'last' => (int) ($c['last'] ?? 0), 'mode' => self::mode(), 'schema' => rest_url(self::NS . '/gpt/openapi.json'),
