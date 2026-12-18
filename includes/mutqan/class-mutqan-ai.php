@@ -178,8 +178,24 @@ final class Mutqan_AI {
         return true;
     }
 
+    /**
+     * The settings the calls actually use: a provider with no key here borrows the key Ali saved for the article writer
+     * («مفاتيح الذكاء المجانية» in حسابات جوجل) — one Mistral/Gemini/Groq/OpenRouter key then feeds the bot, the assistant,
+     * the publishing library and the articles (owner, 2026-12-18). Never written back: deleting the key there stops it here.
+     */
+    public static function runtime() {
+        $s = self::settings();
+        if (!class_exists('Mutqan_GAccounts')) { return $s; }
+        foreach (Mutqan_GAccounts::shared_keys() as $id => $key) {
+            if (!isset($s['providers'][$id]) || (string) ($s['providers'][$id]['key'] ?? '') !== '') { continue; }
+            if (!empty($s['providers'][$id]['off'])) { continue; }   // switched off by hand in the AI settings
+            $s['providers'][$id]['key'] = $key; $s['providers'][$id]['enabled'] = 1; $s['providers'][$id]['shared'] = 1;
+        }
+        return $s;
+    }
+
     public static function any_enabled($s = null) {
-        $s = $s ?: self::settings();
+        $s = $s ?: self::runtime();
         foreach ($s['providers'] as $id => $c) { if (self::usable($id, $c)) { return true; } }
         return false;
     }
@@ -242,7 +258,7 @@ final class Mutqan_AI {
         $prompt = (string) $prompt;
         if ($prompt === '') { throw new Mutqan_Error('empty_prompt', 'الرسالة فارغة.', 400); }
         if (mb_strlen($prompt) > self::MAX_PROMPT_CHARS) { throw new Mutqan_Error('prompt_too_large', 'الطلب كبير جدًا.', 413); }
-        $s = self::settings();
+        $s = self::runtime();
         if (!self::any_enabled($s)) { throw new Mutqan_Error('ai_unavailable', 'خدمة الذكاء الاصطناعي غير مفعّلة.', 503); }
 
         if (!Mutqan_Policy::is_staff($p)) {
@@ -412,7 +428,7 @@ final class Mutqan_AI {
 
     /** The providers that are configured AND not in a cooldown: who could answer this second. */
     public static function live_providers($s = null) {
-        $s = $s ?: self::settings();
+        $s = $s ?: self::runtime();
         $out = [];
         foreach ((array) ($s['providers'] ?? []) as $id => $c) {
             if (self::usable($id, $c) && !self::cooling($id)) { $out[] = $id; }
@@ -490,7 +506,7 @@ final class Mutqan_AI {
         // fixed: never another voice, never a woman's — except the alert announcer (Mutqan_Voice), which picks one of
         // three male voices by how urgent the alert is and always passes its own style
         if ($style === null || !in_array($voice, ['Charon', 'Orus', 'Iapetus', 'Fenrir', 'Algenib'], true)) { $voice = self::VOICE; }
-        $s = self::settings(); $c = $s['providers']['gemini'];
+        $s = self::runtime(); $c = $s['providers']['gemini'];
         $text = trim(mb_substr(preg_replace('/[*_#`]/u', '', (string) $text), 0, 700));
         if ($text === '') { return ['ok' => false, 'error' => 'empty']; }
         // The same sentence is spoken the same way every time, and a repeated one costs no quota.
@@ -544,7 +560,7 @@ final class Mutqan_AI {
      * @return array ['ok' => bool, 'text' => string, 'error' => string]
      */
     public static function vision($b64, $mime, $prompt, $json = true) {
-        $s = self::settings(); $c = $s['providers']['gemini'] ?? [];
+        $s = self::runtime(); $c = $s['providers']['gemini'] ?? [];
         if (!self::usable('gemini', $c)) { return ['ok' => false, 'text' => '', 'error' => 'no_gemini']; }
         $gen = ['temperature' => 0.1, 'maxOutputTokens' => 1500];
         if ($json) { $gen['responseMimeType'] = 'application/json'; }
@@ -573,7 +589,7 @@ final class Mutqan_AI {
         $mime = $mime !== '' ? preg_replace('/;.*$/', '', $mime) : 'audio/ogg';
         // Whisper first (owner, 2026-11-28: voice notes were «heard» by the vision model as words nobody said — a customer
         // saying «الو» got the carpentry menu). The vision model is only the fallback when Groq is not set up or fails.
-        $s = self::settings(); $c = $s['providers']['groq'] ?? [];
+        $s = self::runtime(); $c = $s['providers']['groq'] ?? [];
         if (self::usable('groq', $c)) {
             $b = 'mq' . wp_generate_password(16, false, false);
             $ext = strpos($mime, 'mpeg') !== false ? 'mp3' : (strpos($mime, 'mp4') !== false || strpos($mime, 'm4a') !== false ? 'm4a' : 'ogg');
@@ -673,7 +689,7 @@ final class Mutqan_AI {
 
     /** Sends one tiny request to every configured provider (admin "test" button). */
     public static function test_all() {
-        $s = self::settings(); $out = [];
+        $s = self::runtime(); $out = [];
         foreach ($s['order'] as $id) {
             $c = $s['providers'][$id] ?? null;
             if (!$c || !self::usable($id, $c)) { $out[$id] = 'غير مفعّل'; continue; }

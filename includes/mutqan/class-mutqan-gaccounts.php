@@ -203,6 +203,12 @@ final class Mutqan_GAccounts {
         $c = array_merge(['cap' => 3, 'perSite' => 15, 'auto' => false, 'rotate' => true, 'parallel' => 2], (array) get_option('mutqan_gaccounts_cfg', []));
         return ['cap' => max(1, min(8, (int) $c['cap'])), 'perSite' => max(3, min(30, (int) $c['perSite'])), 'auto' => !empty($c['auto']), 'rotate' => !empty($c['rotate']), 'parallel' => max(1, min(2, (int) $c['parallel']))];
     }
+    /** The first saved key per provider, decrypted, for the site's own AI engine (Mutqan_AI::runtime). */
+    public static function shared_keys() {
+        $out = [];
+        foreach (self::ai_all() as $k) { $p = (string) ($k['provider'] ?? ''); if (isset(self::AI[$p]) && !isset($out[$p])) { $v = self::dec($k['key'] ?? ''); if ($v !== '') { $out[$p] = $v; } } }
+        return $out;
+    }
     private static function ai_all() { return array_values((array) get_option(self::AIK, [])); }
     /**
      * The automatic recommendation: every site not yet on an account, most active first (posts, then live blog before a plain
@@ -465,6 +471,8 @@ final class Mutqan_GAccounts {
         }
         $ai = [];
         foreach (self::ai_all() as $k) { $n = self::AI[$k['provider']] ?? ''; $v = self::dec($k['key']); if ($n !== '' && $v !== '') { $ai[$n] = isset($ai[$n]) ? $ai[$n] . ',' . $v : $v; } }
+        // and the keys typed in the AI settings reach the article writer too (one key, every part of the system)
+        if (class_exists('Mutqan_AI')) { foreach (Mutqan_AI::settings()['providers'] as $pid => $pc) { $n = self::AI[$pid] ?? ''; if ($n !== '' && !isset($ai[$n]) && (string) ($pc['key'] ?? '') !== '' && !empty($pc['enabled'])) { $ai[$n] = (string) $pc['key']; } } }
         update_option('mutqan_gaccounts_pull', gmdate('c'), false);
         $rev = md5(json_encode([array_map(function ($a) { return [$a['id'], $a['status'], $a['sites']]; }, self::all()), self::cfg(), array_map(function ($k) { return $k['id']; }, self::ai_all())]));
         return ['client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'accounts' => $out, 'cfg' => $cfg, 'ai' => $ai, 'rev' => $rev, 'run' => (int) get_option('mutqan_gaccounts_run', 0)];
