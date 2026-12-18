@@ -1,8 +1,7 @@
 # مكتبة aziz
 
-المنشور: 52 · المعاد تدويره: 0
+المنشور: 53 · المعاد تدويره: 0
 
-- 38. [مكيفات المنازل والفلل: الريموت والحساسات ومشاكل التحكم في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_15.html) — 1580 كلمة — claude-code — guide — 2026-12-16
 - 39. [مكيفات المنازل والفلل: اختيار قدرة المكيف المناسبة للمساحة في المساجد والقاعات | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_634.html) — 1450 كلمة — claude-code — mistakes — 2026-12-16
 - 40. [مكيفات المنازل والفلل: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_38.html) — 1821 كلمة — claude-code — mistakes — 2026-12-16
 - 41. [مكيفات المنازل والفلل: صوت اهتزاز من الوحدة الخارجية في المساجد والقاعات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_805.html) — 1738 كلمة — claude-code — guide — 2026-12-16
@@ -17,9 +16,9 @@
 - 50. [مكيفات المنازل والفلل: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المستودعات والورش | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_503.html) — 1538 كلمة — claude-code — guide — 2026-12-18
 - 51. [مكيفات المنازل والفلل: صيانة ما قبل الصيف في المستودعات والورش | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_782.html) — 1541 كلمة — claude-code — mistakes — 2026-12-18
 - 52. [مكيفات المنازل والفلل: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المستودعات والورش | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_184.html) — 1823 كلمة — claude-code — checklist — 2026-12-18
+- 53. [مكيفات المنازل والفلل: رائحة كريهة أو صوت غريب من المكيف في المستودعات والورش | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_18.html) — 1319 كلمة — claude-code — qa — 2026-12-19
 
 ## آخر الأحداث
-- 2026-12-16 04:30 published 41: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_805.html
 - 2026-12-16 06:27 published 42: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_34.html
 - 2026-12-17 00:27 published 43: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_16.html
 - 2026-12-17 01:35 published 44: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_229.html
@@ -31,3 +30,4 @@
 - 2026-12-18 04:28 published 50: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_503.html
 - 2026-12-18 06:24 published 51: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_782.html
 - 2026-12-18 09:22 published 52: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_184.html
+- 2026-12-19 00:20 published 53: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_18.html
