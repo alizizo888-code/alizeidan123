@@ -40,6 +40,11 @@ final class Mutqan_GPT {
     public static function routes() {
         register_rest_route(self::NS, '/gpt/openapi.json', ['methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => [__CLASS__, 'openapi']]);
         register_rest_route(self::NS, '/gpt/tools', ['methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => function ($req) { return self::gate($req, function () { return ['mode' => self::mode(), 'tools' => self::catalog()]; }); }]);
+        // MCP door (owner, 2026-12-18 — from the «oxygen-mcp-bridge» ChatGPT drafted): the same tools and the same key for
+        // any MCP chat (Mistral Le Chat on the free plan, Claude…). /mcp with «Authorization: Bearer», or /mcp/<key> for a
+        // chat that can't send a header.
+        register_rest_route(self::NS, '/mcp', ['methods' => 'GET, POST, DELETE', 'permission_callback' => '__return_true', 'callback' => [__CLASS__, 'mcp']]);
+        register_rest_route(self::NS, '/mcp/(?P<k>mqgpt_[a-f0-9]{48})', ['methods' => 'GET, POST, DELETE', 'permission_callback' => '__return_true', 'callback' => [__CLASS__, 'mcp']]);
         register_rest_route(self::NS, '/gpt/run', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => function ($req) { return self::gate($req, function () use ($req) { return self::run((array) ($req->get_json_params() ?: [])); }); }]);
     }
 
@@ -48,6 +53,7 @@ final class Mutqan_GPT {
         if ($h === '') { return false; }
         $a = (string) $req->get_header('authorization');
         $k = preg_match('/^Bearer\s+(\S+)$/i', $a, $m) ? $m[1] : (string) $req->get_header('x-api-key');
+        if ($k === '') { $k = (string) $req->get_param('k'); }
         return $k !== '' && hash_equals($h, hash('sha256', $k));
     }
 
@@ -225,6 +231,72 @@ final class Mutqan_GPT {
         return ['id' => $id, 'number' => $o['number'] ?? ($o['orderNumber'] ?? ''), 'open' => home_url('/staff/order/' . rawurlencode($id)), 'next' => 'لو عايز توجّهه لفني: order_assign بـ id ده و techId من techs_list.'];
     }
 
+    /* ------------------------------------------------------------------ MCP (streamable HTTP, JSON answers) */
+
+    private static function rpc($id, $result, $err = null) {
+        $b = ['jsonrpc' => '2.0', 'id' => $id];
+        if ($err) { $b['error'] = $err; } else { $b['result'] = $result; }
+        return $b;
+    }
+
+    public static function mcp($req) {
+        if (!self::key_ok($req)) { return new WP_REST_Response(['error' => 'unauthorized', 'message' => 'مفتاح غلط أو اتلغى — اعمل مفتاح من oxygen11.com/gpt-setup'], 401); }
+        if ($req->get_method() === 'GET') { return new WP_REST_Response(['name' => 'oxygen-mutqan', 'transport' => 'streamable-http', 'mode' => self::mode(), 'tools' => count(self::catalog())], 200); }
+        if ($req->get_method() === 'DELETE') { return new WP_REST_Response(null, 204); }
+        $n = (int) get_transient('mq_gpt_rate');
+        if ($n > 150) { return new WP_REST_Response(self::rpc(null, null, ['code' => -32000, 'message' => 'طلبات كتير — استنى دقايق.']), 429); }
+        set_transient('mq_gpt_rate', $n + 1, 600);
+        $body = json_decode((string) $req->get_body(), true);
+        if (!is_array($body)) { return new WP_REST_Response(self::rpc(null, null, ['code' => -32700, 'message' => 'Parse error']), 400); }
+        $batch = isset($body[0]); $out = [];
+        foreach ($batch ? $body : [$body] as $m) {
+            $r = is_array($m) ? self::mcp_one($m) : self::rpc(null, null, ['code' => -32600, 'message' => 'Invalid request']);
+            if ($r !== null) { $out[] = $r; }
+        }
+        if (!$out) { return new WP_REST_Response(null, 202); }
+        $res = new WP_REST_Response($batch ? $out : $out[0], 200);
+        $res->header('Mcp-Session-Id', 'oxygen'); $res->header('Cache-Control', 'no-store');
+        return $res;
+    }
+
+    private static function mcp_one($m) {
+        $id = $m['id'] ?? null; $method = (string) ($m['method'] ?? ''); $p = is_array($m['params'] ?? null) ? $m['params'] : [];
+        if (!array_key_exists('id', $m)) { return null; }   // a notification: nothing to answer
+        switch ($method) {
+            case 'initialize':
+                $want = (string) ($p['protocolVersion'] ?? '');
+                return self::rpc($id, ['protocolVersion' => in_array($want, ['2024-11-05', '2025-03-26', '2025-06-18'], true) ? $want : '2025-03-26',
+                    'capabilities' => ['tools' => ['listChanged' => false]], 'serverInfo' => ['name' => 'oxygen-mutqan', 'version' => '1.0.0'],
+                    'instructions' => self::instructions()]);
+            case 'ping': return self::rpc($id, (object) []);
+            case 'tools/list':
+                $tools = [];
+                foreach (self::catalog() as $t) {
+                    $sch = is_array($t['input']) ? $t['input'] : ['type' => 'object'];
+                    $props = (array) ($sch['properties'] ?? []);
+                    // the yes-token rides along as one more argument, so a chat that only fills the schema can send it back
+                    if ($t['confirm']) { $props['confirm_token'] = ['type' => 'string', 'description' => 'فاضي في أول مرة. بعد ما علي يوافق على الملخص: الـconfirm_token اللي رجع.']; }
+                    $sch['properties'] = (object) $props;
+                    if (empty($sch['required'])) { unset($sch['required']); }
+                    $tools[] = ['name' => $t['name'], 'description' => $t['description'] . ($t['confirm'] ? ' (يحتاج موافقة علي: أول نداء بيرجع ملخص و confirm_token)' : ''), 'inputSchema' => $sch];
+                }
+                return self::rpc($id, ['tools' => $tools]);
+            case 'tools/call':
+                $args = is_array($p['arguments'] ?? null) ? $p['arguments'] : [];
+                $tok = isset($args['confirm_token']) ? (string) $args['confirm_token'] : '';
+                unset($args['confirm_token']);
+                if (isset($args['input']) && is_array($args['input']) && count($args) === 1) { $args = $args['input']; }
+                try {
+                    if (class_exists('Mutqan_Auth')) { Mutqan_Auth::reset_memo(); }
+                    $r = self::run(['tool' => (string) ($p['name'] ?? ''), 'input' => $args, 'confirm_token' => $tok]);
+                    return self::rpc($id, ['content' => [['type' => 'text', 'text' => wp_json_encode($r, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]], 'structuredContent' => $r, 'isError' => false]);
+                } catch (Throwable $e) {
+                    return self::rpc($id, ['content' => [['type' => 'text', 'text' => $e->getMessage()]], 'isError' => true]);
+                }
+        }
+        return self::rpc($id, null, ['code' => -32601, 'message' => 'Method not found: ' . $method]);
+    }
+
     /* ------------------------------------------------------------------ log */
 
     private static function log($tool, $in, $st, $err) {
@@ -317,6 +389,7 @@ final class Mutqan_GPT {
             . '<li>Privacy policy: <code>' . esc_html(home_url('/')) . '</code></li>'
             . '<li>دوس <b>Create</b> واختار <b>Only me</b> (ما تخليهوش عام — المفتاح بيدير شغلك).</li>'
             . '<li>جرّب تقوله: «هات طلبات النهارده» أو «اعمل عرض سعر لفرع أرامكس…».</li></ol>'
+            . '<div class="c"><b>🔌 ربط أي شات بيدعم MCP (زي Le Chat من Mistral — مجاني)</b><p>عنوان MCP:</p><code id="mcp">' . esc_url(rest_url(self::NS . '/mcp')) . '</code><button class="g" data-cp="mcp">📋 نسخ</button><p class="m">والمصادقة Bearer بنفس المفتاح. لو الشات ما فيهوش خانة مفتاح: استخدم العنوان ده وزوّد في آخره <code style="display:inline">/</code> + المفتاح.</p></div>'
             . '<p class="m">ChatGPT بيسألك «Allow» قبل أي أمر، والسيستم نفسه بيرجع له ملخص ويستنى موافقتك قبل أي رسالة لعميل أو فاتورة أو عرض أو طلب أو إسناد.</p></div>'
             . '<script>const API=' . wp_json_encode($api) . ',INS=' . $ins . ';const $=s=>document.querySelector(s);$("#ins").value=INS;'
             . 'document.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{const e=$("#"+b.dataset.cp);navigator.clipboard.writeText(e.value||e.textContent);b.textContent="✅ اتنسخ";});'
