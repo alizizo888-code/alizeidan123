@@ -95,6 +95,8 @@ final class Mutqan_Ops {
             if (($r['status'] ?? '') === 'failed') { throw new Mutqan_Error('send_failed', 'الواتساب رفض الإرسال: ' . (string) ($r['error'] ?? ''), 502); }
             return ['ok' => true, 'from' => (string) ($acc['phone'] ?? ''), 'url' => $url];
         }
+        // «ربط ChatGPT»: the owner makes / revokes its key and picks its role (owner, 2026-12-18)
+        if (strpos($op, 'gpt_') === 0 && class_exists('Mutqan_GPT')) { return Mutqan_GPT::op($op, $in, $p); }
         // invoices: plain and tax (owner, 2026-11-22)
         if (strpos($op, 'invoice_') === 0) { return Mutqan_Invoice::op($op, $in, $p); }
         // quotations, their wordings, the AI writer and the document reader (owner, 2026-11-22)
