@@ -1,6 +1,6 @@
 # مكتبة sahab
 
-المنشور: 13 · المعاد تدويره: 0
+المنشور: 14 · المعاد تدويره: 0
 
 - 1. [تنظيف دكت المكيفات: ضعف التبريد في غرفة دون أخرى في المدارس والمعاهد | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post.html) — 1268 كلمة — claude-code — story — 2026-12-09
 - 2. [تنظيف دكت المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المدارس والمعاهد | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_09.html) — 1388 كلمة — claude-code — checklist — 2026-12-09
@@ -15,9 +15,9 @@
 - 11. [تنظيف دكت المكيفات: أخطاء شائعة في التشغيل تقصر عمر المكيف في العيادات والمراكز الطبية | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_479.html) — 1451 كلمة — claude-code — checklist — 2026-12-17
 - 12. [تنظيف دكت المكيفات: اختيار الفني وأسئلة تطرحها قبل الاتفاق في العيادات والمراكز الطبية | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_812.html) — 2098 كلمة — gemini — story — 2026-12-18
 - 13. [تنظيف دكت المكيفات: استهلاك الكهرباء المرتفع وكيف تخفضه في العيادات والمراكز الطبية | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_300.html) — 1843 كلمة — claude-code — compare — 2026-12-18
+- 14. [تنظيف دكت المكيفات: جدول صيانة دورية على مدار السنة في العيادات والمراكز الطبية | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_968.html) — 1654 كلمة — claude-code — story — 2026-12-18
 
 ## آخر الأحداث
-- 2026-12-09 13:31 published 2: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 16:20 published 3: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_316.html
 - 2026-12-09 19:25 published 4: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_529.html
 - 2026-12-10 02:29 published 5: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_682.html
@@ -29,3 +29,4 @@
 - 2026-12-17 14:17 published 11: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_479.html
 - 2026-12-18 00:32 published 12: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_812.html
 - 2026-12-18 05:17 published 13: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_300.html
+- 2026-12-18 08:17 published 14: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_968.html
