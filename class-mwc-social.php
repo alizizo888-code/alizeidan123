@@ -88,7 +88,7 @@ class MWC_Social {
         }
         if (empty($a['id']) || empty($a['secret'])) return new WP_Error('noapp', 'حط بيانات التطبيق (App ID و Secret) للمنصة دي الأول', ['status' => 400]);
         $state = wp_generate_password(24, false); $ver = wp_generate_password(64, false);
-        set_transient('mwc_soc_' . $state, ['app' => $k, 'ver' => $ver], 1800);
+        $S = array_filter((array) get_option('mwc_soc_states', []), function ($x) { return ($x['at'] ?? 0) > time() - 3600; }); $S[$state] = ['app' => $k, 'ver' => $ver, 'at' => time()]; update_option('mwc_soc_states', $S, false);   // option مش transient: أضمن لو كاش الاستضافة مسح الـtransient قبل ما الموافقة ترجع
         $cb = self::redirect($k);
         if ($k === 'meta') $url = 'https://www.facebook.com/' . self::GV . '/dialog/oauth?' . http_build_query(['client_id' => $a['id'], 'redirect_uri' => $cb, 'state' => $state, 'response_type' => 'code']
             + ['auth_type' => 'rerequest']
@@ -106,9 +106,11 @@ class MWC_Social {
     static function b64u($s) { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
 
     static function callback(WP_REST_Request $req) {
-        $k = (string) $req['p']; $st = (string) $req->get_param('state'); $t = $st ? get_transient('mwc_soc_' . $st) : false;
-        if ($st) delete_transient('mwc_soc_' . $st);
-        if (!$t || $t['app'] !== $k) return self::page('❌ الربط ما كملش', 'الرابط انتهى أو اتفتح مرتين. ارجع لمركز الواتساب ودوس «ربط» تاني.');
+        $k = (string) $req['p']; $st = (string) $req->get_param('state'); $S = (array) get_option('mwc_soc_states', []); $t = ($st && isset($S[$st]) && ($S[$st]['at'] ?? 0) > time() - 3600) ? $S[$st] : false;
+        // الموبايل أحيانًا بيفتح رابط الرجوع مرتين (تطبيق المنصة + المتصفح) — المرة التانية ما تبوّظش الربط اللي نجح (علي 2026-12-18)
+        $done = (array) get_option('mwc_soc_done', []);
+        if (!$t && $st && isset($done[$st])) return self::page('✅ اتربط', 'الحساب اتربط خلاص. ارجع لصفحة النشر ← 🌐 المنصات ودوس 🔄.');
+        if (!$t || $t['app'] !== $k) return self::page('❌ الربط ما كملش', 'رابط الموافقة قديم (أكتر من ساعة) أو اتفتح من صفحة ربط قديمة. ارجع لصفحة النشر ← 🌐 المنصات ودوس زرار الإضافة تاني، وكمّل الموافقة من نفس المتصفح.');
         if ($req->get_param('error')) return self::page('❌ المنصة رفضت', esc_html((string) ($req->get_param('error_description') ?: $req->get_param('error')))
             . ($k === 'tiktok' ? '<br><br>تطبيق تيك توك لسه في وضع التجربة (Sandbox): أي حساب تيك توك جديد لازم يتضاف الأول في «Target users» في صفحة المطورين (لحد 10 حسابات)، أو التطبيق ياخد موافقة تيك توك.' : ''));
         $code = (string) $req->get_param('code'); $a = self::apps()[$k] ?? []; $cb = self::redirect($k);
@@ -118,6 +120,7 @@ class MWC_Social {
             elseif ($k === 'google') $n = self::yt_link($a, $code, $cb, $t['ver']);
             else $n = self::tt_link($a, $code, $cb, $t['ver']);
         } catch (Exception $e) { return self::page('❌ الربط ما كملش', esc_html($e->getMessage())); }
+        unset($S[$st]); update_option('mwc_soc_states', $S, false); $done[$st] = time(); $done = array_filter($done, function ($x) { return $x > time() - 3600; }); update_option('mwc_soc_done', $done, false);
         return self::page('✅ اتربط', 'اتضاف ' . (int) $n . ' حساب. ارجع لمركز الواتساب ← 🖼️ ← 🌐 المنصات.');
     }
     static function page($h, $msg) {
