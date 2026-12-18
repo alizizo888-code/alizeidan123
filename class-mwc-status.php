@@ -199,6 +199,8 @@ https://oxygen11.com/wa-center/
         $r('/status-media', 'GET', [__CLASS__, 'media_list'], $auth);
         $r('/status-media/upload', 'POST', [__CLASS__, 'upload'], $auth);
         $r('/status-media/delete', 'POST', [__CLASS__, 'delete'], $auth);
+        $r('/status-media/trash', 'GET', [__CLASS__, 'trash_list'], $auth);
+        $r('/status-media/trash', 'POST', [__CLASS__, 'trash_restore'], $auth);
         $r('/status-media/config', 'POST', [__CLASS__, 'config'], $auth);
         $r('/status-media/feed', 'GET', [__CLASS__, 'feed'], '__return_true');
         $r('/status-media/meta', 'POST', [__CLASS__, 'meta_save'], $auth);
@@ -362,9 +364,43 @@ https://oxygen11.com/wa-center/
         $folder = (string) ($p['folder'] ?? ''); $name = basename((string) ($p['name'] ?? ''));
         if (!isset(self::all_folders()[$folder]) || $name === '' || !isset(self::exts($folder)[strtolower(pathinfo($name, PATHINFO_EXTENSION))])) return new WP_Error('bad', 'ملف غير معروف', ['status' => 400]);
         $f = self::base()['dir'] . '/' . $folder . '/' . $name;
-        // ممنوع حذف الأصل (علي): «مسح» = أرشفة — الملف بيفضل، وما بيتنشرش
-        if (is_file($f)) self::meta_put($folder, $name, ['state' => 'archived']);
-        return ['ok' => 1];
+        if (!is_file($f)) return new WP_Error('gone', 'الملف مش موجود', ['status' => 404]);
+        if (empty($p['hard'])) { self::meta_put($folder, $name, ['state' => 'archived']); return ['ok' => 1]; }   // أرشفة
+        // حذف (علي طلبه للحاجات اللي اترفعت غلط): الملف بيروح «المحذوفات» 30 يوم وبيترجع منها، وبعدها بيتمسح
+        $t = self::trash_dir(); $id = wp_generate_password(10, false) ;
+        if (!@rename($f, $t . '/' . $id . '.' . strtolower(pathinfo($name, PATHINFO_EXTENSION)))) return new WP_Error('mv', 'ما قدرتش أحذفه', ['status' => 500]);
+        $m = self::metas(); $k = $folder . '/' . $name; $meta = $m[$k] ?? []; unset($m[$k]); update_option(self::META, $m, false);
+        $T = self::trash(); $T[$id] = ['folder' => $folder, 'name' => $name, 'meta' => $meta, 'ts' => time()]; update_option('mwc_status_trash', $T, false);
+        return ['ok' => 1, 'trash' => $id];
+    }
+    static function trash() { $t = get_option('mwc_status_trash', []); return is_array($t) ? $t : []; }
+    static function trash_dir() {
+        $t = self::base()['dir'] . '/.trash';
+        if (!is_dir($t)) { wp_mkdir_p($t); @file_put_contents($t . '/.htaccess', "Require all denied\nDeny from all\n"); @file_put_contents($t . '/index.html', ''); }
+        return $t;
+    }
+    static function trash_file($id, $x) { return self::trash_dir() . '/' . $id . '.' . strtolower(pathinfo($x['name'], PATHINFO_EXTENSION)); }
+    static function trash_purge() {
+        $T = self::trash(); $ch = false;
+        foreach ($T as $id => $x) if (($x['ts'] ?? 0) < time() - 30 * DAY_IN_SECONDS) { @unlink(self::trash_file($id, $x)); unset($T[$id]); $ch = true; }
+        if ($ch) update_option('mwc_status_trash', $T, false);
+    }
+    static function trash_list(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        $L = []; foreach (self::trash() as $id => $x) $L[] = ['id' => $id, 'folder' => $x['folder'], 'name' => $x['name'], 'ts' => (int) $x['ts'], 'video' => self::is_video($x['name']) ? 1 : 0];
+        usort($L, function ($a, $b) { return $b['ts'] - $a['ts']; });
+        return ['items' => $L];
+    }
+    static function trash_restore(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e;
+        $p = $req->get_json_params() ?: []; $id = (string) ($p['restore'] ?? ''); $T = self::trash();
+        if (!isset($T[$id])) return new WP_Error('nf', 'مش موجود في المحذوفات', ['status' => 404]);
+        $x = $T[$id]; $d = self::base()['dir'] . '/' . $x['folder']; wp_mkdir_p($d);
+        $name = $x['name']; if (is_file($d . '/' . $name)) $name = pathinfo($name, PATHINFO_FILENAME) . '-' . time() . '.' . pathinfo($name, PATHINFO_EXTENSION);
+        if (!@rename(self::trash_file($id, $x), $d . '/' . $name)) return new WP_Error('mv', 'ما قدرتش أرجّعه', ['status' => 500]);
+        $m = self::metas(); $m[$x['folder'] . '/' . $name] = $x['meta']; update_option(self::META, $m, false);
+        unset($T[$id]); update_option('mwc_status_trash', $T, false);
+        return ['ok' => 1, 'folder' => $x['folder'], 'name' => $name];
     }
 
     static function config(WP_REST_Request $req) {
@@ -736,4 +772,4 @@ https://oxygen11.com/wa-center/
     }
 }
 add_action('rest_api_init', ['MWC_Status', 'routes']);
-add_action('mwc_tick', function () { MWC_Status::drain_pub(2); });
+add_action('mwc_tick', function () { MWC_Status::drain_pub(2); if (!get_transient('mwc_trash_purge')) { set_transient('mwc_trash_purge', 1, DAY_IN_SECONDS); MWC_Status::trash_purge(); } });
