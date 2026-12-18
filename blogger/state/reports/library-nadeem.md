@@ -1,6 +1,6 @@
 # مكتبة nadeem
 
-المنشور: 12 · المعاد تدويره: 0
+المنشور: 13 · المعاد تدويره: 0
 
 - 1. [تركيب وفك المكيفات: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post.html) — 1424 كلمة — claude-code — guide — 2026-12-09
 - 2. [تركيب وفك المكيفات: الريموت والحساسات ومشاكل التحكم في الفنادق والشقق المفروشة | جدة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_09.html) — 1222 كلمة — claude-code — qa — 2026-12-09
@@ -14,9 +14,9 @@
 - 10. [تركيب وفك المكيفات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_385.html) — 1930 كلمة — claude-code — guide — 2026-12-17
 - 11. [تركيب وفك المكيفات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الفنادق والشقق المفروشة | جدة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_304.html) — 1693 كلمة — claude-code — mistakes — 2026-12-17
 - 12. [تركيب وفك المكيفات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_147.html) — 1562 كلمة — claude-code — checklist — 2026-12-18
+- 13. [تركيب وفك المكيفات: أسباب تسرب الماء من الوحدة الداخلية مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_568.html) — 1635 كلمة — claude-code — qa — 2026-12-18
 
 ## آخر الأحداث
-- 2026-12-10 01:56 published 5: https://alnadeem-ac.blogspot.com/2026/12/blog-post_873.html
 - 2026-12-10 04:25 plan 6: no article (rejected answer)
 - 2026-12-10 05:26 published 6: https://alnadeem-ac.blogspot.com/2026/12/blog-post_363.html
 - 2026-12-10 08:27 publish failed, draft kept for next hour: 403 The caller does not have permission [keys listing this blog: 1, forbidden]
@@ -28,3 +28,4 @@
 - 2026-12-17 13:18 published 10: https://alnadeem-ac.blogspot.com/2026/12/blog-post_385.html
 - 2026-12-17 14:22 published 11: https://alnadeem-ac.blogspot.com/2026/12/blog-post_304.html
 - 2026-12-18 02:27 published 12: https://alnadeem-ac.blogspot.com/2026/12/blog-post_147.html
+- 2026-12-18 04:19 published 13: https://alnadeem-ac.blogspot.com/2026/12/blog-post_568.html

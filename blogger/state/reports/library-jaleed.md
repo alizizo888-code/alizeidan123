@@ -1,8 +1,7 @@
 # مكتبة jaleed
 
-المنشور: 46 · المعاد تدويره: 0
+المنشور: 47 · المعاد تدويره: 0
 
-- 32. [تعبئة الفريون وكشف التسريب: رائحة كريهة أو صوت غريب من المكيف في المطاعم والمقاهي | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_369.html) — 1497 كلمة — claude-code — qa — 2026-12-15
 - 33. [تعبئة الفريون وكشف التسريب: أخطاء شائعة في التشغيل تقصر عمر المكيف في المطاعم والمقاهي | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_246.html) — 1882 كلمة — claude-code — checklist — 2026-12-15
 - 34. [تعبئة الفريون وكشف التسريب: اختيار الفني وأسئلة تطرحها قبل الاتفاق في المطاعم والمقاهي | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_169.html) — 1470 كلمة — claude-code — story — 2026-12-15
 - 35. [تعبئة الفريون وكشف التسريب: استهلاك الكهرباء المرتفع وكيف تخفضه في المطاعم والمقاهي | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_650.html) — 1760 كلمة — claude-code — compare — 2026-12-15
@@ -17,9 +16,9 @@
 - 44. [تعبئة الفريون وكشف التسريب: صوت اهتزاز من الوحدة الخارجية في المطاعم والمقاهي | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_739.html) — 1428 كلمة — claude-code — guide — 2026-12-17
 - 45. [تعبئة الفريون وكشف التسريب: تأثير الغبار والرطوبة على أداء المكيف في المطاعم والمقاهي | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_820.html) — 1423 كلمة — claude-code — mistakes — 2026-12-17
 - 46. [تعبئة الفريون وكشف التسريب: متى يكون الاستبدال أوفر من الإصلاح؟ في المطاعم والمقاهي | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_17.html) — 2291 كلمة — gemini — checklist — 2026-12-18
+- 47. [تعبئة الفريون وكشف التسريب: ضعف التبريد في غرفة دون أخرى في المطاعم والمقاهي | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_653.html) — 1316 كلمة — claude-code — qa — 2026-12-18
 
 ## آخر الأحداث
-- 2026-12-16 00:21 published 36: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_15.html
 - 2026-12-16 03:18 published 37: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_93.html
 - 2026-12-16 05:17 published 38: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_844.html
 - 2026-12-16 07:17 published 39: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_643.html
@@ -31,3 +30,4 @@
 - 2026-12-17 08:17 published 45: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_820.html
 - 2026-12-18 01:25 plan 46 rejected: short: 1165 words
 - 2026-12-18 02:19 published 46: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_17.html
+- 2026-12-18 04:17 published 47: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_653.html
