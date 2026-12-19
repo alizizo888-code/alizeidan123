@@ -1,8 +1,7 @@
 # مكتبة jaleed
 
-المنشور: 53 · المعاد تدويره: 0
+المنشور: 54 · المعاد تدويره: 0
 
-- 39. [تعبئة الفريون وكشف التسريب: المكيف يفصل ويشتغل كل بضع دقائق في المطاعم والمقاهي | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_643.html) — 1746 كلمة — claude-code — compare — 2026-12-16
 - 40. [تعبئة الفريون وكشف التسريب: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في المطاعم والمقاهي | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_486.html) — 1767 كلمة — claude-code — checklist — 2026-12-16
 - 41. [تعبئة الفريون وكشف التسريب: الريموت والحساسات ومشاكل التحكم في المطاعم والمقاهي | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_16.html) — 1503 كلمة — claude-code — qa — 2026-12-17
 - 42. [تعبئة الفريون وكشف التسريب: اختيار قدرة المكيف المناسبة للمساحة في المطاعم والمقاهي | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_465.html) — 1757 كلمة — claude-code — compare — 2026-12-17
@@ -17,9 +16,9 @@
 - 51. [تعبئة الفريون وكشف التسريب: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المدارس والمعاهد | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_18.html) — 1388 كلمة — claude-code — checklist — 2026-12-19
 - 52. [تعبئة الفريون وكشف التسريب: أسباب تسرب الماء من الوحدة الداخلية في المدارس والمعاهد | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_929.html) — 1954 كلمة — claude-code — mistakes — 2026-12-19
 - 53. [تعبئة الفريون وكشف التسريب: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المدارس والمعاهد | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_285.html) — 1693 كلمة — claude-code — guide — 2026-12-19
+- 54. [تعبئة الفريون وكشف التسريب: صيانة ما قبل الصيف في المدارس والمعاهد | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_740.html) — 1443 كلمة — claude-code — story — 2026-12-19
 
 ## آخر الأحداث
-- 2026-12-17 04:17 published 43: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_697.html
 - 2026-12-17 07:17 published 44: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_739.html
 - 2026-12-17 08:17 published 45: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_820.html
 - 2026-12-18 01:25 plan 46 rejected: short: 1165 words
@@ -31,3 +30,4 @@
 - 2026-12-19 01:35 published 51: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_18.html
 - 2026-12-19 02:23 published 52: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_929.html
 - 2026-12-19 04:22 published 53: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_285.html
+- 2026-12-19 06:19 published 54: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_740.html
