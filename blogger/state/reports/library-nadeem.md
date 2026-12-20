@@ -1,8 +1,7 @@
 # مكتبة nadeem
 
-المنشور: 25 · المعاد تدويره: 0
+المنشور: 26 · المعاد تدويره: 0
 
-- 11. [تركيب وفك المكيفات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الفنادق والشقق المفروشة | جدة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_304.html) — 1693 كلمة — claude-code — mistakes — 2026-12-17
 - 12. [تركيب وفك المكيفات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_147.html) — 1562 كلمة — claude-code — checklist — 2026-12-18
 - 13. [تركيب وفك المكيفات: أسباب تسرب الماء من الوحدة الداخلية مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_568.html) — 1635 كلمة — claude-code — qa — 2026-12-18
 - 14. [تركيب وفك المكيفات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ مع الأجواء الرطبة قرب البحر | جدة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_679.html) — 1538 كلمة — claude-code — compare — 2026-12-18
@@ -17,9 +16,9 @@
 - 23. [تركيب وفك المكيفات: تجمد ملف التبريد وخروج الثلج مع الأجواء الرطبة قرب البحر | جدة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_876.html) — 1776 كلمة — claude-code — guide — 2026-12-20
 - 24. [تركيب وفك المكيفات: المكيف يفصل ويشتغل كل بضع دقائق مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_496.html) — 1607 كلمة — claude-code — mistakes — 2026-12-20
 - 25. [تركيب وفك المكيفات: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_462.html) — 1699 كلمة — claude-code — guide — 2026-12-20
+- 26. [تركيب وفك المكيفات: الريموت والحساسات ومشاكل التحكم مع الأجواء الرطبة قرب البحر | جدة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_20.html) — 1577 كلمة — claude-code — qa — 2026-12-20
 
 ## آخر الأحداث
-- 2026-12-18 07:17 published 14: https://alnadeem-ac.blogspot.com/2026/12/blog-post_679.html
 - 2026-12-18 11:17 published 15: https://alnadeem-ac.blogspot.com/2026/12/blog-post_18.html
 - 2026-12-18 12:17 published 16: https://alnadeem-ac.blogspot.com/2026/12/blog-post_210.html
 - 2026-12-19 01:18 published 17: https://alnadeem-ac.blogspot.com/2026/12/blog-post_847.html
@@ -31,3 +30,4 @@
 - 2026-12-20 04:18 published 23: https://alnadeem-ac.blogspot.com/2026/12/blog-post_876.html
 - 2026-12-20 07:17 published 24: https://alnadeem-ac.blogspot.com/2026/12/blog-post_496.html
 - 2026-12-20 10:17 published 25: https://alnadeem-ac.blogspot.com/2026/12/blog-post_462.html
+- 2026-12-20 11:26 published 26: https://alnadeem-ac.blogspot.com/2026/12/blog-post_20.html
