@@ -376,6 +376,12 @@ class MWC_Social {
     static function g($path) { return 'https://graph.facebook.com/' . self::GV . '/' . $path; }
     /** فيسبوك: رفع فيديو من رابط على سيرفر فيسبوك للفيديو (rupload) */
     static function rupload($c, $vid_id, $url) {
+        // الفيديو بيترفع نفسه (بايتات) بدل ما فيسبوك ييجي يجيبه: الاستضافة كانت بترد عليه 429 (2026-12-20)
+        $f = self::url_file($url); $sz = $f ? (int) filesize($f) : 0;
+        if ($f && $sz > 0 && $sz <= 80 * MB_IN_BYTES) {
+            self::http('POST', 'https://rupload.facebook.com/video-upload/' . self::GV . '/' . $vid_id, ['timeout' => 160, 'headers' => ['Authorization' => 'OAuth ' . $c['auth']['token'], 'offset' => '0', 'file_size' => (string) $sz, 'Content-Type' => 'application/octet-stream'], 'body' => file_get_contents($f)]);
+            return;
+        }
         self::http('POST', 'https://rupload.facebook.com/video-upload/' . self::GV . '/' . $vid_id, ['timeout' => 120, 'headers' => ['Authorization' => 'OAuth ' . $c['auth']['token'], 'file_url' => $url]]);
     }
     static function fb_reel($c, $url, $cap) {
@@ -403,10 +409,14 @@ class MWC_Social {
         $t = $c['auth']['token']; $cid = $it['cid'] ?? '';
         if (!$cid) {
             $b = ['access_token' => $t];
-            if ($type === 'REELS') $b += ['media_type' => 'REELS', 'video_url' => $url, 'caption' => $cap, 'share_to_feed' => 'true'];
-            elseif ($type === 'STORIES') $b += ['media_type' => 'STORIES'] + ($vid ? ['video_url' => $url] : ['image_url' => $url]);
+            // الفيديو بيترفع لانستجرام نفسه (resumable) بدل ما انستجرام ييجي يجيبه من الموقع — الاستضافة كانت بترد 429
+            $f = $vid ? self::url_file($url) : ''; $sz = $f ? (int) filesize($f) : 0; $up = $f && $sz > 0 && $sz <= 80 * MB_IN_BYTES;
+            $src = $vid ? ($up ? ['upload_type' => 'resumable'] : ['video_url' => $url]) : ['image_url' => $url];
+            if ($type === 'REELS') $b += ['media_type' => 'REELS', 'caption' => $cap, 'share_to_feed' => 'true'] + $src;
+            elseif ($type === 'STORIES') $b += ['media_type' => 'STORIES'] + $src;
             else $b += ['image_url' => $url, 'caption' => $cap];
-            $cid = self::http('POST', self::g($c['ext'] . '/media'), ['body' => $b])['id'];
+            $m = self::http('POST', self::g($c['ext'] . '/media'), ['body' => $b]); $cid = $m['id'];
+            if ($vid && $up) self::http('POST', $m['uri'] ?? ('https://rupload.facebook.com/ig-api-upload/' . self::GV . '/' . $cid), ['timeout' => 160, 'headers' => ['Authorization' => 'OAuth ' . $t, 'offset' => '0', 'file_size' => (string) $sz, 'Content-Type' => 'application/octet-stream'], 'body' => file_get_contents($f)]);
         }
         for ($i = 0; $i < ($vid ? 8 : 6); $i++) {
             $s = self::http('GET', self::g($cid) . '?' . http_build_query(['fields' => 'status_code', 'access_token' => $t]));
