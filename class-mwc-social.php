@@ -548,14 +548,14 @@ class MWC_Social {
         unset($ch);
         if ($ch_changed) { self::put_chans($c); update_option(self::Q, $q, false); }
     }
-    static $cur = null;
+    static $cur = null; static $fin = false;
     static function drain($max) {
         $q = get_option(self::Q, []); if (!is_array($q) || !$q) return;
         if (get_transient('mwc_soc_lock')) return; set_transient('mwc_soc_lock', 1, 170);
-        @set_time_limit(170); @ignore_user_abort(true);   // a post can wait on the platform (Instagram polls, uploads): don't die at 30s
+        @set_time_limit(170); @ignore_user_abort(true); self::$fin = false;   // a post can wait on the platform (Instagram polls, uploads): don't die at 30s
         // a request that dies mid-post (timeout, memory) used to lose the item without a word: write it down and free the lock
         register_shutdown_function(function () {
-            if (!self::$cur) return; $c = self::$cur; self::$cur = null; $e = error_get_last();
+            if (!self::$cur || self::$fin) return; $c = self::$cur; self::$cur = null; $e = error_get_last();
             self::log($c['ch'], $c['f'], $c['n'], false, $c['tag'] . ': اتقطع — ' . ($e ? mb_substr($e['message'], 0, 180) : 'الطلب وقف قبل ما يخلص'));
             delete_transient('mwc_soc_lock');
         });
@@ -601,6 +601,7 @@ class MWC_Social {
             if ($idx !== false) { if (isset($ch['tt_mode'])) $c[$idx]['tt_mode'] = $ch['tt_mode']; $c[$idx]['auth'] = $ch['auth'] ?? null; $c[$idx]['last'] = $ch['last']; $c[$idx]['note'] = $ch['note'] ?? ''; self::put_chans($c); }
         }
         update_option(self::Q, $q, false);
+        self::$fin = true; self::$cur = null;   // خلص عادي: ما نسجلش «اتقطع» غلط (بند يوتيوب مستني السيرفر بيكمّل بـcontinue)
         delete_transient('mwc_soc_lock');
     }
     /** حراج: مالوش نشر أوتوماتيك رسمي، فالسيستم بيجهز الإعلان (صورة + نص) وانت تنسخه وتنزله */
