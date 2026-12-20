@@ -18,7 +18,7 @@ class MWC_Social {
     const PACK = 'mwc_social_packs';
     const GV = 'v24.0';
     const HOUR = 8;
-    const P = ['facebook' => 'فيسبوك', 'instagram' => 'انستجرام', 'x' => 'X (تويتر)', 'tiktok' => 'تيك توك', 'youtube' => 'يوتيوب', 'haraj' => 'حراج'];
+    const P = ['facebook' => 'فيسبوك', 'instagram' => 'انستجرام', 'x' => 'X (تويتر)', 'tiktok' => 'تيك توك', 'youtube' => 'يوتيوب', 'threads' => 'ثريدز', 'haraj' => 'حراج'];
     const VID = 'mwc_render_jobs';
 
     static function routes() {
@@ -30,7 +30,7 @@ class MWC_Social {
         $r('/social/channel', 'POST', [__CLASS__, 'channel_save'], $auth);
         $r('/social/now', 'POST', [__CLASS__, 'now'], $auth);
         $r('/social/pack', 'POST', [__CLASS__, 'pack_done'], $auth);
-        $r('/social/cb/(?P<p>meta|x|tiktok|google)', 'GET', [__CLASS__, 'callback'], '__return_true');
+        $r('/social/cb/(?P<p>meta|x|tiktok|google|threads)', 'GET', [__CLASS__, 'callback'], '__return_true');
         $r('/social/render/jobs', 'GET', [__CLASS__, 'render_jobs'], '__return_true');
         $r('/social/render/done', 'POST', [__CLASS__, 'render_done'], '__return_true');
     }
@@ -49,7 +49,7 @@ class MWC_Social {
     static function state() {
         if ($e = self::guard()) return $e;
         $a = self::apps(); $apps = [];
-        foreach (['meta', 'x', 'tiktok', 'google'] as $k) $apps[$k] = ['id' => (string) ($a[$k]['id'] ?? ''), 'config' => (string) ($a[$k]['config'] ?? ''), 'has_secret' => !empty($a[$k]['secret']), 'redirect' => self::redirect($k)];
+        foreach (['meta', 'x', 'tiktok', 'google', 'threads'] as $k) $apps[$k] = ['id' => (string) ($a[$k]['id'] ?? ''), 'config' => (string) ($a[$k]['config'] ?? ''), 'has_secret' => !empty($a[$k]['secret']), 'redirect' => self::redirect($k)];
         $ch = array_map(function ($c) {
             return ['id' => $c['id'], 'p' => $c['p'], 'pname' => self::P[$c['p']] ?? $c['p'], 'name' => $c['name'], 'on' => !empty($c['on']), 'per_day' => (int) ($c['per_day'] ?? 0), 'mode' => $c['mode'] ?? 'all', 'story' => self::wants($c, 'story'), 'vid' => self::wants($c, 'vid'), 'folders' => ($c['mode'] ?? 'all') === 'custom' ? array_values((array) ($c['folders'] ?? [])) : MWC_Status::enabled(),
                 'last' => $c['last'] ?? null, 'note' => $c['note'] ?? '', 'progress' => self::progress($c)];
@@ -68,7 +68,7 @@ class MWC_Social {
     static function apps_save(WP_REST_Request $req) {
         if ($e = self::guard()) return $e;
         $p = $req->get_json_params() ?: []; $a = self::apps(); $k = (string) ($p['app'] ?? '');
-        if (!in_array($k, ['meta', 'x', 'tiktok', 'google'], true)) return new WP_Error('bad', 'منصة غير معروفة', ['status' => 400]);
+        if (!in_array($k, ['meta', 'x', 'tiktok', 'google', 'threads'], true)) return new WP_Error('bad', 'منصة غير معروفة', ['status' => 400]);
         $a[$k] = $a[$k] ?? [];
         if (isset($p['id'])) $a[$k]['id'] = sanitize_text_field((string) $p['id']);
         if (isset($p['config'])) $a[$k]['config'] = preg_replace('~\D~', '', (string) $p['config']);
@@ -99,6 +99,7 @@ class MWC_Social {
         elseif ($k === 'google') $url = 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query(['client_id' => $a['id'], 'redirect_uri' => $cb, 'response_type' => 'code', 'state' => $state,
             'scope' => 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly', 'access_type' => 'offline', 'prompt' => 'select_account consent', 'include_granted_scopes' => 'true',
             'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256']);
+        elseif ($k === 'threads') $url = 'https://threads.net/oauth/authorize?' . http_build_query(['client_id' => $a['id'], 'redirect_uri' => $cb, 'scope' => 'threads_basic,threads_content_publish', 'response_type' => 'code', 'state' => $state]);
         else $url = 'https://www.tiktok.com/v2/auth/authorize/?' . http_build_query(['client_key' => $a['id'], 'response_type' => 'code', 'redirect_uri' => $cb, 'state' => $state,
             'scope' => 'user.info.basic,video.publish,video.upload', 'disable_auto_auth' => 1, 'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256']);
         return ['url' => $url];
@@ -118,6 +119,7 @@ class MWC_Social {
             if ($k === 'meta') $n = self::meta_link($a, $code, $cb);
             elseif ($k === 'x') $n = self::x_link($a, $code, $cb, $t['ver']);
             elseif ($k === 'google') $n = self::yt_link($a, $code, $cb, $t['ver']);
+            elseif ($k === 'threads') $n = self::th_link($a, $code, $cb);
             else $n = self::tt_link($a, $code, $cb, $t['ver']);
         } catch (Exception $e) { return self::page('❌ الربط ما كملش', esc_html($e->getMessage())); }
         unset($S[$st]); update_option('mwc_soc_states', $S, false); $done[$st] = time(); $done = array_filter($done, function ($x) { return $x > time() - 3600; }); update_option('mwc_soc_done', $done, false);
@@ -173,8 +175,23 @@ class MWC_Social {
         return $n;
     }
     static function fb_post($c, $url, $cap) {
+        // الصورة بتترفع نفسها لفيسبوك بدل ما فيسبوك ييجي يجيبها من الموقع: الاستضافة كانت بترد عليه «429 كتير» فالبوست يفشل (2026-12-20)
+        $file = self::url_file($url);
+        if ($file) {
+            $bd = 'mwc' . wp_generate_password(16, false); $mime = wp_check_filetype($file)['type'] ?: 'image/jpeg'; $body = '';
+            foreach (['message' => $cap, 'access_token' => $c['auth']['token']] as $k => $v) $body .= "--$bd\r\nContent-Disposition: form-data; name=\"$k\"\r\n\r\n$v\r\n";
+            $body .= "--$bd\r\nContent-Disposition: form-data; name=\"source\"; filename=\"" . basename($file) . "\"\r\nContent-Type: $mime\r\n\r\n" . file_get_contents($file) . "\r\n--$bd--\r\n";
+            $r = self::http('POST', 'https://graph.facebook.com/' . self::GV . '/' . $c['ext'] . '/photos', ['headers' => ['Content-Type' => 'multipart/form-data; boundary=' . $bd], 'body' => $body]);
+            return $r['post_id'] ?? $r['id'] ?? 'ok';
+        }
         $r = self::http('POST', 'https://graph.facebook.com/' . self::GV . '/' . $c['ext'] . '/photos', ['body' => ['url' => $url, 'message' => $cap, 'access_token' => $c['auth']['token']]]);
         return $r['post_id'] ?? $r['id'] ?? 'ok';
+    }
+    /** رابط ملف في مكتبة الحالات ← مساره على السيرفر (لو موجود) */
+    static function url_file($url) {
+        $b = MWC_Status::base(); if (strpos($url, $b['url'] . '/') !== 0) return '';
+        $rel = rawurldecode(substr($url, strlen($b['url']) + 1)); if (strpos($rel, '..') !== false) return '';
+        $f = $b['dir'] . '/' . $rel; return is_file($f) ? $f : '';
     }
     static function ig_post($c, $url, $cap) {
         $g = 'https://graph.facebook.com/' . self::GV . '/' . $c['ext'];
@@ -192,6 +209,38 @@ class MWC_Social {
     /* ---------- X ---------- */
     static function x_token($a, $body) {
         return self::http('POST', 'https://api.x.com/2/oauth2/token', ['headers' => ['Authorization' => 'Basic ' . base64_encode($a['id'] . ':' . $a['secret']), 'Content-Type' => 'application/x-www-form-urlencoded'], 'body' => $body]);
+    }
+    /* ---------- ثريدز (Threads من ميتا، علي 2026-12-20) ---------- */
+    static function th_link($a, $code, $cb) {
+        $t = self::http('POST', 'https://graph.threads.net/oauth/access_token', ['body' => ['client_id' => $a['id'], 'client_secret' => $a['secret'], 'grant_type' => 'authorization_code', 'redirect_uri' => $cb, 'code' => $code]]);
+        // التوكن القصير (ساعة) بيتبدّل بتوكن 60 يوم، وبيتجدد لوحده قبل ما يخلص
+        $l = self::http('GET', 'https://graph.threads.net/access_token?' . http_build_query(['grant_type' => 'th_exchange_token', 'client_secret' => $a['secret'], 'access_token' => $t['access_token']]));
+        $tok = $l['access_token'] ?? $t['access_token'];
+        $me = self::http('GET', 'https://graph.threads.net/v1.0/me?' . http_build_query(['fields' => 'id,username', 'access_token' => $tok]));
+        self::upsert('threads', (string) ($me['id'] ?? $t['user_id']), '@' . ($me['username'] ?? 'threads'), ['token' => $tok, 'exp' => time() + (int) ($l['expires_in'] ?? 3600)]);
+        return 1;
+    }
+    static function th_fresh(&$c) {
+        if (($c['auth']['exp'] ?? 0) > time() + 7 * DAY_IN_SECONDS) return;
+        if (($c['auth']['exp'] ?? 0) < time()) throw new Exception('ربط ثريدز انتهى — اربطه تاني');
+        $r = self::http('GET', 'https://graph.threads.net/refresh_access_token?' . http_build_query(['grant_type' => 'th_refresh_token', 'access_token' => $c['auth']['token']]));
+        $c['auth'] = ['token' => $r['access_token'], 'exp' => time() + (int) ($r['expires_in'] ?? 5184000)];
+    }
+    /** صورة أو فيديو: بيتعمل «حاوية»، نستنى لحد ما ثريدز يجهزها، وبعدين ننشرها */
+    static function th_media(&$c, $it, $url, $cap, $vid) {
+        self::th_fresh($c); $g = 'https://graph.threads.net/v1.0/'; $tok = $c['auth']['token'];
+        $cid = (string) ($it['th_id'] ?? '');
+        if ($cid === '') {
+            $b = ['media_type' => $vid ? 'VIDEO' : 'IMAGE', 'text' => mb_substr($cap, 0, 500), 'access_token' => $tok]; $b[$vid ? 'video_url' : 'image_url'] = $url;
+            $m = self::http('POST', $g . $c['ext'] . '/threads', ['body' => $b]); $cid = (string) ($m['id'] ?? '');
+            if ($cid === '') throw new Exception('ثريدز ما رجعش رقم البوست');
+        }
+        $s = self::http('GET', $g . $cid . '?' . http_build_query(['fields' => 'status,error_message', 'access_token' => $tok]));
+        $st = (string) ($s['status'] ?? '');
+        if ($st === 'ERROR' || $st === 'EXPIRED') throw new Exception('ثريدز رفض الملف: ' . (string) ($s['error_message'] ?? $st));
+        if ($st !== 'FINISHED') throw new MWC_Later(['th_id' => $cid], $vid ? 60 : 30);
+        $p = self::http('POST', $g . $c['ext'] . '/threads_publish', ['body' => ['creation_id' => $cid, 'access_token' => $tok]]);
+        return $p['id'] ?? 'ok';
     }
     static function x_link($a, $code, $cb, $ver) {
         $t = self::x_token($a, ['grant_type' => 'authorization_code', 'code' => $code, 'redirect_uri' => $cb, 'code_verifier' => $ver, 'client_id' => $a['id']]);
@@ -316,6 +365,7 @@ class MWC_Social {
     static function media(&$c, $it, $file, $url, $cap, $vid, $fmt) {
         $p = $c['p'];
         if ($p === 'facebook') return $vid ? ($fmt === 'story' ? self::fb_vstory($c, $url) : self::fb_reel($c, $url, $cap)) : ($fmt === 'story' ? self::fb_pstory($c, $url) : self::fb_post($c, $url, $cap));
+        if ($p === 'threads') return $fmt === 'story' ? false : self::th_media($c, $it, $url, $cap, $vid);   // ثريدز مالوش ستوري
         if ($p === 'instagram') return self::ig_media($c, $it, $url, $cap, $vid ? ($fmt === 'story' ? 'STORIES' : 'REELS') : ($fmt === 'story' ? 'STORIES' : 'IMAGE'), $vid);
         if (!$vid || $fmt === 'story') return false;   // تيك توك ويوتيوب وحراج مالهمش ستوري من بره
         if ($p === 'tiktok') return self::tt_video($c, $url, $cap);
@@ -426,7 +476,7 @@ class MWC_Social {
     /** الحساب ده عايز إيه: story = كل صورة/فيديو يتنشر ستوري كمان (فيسبوك وانستجرام)، vid = ياخد من فولدر الفيديوهات */
     static function wants($c, $k) {
         if ($k === 'story') return in_array($c['p'], ['facebook', 'instagram'], true) && (!isset($c['story']) || !empty($c['story']));
-        if ($k === 'vid') return in_array($c['p'], ['facebook', 'instagram', 'tiktok', 'youtube', 'haraj'], true) && (!isset($c['vid']) || !empty($c['vid']));
+        if ($k === 'vid') return in_array($c['p'], ['facebook', 'instagram', 'tiktok', 'youtube', 'threads', 'haraj'], true) && (!isset($c['vid']) || !empty($c['vid']));
         return false;
     }
     /** الفيديوهات اللي متعلّم عليها إنها تروح للحساب ده */
@@ -488,9 +538,17 @@ class MWC_Social {
         unset($ch);
         if ($ch_changed) { self::put_chans($c); update_option(self::Q, $q, false); }
     }
+    static $cur = null;
     static function drain($max) {
         $q = get_option(self::Q, []); if (!is_array($q) || !$q) return;
         if (get_transient('mwc_soc_lock')) return; set_transient('mwc_soc_lock', 1, 170);
+        @set_time_limit(170); @ignore_user_abort(true);   // a post can wait on the platform (Instagram polls, uploads): don't die at 30s
+        // a request that dies mid-post (timeout, memory) used to lose the item without a word: write it down and free the lock
+        register_shutdown_function(function () {
+            if (!self::$cur) return; $c = self::$cur; self::$cur = null; $e = error_get_last();
+            self::log($c['ch'], $c['f'], $c['n'], false, $c['tag'] . ': اتقطع — ' . ($e ? mb_substr($e['message'], 0, 180) : 'الطلب وقف قبل ما يخلص'));
+            delete_transient('mwc_soc_lock');
+        });
         $b = MWC_Status::base(); $done = 0; $seen = 0; $total = count($q);
         while ($done < $max && $seen < $total && $q) {
             $it = array_shift($q); $seen++;
@@ -499,9 +557,11 @@ class MWC_Social {
             $c = self::chans(); $idx = array_search($it['ch'], array_column($c, 'id'), true); if ($idx === false) continue;
             $ch = $c[$idx]; $file = $b['dir'] . '/' . $it['f'] . '/' . $it['n']; $url = $b['url'] . '/' . $it['f'] . '/' . rawurlencode($it['n']);
             if (!is_file($file)) { self::log($ch['name'], $it['f'], $it['n'], false, 'الملف اتشال من المكتبة'); continue; }
-            $cap = self::caption($it['f'], $it['n'], $ch['p']); $done++;
+            $done++;
             $vid = MWC_Status::is_video($it['n']); $fmt = $it['fmt'] ?? 'post'; $tag = ($vid ? '🎬 ' : '') . ['post' => 'بوست', 'story' => 'ستوري', 'reel' => 'ريلز'][$fmt] ?? $fmt;
+            self::$cur = ['ch' => $ch['name'], 'f' => $it['f'], 'n' => $it['n'], 'tag' => $tag];
             try {
+                $cap = self::caption($it['f'], $it['n'], $ch['p']);
                 if ($vid || $fmt !== 'post') {
                     $id = self::media($ch, $it, $file, $url, $cap, $vid, $fmt);
                     if ($id === false) { self::log($ch['name'], $it['f'], $it['n'], false, $tag . ': ' . self::P[$ch['p']] . ' مالوش النوع ده'); continue; }
@@ -510,6 +570,7 @@ class MWC_Social {
                 elseif ($ch['p'] === 'instagram') $id = self::ig_post($ch, $url, $cap);
                 elseif ($ch['p'] === 'x') $id = self::x_post($ch, $file, $cap);
                 elseif ($ch['p'] === 'tiktok') $id = self::tt_post($ch, $url, $cap);
+                elseif ($ch['p'] === 'threads') $id = self::th_media($ch, $it, $url, $cap, false);
                 elseif ($ch['p'] === 'youtube') {
                     $id = self::yt_post($ch, $it['f'], $it['n'], $cap);
                     if ($id === null) { $it['tries'] = (int) ($it['tries'] ?? 0) + 1; $done--;
@@ -522,9 +583,10 @@ class MWC_Social {
             } catch (MWC_Later $l) {   // المنصة لسه بتجهّز الفيديو: نرجع له بعد شوية
                 $done--; $it = array_merge($it, $l->data); $it['tries'] = (int) ($it['tries'] ?? 0) + 1; $it['due'] = time() + $l->wait;
                 if ($it['tries'] < 30) { $q[] = $it; update_option(self::Q, $q, false); } else self::log($ch['name'], $it['f'], $it['n'], false, $tag . ': المنصة ما خلّصتش تجهيز الفيديو');
-            } catch (Exception $e) {
+            } catch (Throwable $e) {   // any failure (even a PHP error) is written down, never a silent drop (2026-12-20)
                 $ch['last'] = ['at' => time(), 'ok' => 0, 'msg' => mb_substr($e->getMessage(), 0, 200)]; self::log($ch['name'], $it['f'], $it['n'], false, $tag . ': ' . $e->getMessage());
             }
+            self::$cur = null;
             $c = self::chans(); $idx = array_search($it['ch'], array_column($c, 'id'), true);
             if ($idx !== false) { if (isset($ch['tt_mode'])) $c[$idx]['tt_mode'] = $ch['tt_mode']; $c[$idx]['auth'] = $ch['auth'] ?? null; $c[$idx]['last'] = $ch['last']; $c[$idx]['note'] = $ch['note'] ?? ''; self::put_chans($c); }
         }

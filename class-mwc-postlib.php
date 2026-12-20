@@ -14,9 +14,9 @@ class MWC_PostLib {
     const GROUPS = ['maint' => 'صيانة', 'wash' => 'غسيل', 'install' => 'تركيب', 'cold' => 'غرف تبريد وتجميد', 'offers' => 'عروض', 'savings' => 'توفير',
         'orders' => 'طلبات وحجز', 'features' => 'مميزات', 'tips' => 'نصايح', 'guide' => 'تعليمات وتنبيهات', 'call' => 'اتصال وتواصل', 'knowledge' => 'معرفة',
         'trends' => 'ترند', 'local' => 'مكة وجدة'];
-    const PLATFORMS = ['whatsapp' => 'واتساب', 'facebook' => 'فيسبوك', 'instagram' => 'انستجرام', 'tiktok' => 'تيك توك', 'x' => 'X', 'youtube' => 'يوتيوب', 'haraj' => 'حراج'];
+    const PLATFORMS = ['whatsapp' => 'واتساب', 'facebook' => 'فيسبوك', 'instagram' => 'انستجرام', 'tiktok' => 'تيك توك', 'x' => 'X', 'youtube' => 'يوتيوب', 'threads' => 'ثريدز', 'haraj' => 'حراج'];
     /** عدد الهاشتاجات لكل منصة */
-    const COUNT = ['whatsapp' => 3, 'facebook' => 4, 'instagram' => 12, 'tiktok' => 5, 'x' => 2, 'youtube' => 3, 'haraj' => 5];
+    const COUNT = ['whatsapp' => 3, 'facebook' => 4, 'instagram' => 12, 'tiktok' => 5, 'x' => 2, 'youtube' => 3, 'threads' => 3, 'haraj' => 5];
     const FMAP = ['ac-maint' => ['maint', 'features', 'orders'], 'ac-wash' => ['wash', 'savings', 'offers'], 'ac-install' => ['install', 'features', 'orders'],
         'cold-maint' => ['cold', 'maint', 'features'], 'brand' => ['offers', 'features', 'orders'], 'tips-general' => ['tips', 'knowledge', 'savings'], 'tips-guide' => ['guide', 'tips', 'knowledge']];
     const DEF = [
