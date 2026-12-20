@@ -52,12 +52,48 @@ class MWC_Social {
         foreach (['meta', 'x', 'tiktok', 'google', 'threads'] as $k) $apps[$k] = ['id' => (string) ($a[$k]['id'] ?? ''), 'config' => (string) ($a[$k]['config'] ?? ''), 'has_secret' => !empty($a[$k]['secret']), 'redirect' => self::redirect($k)];
         $ch = array_map(function ($c) {
             return ['id' => $c['id'], 'p' => $c['p'], 'pname' => self::P[$c['p']] ?? $c['p'], 'name' => $c['name'], 'on' => !empty($c['on']), 'per_day' => (int) ($c['per_day'] ?? 0), 'mode' => $c['mode'] ?? 'all', 'story' => self::wants($c, 'story'), 'vid' => self::wants($c, 'vid'), 'folders' => ($c['mode'] ?? 'all') === 'custom' ? array_values((array) ($c['folders'] ?? [])) : MWC_Status::enabled(),
-                'last' => $c['last'] ?? null, 'note' => $c['note'] ?? '', 'progress' => self::progress($c)];
+                'last' => $c['last'] ?? null, 'note' => $c['note'] ?? '', 'progress' => self::progress($c), 'view' => self::view_url($c), 'last_post' => self::last_post($c)];
         }, self::chans());
         $packs = get_option(self::PACK, []); $packs = is_array($packs) ? array_values(array_filter($packs, function ($x) { return empty($x['done']); })) : [];
         return ['apps' => $apps, 'channels' => $ch, 'folders' => MWC_Status::all_folders(), 'custom' => MWC_Status::custom(), 'enabled' => MWC_Status::enabled(), 'hour' => self::HOUR,
             'queue' => count((array) get_option(self::Q, [])), 'log' => array_slice((array) get_option(self::LOG, []), 0, 60), 'packs' => array_slice($packs, 0, 40),
             'domain' => wp_parse_url(home_url(), PHP_URL_HOST), 'site' => home_url('/')];
+    }
+    /** «👁️ معاينة»: صفحة الحساب نفسه على المنصة (علي 2026-12-21) */
+    static function view_url($c) {
+        $n = ltrim((string) ($c['name'] ?? ''), '@'); $x = (string) ($c['ext'] ?? '');
+        switch ($c['p']) {
+            case 'facebook': return 'https://www.facebook.com/' . rawurlencode($x);
+            case 'instagram': return 'https://www.instagram.com/' . rawurlencode($n) . '/';
+            case 'x': return 'https://x.com/' . rawurlencode($n);
+            case 'threads': return 'https://www.threads.net/@' . rawurlencode($n);
+            case 'youtube': return 'https://www.youtube.com/channel/' . rawurlencode($x);
+            case 'tiktok': return 'https://www.tiktok.com/search/user?q=' . rawurlencode((string) $c['name']);   // تيك توك ما بيدّيش اسم المستخدم بصلاحية user.info.basic
+            case 'haraj': return 'https://haraj.com.sa/';
+        }
+        return '';
+    }
+    /** رابط آخر بوست نجح للحساب ده (من السجل) */
+    static function last_post($c) {
+        foreach ((array) get_option(self::LOG, []) as $l) {
+            if (($l['ch'] ?? '') !== $c['name'] || empty($l['ok'])) continue;
+            if (!preg_match('~([0-9]+_[0-9]+|[A-Za-z0-9_-]{6,})\s*$~u', (string) ($l['msg'] ?? ''), $m)) continue;
+            $id = $m[1];
+            if ($c['p'] === 'facebook') return ['url' => 'https://www.facebook.com/' . rawurlencode($id), 'at' => (int) $l['at']];
+            if ($c['p'] === 'youtube') return ['url' => 'https://www.youtube.com/shorts/' . rawurlencode($id), 'at' => (int) $l['at']];
+            if ($c['p'] === 'x') return ['url' => 'https://x.com/i/web/status/' . rawurlencode($id), 'at' => (int) $l['at']];
+            if (in_array($c['p'], ['instagram', 'threads'], true) && ctype_digit($id) && !empty($c['auth']['token'])) {
+                $k = 'mwc_pl_' . md5($id); $u = get_transient($k);
+                if ($u === false) {
+                    try { $r = self::http('GET', ($c['p'] === 'threads' ? 'https://graph.threads.net/v1.0/' : self::g('')) . $id . '?' . http_build_query(['fields' => 'permalink', 'access_token' => $c['auth']['token']]), ['timeout' => 8]); $u = (string) ($r['permalink'] ?? ''); }
+                    catch (Exception $e) { $u = ''; }
+                    set_transient($k, $u, $u ? WEEK_IN_SECONDS : HOUR_IN_SECONDS);
+                }
+                return $u ? ['url' => $u, 'at' => (int) $l['at']] : null;
+            }
+            return null;
+        }
+        return null;
     }
     static function progress($c) {
         $out = [];
