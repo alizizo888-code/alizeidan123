@@ -1,8 +1,7 @@
 # مكتبة sahab
 
-المنشور: 22 · المعاد تدويره: 0
+المنشور: 23 · المعاد تدويره: 0
 
-- 8. [تنظيف دكت المكيفات: صيانة ما قبل الصيف في العيادات والمراكز الطبية | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_17.html) — 1601 كلمة — claude-code — checklist — 2026-12-17
 - 9. [تنظيف دكت المكيفات: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_750.html) — 1668 كلمة — claude-code — qa — 2026-12-17
 - 10. [تنظيف دكت المكيفات: رائحة كريهة أو صوت غريب من المكيف في العيادات والمراكز الطبية | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_971.html) — 1620 كلمة — claude-code — qa — 2026-12-17
 - 11. [تنظيف دكت المكيفات: أخطاء شائعة في التشغيل تقصر عمر المكيف في العيادات والمراكز الطبية | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_479.html) — 1451 كلمة — claude-code — checklist — 2026-12-17
@@ -17,9 +16,9 @@
 - 20. [تنظيف دكت المكيفات: اختيار قدرة المكيف المناسبة للمساحة في العيادات والمراكز الطبية | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_19.html) — 1818 كلمة — claude-code — guide — 2026-12-19
 - 21. [تنظيف دكت المكيفات: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_819.html) — 1242 كلمة — claude-code — mistakes — 2026-12-19
 - 22. [تنظيف دكت المكيفات: صوت اهتزاز من الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_754.html) — 1915 كلمة — claude-code — checklist — 2026-12-20
+- 23. [تنظيف دكت المكيفات: تأثير الغبار والرطوبة على أداء المكيف في العيادات والمراكز الطبية | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_693.html) — 1647 كلمة — claude-code — qa — 2026-12-20
 
 ## آخر الأحداث
-- 2026-12-17 14:17 published 11: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_479.html
 - 2026-12-18 00:32 published 12: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_812.html
 - 2026-12-18 05:17 published 13: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_300.html
 - 2026-12-18 08:17 published 14: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_968.html
@@ -31,3 +30,4 @@
 - 2026-12-19 11:17 published 20: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_19.html
 - 2026-12-19 12:17 published 21: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_819.html
 - 2026-12-20 01:17 published 22: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_754.html
+- 2026-12-20 05:17 published 23: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_693.html
