@@ -66,7 +66,7 @@ def sticker(top, big, s=230, col=None):
     d.text((s // 2, s * .55), big, font=fb, fill=WHITE, anchor='mm', direction='rtl')
     d.text((s // 2, s * .74), top, font=ft, fill=WHITE, anchor='mm', direction='rtl')
     return im.rotate(-12, resample=Image.BICUBIC, expand=True)
-STICKERS = [('أول طلب بالتطبيق', 'خصم 30%'), ('لحد وحدتين', 'كشف مجاني'), ('ضمان على الشغل', 'مضمون'), ('في مكة وجدة', 'نفس اليوم')]
+STICKERS = [('أول طلب بالتطبيق', 'خصم 30%'), ('لحد مكيفين', 'كشف مجاني'), ('ضمان على الشغل', 'مضمون'), ('في مكة وجدة', 'نفس اليوم')]
 
 def bg(W, H, glow=(0.85, 0.12)):
     im = Image.linear_gradient('L').resize((W, H)); g = Image.merge('RGB', [im.point(lambda v, a=a, b=b: a + (b - a) * v / 255) for a, b in zip(NAVY0, NAVY1)])
@@ -139,8 +139,8 @@ def phone_bar(w):
     d.text((w // 2 - 45, h // 2 - 4), '  •  '.join(PHONES[::-1]), font=F(9, 52), fill=WHITE, anchor='mm')
     im.alpha_composite(emo('phone', 58), (w - 92, (h - 58) // 2)); return im
 
-OFFERS = [('check', 'فحص مجاني', 'لحد وحدتين في الزيارة'), ('star', 'ضمان على الشغل', 'شغل مضمون ومتابعة'),
-          ('pct', 'خصم 30%', 'أول طلب من التطبيق'), ('bolt', 'نفس اليوم', 'فني عندك في مكة وجدة')]
+OFFERS = [('check', 'فحص مجاني', 'لحد مكيفين في الزيارة'), ('star', 'ضمان على الشغل', 'شغل مضمون ومتابعة'),
+          ('pct', 'خصم 30%', 'أول طلب من التطبيق'), ('bolt', 'نفس اليوم', 'يوصلكم في مكة وجدة')]
 
 def ease(x): x = max(0.0, min(1.0, x)); return 1 - (1 - x) ** 3
 
@@ -181,7 +181,7 @@ def call_box(size=210):
     from illus import qr
     q = qr('tel:+966549423050', size - 30); im = Image.new('RGBA', (size, size + 46), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, size - 1, size - 1), 24, fill=(255, 255, 255, 255)); im.alpha_composite(q, (15, 15))
-    d.text((size // 2, size + 22), 'امسح واتصل', font=F(7, 28), fill=WHITE, anchor='mm', direction='rtl'); return im
+    d.text((size // 2, size + 22), 'للاتصال', font=F(7, 28), fill=WHITE, anchor='mm', direction='rtl'); return im
 def post_illus(src, logo, j, W, H):
     im = bg(W, H); _fx(im, j)
     HH = 470; cy = {'gas': .36, 'tools': .28, 'outdoor': .34, 'cooling': .08, 'install': .1, 'cold': .22}.get(j.get('illus'), .2); sq = ImageOps.fit(src.convert('RGB'), (W, W), Image.LANCZOS).crop((0, int(W * cy), W, int(W * cy) + HH)).convert('RGBA')
@@ -189,7 +189,7 @@ def post_illus(src, logo, j, W, H):
     im.alpha_composite(sq, (0, 410)); _head(im, j, W - 70, 30, 84); _sticker(im, j, 40, 600)
     sr = serv_row(W - 140, TEAL); im.alpha_composite(sr, (70, 880))
     cb = call_box(170); im.alpha_composite(cb, (70, 1125))
-    d = ImageDraw.Draw(im); d.rounded_rectangle((270, 1125, W - 70, 1185), 30, fill=TEAL + (255,)); d.text(((270 + W - 70) // 2, 1153), 'اتصل الآن — فني عندك في نفس اليوم', font=F(9, 32), fill=NAVY0, anchor='mm', direction='rtl')
+    d = ImageDraw.Draw(im); d.rounded_rectangle((270, 1125, W - 70, 1185), 30, fill=TEAL + (255,)); d.text(((270 + W - 70) // 2, 1153), 'اتصلوا الآن — الفني يوصلكم في نفس اليوم', font=F(9, 32), fill=NAVY0, anchor='mm', direction='rtl')
     pb = phone_bar(W - 70 - 270); im.alpha_composite(pb, (270, 1200)); return _jpg(im)
 
 def post(src, logo, j, W=1080, H=1350):
@@ -251,12 +251,12 @@ def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
     A_card = photo_card(src, 900, 760)
     # scene B: offers cards
     B_bg = bg(W, H, (0.15, 0.2))
-    B = [(pill('ليه أكسجين؟', 38, CORAL), 330, 5.3), (two_tone('شغل', 'مضمون', F(9, 120)), 410, 5.5), (text_layer('وفي نفس اليوم', F(9, 120), CORAL), 560, 5.7)]
+    B = [(pill('ليش أكسجين؟', 38, CORAL), 330, 5.3), (two_tone('شغل', 'مضمون', F(9, 120)), 410, 5.5), (text_layer('وفي نفس اليوم', F(9, 120), CORAL), 560, 5.7)]
     B_cards = [(chip_card(*o, W - 160, (TEAL, CORAL)[i % 2]), 800 + i * 190, 6.0 + i * 0.35) for i, o in enumerate(OFFERS)]
     # scene C: logo + CTA
     C_bg = bg(W, H, (0.5, 0.35)); C_logo = logo_disc(logo, 330)
     C = [(text_layer('أكسجين للصيانة', F(9, 104), WHITE), 1010, 10.6), (text_layer('غسيل • صيانة • تركيب • غرف تبريد', F(7, 44), TEAL), 1170, 10.9),
-         (text_layer('مكة • جدة — كلّمنا دلوقتي', F(5, 44), MUTED), 1250, 11.2)]
+         (text_layer('مكة • جدة — تواصلوا معنا الآن', F(5, 44), MUTED), 1250, 11.2)]
     C_phone = phone_bar(W - 160); C_qr = call_box(230)
     P = particles(W, H, 55, j.get('id', 'x')); PS = PSTYLE.get(j.get('topic', ''), 'snow')
     import zlib; hsh = zlib.crc32(str(j.get('id', 'x')).encode()); TR = ['fade', 'slide', 'zoom', 'wipe'][hsh % 4]
