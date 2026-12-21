@@ -1,8 +1,7 @@
 # مكتبة jood
 
-المنشور: 64 · المعاد تدويره: 0
+المنشور: 65 · المعاد تدويره: 0
 
-- 51. [باقات صيانة المكيفات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المساجد والقاعات | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_262.html) — 1710 كلمة — claude-code — story — 2026-12-18
 - 52. [باقات صيانة المكيفات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المستودعات والورش | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_18.html) — 1684 كلمة — claude-code — guide — 2026-12-19
 - 53. [باقات صيانة المكيفات: أسباب تسرب الماء من الوحدة الداخلية في المستودعات والورش | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_830.html) — 1794 كلمة — claude-code — mistakes — 2026-12-19
 - 54. [باقات صيانة المكيفات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المستودعات والورش | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_889.html) — 1567 كلمة — claude-code — guide — 2026-12-19
@@ -17,9 +16,9 @@
 - 63. [باقات صيانة المكيفات: تجمد ملف التبريد وخروج الثلج في المستودعات والورش | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_533.html) — 1597 كلمة — claude-code — guide — 2026-12-21
 - 64. [باقات صيانة المكيفات: المكيف يفصل ويشتغل كل بضع دقائق في المستودعات والورش | جدة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_735.html) — 1538 كلمة — claude-code — qa — 2026-12-21
 - 65. [باقات صيانة المكيفات: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في المستودعات والورش | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_849.html) — 1813 كلمة — claude-code — checklist — 2026-12-21
+- 66. [باقات صيانة المكيفات: الريموت والحساسات ومشاكل التحكم في المستودعات والورش | مكة المكرمة](https://aljood-ac-wash.blogspot.com/2026/12/blog-post_198.html) — 1265 كلمة — groq — story — 2026-12-21
 
 ## آخر الأحداث
-- 2026-12-19 04:25 published 54: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_889.html
 - 2026-12-19 06:22 published 55: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_3363.html
 - 2026-12-19 08:29 published 56: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_621.html
 - 2026-12-20 01:25 published 57: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_19.html
@@ -31,3 +30,4 @@
 - 2026-12-21 02:23 published 63: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_533.html
 - 2026-12-21 04:26 published 64: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_735.html
 - 2026-12-21 06:24 published 65: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_849.html
+- 2026-12-21 08:25 published 66: https://aljood-ac-wash.blogspot.com/2026/12/blog-post_198.html
