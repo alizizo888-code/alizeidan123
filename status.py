@@ -221,7 +221,7 @@ RDONE = FEED.replace("/status-media/feed", "/social/render/done")
 def render():
     """يوتيوب Shorts: الموقع بيطلب فيديو لكل صورة، والسيرفر هنا بيعمله عرض لأكتر من صورة (علي 2026-12-21) 1080x1920 ويرجّعه للموقع."""
     if not RKEY: return
-    try: jobs = json.loads(get(RJOBS + "?key=" + RKEY, 30)).get("jobs", [])
+    try: jobs = json.loads(get(RJOBS + "?key=" + RKEY + "&t=" + str(int(time.time())), 30)).get("jobs", [])
     except Exception as e: log("render jobs error", str(e)[:120]); return
     for j in jobs[:3]:
         out = "/tmp/r.mp4"
@@ -259,7 +259,7 @@ def fpost(body):
 def fetch():
     """«🔗 من لينك»: فيديو من يوتيوب/تيك توك/فيسبوك/انستجرام/سناب/X بيتحمّل هنا (yt-dlp) ويرجع للموقع على أجزاء 4 ميجا."""
     if not RKEY: return
-    try: jobs = json.loads(get(FJOBS + "?key=" + RKEY, 30)).get("jobs", [])
+    try: jobs = json.loads(get(FJOBS + "?key=" + RKEY + "&t=" + str(int(time.time())), 30)).get("jobs", [])
     except Exception as e: log("fetch jobs error", str(e)[:120]); return
     for j in jobs[:2]:
         for f in os.listdir("/tmp"):
