@@ -36,7 +36,7 @@ class MWC_PostLib {
         'local' => ['#مكة', '#جدة', '#مكة_المكرمة', '#جده', '#صيانة_مكيفات_مكة', '#صيانة_مكيفات_جدة', '#غسيل_مكيفات_مكة', '#غسيل_مكيفات_جدة', '#فني_مكيفات_مكة', '#فني_مكيفات_جدة', '#تركيب_مكيفات_جدة', '#غرف_تبريد_جدة'],
         'districts' => [],   // بتتبني من قايمة الأحياء (DISTRICTS)
         'brands' => [],      // بتتبني من قايمة الماركات (BRANDS)
-        'deals' => ['#خصومات', '#عروض', '#عرض_اليوم', '#خصم', '#تخفيضات', '#عروض_مكة', '#عروض_جدة', '#كشف_مجاني', '#ضمان_الصيانة', '#عروض_الصيانة'],
+        'deals' => ['#الحق_العرض', '#عرض_لفترة_محدودة', '#الباقة_الذهبية', '#باقات_التوفير', '#خصومات', '#عروض', '#عرض_اليوم', '#خصم', '#تخفيضات', '#عروض_مكة', '#عروض_جدة', '#كشف_مجاني', '#ضمان_الصيانة', '#عروض_الصيانة'],
         '_tiktok' => ['#fyp', '#foryou', '#تيك_توك'], '_instagram' => ['#reels', '#explorepage'], '_youtube' => ['#Shorts'], '_x' => [], '_facebook' => [], '_whatsapp' => [], '_haraj' => ['#حراج'],
     ];
 
@@ -75,6 +75,48 @@ class MWC_PostLib {
         return ['line' => '🔧 ' . $ti[0] . ' في مكة • ' . $ti[1] . ' في جدة • ' . $ti[2] . "\n📍 نخدم كل أحياء مكة (" . implode('، ', $mk) . ') وجدة (' . implode('، ', $jd) . ')' . "\n🏷️ كل الماركات: " . implode('، ', $br) . ' وغيرها', 'tags' => $tags];
     }
     static function contact() { return "📞 للتواصل والحجز اتصل مباشرة:\n" . implode(' — ', self::PHONES); }
+    /* ---------- 📣 نظام الدعاية (علي 2026-12-21): عروض بعد تنازلي + باقات برونزي/فضي/ذهبي — المالك بيعدّلها من «📝 بوستات النص» ---------- */
+    const PROMOS = 'mwc_promos';
+    static function promo_defaults() {
+        $end = gmdate('Y-m-t');   // آخر الشهر — المالك يغيّره
+        return [
+            ['t' => 'عرض الشهر على غسيل المكيفات', 'd' => 'غسيل شامل للوحدة الداخلية والخارجية + فحص الفريون مجانًا', 'end' => $end, 'on' => 1],
+            ['t' => '🥉 الباقة البرونزية', 'd' => 'غسيل المكيف + تنظيف الفلاتر + فحص عام', 'end' => '', 'on' => 1],
+            ['t' => '🥈 الباقة الفضية', 'd' => 'غسيل شامل + صيانة وقائية + فحص الفريون والكهرباء', 'end' => '', 'on' => 1],
+            ['t' => '🥇 الباقة الذهبية', 'd' => 'غسيل شامل + صيانة كاملة + تعبئة فريون تكميلية + ضمان وزيارة متابعة', 'end' => '', 'on' => 1],
+            ['t' => '💼 باقات التوفير للشركات والفنادق', 'd' => 'عقود صيانة دورية بخصم على عدد الوحدات', 'end' => '', 'on' => 1],
+        ];
+    }
+    static function promos() { $p = get_option(self::PROMOS, null); return is_array($p) ? $p : self::promo_defaults(); }
+    /** عروض شغالة دلوقتي (اللي تاريخها خلص بتقف لوحدها) */
+    static function live_promos() {
+        $today = gmdate('Y-m-d');
+        return array_values(array_filter(self::promos(), function ($x) use ($today) { return !empty($x['on']) && trim((string) ($x['t'] ?? '')) !== '' && (empty($x['end']) || $x['end'] >= $today); }));
+    }
+    /** سطر عرض: العنوان + التفاصيل + العد التنازلي لو له تاريخ نهاية */
+    static function promo_line($seed) {
+        $L = self::live_promos(); if (!$L) return '';
+        $x = $L[crc32($seed . 'pr') % count($L)]; $line = '📣 ' . $x['t'] . ': ' . $x['d'];
+        if (!empty($x['end'])) {
+            $days = (int) floor((strtotime($x['end'] . ' 23:59:59 +03:00') - time()) / 86400);
+            $cd = ['⏳ الحق العرض قبل ما يخلص', '⏰ العرض لفترة محدودة', '🔥 آخر فرصة'][crc32($seed . 'cd') % 3];
+            $line .= "\n" . $cd . ($days <= 0 ? ' — آخر يوم النهارده!' : ' — باقي ' . $days . ($days === 1 ? ' يوم' : ($days <= 10 ? ' أيام' : ' يوم')));
+        }
+        return $line;
+    }
+    static function promos_rest(WP_REST_Request $req) {
+        if (!MWC_Users::can('settings')) return new WP_Error('mwc_perm', 'للمالك بس', ['status' => 403]);
+        if ($req->get_method() === 'POST') {
+            $out = [];
+            foreach ((array) ($req->get_json_params()['promos'] ?? []) as $x) {
+                $t = mb_substr(sanitize_text_field((string) ($x['t'] ?? '')), 0, 80); if ($t === '') continue;
+                $end = preg_match('~^\d{4}-\d{2}-\d{2}$~', (string) ($x['end'] ?? '')) ? (string) $x['end'] : '';
+                $out[] = ['t' => $t, 'd' => mb_substr(sanitize_text_field((string) ($x['d'] ?? '')), 0, 200), 'end' => $end, 'on' => (int) !empty($x['on'])];
+            }
+            update_option(self::PROMOS, array_slice($out, 0, 20), false);
+        }
+        return ['promos' => self::promos(), 'live' => count(self::live_promos())];
+    }
     static function details($folder, $seed) {
         $L = self::INFO[$folder] ?? self::INFO['brand']; $h = crc32($seed . 'd');
         return ['info' => $L[$h % count($L)], 'offer' => self::DEAL_HEAD[($h >> 5) % count(self::DEAL_HEAD)] . ' ' . self::OFFERS[($h >> 3) % count(self::OFFERS)] . ' • ' . self::OFFERS[(($h >> 3) + 2) % count(self::OFFERS)]];
@@ -87,6 +129,8 @@ class MWC_PostLib {
         $r('/postlib/generate', 'POST', [__CLASS__, 'generate']);
         $r('/postlib/save', 'POST', [__CLASS__, 'save']);
         $r('/postlib/preview', 'POST', [__CLASS__, 'preview']);
+        $r('/postlib/promos', 'GET', [__CLASS__, 'promos_rest']);
+        $r('/postlib/promos', 'POST', [__CLASS__, 'promos_rest']);
     }
     static function guard() { return MWC_Users::can('settings') || MWC_Users::can('campaigns') ? null : new WP_Error('mwc_perm', 'مكتبة البوستات للمالك والإدارة', ['status' => 403]); }
     static function posts() { $p = get_option(self::POSTS, []); return is_array($p) ? $p : []; }
@@ -182,7 +226,8 @@ class MWC_PostLib {
         }
         $d = self::details($folder, $seed); $lo = self::locale($seed);
         $tags = array_values(array_unique(array_merge($tags, array_slice($lo['tags'], 0, $platform === 'instagram' ? 7 : 4), [self::seeded_pick(self::tags()['deals'], $seed . 'dl', 1)[0] ?? '#عروض'])));
-        $cap = $text . "\n\n" . $d['info'] . "\n" . $d['offer'] . "\n" . $lo['line'] . "\n\n" . self::contact() . ($tags ? "\n\n" . implode(' ', $tags) : '');
+        $pl = self::promo_line($seed);
+        $cap = $text . "\n\n" . $d['info'] . "\n" . ($pl !== '' ? $pl . "\n" : '') . $d['offer'] . "\n" . $lo['line'] . "\n\n" . self::contact() . ($tags ? "\n\n" . implode(' ', $tags) : '');
         return $cap;
     }
     /** للواتساب على الـVPS: قايمة كابشنات جاهزة لكل فولدر (الـVPS بيختار منها بالدور) */

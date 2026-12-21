@@ -607,7 +607,7 @@ class MWC_Social {
             delete_transient('mwc_soc_lock');
         });
         // الأولوية للفيديوهات (علي 2026-12-21): الفيديو قبل الصور، والنصوص في الآخر — الترتيب جوه كل نوع زي ما هو
-        $rank = function ($it) { $f = $it['fmt'] ?? 'post'; return MWC_Status::is_video((string) ($it['n'] ?? '')) ? 0 : (in_array($f, ['text', 'headline', 'slogan', 'info'], true) ? 2 : 1); };
+        $rank = function ($it) { $f = $it['fmt'] ?? 'post'; return MWC_Status::is_video((string) ($it['n'] ?? '')) ? 0 : (in_array($f, ['text', 'headline', 'slogan', 'info', 'promo'], true) ? 2 : 1); };
         $q = array_values($q); $ix = array_keys($q); usort($ix, function ($a, $b2) use ($q, $rank) { return [$rank($q[$a]), $a] <=> [$rank($q[$b2]), $b2]; }); $q = array_map(function ($i) use ($q) { return $q[$i]; }, $ix);
         $b = MWC_Status::base(); $done = 0; $seen = 0; $total = count($q);
         while ($done < $max && $seen < $total && $q) {
@@ -617,10 +617,10 @@ class MWC_Social {
             $c = self::chans(); $idx = array_search($it['ch'], array_column($c, 'id'), true); if ($idx === false) continue;
             $ch = $c[$idx]; $file = $b['dir'] . '/' . $it['f'] . '/' . $it['n']; $url = $b['url'] . '/' . $it['f'] . '/' . rawurlencode($it['n']);
             if ($ch['p'] === 'x' && ($it['fmt'] ?? 'post') === 'post' && !MWC_Status::is_video((string) $it['n'])) { $it['fmt'] = 'text'; $it['topic'] = $it['f']; }   // X: نص وهاشتاجات بس (علي 2026-12-21)
-            $txt = in_array($it['fmt'] ?? '', ['text', 'headline', 'slogan', 'info'], true);
+            $txt = in_array($it['fmt'] ?? '', ['text', 'headline', 'slogan', 'info', 'promo'], true);
             if (!$txt && !is_file($file)) { self::log($ch['name'], $it['f'], $it['n'], false, 'الملف اتشال من المكتبة'); continue; }
             $done++;
-            $vid = !$txt && MWC_Status::is_video($it['n']); $fmt = $it['fmt'] ?? 'post'; $tag = ($vid ? '🎬 ' : '') . (['post' => 'بوست', 'story' => 'ستوري', 'reel' => 'ريلز', 'text' => '📝 نص', 'headline' => '📰 مانشيت', 'slogan' => '📣 شعار', 'info' => '💡 معلومة'][$fmt] ?? $fmt);
+            $vid = !$txt && MWC_Status::is_video($it['n']); $fmt = $it['fmt'] ?? 'post'; $tag = ($vid ? '🎬 ' : '') . (['post' => 'بوست', 'story' => 'ستوري', 'reel' => 'ريلز', 'text' => '📝 نص', 'headline' => '📰 مانشيت', 'slogan' => '📣 شعار', 'info' => '💡 معلومة', 'promo' => '🎁 عرض'][$fmt] ?? $fmt);
             self::$cur = ['ch' => $ch['name'], 'f' => $it['f'], 'n' => $it['n'], 'tag' => $tag];
             try {
                 if ($txt) {

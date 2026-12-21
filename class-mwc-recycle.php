@@ -155,12 +155,12 @@ class MWC_Recycle {
     static function texts_cfg(WP_REST_Request $req) {
         if (!MWC_Users::can('settings')) return new WP_Error('mwc_perm', 'للمالك بس', ['status' => 403]);
         $p = $req->get_json_params() ?: []; $c = self::tcfg();
-        foreach (['text', 'headline', 'slogan', 'info'] as $k) if (isset($p[$k])) $c[$k] = max(0, min(5, (int) $p[$k]));
+        foreach (['text', 'headline', 'slogan', 'info', 'promo'] as $k) if (isset($p[$k])) $c[$k] = max(0, min(5, (int) $p[$k]));
         update_option('mwc_texts_cfg', $c, false);
         if (!empty($p['now'])) return ['ok' => 1, 'cfg' => $c, 'queued' => self::queue_texts(true)];
         return ['ok' => 1, 'cfg' => $c];
     }
-    static function tcfg() { $c = get_option('mwc_texts_cfg', []); return array_merge(['text' => 1, 'headline' => 1, 'slogan' => 1, 'info' => 1], is_array($c) ? $c : []); }
+    static function tcfg() { $c = get_option('mwc_texts_cfg', []); return array_merge(['text' => 1, 'headline' => 1, 'slogan' => 1, 'info' => 1, 'promo' => 1], is_array($c) ? $c : []); }
     static function queue_texts($force = false) {
         $now = new DateTime('now', new DateTimeZone('Asia/Riyadh'));
         if (!$force && ((int) $now->format('G') < 9 || get_option('mwc_texts_day') === $now->format('Y-m-d'))) return 0;
@@ -169,7 +169,7 @@ class MWC_Recycle {
         $fs = class_exists('MWC_Status') ? array_values(array_diff(MWC_Status::enabled(), [MWC_Status::VF])) : ['brand'];
         foreach (MWC_Social::chans() as $ci => $ch) {
             if (empty($ch['on']) || !in_array($ch['p'], self::TXT, true) || (isset($ch['texts']) && empty($ch['texts'])) || (strpos((string) ($ch['last']['msg'] ?? ''), 'HTTP 402') === 0 && ($ch['last']['at'] ?? 0) > time() - 86400)) continue;   // X من غير رصيد: محاولة واحدة في اليوم   // X من غير رصيد: ما نضيعش محاولات
-            foreach (['text' => 'نص', 'headline' => 'مانشيت', 'slogan' => 'شعار', 'info' => 'معلومة'] as $fmt => $lbl) for ($i = 0; $i < (int) $cfg[$fmt]; $i++) {
+            foreach (['text' => 'نص', 'headline' => 'مانشيت', 'slogan' => 'شعار', 'info' => 'معلومة', 'promo' => 'عرض'] as $fmt => $lbl) for ($i = 0; $i < (int) $cfg[$fmt]; $i++) {
                 $topic = $fs ? $fs[(crc32($now->format('Ymd') . $ch['id'] . $fmt) + $i) % count($fs)] : 'brand';
                 $q[] = ['ch' => $ch['id'], 'f' => 'texts', 'n' => $lbl, 'why' => $force ? 'manual' : 'daily', 'fmt' => $fmt, 'topic' => $topic]; $k++;
             }
@@ -187,6 +187,12 @@ class MWC_Recycle {
     ];
     static function compose($platform, $topic, $fmt) {
         $fd = MWC_Status::feed(new WP_REST_Request()); $fb = $fd['captions'][$topic] ?? 'أكسجين للصيانة — مكة وجدة';
+        if ($fmt === 'promo') {
+            $pl = MWC_PostLib::promo_line(gmdate('Ymd') . $platform . wp_rand(1, 999)); if ($pl === '') $pl = '📣 ' . MWC_PostLib::details('brand', gmdate('Ymd'))['offer'];
+            $lo = MWC_PostLib::locale(gmdate('Ymd') . 'pr');
+            $tags = array_slice(array_values(array_unique(array_merge(['#الحق_العرض', '#عروض_مكة', '#عروض_جدة'], [$lo['tags'][0]]))), 0, $platform === 'x' ? 2 : 5);
+            return mb_substr($pl . "\n📞 احجز الآن: " . implode(' — ', MWC_PostLib::PHONES) . "\n" . implode(' ', $tags), 0, $platform === 'x' ? 280 : 1500);
+        }
         if ($fmt === 'slogan' || $fmt === 'info') {
             $h = crc32(gmdate('Ymd') . $platform . $fmt . wp_rand(1, 999)); $L = $fmt === 'slogan' ? self::SLOGANS : self::FACTS;
             $lo = MWC_PostLib::locale(gmdate('Ymd') . $fmt);
