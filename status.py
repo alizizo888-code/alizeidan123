@@ -1,0 +1,325 @@
+import os, json, time, random, base64, subprocess, datetime, urllib.request, threading
+E = "evolution-evolution-1"
+M, D = "/media", "/data"
+ALL = ["ac-maint", "ac-wash", "ac-install", "cold-maint", "brand", "tips-general", "tips-guide"]
+DEF_PLAN = [{"h": 8, "f": "ac-maint"}, {"h": 10, "f": "ac-wash"}, {"h": 12, "f": "ac-install"}, {"h": 14, "f": "cold-maint"}, {"h": 16, "f": "brand"}, {"h": 18, "f": "tips-general"}, {"h": 20, "f": "tips-guide"}]
+CAP = {"brand": "أكسجين للصيانة والمقاولات العامة — راسلنا على الواتساب", "tips-general": "نصيحة من أكسجين — راسلنا على الواتساب", "tips-guide": "تنبيه من أكسجين — راسلنا على الواتساب","ac-maint": "صيانة مكيفات في مكة وجدة — راسلنا على الواتساب",
+       "ac-wash": "غسيل مكيفات في مكة وجدة — راسلنا على الواتساب",
+       "ac-install": "تركيب مكيفات في مكة وجدة — راسلنا على الواتساب",
+       "cold-maint": "صيانة غرف تبريد وتجميد في مكة وجدة — راسلنا على الواتساب"}
+SLOTS = [int(x) for x in os.getenv("SLOTS", "8 13 19").split()]
+FEED = os.getenv("FEED", "https://oxygen11.com/wp-json/mwc/v1/status-media/feed")
+EXT = (".jpg", ".jpeg", ".png", ".webp")
+MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+
+LK = threading.Lock()
+def log(*a):
+    line = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%dT%H:%M:%SZ") + " " + " ".join(str(x) for x in a)
+    with LK:
+        print(line, flush=True)
+        with open(D + "/log.txt", "a") as f: f.write(line + "\n")
+
+def api(method, path, body=None):
+    cmd = 'wget -qO- --header="apikey: $AUTHENTICATION_API_KEY" --header="Content-Type: application/json" '
+    if body is not None: cmd += '--post-file=/dev/stdin '
+    cmd += '"http://localhost:8080' + path + '"'
+    r = subprocess.run(["docker", "exec", "-i", E, "sh", "-c", cmd], input=(json.dumps(body) if body is not None else "").encode(),
+                       capture_output=True, timeout=180)
+    out = r.stdout.decode("utf-8", "replace")
+    if r.returncode != 0: raise RuntimeError("http fail rc=%s %s" % (r.returncode, (out or r.stderr.decode())[:200]))
+    return json.loads(out) if out.strip().startswith(("{", "[")) else out
+
+CAP_N = int(os.getenv("STATUS_CAP", "80"))
+CHUNK = int(os.getenv("STATUS_CHUNK", "8"))
+def audience(name, own):
+    """WhatsApp drops a status sent to a whole big contact list (stays PENDING, nobody sees it): our own lines first,
+    then the most recently active real contacts, up to CAP_N."""
+    try: L = api("POST", "/chat/findContacts/" + name, {})
+    except Exception as e: log("contacts fail", name, str(e)[:120]); L = []
+    L = [c for c in (L if isinstance(L, list) else []) if str(c.get("remoteJid", "")).endswith("@s.whatsapp.net")]
+    L.sort(key=lambda c: str(c.get("updatedAt") or ""), reverse=True)
+    out = list(dict.fromkeys(own))
+    for c in L:
+        j = c["remoteJid"]
+        if j not in out: out.append(j)
+        if len(out) >= CAP_N: break
+    return out
+
+OWN = []
+def accounts():
+    seen, out = set(), []
+    OWN.clear()
+    for i in api("GET", "/instance/fetchInstances"):
+        jid = i.get("ownerJid")
+        if jid and jid not in OWN: OWN.append(jid)
+        if i.get("connectionStatus") == "open" and jid and jid not in seen:
+            seen.add(jid); out.append(i["name"])
+    return sorted(out)
+
+def get(url, t=60):
+    req = urllib.request.Request(url, headers={"User-Agent": "wa-status/1.1"})
+    with urllib.request.urlopen(req, timeout=t) as r: return r.read()
+
+def feed():
+    try: return json.loads(get(FEED + "?t=" + str(int(time.time()))))
+    except Exception as e: log("feed error", str(e)[:160]); return None
+
+def folders(fd=None):
+    if fd and fd.get("enabled"): return [f for f in fd["enabled"] if f in ALL or f.startswith("x-")]
+    f = ["ac-maint", "ac-wash", "ac-install"]
+    if os.getenv("ENABLE_COLD", "0") == "1": f.append("cold-maint")
+    return f
+
+def sync(fd, folder):
+    os.makedirs(M + "/" + folder, exist_ok=True)
+    """الصور اللي على الموقع (فولدرات الستوري في مركز الواتساب) بتتنزل هنا مرة واحدة، واللي اتمسح من الموقع بيتمسح هنا."""
+    if not fd or folder not in fd.get("folders", {}): return
+    d = M + "/" + folder; want = {x["name"]: x["url"] for x in fd["folders"][folder]}
+    for n in os.listdir(d):
+        if n.lower().endswith(EXT) and n not in want: os.remove(d + "/" + n)
+    for n, u in want.items():
+        if not os.path.exists(d + "/" + n):
+            try: open(d + "/" + n, "wb").write(get(u, 120))
+            except Exception as e: log("download fail", n, str(e)[:120])
+
+def state():
+    try: return json.load(open(D + "/state.json"))
+    except Exception: return {"done": {}, "cursor": {}}
+
+def save(s): json.dump(s, open(D + "/state.json", "w"))
+
+def pick(folder, files, meta, name, i):
+    own = [f for f in files if meta.get(f, {}).get("acc", "") in ("", name)]   # صورة متربوطة برقم = تتنشر على الرقم ده بس
+    return own[i % len(own)] if own else None
+
+def post(name, folder, fn, fd, meta, aud):
+    ext = os.path.splitext(fn)[1].lower()
+    b64 = base64.b64encode(open(M + "/" + folder + "/" + fn, "rb").read()).decode()
+    pool = ((fd or {}).get("cap_pool") or {}).get(folder) or []   # مكتبة البوستات والهاشتاجات (من الموقع)
+    pick = pool[(sum(map(ord, fn + name)) + int(time.time() // 86400)) % len(pool)] if pool else None
+    cap = meta.get(fn, {}).get("caption") or pick or ((fd or {}).get("captions") or {}).get(folder) or CAP.get(folder) or "أكسجين للصيانة — راسلنا على الواتساب"
+    # واتساب بيسقّط الحالة لما قايمة المستلمين تكبر (اللي اتشافت فعلاً كانت 7–8 مستلمين بس)،
+    # فالحالة بتتبعت على دفعات صغيرة: أول دفعة خطوطنا، وبعدها العملاء CHUNK CHUNK — كل مستلم بيوصله نسخة واحدة.
+    parts = [aud[i:i + CHUNK] for i in range(0, len(aud), CHUNK)] if aud else [None]
+    ok_n = 0
+    for j, part in enumerate(parts):
+        body = {"type": "image", "content": "data:%s;base64,%s" % (MIME[ext], b64), "caption": cap}
+        if part: body["statusJidList"] = part
+        else: body["allContacts"] = True
+        try:
+            r = api("POST", "/message/sendStatus/" + name, body)
+            if isinstance(r, dict) and (r.get("key") or r.get("status") in ("PENDING", "SERVER_ACK")): ok_n += 1
+            else: log("check", name, folder, fn, "part", j, json.dumps(r, ensure_ascii=False)[:120])
+        except Exception as e:
+            log("fail", name, folder, fn, "part", j, str(e)[:200])
+        if j < len(parts) - 1: time.sleep(random.randint(2, 4))
+    log("sent", name, folder, fn, "parts", ok_n, "/", len(parts), "to", len(aud))
+
+def post_video(name, v, fd, aud):
+    """حالة فيديو: نفس الفيديو اللي بيتنشر ريلز وستوري على المنصات — على دفعات صغيرة زي الصور."""
+    pool = ((fd or {}).get("cap_pool") or {}).get(v.get("topic") or "brand") or []
+    pk = pool[(sum(map(ord, v["name"] + name)) + int(time.time() // 86400)) % len(pool)] if pool else None
+    cap = v.get("caption") or pk or CAP.get(v.get("topic")) or "أكسجين للصيانة — راسلنا على الواتساب"
+    parts = [aud[i:i + CHUNK] for i in range(0, len(aud), CHUNK)] if aud else [None]
+    ok_n = 0
+    for j, part in enumerate(parts):
+        body = {"type": "video", "content": v["url"], "caption": cap}
+        if part: body["statusJidList"] = part
+        else: body["allContacts"] = True
+        try:
+            r = api("POST", "/message/sendStatus/" + name, body)
+            if isinstance(r, dict) and (r.get("key") or r.get("status") in ("PENDING", "SERVER_ACK")): ok_n += 1
+            else: log("check video", name, v["name"], "part", j, json.dumps(r, ensure_ascii=False)[:120])
+        except Exception as e:
+            log("fail video", name, v["name"], "part", j, str(e)[:200])
+        if j < len(parts) - 1: time.sleep(random.randint(3, 6))
+    log("sent video", name, v["name"], "parts", ok_n, "/", len(parts), "to", len(aud))
+
+def vids_for(fd, name):
+    return [v for v in ((fd or {}).get("videos") or []) if "*" in v.get("wa", []) or name in v.get("wa", [])]
+
+def lib_key(n):
+    """ترتيب المكتبة: وقت الرفع (أول 14 رقم في الاسم)، وبعدين اسم الصورة نفسه (أ←ي) جوه نفس الدفعة."""
+    p = n.split("-", 2)
+    return (p[0], p[2] if len(p) > 2 else n) if len(p) > 1 and p[0].isdigit() else ("~", n)
+
+def burst(s, fd, why):
+    """كل الأرقام في نفس الوقت: كل رقم بياخد صورة من كل فولدر، وكل رقم صورته مختلفة عن اللي جنبه."""
+    accf = (fd or {}).get("acc_folders") or {}
+    base = folders(fd)
+    flds = list(dict.fromkeys(base + [f for v in accf.values() for f in v if f in ((fd or {}).get("folders") or {})]))
+    data = {}
+    for f in flds:
+        sync(fd, f)
+        files = sorted(x for x in os.listdir(M + "/" + f) if x.lower().endswith(EXT))
+        meta = {x["name"]: x for x in ((fd or {}).get("folders", {}).get(f) or [])}
+        if fd: files = [x for x in files if x in meta]
+        if files: data[f] = (files, meta)
+    accs = accounts()
+    log("burst", why, "folders", {f: len(v[0]) for f, v in data.items()}, "accounts", len(accs))
+    plan = {n: [] for n in accs}
+    for f, (files, meta) in data.items():
+        order = sorted(files, key=lib_key)   # المكتبة من الأول للآخر: الأقدم رفعاً الأول، والجديد بيتضاف في الآخر
+        used = set(s.setdefault("used", {}).get(f, [])) & set(order)
+        rnd = s.setdefault("round", {}).get(f, 1)
+        taken = set()
+        for name in accs:
+            if f not in (accf.get(name) or base): continue   # الرقم ده «مخصص» والفولدر مش من فولدراته
+            own = [x for x in order if meta.get(x, {}).get("acc", "") in ("", name)]   # صورة متربوطة برقم = للرقم ده بس
+            if not own: continue
+            if all(x in used for x in own):   # الدورة خلصت للرقم ده: نبدأ من الأول
+                used -= set(own); rnd += 1; log("cycle", f, "round", rnd)
+            pick_ = next((x for x in own if x not in used and x not in taken), None) or next(x for x in own if x not in used)
+            taken.add(pick_); used.add(pick_); plan[name].append((f, pick_, meta))
+        s["used"][f] = sorted(used); s["round"][f] = rnd
+        log("library", f, "round", rnd, "done", len(used), "of", len(order))
+    vplan = {}
+    allv = sorted({v["name"]: v for n in accs for v in vids_for(fd, n)}.values(), key=lambda v: lib_key(v["name"]))
+    if allv:
+        vused = set(s.setdefault("vused", [])) & {v["name"] for v in allv}; vtaken = set()
+        for name in accs:
+            own = [v for v in allv if v in vids_for(fd, name)]
+            if not own: continue
+            if all(v["name"] in vused for v in own): vused -= {v["name"] for v in own}; log("video cycle", name)
+            pk = next((v for v in own if v["name"] not in vused and v["name"] not in vtaken), None) or next(v for v in own if v["name"] not in vused)
+            vtaken.add(pk["name"]); vused.add(pk["name"]); vplan[name] = pk
+        s["vused"] = sorted(vused)
+        log("videos", len(allv), "planned", len(vplan))
+    def one(name):
+        aud = audience(name, OWN)
+        for f, fn, meta in plan[name]:
+            post(name, f, fn, fd, meta, aud); time.sleep(random.randint(4, 9))
+        if name in vplan: post_video(name, vplan[name], fd, aud)
+    th = [threading.Thread(target=one, args=(n,)) for n in accs]
+    for t in th: t.start()
+    for t in th: t.join()
+    log("burst done", why)
+
+def run_slot(folder, s, fd, only=None):
+    sync(fd, folder)
+    files = sorted(x for x in os.listdir(M + "/" + folder) if x.lower().endswith(EXT))
+    meta = {x["name"]: x for x in ((fd or {}).get("folders", {}).get(folder) or [])}
+    if fd: files = [f for f in files if f in meta]   # تحت المراجعة / مؤرشفة = مش في القايمة
+    if not files: log("skip", folder, "no approved images"); return
+    c = s["cursor"].get(folder, 0)
+    accs = accounts()
+    log("slot", folder, "files", len(files), "accounts", len(accs))
+    if only: accs = [a for a in accs if a in only]
+    th = []
+    for k, name in enumerate(accs):
+        fn = pick(folder, files, meta, name, c + k)
+        if not fn: log("skip", name, folder, "no image for this number"); continue
+        t = threading.Thread(target=post, args=(name, folder, fn, fd, meta, audience(name, OWN))); t.start(); th.append(t)
+    for t in th: t.join()
+    s["cursor"][folder] = c + len(accs)
+
+BURST_H = int(os.getenv("BURST_HOUR", "8"))
+RKEY = os.getenv("RENDER_KEY", "")
+RJOBS = FEED.replace("/status-media/feed", "/social/render/jobs")
+RDONE = FEED.replace("/status-media/feed", "/social/render/done")
+
+def render():
+    """يوتيوب Shorts: الموقع بيطلب فيديو لكل صورة، والسيرفر هنا بيعمله عرض لأكتر من صورة (علي 2026-12-21) 1080x1920 ويرجّعه للموقع."""
+    if not RKEY: return
+    try: jobs = json.loads(get(RJOBS + "?key=" + RKEY, 30)).get("jobs", [])
+    except Exception as e: log("render jobs error", str(e)[:120]); return
+    for j in jobs[:3]:
+        out = "/tmp/r.mp4"
+        try:
+            urls = (j.get("urls") or [j["url"]])[:6]; srcs = []
+            for i, u in enumerate(urls):
+                try: open("/tmp/r%d.img" % i, "wb").write(get(u, 60)); srcs.append("/tmp/r%d.img" % i)
+                except Exception as e: log("render img skip", u[-40:], str(e)[:60])
+            if not srcs: raise RuntimeError("no images")
+            D1, X = 3.5, 0.6
+            cmd = ["ffmpeg", "-y", "-loglevel", "error"]
+            for sp in srcs: cmd += ["-loop", "1", "-framerate", "30", "-t", str(D1), "-i", sp]
+            cmd += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+            fc = ";".join("[%d:v]scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x0b1f2a,setsar=1,fps=30,format=yuv420p[v%d]" % (i, i) for i in range(len(srcs)))
+            last = "v0"
+            for i in range(1, len(srcs)):
+                fc += ";[%s][v%d]xfade=transition=%s:duration=%s:offset=%.2f[x%d]" % (last, i, ["fade", "slideleft", "circleopen", "wipeup", "smoothleft"][i % 5], X, i * (D1 - X), i); last = "x%d" % i
+            total = len(srcs) * D1 - (len(srcs) - 1) * X
+            cmd += ["-filter_complex", fc, "-map", "[" + last + "]", "-map", "%d:a" % len(srcs), "-t", "%.2f" % total, "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                    "-c:a", "aac", "-b:a", "64k", "-shortest", "-movflags", "+faststart", out]
+            r = subprocess.run(cmd, capture_output=True, timeout=300)
+            if r.returncode != 0: log("render ffmpeg fail", j["id"], r.stderr.decode()[-200:]); continue
+            body = json.dumps({"id": j["id"], "data": base64.b64encode(open(out, "rb").read()).decode()}).encode()
+            req = urllib.request.Request(RDONE + "?key=" + RKEY, data=body, headers={"Content-Type": "application/json"}, method="POST")
+            urllib.request.urlopen(req, timeout=120).read()
+            log("render done", j["id"], len(srcs), "imgs", os.path.getsize(out))
+        except Exception as e:
+            log("render error", j.get("id"), str(e)[:160])
+
+FJOBS = FEED.replace("/status-media/feed", "/status-media/fetch/jobs")
+FDONE = FEED.replace("/status-media/feed", "/status-media/fetch/done")
+def fpost(body):
+    req = urllib.request.Request(FDONE + "?key=" + RKEY, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}, method="POST")
+    return urllib.request.urlopen(req, timeout=180).read()
+def fetch():
+    """«🔗 من لينك»: فيديو من يوتيوب/تيك توك/فيسبوك/انستجرام/سناب/X بيتحمّل هنا (yt-dlp) ويرجع للموقع على أجزاء 4 ميجا."""
+    if not RKEY: return
+    try: jobs = json.loads(get(FJOBS + "?key=" + RKEY, 30)).get("jobs", [])
+    except Exception as e: log("fetch jobs error", str(e)[:120]); return
+    for j in jobs[:2]:
+        for f in os.listdir("/tmp"):
+            if f.startswith("dl."): os.remove("/tmp/" + f)
+        try:
+            r = subprocess.run(["yt-dlp", "--no-playlist", "--no-progress", "-q", "--max-filesize", "240M", "-f", "b[ext=mp4]/bv*[ext=mp4]+ba[ext=m4a]/b",
+                                "--merge-output-format", "mp4", "--remux-video", "mp4", "-o", "/tmp/dl.%(ext)s", j["url"]], capture_output=True, timeout=900)
+            got = [f for f in os.listdir("/tmp") if f.startswith("dl.") and not f.endswith(".part")]
+            if r.returncode != 0 or not got: raise RuntimeError((r.stderr.decode() or "no file")[-180:])
+            fn = "/tmp/" + got[0]; size = os.path.getsize(fn); C = 4 * 1024 * 1024; n = max(1, (size + C - 1) // C)
+            with open(fn, "rb") as fh:
+                for i in range(n): fpost({"id": j["id"], "i": i, "n": n, "name": "link-video.mp4", "data": base64.b64encode(fh.read(C)).decode()})
+            log("fetch done", j["id"], size)
+        except Exception as e:
+            log("fetch error", j.get("id"), str(e)[:160])
+            try: fpost({"id": j["id"], "error": str(e)[:180]})
+            except Exception: pass
+def vid_now(s, fd):
+    """«📤 وزّع دلوقتي» من فولدر الفيديوهات: الفيديو ده حالة على كل رقم متعلّم عليه."""
+    last = int(s.get("vid_now_ts", 0)); new = [x for x in ((fd or {}).get("vid_now") or []) if int(x.get("ts", 0)) > last]
+    if not new: return
+    s["vid_now_ts"] = max(int(x["ts"]) for x in new); save(s)
+    accs = accounts(); byname = {v["name"]: v for v in ((fd or {}).get("videos") or [])}
+    for x in new:
+        v = byname.get(x.get("n"))
+        if not v: log("vid_now missing", x.get("n")); continue
+        th = [threading.Thread(target=lambda n=n: post_video(n, v, fd, audience(n, OWN))) for n in accs if v in vids_for(fd, n)]
+        log("vid_now", v["name"], "numbers", len(th))
+        for t in th: t.start()
+        for t in th: t.join()
+
+def main():
+    for f in ALL: os.makedirs(M + "/" + f, exist_ok=True)
+    fd = feed(); main.fd = fd; log("start burst mode, daily at", BURST_H, "feed", "ok" if fd else "none")
+    while True:
+        now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=3)  # Riyadh
+        s = state()
+        f2 = feed()
+        if f2: main.fd = f2
+        fd = main.fd
+        h = int((fd or {}).get("burst_hour", BURST_H))
+        req = int((fd or {}).get("burst", 0) or 0)
+        why = None
+        if os.path.exists(D + "/resend"):
+            os.remove(D + "/resend"); why = "manual-file"
+        elif req and req > int(s.get("burst_req", 0)):
+            s["burst_req"] = req; why = "site-button"
+        else:
+            key = now.strftime("%Y-%m-%d") + "-burst"
+            if now.hour >= h and key not in s["done"]: s["done"][key] = int(time.time()); why = "daily"
+        if why:
+            save(s)
+            try: burst(s, fd, why)
+            except Exception as e: log("burst error", str(e)[:200])
+        try: vid_now(s, fd)
+        except Exception as e: log("vid_now error", str(e)[:200])
+        s["done"] = {k: v for k, v in s["done"].items() if v > time.time() - 7 * 86400}; save(s)
+        render()
+        try: fetch()
+        except Exception as e: log("fetch loop error", str(e)[:160])
+        time.sleep(60)
+
+main()
