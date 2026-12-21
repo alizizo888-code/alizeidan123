@@ -526,7 +526,7 @@ class MWC_Social {
         return $n;
     }
     static function caption($f, $n, $platform = 'facebook') {
-        $m = MWC_Status::meta_of($f, $n); if ($f === MWC_Status::VF) $f = (string) ($m['topic'] ?? 'brand'); $fd = MWC_Status::feed(new WP_REST_Request()); $fb = $fd['captions'][$f] ?? 'أكسجين للصيانة — مكة وجدة';
+        $m = MWC_Status::meta_of($f, $n); if ($f === MWC_Status::VF || $f === 'designs') $f = (string) ($m['topic'] ?? 'brand'); $fd = MWC_Status::feed(new WP_REST_Request()); $fb = $fd['captions'][$f] ?? 'أكسجين للصيانة — مكة وجدة';
         return class_exists('MWC_PostLib') ? MWC_PostLib::compose($platform, $f, $n, (string) ($m['caption'] ?? ''), $fb) : (trim((string) ($m['caption'] ?? '')) ?: $fb);
     }
     /** «زي الكل» = فولدرات النشر العامة، «مخصص» = اللي متعلّم عليه للحساب ده (ممكن فيه فولدرات خاصة) */
@@ -647,7 +647,7 @@ class MWC_Social {
                 }
                 else { self::pack($ch, $it['f'], $it['n'], $url, $cap); $id = 'باقة جاهزة'; }
                 }
-                $ch['last'] = ['at' => time(), 'ok' => 1, 'msg' => '']; self::log($ch['name'], $it['f'], $it['n'], true, $tag . ' ' . (string) $id);
+                $ch['last'] = ['at' => time(), 'ok' => 1, 'msg' => '']; self::log($ch['name'], $it['f'], $it['n'], true, $tag . ' ' . (string) $id); if (class_exists('MWC_Design')) MWC_Design::published($ch, $it, $id);
                 if (!$txt && in_array(MWC_Status::meta_of($it['f'], $it['n'])['state'] ?? 'ready', ['ready', 'scheduled'], true)) MWC_Status::meta_put($it['f'], $it['n'], ['state' => 'published', 'pub_at' => time()]);   // المكتبة تبيّن اللي اتنشر
             } catch (MWC_Later $l) {   // المنصة لسه بتجهّز الفيديو: نرجع له بعد شوية
                 $done--; $it = array_merge($it, $l->data); $it['tries'] = (int) ($it['tries'] ?? 0) + 1; $it['due'] = time() + $l->wait;

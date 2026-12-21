@@ -114,14 +114,17 @@
     /* 🎨 تصميمات أكسجين (علي 2026-12-21): كل صورة → بوست مصمم + ريل 15 ثانية على السيرفر */
     async function dzPanel() {
       let r; try { r = await API.req('GET', '/status-media/design'); } catch (e) { return toast(e.message, 6000); }
-      const e = modal('🎨 تصميمات أكسجين', '<div id="dzb"></div>');
-      const draw4 = () => { $('#dzb', e).innerHTML = `<p class="muted">السيرفر بياخد كل صورة في المكتبة ويعمل منها <b>بوست مصمم</b> (عنوان بلونين + كروت العروض + الأرقام واللوجو) بيتحفظ صورة جديدة في نفس الفولدر، و<b>ريل 15 ثانية</b> بيتحفظ في الفيديوهات ويتركّب عليه نشيد. الصور الأصلية ما بتتلمسش، والتصميمات بتدخل دور النشر عادي.</p>
-        <label><input type="checkbox" id="dzon" ${r.cfg.on ? 'checked' : ''}> شغّال</label> &nbsp; <label><input type="checkbox" id="dzimg" ${r.cfg.img ? 'checked' : ''}> بوست مصمم</label> &nbsp; <label><input type="checkbox" id="dzvid" ${r.cfg.vid ? 'checked' : ''}> ريل</label>
-        <p>✅ خلص ${r.done} من ${r.total} صورة • ⏳ شغال ${r.run}${r.fail ? ' • ⚠️ فشل ' + r.fail : ''}</p>
-        <div class="row" style="gap:8px">${r.fail ? '<button class="btn ghost" id="dzre">🔁 جرّب الفاشل تاني</button>' : ''}<button class="btn ghost" id="dzrf">🔄 تحديث</button></div>`;
+      const e = modal('🎨 مكتبة تصميمات أكسجين', '<div id="dzb"></div>');
+      const tbl = (t, L) => L.length ? `<p style="margin:8px 0 2px"><b>${t}</b></p>` + L.map((x, i) => `<div style="font-size:13px">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '•'} ${esc(x.name)} <span class="muted">— متوسط تفاعل ${x.avg} من ${x.n} تصميم</span></div>`).join('') : '';
+      const draw4 = () => { $('#dzb', e).innerHTML = `<p class="muted">كل صورة في المكتبة بيتعملها على السيرفر <b>بوست مصمم</b> و<b>ريل 15 ثانية</b> بستايل ريل ClimaOps. التصميمات بتتجمع في فولدر «🎨 تصميمات أكسجين» (والريلز في الفيديوهات) وبتتنشر في الجدول، والأصل ما بيتلمسش.<br>🧠 <b>بتطوّر نفسها:</b> كل يوم بنقيس التفاعل (لايكات وكومنتات وشير) على فيسبوك وانستجرام: الشكل والألوان والعناوين الأقوى بتاخد فرص أكتر، والعناوين الضعيفة بتتقاعد ويتولّد بدالها جديد، والتصميم الضعيف بيتأرشف (مش بيتمسح)، وبتتعمل دفعة تصميمات جديدة كل يوم.</p>
+        <label><input type="checkbox" id="dzon" ${r.cfg.on ? 'checked' : ''}> شغّال</label> &nbsp; <label><input type="checkbox" id="dzimg" ${r.cfg.img ? 'checked' : ''}> بوست</label> &nbsp; <label><input type="checkbox" id="dzvid" ${r.cfg.vid ? 'checked' : ''}> ريل</label> &nbsp; <label><input type="checkbox" id="dzev" ${r.cfg.evolve ? 'checked' : ''}> تطوير تلقائي</label>
+        <div class="row" style="gap:8px;align-items:center;margin-top:6px">تصميمات جديدة كل يوم: <input type="number" id="dzd" min="0" max="30" value="${r.cfg.daily}" style="width:70px"> <button class="btn ghost" id="dzw">➕ دفعة دلوقتي</button> <button class="btn ghost" id="dzrf">🔄</button></div>
+        <p>🖼️ ${r.imgs} بوست • 🎬 ${r.vids} ريل • اتصمم ${r.designed} من ${r.sources} صورة • ⏳ في الطابور ${r.queue} • 📣 اتنشر ${r.pubs} مرة • ✍️ عناوين شغالة ${r.heads}</p>
+        ${tbl('الأشكال', r.lay)}${tbl('الألوان', r.pal)}${tbl('أقوى العناوين', r.top)}
+        ${(r.log || []).length ? '<p style="margin:8px 0 2px"><b>سجل التطوير</b></p>' + r.log.map(l => `<div class="muted" style="font-size:12px">${new Date(l.at * 1000).toLocaleString('ar-EG')} — ${esc(l.t)}</div>`).join('') : ''}`;
         const sv = async b => { r = await API.req('POST', '/status-media/design', b); draw4(); };
-        $('#dzon', e).onchange = ev => sv({on: ev.target.checked ? 1 : 0}); $('#dzimg', e).onchange = ev => sv({img: ev.target.checked ? 1 : 0}); $('#dzvid', e).onchange = ev => sv({vid: ev.target.checked ? 1 : 0});
-        if ($('#dzre', e)) $('#dzre', e).onclick = () => sv({retry: 1});
+        $('#dzon', e).onchange = ev => sv({on: ev.target.checked ? 1 : 0}); $('#dzimg', e).onchange = ev => sv({img: ev.target.checked ? 1 : 0}); $('#dzvid', e).onchange = ev => sv({vid: ev.target.checked ? 1 : 0}); $('#dzev', e).onchange = ev => sv({evolve: ev.target.checked ? 1 : 0});
+        $('#dzd', e).onchange = ev => sv({daily: +ev.target.value}); $('#dzw', e).onclick = () => { sv({wave: 1}); toast('➕ دفعة جديدة دخلت الطابور — السيرفر بيخلصها خلال دقايق', 5000); };
         $('#dzrf', e).onclick = async () => { r = await API.req('GET', '/status-media/design'); draw4(); };
       };
       draw4();
