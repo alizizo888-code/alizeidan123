@@ -13,12 +13,12 @@ class MWC_PostLib {
     const CUR = 'mwc_postlib_cur';
     const GROUPS = ['maint' => 'صيانة', 'wash' => 'غسيل', 'install' => 'تركيب', 'cold' => 'غرف تبريد وتجميد', 'offers' => 'عروض', 'savings' => 'توفير',
         'orders' => 'طلبات وحجز', 'features' => 'مميزات', 'tips' => 'نصايح', 'guide' => 'تعليمات وتنبيهات', 'call' => 'اتصال وتواصل', 'knowledge' => 'معرفة',
-        'trends' => 'ترند', 'local' => 'مكة وجدة'];
+        'trends' => 'ترند', 'local' => 'مكة وجدة', 'districts' => 'الأحياء والمناطق', 'brands' => 'الماركات', 'deals' => 'عروض وخصومات'];
     const PLATFORMS = ['whatsapp' => 'واتساب', 'facebook' => 'فيسبوك', 'instagram' => 'انستجرام', 'tiktok' => 'تيك توك', 'x' => 'X', 'youtube' => 'يوتيوب', 'threads' => 'ثريدز', 'haraj' => 'حراج'];
     /** عدد الهاشتاجات لكل منصة */
     const COUNT = ['whatsapp' => 3, 'facebook' => 7, 'instagram' => 15, 'tiktok' => 7, 'x' => 3, 'youtube' => 8, 'threads' => 5, 'haraj' => 6];
-    const FMAP = ['ac-maint' => ['maint', 'features', 'orders'], 'ac-wash' => ['wash', 'savings', 'offers'], 'ac-install' => ['install', 'features', 'orders'],
-        'cold-maint' => ['cold', 'maint', 'features'], 'brand' => ['offers', 'features', 'orders'], 'tips-general' => ['tips', 'knowledge', 'savings'], 'tips-guide' => ['guide', 'tips', 'knowledge']];
+    const FMAP = ['ac-maint' => ['🔧 فني يجيلك البيت أو المحل في نفس اليوم، يكشف ويصلّح ويجرّب قدامك.', '🔧 تغيير كمبروسر ومراوح وكارت إلكتروني وشحن فريون أصلي بضمان.', 'maint', 'features', 'orders'], 'ac-wash' => ['🧼 غسيل عميق بيرجّع التبريد زي الجديد ويقلل الكهربا لحد كبير.', '🧼 غسيل مكيفات البيوت والمكاتب والمساجد والمحلات بنظافة وبدون بهدلة.', 'wash', 'savings', 'offers'], 'ac-install' => ['🛠️ فك وتركيب ونقل في نفس اليوم مع تجربة التبريد قبل ما الفني يمشي.', '🛠️ تركيب مكيفات جديدة ومستعملة مع خامات نحاس وعزل أصلية.', 'install', 'features', 'orders'],
+        'cold-maint' => ['❄️ فنيين متخصصين في غرف التبريد والتجميد والثلاجات التجارية، والمتابعة دورية.', '❄️ خدمة طوارئ لغرف التبريد علشان بضاعتك ما تبوظش.', 'cold', 'maint', 'features'], 'brand' => ['🏆 آلاف العملاء في مكة وجدة بيثقوا في أكسجين للصيانة.', '🏆 شركة سعودية للصيانة والمقاولات العامة — مكيفات وتبريد وصيانة عامة.', 'offers', 'features', 'orders'], 'tips-general' => ['tips', 'knowledge', 'savings'], 'tips-guide' => ['guide', 'tips', 'knowledge']];
     const DEF = [
         'maint' => ['#صيانة_مكيفات', '#صيانة_تكييف', '#اصلاح_مكيفات', '#فني_تكييف', '#تصليح_مكيفات', '#صيانة_سبليت'],
         'wash' => ['#غسيل_مكيفات', '#تنظيف_مكيفات', '#غسيل_سبليت', '#تنظيف_التكييف'],
@@ -33,7 +33,10 @@ class MWC_PostLib {
         'call' => ['#اتصل_بنا', '#واتساب', '#تواصل_معنا', '#خدمة_العملاء'],
         'knowledge' => ['#معلومة', '#ثقافة_تكييف', '#اعرف_مكيفك', '#معلومات_مفيدة'],
         'trends' => ['#اكسبلور', '#السعودية', '#ترند', '#explore'],
-        'local' => ['#مكة', '#جدة', '#مكة_المكرمة', '#جده', '#صيانة_مكيفات_مكة', '#صيانة_مكيفات_جدة'],
+        'local' => ['#مكة', '#جدة', '#مكة_المكرمة', '#جده', '#صيانة_مكيفات_مكة', '#صيانة_مكيفات_جدة', '#غسيل_مكيفات_مكة', '#غسيل_مكيفات_جدة', '#فني_مكيفات_مكة', '#فني_مكيفات_جدة', '#تركيب_مكيفات_جدة', '#غرف_تبريد_جدة'],
+        'districts' => [],   // بتتبني من قايمة الأحياء (DISTRICTS)
+        'brands' => [],      // بتتبني من قايمة الماركات (BRANDS)
+        'deals' => ['#خصومات', '#عروض', '#عرض_اليوم', '#خصم', '#تخفيضات', '#عروض_مكة', '#عروض_جدة', '#كشف_مجاني', '#ضمان_الصيانة', '#عروض_الصيانة'],
         '_tiktok' => ['#fyp', '#foryou', '#تيك_توك'], '_instagram' => ['#reels', '#explorepage'], '_youtube' => ['#Shorts'], '_x' => [], '_facebook' => [], '_whatsapp' => [], '_haraj' => ['#حراج'],
     ];
 
@@ -50,11 +53,28 @@ class MWC_PostLib {
         'tips-guide' => ['⚠️ تنبيه مهم من أكسجين للصيانة — خليك متابع لمكيفك قبل الصيف.', '⚠️ إرشادات بسيطة تحميك وتحمي جهازك.'],
     ];
     /** عروض حقيقية بس (من غير أسعار مخترعة) */
+    /** افتتاحية عرض قبل العرض (بالدور) */
+    const DEAL_HEAD = ['🔥 عرض اليوم:', '💥 لفترة محدودة:', '✨ عروض أكسجين:', '🎯 لعملائنا في مكة وجدة:', '⭐ خصم خاص:'];
     const OFFERS = ['🎁 الكشف مجاني حتى مكيفين', '🎁 خصم 30% على أول طلب من تطبيق أكسجين', '🛡️ ضمان على الشغل وقطع الغيار', '⚡ خدمة في نفس اليوم في مكة وجدة', '🏢 عقود صيانة دورية للفنادق والمطاعم والشركات والمستودعات'];
+    /** أحياء مكة وجدة (بالدور في النص والهاشتاجات) */
+    const DISTRICTS = [
+        'مكة' => ['العزيزية', 'الشوقية', 'العوالي', 'النسيم', 'الرصيفة', 'الزاهر', 'الشرائع', 'العتيبية', 'الكعكية', 'بطحاء قريش', 'النوارية', 'ولي العهد', 'الهجرة', 'العمرة', 'جرول', 'المسفلة', 'الزايدي', 'التنعيم', 'الخالدية', 'الحمراء', 'العدل', 'الكعكية', 'الملاوي', 'العكيشية'],
+        'جدة' => ['الصفا', 'المروة', 'السلامة', 'النعيم', 'الروضة', 'الحمدانية', 'أبحر', 'الفيصلية', 'الربوة', 'البوادي', 'الشاطئ', 'النزهة', 'الأجاويد', 'الرحاب', 'السامر', 'الواحة', 'المحمدية', 'الزهراء', 'الخالدية', 'الحمراء', 'الصالحية', 'السنابل', 'الريان', 'الأمير فواز'],
+    ];
+    /** ماركات المكيفات */
+    const BRANDS = ['سامسونج', 'إل جي', 'جري', 'كاريير', 'ميديا', 'توشيبا', 'شارب', 'هايسنس', 'يورك', 'زامل', 'جنرال', 'الخليج', 'تراين', 'دايكن', 'باناسونيك', 'هاير'];
+    static function tagify($s) { return '#' . preg_replace('~\s+~u', '_', trim($s)); }
+    static function seeded_pick($arr, $seed, $n) { return array_slice(self::seeded($arr, $seed), 0, $n); }
+    /** سطر الأحياء + الماركات + هاشتاجاتهم لكل بوست */
+    static function locale($seed) {
+        $mk = self::seeded_pick(self::DISTRICTS['مكة'], $seed . 'm', 3); $jd = self::seeded_pick(self::DISTRICTS['جدة'], $seed . 'j', 3); $br = self::seeded_pick(self::BRANDS, $seed . 'b', 4);
+        $tags = [self::tagify('مكيفات_' . $mk[0]), self::tagify('حي_' . $jd[0]), self::tagify('صيانة_' . $br[0]), self::tagify('مكيفات_' . $br[1])];
+        return ['line' => '📍 نخدم كل أحياء مكة (' . implode('، ', $mk) . ') وجدة (' . implode('، ', $jd) . ')' . "\n🏷️ كل الماركات: " . implode('، ', $br) . ' وغيرها', 'tags' => $tags];
+    }
     static function contact() { return "📞 للتواصل والحجز اتصل مباشرة:\n" . implode(' — ', self::PHONES); }
     static function details($folder, $seed) {
         $L = self::INFO[$folder] ?? self::INFO['brand']; $h = crc32($seed . 'd');
-        return ['info' => $L[$h % count($L)], 'offer' => self::OFFERS[($h >> 3) % count(self::OFFERS)] . ' • ' . self::OFFERS[(($h >> 3) + 2) % count(self::OFFERS)]];
+        return ['info' => $L[$h % count($L)], 'offer' => self::DEAL_HEAD[($h >> 5) % count(self::DEAL_HEAD)] . ' ' . self::OFFERS[($h >> 3) % count(self::OFFERS)] . ' • ' . self::OFFERS[(($h >> 3) + 2) % count(self::OFFERS)]];
     }
 
     static function routes() {
@@ -125,7 +145,7 @@ class MWC_PostLib {
     static function seeded($arr, $seed) { $arr = array_values($arr); $n = count($arr); $h = crc32((string) $seed);
         for ($i = $n - 1; $i > 0; $i--) { $h = ($h * 1103515245 + 12345) & 0x7fffffff; $j = $h % ($i + 1); [$arr[$i], $arr[$j]] = [$arr[$j], $arr[$i]]; } return $arr; }
     static function hashtags($platform, $folder, $seed) {
-        $t = self::tags(); $gs = array_merge(self::FMAP[$folder] ?? [], ['call', 'local', 'trends']); $out = [];
+        $t = self::tags(); $gs = array_merge(self::FMAP[$folder] ?? [], ['deals', 'local', 'call', 'trends']); $out = [];
         $plat = self::seeded((array) ($t['_' . $platform] ?? []), $seed . 'p');
         $want = self::COUNT[$platform] ?? 4;
         // من كل مجموعة واحد بالدور لحد ما نوصل للعدد: الفولدر الأول، وبعدين اتصال ومكان وترند
@@ -151,13 +171,15 @@ class MWC_PostLib {
         $tags = array_values(array_unique(array_merge([self::BRAND[crc32($seed) % count(self::BRAND)]], $tags)));
         $text = preg_replace('~(?:\+?966|0)5\d(?:[\s-]?\d){7}~u', self::PHONES[0], $text);   // أي رقم تاني جوه النص بيتبدل بالرقم الثابت
         if ($platform === 'x') {
+            $lo = self::locale($seed); $tags = array_values(array_unique(array_merge(array_slice($tags, 0, 2), [$lo['tags'][0]])));
             $contact = '📞 ' . implode(' - ', self::PHONES);
             $cap = ''; while ($tags !== null) { $t = $tags ? "\n" . implode(' ', $tags) : ''; $room = 270 - mb_strlen("\n" . $contact . $t);
                 if ($room >= 80 || !$tags) { $cap = mb_substr(trim(preg_replace('~https?://\S+~u', '', $text)), 0, max(40, $room)) . "\n" . $contact . $t; break; } array_pop($tags); }
             return mb_substr($cap, 0, 280);
         }
-        $d = self::details($folder, $seed);
-        $cap = $text . "\n\n" . $d['info'] . "\n" . $d['offer'] . "\n\n" . self::contact() . ($tags ? "\n\n" . implode(' ', $tags) : '');
+        $d = self::details($folder, $seed); $lo = self::locale($seed);
+        $tags = array_values(array_unique(array_merge($tags, array_slice($lo['tags'], 0, $platform === 'instagram' ? 4 : 2), [self::seeded_pick(self::tags()['deals'], $seed . 'dl', 1)[0] ?? '#عروض'])));
+        $cap = $text . "\n\n" . $d['info'] . "\n" . $d['offer'] . "\n" . $lo['line'] . "\n\n" . self::contact() . ($tags ? "\n\n" . implode(' ', $tags) : '');
         return $cap;
     }
     /** للواتساب على الـVPS: قايمة كابشنات جاهزة لكل فولدر (الـVPS بيختار منها بالدور) */

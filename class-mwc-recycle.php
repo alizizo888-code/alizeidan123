@@ -155,12 +155,12 @@ class MWC_Recycle {
     static function texts_cfg(WP_REST_Request $req) {
         if (!MWC_Users::can('settings')) return new WP_Error('mwc_perm', 'للمالك بس', ['status' => 403]);
         $p = $req->get_json_params() ?: []; $c = self::tcfg();
-        foreach (['text', 'headline'] as $k) if (isset($p[$k])) $c[$k] = max(0, min(5, (int) $p[$k]));
+        foreach (['text', 'headline', 'slogan', 'info'] as $k) if (isset($p[$k])) $c[$k] = max(0, min(5, (int) $p[$k]));
         update_option('mwc_texts_cfg', $c, false);
         if (!empty($p['now'])) return ['ok' => 1, 'cfg' => $c, 'queued' => self::queue_texts(true)];
         return ['ok' => 1, 'cfg' => $c];
     }
-    static function tcfg() { $c = get_option('mwc_texts_cfg', []); return array_merge(['text' => 1, 'headline' => 1], is_array($c) ? $c : []); }
+    static function tcfg() { $c = get_option('mwc_texts_cfg', []); return array_merge(['text' => 1, 'headline' => 1, 'slogan' => 1, 'info' => 1], is_array($c) ? $c : []); }
     static function queue_texts($force = false) {
         $now = new DateTime('now', new DateTimeZone('Asia/Riyadh'));
         if (!$force && ((int) $now->format('G') < 9 || get_option('mwc_texts_day') === $now->format('Y-m-d'))) return 0;
@@ -168,8 +168,8 @@ class MWC_Recycle {
         $cfg = self::tcfg(); $q = get_option(MWC_Social::Q, []); $q = is_array($q) ? $q : []; $k = 0;
         $fs = class_exists('MWC_Status') ? array_values(array_diff(MWC_Status::enabled(), [MWC_Status::VF])) : ['brand'];
         foreach (MWC_Social::chans() as $ci => $ch) {
-            if (empty($ch['on']) || !in_array($ch['p'], self::TXT, true) || (isset($ch['texts']) && empty($ch['texts'])) || strpos((string) ($ch['last']['msg'] ?? ''), 'HTTP 402') === 0) continue;   // X من غير رصيد: ما نضيعش محاولات
-            foreach (['text' => 'نص', 'headline' => 'مانشيت'] as $fmt => $lbl) for ($i = 0; $i < (int) $cfg[$fmt]; $i++) {
+            if (empty($ch['on']) || !in_array($ch['p'], self::TXT, true) || (isset($ch['texts']) && empty($ch['texts'])) || (strpos((string) ($ch['last']['msg'] ?? ''), 'HTTP 402') === 0 && ($ch['last']['at'] ?? 0) > time() - 86400)) continue;   // X من غير رصيد: محاولة واحدة في اليوم   // X من غير رصيد: ما نضيعش محاولات
+            foreach (['text' => 'نص', 'headline' => 'مانشيت', 'slogan' => 'شعار', 'info' => 'معلومة'] as $fmt => $lbl) for ($i = 0; $i < (int) $cfg[$fmt]; $i++) {
                 $topic = $fs ? $fs[(crc32($now->format('Ymd') . $ch['id'] . $fmt) + $i) % count($fs)] : 'brand';
                 $q[] = ['ch' => $ch['id'], 'f' => 'texts', 'n' => $lbl, 'why' => $force ? 'manual' : 'daily', 'fmt' => $fmt, 'topic' => $topic]; $k++;
             }
@@ -177,8 +177,23 @@ class MWC_Recycle {
         update_option(MWC_Social::Q, $q, false);
         return $k;
     }
+    const SLOGANS = ['أكسجين… نفَس جديد لمكيفك ❄️', 'برودة تدوم مع أكسجين 💨', 'مكيفك في أيدٍ أمينة مع أكسجين 🛡️', 'صيانة تحس بفرقها من أول ساعة ⚡', 'أكسجين — الاسم اللي بتثق فيه مكة وجدة 🏆', 'بردك علينا… وراحتك هدفنا ❄️', 'غرف تبريدك أمانة عندنا 🧊', 'خبرة • ضمان • سرعة — هذه أكسجين ✅', 'من أول مكالمة لحد ما يبرد… أكسجين معاك 📞', 'صيفك أبرد مع أكسجين ☀️❄️'];
+    const FACTS = [
+        '💡 تنظيف فلتر المكيف كل أسبوعين بيوفّر في الكهرباء وبيطوّل عمر الكمبروسر.', '💡 درجة 24 هي الأنسب للتبريد والتوفير في نفس الوقت.',
+        '💡 الفريون ما بيخلصش لوحده — لو نقص يبقى فيه تسريب لازم يتصلح الأول.', '💡 في مكة وجدة الغبار عالي: المكيف محتاج غسيل كل 3 لـ 6 شهور.',
+        '💡 تنقيط المية من المكيف غالبًا سببه انسداد التصريف أو فلتر وسخ.', '💡 الصوت العالي في الوحدة الخارجية علامة إن المروحة أو الكمبروسر محتاجين فحص.',
+        '🧊 غرف التجميد بتشتغل على حوالي 18- درجة، وأي ارتفاع بيأثر على البضاعة.', '🧊 غرف تبريد الخضار والفاكهة بتحتاج حرارة بين 2 و8 درجات تقريبًا.',
+        '🧊 الثلج على المبخر في غرفة التبريد معناه مشكلة في الإذابة أو الباب أو الفريون.', '🧊 صيانة غرف التبريد الدورية بتحمي من خسارة البضاعة وقت الحر.',
+    ];
     static function compose($platform, $topic, $fmt) {
         $fd = MWC_Status::feed(new WP_REST_Request()); $fb = $fd['captions'][$topic] ?? 'أكسجين للصيانة — مكة وجدة';
+        if ($fmt === 'slogan' || $fmt === 'info') {
+            $h = crc32(gmdate('Ymd') . $platform . $fmt . wp_rand(1, 999)); $L = $fmt === 'slogan' ? self::SLOGANS : self::FACTS;
+            $lo = MWC_PostLib::locale(gmdate('Ymd') . $fmt);
+            $tags = array_slice(array_values(array_unique(array_merge(MWC_PostLib::hashtags($platform, $fmt === 'info' ? (strpos($L[$h % count($L)], '🧊') === 0 ? 'cold-maint' : 'tips-general') : 'brand', gmdate('Ymd') . $fmt), [$lo['tags'][0], $lo['tags'][2]]))), 0, $platform === 'x' ? 3 : 7);
+            $txt = $L[$h % count($L)] . ($fmt === 'slogan' ? "\n" . MWC_PostLib::details('brand', gmdate('Ymd') . 'sl')['offer'] : '') . "\n📞 " . implode(' — ', MWC_PostLib::PHONES) . "\n" . implode(' ', $tags);
+            return mb_substr($txt, 0, $platform === 'x' ? 280 : 1500);
+        }
         if ($fmt === 'text') return MWC_PostLib::compose($platform, $topic, 'text-' . wp_rand(1, 99999), '', $fb, $platform . '|text|' . $topic);
         // مانشيت: سطر عريض قصير + عرض + الرقمين + هاشتاجات قليلة
         $t = MWC_PostLib::text_for($topic, $fb, $platform . '|hl|' . $topic);
