@@ -123,6 +123,9 @@ class MWC_Design {
         $c = self::cfg(); if (empty($c['on'])) return ['jobs' => []];
         $q = self::o(self::Q); $S = self::sources(); $H = []; foreach (self::heads() as $h) $H[$h['id']] = $h;
         $out = []; $ch = false;
+        // الأقسام بالتبادل: غسيل ← صيانة ← تركيب ← تبريد ← نصايح … عشان كل قسم يتملي بسرعة
+        $seen = []; $rk = []; foreach ($q as $id => $x) { $tf = explode('/', $x['k'], 2)[0]; $seen[$tf] = ($seen[$tf] ?? 0) + 1; $rk[$id] = $seen[$tf]; }
+        uksort($q, function ($a, $b) use ($rk) { return $rk[$a] <=> $rk[$b]; });
         foreach ($q as $id => &$x) {
             if (!isset($S[$x['k']]) || $x['at'] < time() - 10 * 86400 || ($x['st'] === 'run' && $x['tries'] >= 3 && $x['t'] < time() - 1800)) { unset($q[$id]); $ch = true; continue; }
             if (count($out) >= 2 || !($x['st'] === 'wait' || ($x['st'] === 'run' && $x['t'] < time() - 1800))) continue;
