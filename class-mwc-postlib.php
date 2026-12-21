@@ -224,7 +224,7 @@ class MWC_PostLib {
     ];
     static function text_for($folder, $fallback, $key) {
         $L = array_values(array_filter(self::posts(), function ($x) use ($folder) { return $x['f'] === $folder || $x['f'] === '*'; }));
-        if (!$L) foreach (self::DEFPOSTS[$folder] ?? self::DEFPOSTS['brand'] as $t) $L[] = ['text' => $t];
+        if (!$L) foreach (self::DEFPOSTS[$folder] ?? self::DEFPOSTS['brand'] as $t) $L[] = ['text' => str_replace('\n', "\n", $t)];
         $cur = get_option(self::CUR, []); $cur = is_array($cur) ? $cur : []; $i = (int) ($cur[$key] ?? 0); $cur[$key] = $i + 1; update_option(self::CUR, $cur, false);
         return $L[$i % count($L)]['text'];
     }
@@ -256,7 +256,7 @@ class MWC_PostLib {
     /** للواتساب على الـVPS: قايمة كابشنات جاهزة لكل فولدر (الـVPS بيختار منها بالدور) */
     static function pool($folder, $fallback, $n = 12) {
         $L = array_values(array_filter(self::posts(), function ($x) use ($folder) { return $x['f'] === $folder || $x['f'] === '*'; }));
-        if (!$L) foreach (self::DEFPOSTS[$folder] ?? self::DEFPOSTS['brand'] as $t) $L[] = ['text' => $t];
+        if (!$L) foreach (self::DEFPOSTS[$folder] ?? self::DEFPOSTS['brand'] as $t) $L[] = ['text' => str_replace('\n', "\n", $t)];
         $out = []; $d = gmdate('Ymd');
         for ($i = 0; $i < min($n, max(count($L), 3)); $i++) $out[] = self::compose('whatsapp', $folder, 'pool' . $d . $i, $L[$i % count($L)]['text'], $fallback);
         return $out;
