@@ -101,11 +101,11 @@ class MWC_Recycle {
         $j = self::jobs_all(); $out = []; $ch = false;
         foreach ($j as $id => &$x) {
             if ($x['at'] < time() - 7 * 86400) { unset($j[$id]); $ch = true; continue; }
-            if ($x['st'] === 'wait' || ($x['st'] === 'run' && ($x['t'] ?? 0) < time() - 1800)) { $out[] = ['id' => $id, 'url' => $x['url']]; $x['st'] = 'run'; $x['t'] = time(); $ch = true; }
+            if (count($out) < 2 && ($x['st'] === 'wait' || ($x['st'] === 'run' && ($x['t'] ?? 0) < time() - 900))) { $out[] = ['id' => $id, 'url' => $x['url']]; $x['st'] = 'run'; $x['t'] = time(); $ch = true; }
         }
         unset($x);
         if ($ch) self::put($j);
-        return ['jobs' => array_slice($out, 0, 3)];
+        return ['jobs' => array_slice($out, 0, 2)];
     }
     /** السيرفر بيبعت الملف على أجزاء (4 ميجا): {id, i, n, data} أو {id, error} */
     static function done(WP_REST_Request $req) {
