@@ -13,6 +13,8 @@ class MWC_Design {
     const FD = 'designs';
     const CFG = 'mwc_design_cfg', Q = 'mwc_design_q', SRC = 'mwc_design_src', HEADS_O = 'mwc_design_heads', STATS = 'mwc_design_stats', LOG = 'mwc_design_log';
     const LAYOUTS = ['card' => 'كارت', 'hero' => 'صورة كاملة', 'split' => 'نص ونص'];
+    /** 🎨 رسومات جديدة (علي 2026-12-21: «نفس الفكرة بس عربي وصور مختلفة وجديدة»): مشاهد مرسومة على السيرفر، مش من المكتبة */
+    const SCENES = ['gauges' => 'ac-maint', 'cooling' => 'brand', 'wash' => 'ac-wash', 'install' => 'ac-install', 'cold' => 'cold-maint', 'gas' => 'ac-maint', 'tools' => 'ac-maint', 'outdoor' => 'tips-general'];
     const PALS = ['teal' => 'تركواز', 'coral' => 'مرجاني', 'gold' => 'دهبي', 'green' => 'أخضر'];
     /** بنك العناوين: [سطر أبيض، سطر ملون] بيمشوا مع بعض + سطور صغيرة + تيكتات — التركيب بينهم بيولّد عناوين جديدة */
     const BANK = [
@@ -47,7 +49,7 @@ class MWC_Design {
         $r('/status-media/design', 'POST', [__CLASS__, 'cfg_save'], ['MWC_Rest', 'auth']);
     }
     static function o($k, $d = []) { $v = get_option($k, $d); return is_array($v) ? $v : $d; }
-    static function cfg() { return array_merge(['on' => 1, 'img' => 1, 'vid' => 1, 'daily' => 6, 'evolve' => 1], self::o(self::CFG)); }
+    static function cfg() { return array_merge(['on' => 1, 'img' => 1, 'vid' => 1, 'daily' => 6, 'evolve' => 1, 'illus' => 10], self::o(self::CFG)); }
     static function logx($t) { $l = self::o(self::LOG); array_unshift($l, ['at' => time(), 't' => $t]); update_option(self::LOG, array_slice($l, 0, 60), false); }
 
     /* ---------- العناوين (بتتولد وتتقاعد) ---------- */
@@ -103,8 +105,20 @@ class MWC_Design {
         $q[$id] = ['k' => $k, 'v' => $v, 'vid' => $vid ? 1 : 0, 'st' => 'wait', 't' => 0, 'tries' => 0, 'at' => time()];
         update_option(self::Q, $q, false); return $id;
     }
+    static function enqueue_illus($n) {
+        $q = self::o(self::Q); $A = self::arms(); $Hs = self::heads(); $sc = array_keys(self::SCENES);
+        for ($i = 0; $i < $n; $i++) {
+            $scene = $sc[($i + mt_rand(0, 99)) % count($sc)]; $t = self::SCENES[$scene];
+            $H = array_values(array_filter($Hs, function ($h) use ($t) { return $h['f'] === $t && empty($h['off']); }));
+            $v = ['lay' => 'illus', 'pal' => self::choose(array_keys(self::PALS), $A['pal']), 'h' => self::choose(array_column($H, 'id'), $A['h'])];
+            $id = substr(sha1($scene . microtime() . $i), 0, 16);
+            $q[$id] = ['k' => 'illus/' . $scene, 'v' => $v, 'vid' => mt_rand(0, 1), 'seed' => mt_rand(1, 999999), 'st' => 'wait', 't' => 0, 'tries' => 0, 'at' => time()];
+        }
+        update_option(self::Q, $q, false); return $n;
+    }
     /** أول مرة: كل صورة لسه ما اتصممتش تدخل الطابور */
     static function fill_base() {
+        if (!get_option('mwc_design_illus0')) { update_option('mwc_design_illus0', 1, false); self::enqueue_illus(60); self::logx('🎨 أول دفعة رسومات جديدة: 60'); }
         $src = self::o(self::SRC); $q = self::o(self::Q); $queued = array_column($q, 'k'); $n = 0;
         foreach (self::sources() as $k => $u) if (empty($src[$k]) && !in_array($k, $queued, true)) { self::enqueue($k, true); $n++; }
         return $n;
@@ -127,11 +141,12 @@ class MWC_Design {
         $seen = []; $rk = []; foreach ($q as $id => $x) { $tf = explode('/', $x['k'], 2)[0]; $seen[$tf] = ($seen[$tf] ?? 0) + 1; $rk[$id] = $seen[$tf]; }
         uksort($q, function ($a, $b) use ($rk) { return $rk[$a] <=> $rk[$b]; });
         foreach ($q as $id => &$x) {
-            if (!isset($S[$x['k']]) || $x['at'] < time() - 10 * 86400 || ($x['st'] === 'run' && $x['tries'] >= 3 && $x['t'] < time() - 1800)) { unset($q[$id]); $ch = true; continue; }
+            $il = strpos($x['k'], 'illus/') === 0;
+            if ((!$il && !isset($S[$x['k']])) || $x['at'] < time() - 10 * 86400 || ($x['st'] === 'run' && $x['tries'] >= 3 && $x['t'] < time() - 1800)) { unset($q[$id]); $ch = true; continue; }
             if (count($out) >= 2 || !($x['st'] === 'wait' || ($x['st'] === 'run' && $x['t'] < time() - 1800))) continue;
-            [$f] = explode('/', $x['k'], 2); $h = $H[$x['v']['h'] ?? ''] ?? null;
+            [$f, $sn] = explode('/', $x['k'], 2); if ($il) $f = self::SCENES[$sn] ?? 'brand'; $h = $H[$x['v']['h'] ?? ''] ?? null;
             if (!$h) { $x['v'] = self::variant($f); $h = $H[$x['v']['h']] ?? ['pill' => 'أكسجين للصيانة', 'l1' => 'معلم مكيفات', 'l2' => 'في مكة وجدة', 'sub' => 'غسيل • صيانة • تركيب • غرف تبريد']; }
-            $out[] = ['id' => $id, 'url' => $S[$x['k']], 'img' => (int) $c['img'], 'vid' => (int) ($c['vid'] && $x['vid']), 'layout' => $x['v']['lay'], 'pal' => $x['v']['pal'],
+            $out[] = ['id' => $id, 'url' => $il ? '' : $S[$x['k']], 'illus' => $il ? $sn : '', 'seed' => (int) ($x['seed'] ?? 0), 'img' => (int) $c['img'], 'vid' => (int) ($c['vid'] && $x['vid']), 'layout' => $x['v']['lay'], 'pal' => $x['v']['pal'],
                       'pill' => $h['pill'], 'l1' => $h['l1'], 'l2' => $h['l2'], 'sub' => $h['sub'], 'k' => crc32($x['k'] . $id) % 4, 'topic' => self::topic($f), 'audio' => class_exists('MWC_Audio') ? MWC_Audio::pick($id) : ''];
             $x['st'] = 'run'; $x['t'] = time(); $x['tries']++; $ch = true;
         }
@@ -144,7 +159,7 @@ class MWC_Design {
         if (!MWC_Social::key_ok($req)) return new WP_Error('forbidden', 'مفتاح غلط', ['status' => 403]);
         $p = $req->get_json_params() ?: []; $id = preg_replace('~[^a-f0-9]~', '', (string) ($p['id'] ?? ''));
         $q = self::o(self::Q); if (!$id || empty($q[$id])) return new WP_Error('bad', 'job غير معروف', ['status' => 404]);
-        $x = $q[$id]; [$f, $n] = explode('/', $x['k'], 2);
+        $x = $q[$id]; [$f, $n] = explode('/', $x['k'], 2); $il = $f === 'illus'; if ($il) $f = self::SCENES[$n] ?? 'brand';
         if (!empty($p['error'])) { $q[$id]['st'] = 'wait'; $q[$id]['msg'] = mb_substr(sanitize_text_field((string) $p['error']), 0, 200); if ($q[$id]['tries'] >= 3) unset($q[$id]); update_option(self::Q, $q, false); return ['ok' => 1]; }
         $kind = ($p['kind'] ?? '') === 'vid' ? 'vid' : 'img'; $i = (int) ($p['i'] ?? 0); $cnt = max(1, (int) ($p['n'] ?? 1));
         $bin = base64_decode((string) ($p['data'] ?? ''), true); if ($bin === false || $bin === '') return new WP_Error('bad', 'الجزء فاضي', ['status' => 400]);
@@ -154,10 +169,11 @@ class MWC_Design {
         file_put_contents($part, $bin, FILE_APPEND);
         if ($i < $cnt - 1) return ['ok' => 1];
         $stem = mb_substr(preg_replace('~^\d{8}-\d{6}-[a-f0-9]{6}-~', '', pathinfo($n, PATHINFO_FILENAME)), 0, 24) . '-' . $x['v']['lay'];
+        if ($il) $stem = 'rasm-' . $n . '-' . ($x['seed'] ?? 0);
         $meta = ['src' => 'design', 'of' => $x['k'], 'topic' => $f, 'v' => $x['v'], 'to' => ['all'], 'state' => 'ready'];
         $St = self::o(self::STATS);
         if ($kind === 'img') {
-            $r = MWC_Status::store(self::FD, (string) file_get_contents($part), $stem . '.jpg', $meta + ['cat' => MWC_Status::meta_of($f, $n)['cat'] ?? 'ads']);
+            $r = MWC_Status::store(self::FD, (string) file_get_contents($part), $stem . '.jpg', $meta + ['cat' => $il ? 'ads' : (MWC_Status::meta_of($f, $n)['cat'] ?? 'ads')] + ($il ? ['illus' => $n] : []));
             @unlink($part); $q[$id]['img'] = is_wp_error($r) ? $r->get_error_message() : $r['name'];
             if (!is_wp_error($r)) $St[self::FD . '/' . $r['name']] = ['v' => $x['v'], 'at' => time(), 'pubs' => [], 'score' => 0];
         } else {
@@ -172,7 +188,7 @@ class MWC_Design {
         update_option(self::STATS, $St, false);
         $c = self::cfg();
         if ((!$c['img'] || isset($q[$id]['img'])) && (!($c['vid'] && $x['vid']) || isset($q[$id]['vid_done']))) {
-            unset($q[$id]); $src = self::o(self::SRC); $src[$x['k']] = ($src[$x['k']] ?? 0) + 1; update_option(self::SRC, $src, false);
+            unset($q[$id]); if (!$il) { $src = self::o(self::SRC); $src[$x['k']] = ($src[$x['k']] ?? 0) + 1; update_option(self::SRC, $src, false); }
         }
         update_option(self::Q, $q, false);
         return ['ok' => 1];
@@ -224,7 +240,7 @@ class MWC_Design {
             if (count($sc) >= 10 && max($sc) > 0) { asort($sc); foreach (array_slice(array_keys($sc), 0, (int) floor(count($sc) * 0.2)) as $k) { [$f, $n] = explode('/', $k, 2); if ((MWC_Status::meta_of($f, $n)['state'] ?? '') !== 'archived') { MWC_Status::meta_put($f, $n, ['state' => 'archived', 'why' => 'design-weak']); $arch++; } } }
             $rep .= ' • عناوين اتقاعدت ' . $ret . ' • عناوين جديدة ' . $new . ' • اتأرشف ' . $arch;
         }
-        $w = self::wave(max(0, min(30, (int) $c['daily']))); $rep .= ' • دفعة جديدة ' . $w;
+        $w = self::wave(max(0, min(30, (int) $c['daily']))); $wi = self::enqueue_illus(max(0, min(40, (int) $c['illus']))); $rep .= ' • دفعة جديدة ' . $w . ' • رسومات جديدة ' . $wi;
         self::logx($rep);
     }
     /** مرة واحدة: التصميمات اللي اتعملت قبل الفولدر الخاص تتنقل له + حساب المصادر القديمة */
@@ -295,13 +311,15 @@ class MWC_Design {
         $q = self::o(self::Q); $St = self::o(self::STATS);
         return ['cfg' => self::cfg(), 'sources' => count(self::sources()), 'designed' => count(self::o(self::SRC)), 'queue' => count($q), 'imgs' => count(MWC_Status::files(self::FD)),
                 'vids' => count(array_filter(array_keys($St), function ($k) { return strpos($k, MWC_Status::VF . '/') === 0; })), 'pubs' => array_sum(array_map(function ($s) { return count($s['pubs']); }, $St)),
-                'heads' => $live, 'lay' => $rank('lay', self::LAYOUTS), 'pal' => $rank('pal', self::PALS), 'top' => array_slice($rank('h', $hn), 0, 5), 'sections' => self::sections(), 'log' => array_slice(self::o(self::LOG), 0, 8)];
+                'heads' => $live, 'lay' => $rank('lay', self::LAYOUTS + ['illus' => 'رسومات']), 'rasm' => count(array_filter(MWC_Status::files(self::FD), function ($x) { return strpos($x['name'], 'rasm-') !== false; })), 'pal' => $rank('pal', self::PALS), 'top' => array_slice($rank('h', $hn), 0, 5), 'sections' => self::sections(), 'log' => array_slice(self::o(self::LOG), 0, 8)];
     }
     static function cfg_save(WP_REST_Request $req) {
         if (!MWC_Users::can('settings')) return new WP_Error('mwc_perm', 'للمالك بس', ['status' => 403]);
         $p = $req->get_json_params() ?: []; $c = self::cfg();
         foreach (['on', 'img', 'vid', 'evolve'] as $k) if (isset($p[$k])) $c[$k] = (int) !empty($p[$k]);
         if (isset($p['daily'])) $c['daily'] = max(0, min(30, (int) $p['daily']));
+        if (isset($p['illus'])) $c['illus'] = max(0, min(40, (int) $p['illus']));
+        if (!empty($p['illus_now'])) self::logx('🎨 رسومات جديدة يدوي ' . self::enqueue_illus(max(1, min(60, (int) $p['illus_now']))));
         update_option(self::CFG, $c, false);
         if (!empty($p['wave'])) self::logx('دفعة يدوية ' . self::wave(max(1, (int) $c['daily'])));
         if (!empty($p['launch'])) return array_merge(self::state(), ['text' => self::launch()]);
@@ -310,3 +328,21 @@ class MWC_Design {
 }
 add_action('rest_api_init', ['MWC_Design', 'routes']);
 add_action('mwc_tick', ['MWC_Design', 'tick'], 7);
+
+/** 📞 oxygen11.com/call و /wa (علي 2026-12-21: «تنشيط لما ينضغط عليها يحول للاتصال»): لينك بيتحط في البوستات — بيفتح الاتصال على طول */
+add_action('init', function () {
+    $p = rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if (!in_array($p, ['/call', '/call2', '/wa'], true)) return;
+    $n = $p === '/call2' ? '966536554731' : '966549423050';
+    if ($p === '/wa') { wp_redirect('https://wa.me/966549423050?text=' . rawurlencode('السلام عليكم، عايز أحجز صيانة مكيف'), 302); exit; }
+    nocache_headers(); header('Content-Type: text/html; charset=utf-8');
+    echo '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اتصل بأكسجين للصيانة</title>'
+       . '<meta name="robots" content="noindex"><style>body{margin:0;font-family:system-ui,Tahoma;background:#06121f;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}'
+       . 'a{display:block;margin:14px auto;padding:18px 22px;border-radius:40px;font-size:24px;font-weight:800;text-decoration:none;max-width:340px}.c{background:#2ec4d6;color:#06121f}.w{background:#25d366;color:#fff}.c2{background:#ff6354;color:#fff}</style></head><body><div>'
+       . '<h1 style="font-size:26px">❄️ أكسجين للصيانة — مكة وجدة</h1><p style="opacity:.8">صيانة • إصلاح • غسيل • تركيب • غرف تبريد</p>'
+       . '<a class="c" href="tel:+' . $n . '">📞 اتصل الآن 0' . substr($n, 3) . '</a>'
+       . '<a class="c2" href="tel:+' . ($n === '966549423050' ? '966536554731' : '966549423050') . '">📞 رقم تاني 0' . substr($n === '966549423050' ? '966536554731' : '966549423050', 3) . '</a>'
+       . '<a class="w" href="https://wa.me/966549423050">💬 واتساب</a></div>'
+       . '<script>setTimeout(function(){location.href="tel:+' . $n . '"},400)</script></body></html>';
+    exit;
+}, 1);
