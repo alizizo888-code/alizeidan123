@@ -366,6 +366,7 @@ class MWC_Social {
     static function render_jobs(WP_REST_Request $req) {
         if (!self::key_ok($req)) return new WP_Error('forbidden', 'مفتاح غلط', ['status' => 403]);
         self::nocache();
+        if (class_exists('MWC_Audio') && MWC_Audio::warming()) return ['jobs' => []];   // استنى الأناشيد الجديدة بدل ما نعمل فيديو صامت
         $all = (array) get_option(self::VID, []); $d = MWC_Status::base()['dir']; $out = []; $keep = [];
         foreach ($all as $id => $j) { if (!is_file($d . '/' . $j['f'] . '/' . $j['n']) || ($j['at'] ?? 0) < time() - 3 * 86400) continue; $keep[$id] = $j; $out[] = ['id' => $id, 'url' => $j['url'], 'urls' => $j['urls'] ?? [$j['url']], 'audio' => class_exists('MWC_Audio') ? MWC_Audio::pick($j['n']) : '']; }   // صورة اتنقلت أو اتشالت = الطلب يتلغي
         if (count($keep) !== count($all)) update_option(self::VID, $keep, false);
@@ -524,6 +525,7 @@ class MWC_Social {
         if (!$L) return null;
         $used = array_values(array_intersect((array) ($c['used'][$f] ?? []), $L));
         $free = array_values(array_diff($L, $used));
+        if (!$free && $f === MWC_Status::VF) return null;   // فيديو اتنشر على الحساب ده = ما يتكررش (علي 2026-12-22)
         if (!$free) { $used = []; $free = $L; $c['round'][$f] = (int) ($c['round'][$f] ?? 1) + 1; }
         if ($f === 'designs' && class_exists('MWC_Design')) $free = MWC_Design::balance($free, $used);   // التخصصات بالدور: غسيل ← صيانة ← تركيب ← تبريد ← نصايح ← عامة
         $n = $free[$k % count($free)];   // القنوات بتبدأ من أماكن مختلفة عشان ما تنشرش نفس الصورة في نفس اليوم
@@ -545,6 +547,8 @@ class MWC_Social {
         return false;
     }
     /** الفيديوهات اللي متعلّم عليها إنها تروح للحساب ده */
+    /** النشر الآلي: من غير الفيديوهات اللي جاية من لينكات صفحاتنا (منشورة أصلاً) — «وزّع دلوقتي» اليدوي لسه بيشتغل عليها */
+    static function auto_vids($c) { return array_values(array_filter(self::vids_for($c), function ($n) { return (MWC_Status::meta_of(MWC_Status::VF, $n)['src'] ?? '') !== 'link'; })); }
     static function vids_for($c) {
         return array_values(array_map(function ($x) { return $x['name']; }, array_filter(MWC_Status::videos(), function ($x) use ($c) { return MWC_Status::goes_to(MWC_Status::meta_of(MWC_Status::VF, $x['name']), $c['id']); })));
     }
@@ -569,7 +573,7 @@ class MWC_Social {
                 $name = self::pick($ch, $f, $k); if (!$name) continue;
                 $n += self::push($q, $ch, $f, $name, $why);
             }
-            if (self::wants($ch, 'vid') && ($name = self::pick($ch, MWC_Status::VF, $k, self::vids_for($ch)))) $n += self::push($q, $ch, MWC_Status::VF, $name, $why);
+            if (self::wants($ch, 'vid') && ($name = self::pick($ch, MWC_Status::VF, $k, self::auto_vids($ch)))) $n += self::push($q, $ch, MWC_Status::VF, $name, $why);
         }
         unset($ch);
         self::put_chans($c); update_option(self::Q, $q, false);
@@ -593,10 +597,12 @@ class MWC_Social {
             $start = self::HOUR * 60; $span = 22 * 60 - $start; $step = $n > 1 ? $span / $n : 0;
             $due = $mins < $start ? 0 : min($n, (int) floor(($mins - $start) / max(1, $step)) + 1);
             if ($n === 1) $due = $mins >= $start ? 1 : 0;
-            $fs = self::eff($ch); if (self::wants($ch, 'vid') && self::vids_for($ch)) $fs[] = MWC_Status::VF; if (!$fs) continue;
+            $fs = self::eff($ch); if (self::wants($ch, 'vid') && array_diff(self::auto_vids($ch), (array) ($ch['used'][MWC_Status::VF] ?? []))) $fs[] = MWC_Status::VF; if (!$fs) continue;
             while ((int) $ch['rate_done'] < $due) {
                 $i = (int) ($ch['rate_i'] ?? 0); $ch['rate_i'] = $i + 1; $f = $fs[$i % count($fs)];
-                $name = $f === MWC_Status::VF ? self::pick($ch, $f, $k, self::vids_for($ch)) : self::pick($ch, $f, $k); $ch['rate_done'] = (int) $ch['rate_done'] + 1; $ch_changed = true;
+                $name = $f === MWC_Status::VF ? self::pick($ch, $f, $k, self::auto_vids($ch)) : self::pick($ch, $f, $k);
+                if (!$name && $f === MWC_Status::VF && ($e = self::eff($ch))) { $f = $e[0]; $name = self::pick($ch, $f, $k); }   // مفيش فيديو جديد: صورة جديدة بداله
+                $ch['rate_done'] = (int) $ch['rate_done'] + 1; $ch_changed = true;
                 if ($name) self::push($q, $ch, $f, $name, 'rate');
             }
         }

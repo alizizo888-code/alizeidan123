@@ -139,11 +139,11 @@
     async function audPanel() {
       let r; try { r = await API.req('GET', '/status-media/audio'); } catch (e) { return toast(e.message, 6000); }
       const e = modal('🎵 مكتبة الأناشيد', '<div id="aub"></div>');
-      const draw3 = () => { $('#aub', e).innerHTML = `<p class="muted">الصوت بيتسحب لوحده من الفيديوهات اللي بتضيفها من لينك (زي فيديوهات تيك توك اللي عليها أناشيد). بعدها أي فيديو في المكتبة من غير صوت بيتركّب عليه أنشودة، وفيديوهات يوتيوب المصنوعة من الصور بتنزل بأنشودة. اسمع وامسح أي صوت مش مناسب. ملاحظة: يوتيوب وفيسبوك ممكن يكتموا أو يعترضوا على صوت عليه حقوق.</p>
+      const draw3 = () => { $('#aub', e).innerHTML = `<p class="muted">أناشيد صوت بشري بترخيص مفتوح من Pixabay، وكل فيديو بياخد واحدة عشوائية من الأقل استخدامًا. الأصوات القديمة المسحوبة من فيديوهاتنا متعلّم عليها «موقوف» وما بتتركّبش على حاجة جديدة. اسمع وامسح أي صوت مش مناسب.</p>
         <label><input type="checkbox" id="auon" ${r.cfg.on ? 'checked' : ''}> ركّب أنشودة على الفيديوهات الصامتة وفيديوهات الصور</label>
         <p class="muted">🎬 اتركّب صوت على ${r.dubbed} فيديو • ⏳ شغل على السيرفر: ${r.jobs}</p>
         <div class="row" style="gap:8px"><button class="btn ghost" id="auscan">🔄 حدّث دلوقتي</button></div>
-        ${(r.tracks || []).map(t => `<div class="row" style="gap:8px;align-items:center;border-bottom:1px solid #2a3942;padding:6px 0"><audio controls preload="none" src="${esc(t.url)}" style="flex:1;height:34px"></audio><button class="btn ghost" data-aurm="${esc(t.name)}">🗑️</button></div>`).join('') || '<p class="muted">لسه مفيش أناشيد — ضيف فيديوهات تيك توك بأناشيد من «🔗 من لينك» والصوت هيتسحب منها لوحده خلال ساعة.</p>'}`;
+        ${(r.tracks || []).slice().sort((a, b) => (b.open ? 1 : 0) - (a.open ? 1 : 0)).map(t => `<div class="row" style="gap:8px;align-items:center;border-bottom:1px solid #2a3942;padding:6px 0"><span class="muted" style="width:90px;font-size:12px">${t.open ? '✅ ' + esc((t.from.match(/\d+/) || [''])[0]) : '⏸️ موقوف'}</span><audio controls preload="none" src="${esc(t.url)}" style="flex:1;height:34px"></audio><button class="btn ghost" data-aurm="${esc(t.name)}">🗑️</button></div>`).join('') || '<p class="muted">الأناشيد بتتحمّل على السيرفر دلوقتي.</p>'}`;
         $('#auon', e).onchange = async ev => { r = await API.req('POST', '/status-media/audio', {on: ev.target.checked ? 1 : 0}); draw3(); };
         $('#auscan', e).onclick = async () => { r = await API.req('POST', '/status-media/audio', {scan: 1}); toast('🔄 اتحدّث — الشغل على السيرفر بيخلص خلال دقايق', 5000); draw3(); };
         $$('[data-aurm]', e).forEach(b => b.onclick = async () => { if (!confirm('تمسح الصوت ده من المكتبة؟')) return; r = await API.req('POST', '/status-media/audio', {delete: b.dataset.aurm}); draw3(); });

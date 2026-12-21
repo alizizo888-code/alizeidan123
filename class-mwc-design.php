@@ -146,7 +146,7 @@ class MWC_Design {
     static function jobs(WP_REST_Request $req) {
         if (!MWC_Social::key_ok($req)) return new WP_Error('forbidden', 'مفتاح غلط', ['status' => 403]);
         MWC_Social::nocache();
-        $c = self::cfg(); if (empty($c['on'])) return ['jobs' => []];
+        $c = self::cfg(); if (empty($c['on']) || (class_exists('MWC_Audio') && MWC_Audio::warming())) return ['jobs' => []];
         self::heads(); $q = self::o(self::Q); $S = self::sources(); $H = []; foreach (self::heads() as $h) $H[$h['id']] = $h;
         $out = []; $ch = false;
         // الأقسام بالتبادل: غسيل ← صيانة ← تركيب ← تبريد ← نصايح … عشان كل قسم يتملي بسرعة
