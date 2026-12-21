@@ -236,7 +236,7 @@ def render():
             for sp in srcs: cmd += ["-loop", "1", "-framerate", "30", "-t", str(D1), "-i", sp]
             aud = None
             if j.get("audio"):
-                try: open("/tmp/ra.m4a", "wb").write(get(j["audio"], 60)); aud = "/tmp/ra.m4a"
+                try: open("/tmp/ra.m4a", "wb").write(get(j["audio"], 60)); aud = cut("/tmp/ra.m4a", len(srcs) * 3.5)
                 except Exception as e: log("render audio skip", str(e)[:60])
             cmd += (["-stream_loop", "-1", "-i", aud] if aud else ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"])
             fc = ";".join("[%d:v]scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x0b1f2a,setsar=1,fps=30,format=yuv420p[v%d]" % (i, i) for i in range(len(srcs)))
@@ -273,14 +273,39 @@ def send_chunks(post, jid, fn, name):
     with open(fn, "rb") as fh:
         for i in range(n): post({"id": jid, "i": i, "n": n, "name": name, "data": base64.b64encode(fh.read(C)).decode()})
     return size
+def cut(fn, need):
+    """يبدأ الأنشودة من مكان عشوائي عشان نفس الأنشودة ما تطلعش بنفس المقطع كل مرة"""
+    try:
+        import random
+        d = dur(fn); room = d - need - 1
+        if room < 3: return fn
+        out = fn + ".cut.m4a"
+        r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "%.2f" % random.uniform(0, room), "-i", fn, "-vn", "-c:a", "aac", "-b:a", "128k", out], capture_output=True, timeout=120)
+        return out if r.returncode == 0 else fn
+    except Exception: return fn
+def vol(fn, af):
+    import re
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", fn, "-vn", "-af", af + "volumedetect", "-f", "null", "-"], capture_output=True, timeout=180)
+    m = re.search(r"mean_volume: (-?[\d.]+)", r.stderr.decode()); return float(m.group(1)) if m else 0.0
+def nasheed_open(j):
+    """أنشودة مفتوحة الترخيص: تحميل + فحص الترددات المنخفضة (إيقاع/باص) + توحيد الصوت"""
+    src, out = "/tmp/op.mp3", "/tmp/op.m4a"
+    open(src, "wb").write(get(j["url"], 120)); d = dur(src)
+    if d < 8: raise RuntimeError("short/invalid %.1f" % d)
+    low = round(vol(src, "") - vol(src, "lowpass=f=60,lowpass=f=60,"), 1)   # كل ما زاد = باص أقل
+    if low < 12: avpost({"id": j["id"], "skip": "bass"}); log("av open: bass, skipped", j["id"], low); return
+    r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vn", "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "44100", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out], capture_output=True, timeout=300)
+    if r.returncode != 0: raise RuntimeError(r.stderr.decode()[-160:])
+    log("av open done", j["id"], "sec %.0f" % d, "low", low, send_chunks(lambda b: avpost(dict(b, low=low)), j["id"], out, "nasheed.m4a"))
 def av():
     """🎵 الأناشيد: يسحب الصوت من فيديوهات اللينكات، ويركّب أنشودة على الفيديو الصامت."""
     if not RKEY: return
     try: jobs = json.loads(get(AVJOBS + "?key=" + RKEY + "&t=" + str(int(time.time())), 30)).get("jobs", [])
     except Exception as e: log("av jobs error", str(e)[:120]); return
-    for j in jobs[:2]:
+    for j in jobs[:6]:
         v, a, o = "/tmp/av.mp4", "/tmp/av_a.m4a", "/tmp/av_out"
         try:
+            if j["type"] == "open": nasheed_open(j); continue
             open(v, "wb").write(get(j["video"], 300))
             if j["type"] == "extract":
                 if not has_audio(v): avpost({"id": j["id"], "skip": "no_audio"}); log("av extract: no audio", j["id"]); continue
@@ -288,8 +313,8 @@ def av():
                 if r.returncode != 0: raise RuntimeError(r.stderr.decode()[-160:])
                 log("av extract done", j["id"], send_chunks(avpost, j["id"], o + ".m4a", "nasheed.m4a"))
             else:
-                if has_audio(v): avpost({"id": j["id"], "skip": "has_audio"}); log("av dub: already has audio", j["id"]); continue
-                open(a, "wb").write(get(j["audio"], 120)); d = dur(v) or 30
+                if has_audio(v) and not j.get("force"): avpost({"id": j["id"], "skip": "has_audio"}); log("av dub: already has audio", j["id"]); continue
+                open(a, "wb").write(get(j["audio"], 120)); d = dur(v) or 30; a = cut(a, d)
                 r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", v, "-stream_loop", "-1", "-i", a, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
                                     "-af", "afade=t=in:d=0.5,afade=t=out:st=%.2f:d=1.5" % max(0, d - 1.5), "-t", "%.2f" % d, "-movflags", "+faststart", o + ".mp4"], capture_output=True, timeout=600)
                 if r.returncode != 0: raise RuntimeError(r.stderr.decode()[-160:])
@@ -378,7 +403,7 @@ def design():
             else: src = Image.open(io.BytesIO(get(j["url"], 60))); src.load()
             j["audio_file"] = None
             if j.get("vid") and j.get("audio"):
-                try: open("/tmp/dz_a.m4a", "wb").write(get(j["audio"], 60)); j["audio_file"] = "/tmp/dz_a.m4a"
+                try: open("/tmp/dz_a.m4a", "wb").write(get(j["audio"], 60)); j["audio_file"] = cut("/tmp/dz_a.m4a", 20)
                 except Exception as e: log("dz audio skip", str(e)[:60])
             if j.get("img"):
                 open("/tmp/dz.jpg", "wb").write(Dm.post(src, logo, j))
