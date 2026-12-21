@@ -1,7 +1,7 @@
 import os, json, time, random, base64, subprocess, datetime, urllib.request, threading
 E = "evolution-evolution-1"
 M, D = "/media", "/data"
-ALL = ["ac-maint", "ac-wash", "ac-install", "cold-maint", "brand", "tips-general", "tips-guide"]
+ALL = ["ac-maint", "ac-wash", "ac-install", "cold-maint", "brand", "tips-general", "tips-guide", "designs"]
 DEF_PLAN = [{"h": 8, "f": "ac-maint"}, {"h": 10, "f": "ac-wash"}, {"h": 12, "f": "ac-install"}, {"h": 14, "f": "cold-maint"}, {"h": 16, "f": "brand"}, {"h": 18, "f": "tips-general"}, {"h": 20, "f": "tips-guide"}]
 CAP = {"brand": "أكسجين للصيانة والمقاولات العامة — راسلنا على الواتساب", "tips-general": "نصيحة من أكسجين — راسلنا على الواتساب", "tips-guide": "تنبيه من أكسجين — راسلنا على الواتساب","ac-maint": "صيانة مكيفات في مكة وجدة — راسلنا على الواتساب",
        "ac-wash": "غسيل مكيفات في مكة وجدة — راسلنا على الواتساب",

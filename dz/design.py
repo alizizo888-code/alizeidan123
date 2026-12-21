@@ -6,6 +6,13 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 NAVY0, NAVY1 = (5, 16, 28), (10, 36, 54)
 TEAL, CORAL, WHITE, MUTED = (46, 196, 214), (255, 99, 84), (255, 255, 255), (178, 198, 212)
 CARD = (14, 40, 58)
+PALS = {'teal': ((46, 196, 214), (255, 99, 84), (5, 16, 28), (10, 36, 54), (14, 40, 58)),
+        'coral': ((255, 99, 84), (46, 196, 214), (6, 14, 26), (14, 30, 50), (18, 36, 56)),
+        'gold': ((245, 184, 61), (46, 196, 214), (8, 12, 22), (24, 28, 44), (28, 32, 50)),
+        'green': ((52, 211, 153), (56, 189, 248), (3, 18, 18), (8, 42, 40), (10, 46, 44))}
+def apply_pal(name):
+    global TEAL, CORAL, NAVY0, NAVY1, CARD
+    TEAL, CORAL, NAVY0, NAVY1, CARD = PALS.get(name, PALS['teal'])
 PHONES = ['0549423050', '0536554731']
 FD = os.environ.get('FONTS', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts'))
 _fc = {}
@@ -83,8 +90,34 @@ OFFERS = [('check', 'فحص مجاني', 'لحد وحدتين في الزيار�
 
 def ease(x): x = max(0.0, min(1.0, x)); return 1 - (1 - x) ** 3
 
+def is_photo(src):
+    """صورة حقيقية (مش تصميم عليه كلام): التصميمات فيها مساحات لون واحد كبيرة"""
+    q = src.convert('RGB').resize((96, 96)).quantize(12); h = sorted(q.histogram()[:12], reverse=True)
+    return sum(h[:3]) / (96 * 96) < 0.55
+def photo_part(src):
+    """الجزء الصورة من التصميم (لو تحته كلام بيتشال) — أو None لو مفيش صورة حقيقية"""
+    w, h = src.size
+    if is_photo(src) and is_photo(src.crop((0, int(h * .6), w, h))): return src
+    top = src.crop((0, 0, w, int(h * .58)))
+    return top if is_photo(top) else None
+def hero_bg(src, W, H, top=0.62, bot=0.55):
+    im = ImageOps.fit(src.convert('RGB'), (W, H), Image.LANCZOS).convert('RGBA')
+    def a(y):
+        if y < 100: return 0.84
+        if y < 150: return 0.84 + (0.2 - 0.84) * (y - 100) / 50
+        if y < 175: return 0.2
+        return 0.2 + (bot + 0.3 - 0.2) * (y - 175) / 81
+    g = Image.new('L', (1, 256)); g.putdata([int(255 * min(1, a(y))) for y in range(256)])
+    im.paste(NAVY0 + (255,), (0, 0), g.resize((W, H), Image.BILINEAR)); return im
+
 # ---------------- post image ----------------
 def post(src, logo, j, W=1080, H=1350):
+    apply_pal(j.get('pal', 'teal')); lay = j.get('layout', 'card')
+    if lay == 'hero':
+        pp = photo_part(src)
+        if pp is not None: return post_hero(pp, logo, j, W, H)
+        lay = 'card'
+    if lay == 'split': return post_split(src, logo, j, W, H)
     im = bg(W, H); R = W - 70
     p = pill(j['pill']); im.alpha_composite(p, (R - p.width, 70))
     h1 = text_layer(j['l1'], F(9, 92), WHITE); im.alpha_composite(h1, (R - h1.width + 10, 150))
@@ -98,13 +131,38 @@ def post(src, logo, j, W=1080, H=1350):
     ld = logo_disc(logo, 104); im.alpha_composite(ld, (W - 70 - ld.width, 1200))
     b = io.BytesIO(); im.convert('RGB').save(b, 'JPEG', quality=90); return b.getvalue()
 
+def _head(im, j, R, y, size=92):
+    p = pill(j['pill']); im.alpha_composite(p, (R - p.width, y))
+    h1 = text_layer(j['l1'], F(9, size), WHITE); im.alpha_composite(h1, (R - h1.width + 10, y + 80))
+    h2 = text_layer(j['l2'], F(9, size), TEAL); im.alpha_composite(h2, (R - h2.width + 10, y + 80 + int(size * 1.3)))
+    s = text_layer(j['sub'], F(5, 38), MUTED); im.alpha_composite(s, (R - s.width + 10, y + 80 + int(size * 2.8)))
+def _foot(im, logo, W):
+    pb = phone_bar(W - 140 - 120); im.alpha_composite(pb, (70, 1210))
+    ld = logo_disc(logo, 104); im.alpha_composite(ld, (W - 70 - ld.width, 1200))
+def _jpg(im): b = io.BytesIO(); im.convert('RGB').save(b, 'JPEG', quality=90); return b.getvalue()
+def post_hero(src, logo, j, W, H):
+    im = hero_bg(src, W, H); _head(im, j, W - 70, 70)
+    k = j.get('k', 0)
+    for i in range(2):
+        o = OFFERS[(k + i) % 4]; cc = chip_card(o[0], o[1], o[2], 460, (TEAL, CORAL)[i]); im.alpha_composite(cc, (W - 70 - cc.width - i * 480, 1052))
+    _foot(im, logo, W); return _jpg(im)
+def post_split(src, logo, j, W, H):
+    im = bg(W, H, (0.2, 0.15)); _head(im, j, W - 70, 70)
+    c = photo_card(src, 520, 640); im.alpha_composite(c, (10, 470))
+    k = j.get('k', 0)
+    for i in range(3):
+        o = OFFERS[(k + i) % 4]; cc = chip_card(o[0], o[1], o[2], 470, (TEAL, CORAL)[i % 2]); im.alpha_composite(cc, (W - 70 - cc.width, 520 + i * 160))
+    _foot(im, logo, W); return _jpg(im)
+
 # ---------------- reel ----------------
 def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
-    R = W - 80
-    # scene A: blurred photo bg + headline + photo card
-    A_bg = ImageOps.fit(src.convert('RGB'), (W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(22))
-    A_bg = Image.blend(A_bg, Image.new('RGB', (W, H), NAVY0), 0.62).convert('RGBA')
-    fade = Image.linear_gradient('L').resize((W, H)).point(lambda v: int(v * 0.9)); A_bg.paste((*NAVY0, 255), (0, 0), fade)
+    apply_pal(j.get('pal', 'teal')); R = W - 80; pp = photo_part(src) if j.get('layout') == 'hero' else None; hero = pp is not None
+    # scene A: blurred photo bg + headline + photo card (hero: the photo itself, sharp, under a gradient)
+    if hero: A_bg = hero_bg(pp, W, H, 0.7, 0.2)
+    else:
+        A_bg = ImageOps.fit(src.convert('RGB'), (W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(22))
+        A_bg = Image.blend(A_bg, Image.new('RGB', (W, H), NAVY0), 0.62).convert('RGBA')
+        fade = Image.linear_gradient('L').resize((W, H)).point(lambda v: int(v * 0.9)); A_bg.paste((*NAVY0, 255), (0, 0), fade)
     A = [(pill(j['pill'], 38), 380, 0.2), (text_layer(j['l1'], F(9, 120), WHITE), 460, 0.45), (text_layer(j['l2'], F(9, 120), TEAL), 610, 0.7),
          (text_layer(j['sub'], F(5, 46), MUTED), 790, 1.0)]
     A_card = photo_card(src, 900, 760)
@@ -130,7 +188,7 @@ def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
             z = 1 + 0.06 * t / 5; bgz = A_bg.resize((int(W * z), int(H * z)), Image.BILINEAR)
             fr = bgz.crop(((bgz.width - W) // 2, (bgz.height - H) // 2, (bgz.width - W) // 2 + W, (bgz.height - H) // 2 + H))
             for l, y, t0 in A: put(fr, l, R - l.width + 10, y, t0, t)
-            put(fr, A_card, (W - A_card.width) // 2, 880, 1.4, t, 120)
+            if not hero: put(fr, A_card, (W - A_card.width) // 2, 880, 1.4, t, 120)
         elif t < 10.2:
             fr = B_bg.copy()
             for l, y, t0 in B: put(fr, l, R - l.width + 10, y, t0, t)
