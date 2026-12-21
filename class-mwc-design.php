@@ -132,7 +132,7 @@ class MWC_Design {
             [$f] = explode('/', $x['k'], 2); $h = $H[$x['v']['h'] ?? ''] ?? null;
             if (!$h) { $x['v'] = self::variant($f); $h = $H[$x['v']['h']] ?? ['pill' => 'أكسجين للصيانة', 'l1' => 'معلم مكيفات', 'l2' => 'في مكة وجدة', 'sub' => 'غسيل • صيانة • تركيب • غرف تبريد']; }
             $out[] = ['id' => $id, 'url' => $S[$x['k']], 'img' => (int) $c['img'], 'vid' => (int) ($c['vid'] && $x['vid']), 'layout' => $x['v']['lay'], 'pal' => $x['v']['pal'],
-                      'pill' => $h['pill'], 'l1' => $h['l1'], 'l2' => $h['l2'], 'sub' => $h['sub'], 'k' => crc32($x['k']) % 4];
+                      'pill' => $h['pill'], 'l1' => $h['l1'], 'l2' => $h['l2'], 'sub' => $h['sub'], 'k' => crc32($x['k'] . $id) % 4, 'topic' => self::topic($f)];
             $x['st'] = 'run'; $x['t'] = time(); $x['tries']++; $ch = true;
         }
         unset($x);

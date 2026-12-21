@@ -74,7 +74,7 @@ class MWC_PostLib {
         $tags = [self::tagify($ti[0] . '_مكة'), self::tagify('مكيفات_' . $mk[0]), self::tagify($ti[1] . '_جدة'), self::tagify('صيانة_' . $br[0]), self::tagify('حي_' . $jd[0]), self::tagify('مكيفات_' . $br[1]), self::tagify($ti[2])];
         return ['line' => '🔧 ' . $ti[0] . ' في مكة • ' . $ti[1] . ' في جدة • ' . $ti[2] . "\n📍 نخدم كل أحياء مكة (" . implode('، ', $mk) . ') وجدة (' . implode('، ', $jd) . ')' . "\n🏷️ كل الماركات: " . implode('، ', $br) . ' وغيرها', 'tags' => $tags];
     }
-    static function contact() { return "📞 للتواصل والحجز اتصل مباشرة:\n" . implode(' — ', self::PHONES); }
+    static function contact() { return "📞 للتواصل والحجز اتصل مباشرة:\n📲 " . implode(' — ', self::PHONES); }
     /* ---------- 📣 نظام الدعاية (علي 2026-12-21): عروض بعد تنازلي + باقات برونزي/فضي/ذهبي — المالك بيعدّلها من «📝 بوستات النص» ---------- */
     const PROMOS = 'mwc_promos';
     static function promo_defaults() {
@@ -134,7 +134,27 @@ class MWC_PostLib {
     }
     static function guard() { return MWC_Users::can('settings') || MWC_Users::can('campaigns') ? null : new WP_Error('mwc_perm', 'مكتبة البوستات للمالك والإدارة', ['status' => 403]); }
     static function posts() { $p = get_option(self::POSTS, []); return is_array($p) ? $p : []; }
-    static function tags() { $t = get_option(self::TAGS, []); $t = is_array($t) ? $t : []; foreach (self::DEF as $g => $l) if (!isset($t[$g])) $t[$g] = $l; return $t; }
+    /** هاشتاجات زيادة (علي 2026-12-21 «طوّر الهاشتاجات») — بتتضاف على اللي المالك حافظه */
+    const EXTRA = [
+        'maint' => ['#فني_مكيفات', '#مهندس_تكييف', '#معلم_مكيفات', '#شركة_صيانة_مكيفات', '#صيانة_مكيفات_سبليت', '#اصلاح_تكييف', '#تعبئة_فريون', '#شحن_فريون', '#تغيير_كمبروسر', '#صيانة_مكيف_شباك', '#مكيف_ما_يبرد', '#صيانة_مركزي', '#فني_تبريد_وتكييف'],
+        'wash' => ['#غسيل_مكيفات_سبليت', '#تنظيف_مكيفات_بالبخار', '#غسيل_مكيف_شباك', '#تعقيم_المكيفات', '#غسيل_الوحدة_الخارجية', '#تنظيف_فلاتر_المكيف', '#مكيف_نظيف'],
+        'install' => ['#تركيب_مكيف_سبليت', '#نقل_مكيفات', '#فك_وتركيب', '#تمديد_نحاس', '#عزل_مواسير', '#تركيب_مكيفات_مكة', '#تركيب_دولابي'],
+        'cold' => ['#صيانة_ثلاجات', '#ثلاجات_عرض', '#غرف_تبريد_مكة', '#تبريد_مستودعات', '#فني_غرف_تبريد', '#تبريد_مطاعم', '#كمبروسر_غرف_تبريد'],
+        'offers' => ['#عروض_الصيانة', '#خصم_خاص', '#عرض_محدود', '#سعر_مميز', '#وفّر'],
+        'savings' => ['#وفر_كهرباء', '#فاتورة_أقل', '#تبريد_أقوى', '#طاقة'],
+        'orders' => ['#اطلب_الآن', '#احجز_فني', '#خدمة_سريعة', '#زيارة_منزلية', '#نفس_اليوم'],
+        'features' => ['#ضمان_على_الشغل', '#فنيين_معتمدين', '#قطع_غيار_أصلية', '#شغل_مضمون', '#ثقة'],
+        'tips' => ['#نصائح_مكيفات', '#معلومة_تكييف', '#وفر_فلوسك', '#صيف_السعودية'],
+        'call' => ['#كلمنا', '#اتصل_الآن', '#راسلنا', '#واتساب_أكسجين'],
+        'trends' => ['#fyp', '#explore', '#viral', '#reels', '#trending', '#اكسبلورر', '#الرياض', '#المملكة', '#صيف', '#حر'],
+        'local' => ['#مكة_الآن', '#جدة_الآن', '#مكه', '#جدة_اليوم', '#العزيزية_مكة', '#شمال_جدة', '#جنوب_جدة', '#الطائف'],
+        'deals' => ['#الحق_العرض_قبل_ما_يخلص', '#عروض_نهاية_الأسبوع', '#الباقة_الفضية', '#الباقة_البرونزية', '#عرض_اليوم_فقط', '#وفرها'],
+    ];
+    static function tags() { $t = get_option(self::TAGS, []); $t = is_array($t) ? $t : []; foreach (self::DEF as $g => $l) if (!isset($t[$g])) $t[$g] = $l; foreach (self::EXTRA as $g => $l) $t[$g] = array_values(array_unique(array_merge((array) ($t[$g] ?? []), $l))); return $t; }
+    /** إيموجيز (علي 2026-12-21 «طوّر الإيموجيز»): سطر طاقة بعد البوست + فواصل */
+    const VIBES = ['ac-wash' => ['🧼✨💦', '💨❄️✨', '🫧🧽✨', '🌬️💯❄️'], 'ac-maint' => ['🔧⚡✅', '🛠️🔥💯', '⚙️❄️👌', '🔩🧰✅'], 'ac-install' => ['🛠️📦✅', '🔩❄️💯', '🏠❄️👌'],
+        'cold-maint' => ['❄️🧊🏪', '🌡️❄️✅', '🧊🚚💯'], 'tips-general' => ['💡✅🌡️', '💡💰❄️', '🧠💡✨'], 'tips-guide' => ['⚠️📅✅', '🔔🛠️💡', '📋✅❄️'], 'brand' => ['🏆❄️💯', '🤝⭐✅', '❄️🔥💪']];
+    static function vibe($folder, $seed) { $L = self::VIBES[$folder] ?? self::VIBES['brand']; return $L[crc32($seed . 'v') % count($L)]; }
     static function state() {
         if ($e = self::guard()) return $e;
         return ['posts' => self::posts(), 'tags' => self::tags(), 'groups' => self::GROUPS, 'platforms' => self::PLATFORMS, 'count' => self::COUNT, 'fmap' => self::FMAP,
@@ -235,7 +255,7 @@ class MWC_PostLib {
         if ($platform === 'whatsapp') {   // حالة الواتساب (علي 2026-12-21): شرح + عرض/خصم + المناطق + هاشتاجات — من غير أرقام
             $d = self::details($folder, $seed); $lo = self::locale($seed); $pl = self::promo_line($seed);
             $tags = array_values(array_unique(array_merge($tags, array_slice($lo['tags'], 0, 3), [self::seeded_pick(self::tags()['deals'], $seed . 'dl', 1)[0] ?? '#عروض'])));
-            return $text . "\n\n" . $d['info'] . "\n" . ($pl !== '' ? $pl . "\n" : '') . $d['offer'] . "\n" . $lo['line'] . ($tags ? "\n\n" . implode(' ', $tags) : '');
+            return $text . ' ' . self::vibe($folder, $seed) . "\n\n" . $d['info'] . "\n" . ($pl !== '' ? $pl . "\n" : '') . $d['offer'] . "\n" . $lo['line'] . ($tags ? "\n\n" . implode(' ', $tags) : '');
         }
         // كل المنصات غير الواتساب (علي 2026-12-21): شرح + عرض + الرقمين ثابتين + هاشتاجات متنوعة
         $tags = array_values(array_unique(array_merge([self::BRAND[crc32($seed) % count(self::BRAND)]], $tags)));
@@ -250,7 +270,7 @@ class MWC_PostLib {
         $d = self::details($folder, $seed); $lo = self::locale($seed);
         $tags = array_values(array_unique(array_merge($tags, array_slice($lo['tags'], 0, $platform === 'instagram' ? 7 : 4), [self::seeded_pick(self::tags()['deals'], $seed . 'dl', 1)[0] ?? '#عروض'])));
         $pl = self::promo_line($seed);
-        $cap = $text . "\n\n" . $d['info'] . "\n" . ($pl !== '' ? $pl . "\n" : '') . $d['offer'] . "\n" . $lo['line'] . "\n\n" . self::contact() . ($tags ? "\n\n" . implode(' ', $tags) : '');
+        $cap = $text . ' ' . self::vibe($folder, $seed) . "\n━━━━━━━━━━\n" . $d['info'] . "\n" . ($pl !== '' ? $pl . "\n" : '') . $d['offer'] . "\n" . $lo['line'] . "\n━━━━━━━━━━\n" . self::contact() . ($tags ? "\n\n" . implode(' ', $tags) : '');
         return $cap;
     }
     /** للواتساب على الـVPS: قايمة كابشنات جاهزة لكل فولدر (الـVPS بيختار منها بالدور) */
