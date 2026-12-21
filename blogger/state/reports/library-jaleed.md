@@ -1,8 +1,7 @@
 # مكتبة jaleed
 
-المنشور: 65 · المعاد تدويره: 0
+المنشور: 66 · المعاد تدويره: 0
 
-- 51. [تعبئة الفريون وكشف التسريب: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المدارس والمعاهد | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_18.html) — 1388 كلمة — claude-code — checklist — 2026-12-19
 - 52. [تعبئة الفريون وكشف التسريب: أسباب تسرب الماء من الوحدة الداخلية في المدارس والمعاهد | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_929.html) — 1954 كلمة — claude-code — mistakes — 2026-12-19
 - 53. [تعبئة الفريون وكشف التسريب: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المدارس والمعاهد | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_285.html) — 1693 كلمة — claude-code — guide — 2026-12-19
 - 54. [تعبئة الفريون وكشف التسريب: صيانة ما قبل الصيف في المدارس والمعاهد | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_740.html) — 1443 كلمة — claude-code — story — 2026-12-19
@@ -17,9 +16,9 @@
 - 63. [تعبئة الفريون وكشف التسريب: المكيف يفصل ويشتغل كل بضع دقائق في المدارس والمعاهد | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_532.html) — 1802 كلمة — claude-code — qa — 2026-12-21
 - 64. [تعبئة الفريون وكشف التسريب: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في المدارس والمعاهد | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_919.html) — 1687 كلمة — claude-code — guide — 2026-12-21
 - 65. [تعبئة الفريون وكشف التسريب: الريموت والحساسات ومشاكل التحكم في المدارس والمعاهد | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_42.html) — 1594 كلمة — claude-code — mistakes — 2026-12-21
+- 66. [تعبئة الفريون وكشف التسريب: اختيار قدرة المكيف المناسبة للمساحة في المدارس والمعاهد | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_21.html) — 1502 كلمة — claude-code — compare — 2026-12-22
 
 ## آخر الأحداث
-- 2026-12-19 09:20 published 55: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_654.html
 - 2026-12-20 01:23 published 56: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_19.html
 - 2026-12-20 03:24 published 57: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_565.html
 - 2026-12-20 05:24 published 58: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_492.html
@@ -31,3 +30,4 @@
 - 2026-12-21 07:27 published 64: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_919.html
 - 2026-12-21 09:26 plan 65 rejected: short: 1162 words
 - 2026-12-21 10:22 published 65: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_42.html
+- 2026-12-22 01:49 published 66: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_21.html

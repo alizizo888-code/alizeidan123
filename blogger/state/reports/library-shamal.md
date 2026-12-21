@@ -19,7 +19,6 @@
 - 65. [مكيفات الشباك: رائحة كريهة أو صوت غريب من المكيف في المطاعم والمقاهي | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_114.html) — 2213 كلمة — gemini — guide — 2026-12-21
 
 ## آخر الأحداث
-- 2026-12-19 07:27 published 54: https://alshamal-albared.blogspot.com/2026/12/blog-post_907.html
 - 2026-12-19 10:27 published 55: https://alshamal-albared.blogspot.com/2026/12/blog-post_725.html
 - 2026-12-20 00:31 published 56: https://alshamal-albared.blogspot.com/2026/12/blog-post_19.html
 - 2026-12-20 02:30 published 57: https://alshamal-albared.blogspot.com/2026/12/blog-post_597.html
@@ -31,3 +30,4 @@
 - 2026-12-21 05:26 published 63: https://alshamal-albared.blogspot.com/2026/12/blog-post_940.html
 - 2026-12-21 07:25 published 64: https://alshamal-albared.blogspot.com/2026/12/blog-post_308.html
 - 2026-12-21 09:24 published 65: https://alshamal-albared.blogspot.com/2026/12/blog-post_114.html
+- 2026-12-22 01:19 plan 66: no article (ai-rewrite gemini: gemini 404 This model models/gemini-2.5-flash is no longer available to new users. Please update you | ai-rewrite gemini gemini-2.5-flash-lite: fetch failed)

@@ -19,7 +19,6 @@
 - 67. [مكيفات المنازل والفلل: متى يكون الاستبدال أوفر من الإصلاح؟ في المستودعات والورش | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_231.html) — 1891 كلمة — claude-code — guide — 2026-12-21
 
 ## آخر الأحداث
-- 2026-12-19 08:22 published 56: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_261.html
 - 2026-12-19 11:20 published 57: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_19.html
 - 2026-12-20 01:19 published 58: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_932.html
 - 2026-12-20 03:17 published 59: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_761.html
@@ -31,3 +30,4 @@
 - 2026-12-21 03:33 published 65: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_864.html
 - 2026-12-21 04:35 published 66: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_394.html
 - 2026-12-21 07:30 published 67: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_231.html
+- 2026-12-22 01:33 plan 68: no article (ai-rewrite gemini: fetch failed | ai-rewrite gemini: fetch failed)

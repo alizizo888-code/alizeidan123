@@ -19,7 +19,6 @@
 - 66. [عقود صيانة المكيفات السنوية: أسباب تسرب الماء من الوحدة الداخلية في الشقق والعمائر السكنية | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_172.html) — 1252 كلمة — groq — checklist — 2026-12-21
 
 ## آخر الأحداث
-- 2026-12-19 08:24 published 55: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_930.html
 - 2026-12-19 11:22 published 56: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_19.html
 - 2026-12-20 01:21 published 57: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_878.html
 - 2026-12-20 03:22 published 58: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_162.html
@@ -31,3 +30,4 @@
 - 2026-12-21 03:35 published 64: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_204.html
 - 2026-12-21 05:28 published 65: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_87.html
 - 2026-12-21 08:24 published 66: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_172.html
+- 2026-12-22 01:42 plan 67: no article (ai-rewrite gemini: gemini 404 This model models/gemini-2.5-flash is no longer available to new users. Please update you | ai-rewrite gemini gemini-2.5-flash-lite: gemini 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please updat)
