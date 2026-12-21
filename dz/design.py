@@ -165,8 +165,36 @@ def hero_bg(src, W, H, top=0.62, bot=0.55):
     im.paste(NAVY0 + (255,), (0, 0), g.resize((W, H), Image.BILINEAR)); return im
 
 # ---------------- post image ----------------
+SERV = [('wrench', 'صيانة'), ('tools', 'إصلاح'), ('soap', 'غسيل'), ('ok', 'تركيب')]
+def serv_row(W, accent):
+    """شريط الخدمات + شريط العروض"""
+    im = Image.new('RGBA', (W, 230), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, W - 1, 78), 39, fill=CORAL + (240,))
+    d.text((W // 2, 37), '🔥  عروض • خصومات • تخفيضات  🔥'.replace('🔥', '').strip(), font=F(9, 42), fill=WHITE, anchor='mm', direction='rtl')
+    im.alpha_composite(emo('fire', 52), (W - 80, 13)); im.alpha_composite(emo('fire', 52), (28, 13))
+    cw = (W - 3 * 16) // 4
+    for i, (e, t) in enumerate(SERV):
+        x = W - (i + 1) * cw - i * 16; d.rounded_rectangle((x, 100, x + cw, 222), 26, fill=CARD + (235,), outline=accent + (160,), width=3)
+        im.alpha_composite(emo(e, 54), (x + cw // 2 - 27, 108)); d.text((x + cw // 2, 192), t, font=F(9, 36), fill=WHITE, anchor='mm', direction='rtl')
+    return im
+def call_box(size=210):
+    from illus import qr
+    q = qr('tel:+966549423050', size - 30); im = Image.new('RGBA', (size, size + 46), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, size - 1, size - 1), 24, fill=(255, 255, 255, 255)); im.alpha_composite(q, (15, 15))
+    d.text((size // 2, size + 22), 'امسح واتصل', font=F(7, 28), fill=WHITE, anchor='mm', direction='rtl'); return im
+def post_illus(src, logo, j, W, H):
+    im = bg(W, H); _fx(im, j)
+    HH = 470; cy = {'gas': .36, 'tools': .28, 'outdoor': .34, 'cooling': .08, 'install': .1, 'cold': .22}.get(j.get('illus'), .2); sq = ImageOps.fit(src.convert('RGB'), (W, W), Image.LANCZOS).crop((0, int(W * cy), W, int(W * cy) + HH)).convert('RGBA')
+    m = Image.new('L', (1, HH)); m.putdata([int(255 * min(1, y / 60, (HH - y) / 60)) for y in range(HH)]); sq.putalpha(m.resize((W, HH)))
+    im.alpha_composite(sq, (0, 410)); _head(im, j, W - 70, 30, 84); _sticker(im, j, 40, 600)
+    sr = serv_row(W - 140, TEAL); im.alpha_composite(sr, (70, 880))
+    cb = call_box(170); im.alpha_composite(cb, (70, 1125))
+    d = ImageDraw.Draw(im); d.rounded_rectangle((270, 1125, W - 70, 1185), 30, fill=TEAL + (255,)); d.text(((270 + W - 70) // 2, 1153), 'اتصل الآن — فني عندك في نفس اليوم', font=F(9, 32), fill=NAVY0, anchor='mm', direction='rtl')
+    pb = phone_bar(W - 70 - 270); im.alpha_composite(pb, (270, 1200)); return _jpg(im)
+
 def post(src, logo, j, W=1080, H=1350):
     apply_pal(j.get('pal', 'teal')); lay = j.get('layout', 'card')
+    if j.get('illus'): return post_illus(src, logo, j, W, H)
     if lay == 'hero':
         pp = photo_part(src)
         if pp is not None: return post_hero(pp, logo, j, W, H)
@@ -210,7 +238,7 @@ def post_split(src, logo, j, W, H):
 
 # ---------------- reel ----------------
 def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
-    apply_pal(j.get('pal', 'teal')); R = W - 80; pp = photo_part(src) if j.get('layout') == 'hero' else None; hero = pp is not None
+    apply_pal(j.get('pal', 'teal')); R = W - 80; pp = None if j.get('illus') else (photo_part(src) if j.get('layout') == 'hero' else None); hero = pp is not None
     # scene A: blurred photo bg + headline + photo card (hero: the photo itself, sharp, under a gradient)
     if hero: A_bg = hero_bg(pp, W, H, 0.7, 0.2)
     else:
@@ -229,7 +257,7 @@ def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
     C_bg = bg(W, H, (0.5, 0.35)); C_logo = logo_disc(logo, 330)
     C = [(text_layer('أكسجين للصيانة', F(9, 104), WHITE), 1010, 10.6), (text_layer('غسيل • صيانة • تركيب • غرف تبريد', F(7, 44), TEAL), 1170, 10.9),
          (text_layer('مكة • جدة — كلّمنا دلوقتي', F(5, 44), MUTED), 1250, 11.2)]
-    C_phone = phone_bar(W - 160)
+    C_phone = phone_bar(W - 160); C_qr = call_box(230)
     P = particles(W, H, 55, j.get('id', 'x')); PS = PSTYLE.get(j.get('topic', ''), 'snow')
     import zlib; hsh = zlib.crc32(str(j.get('id', 'x')).encode()); TR = ['fade', 'slide', 'zoom', 'wipe'][hsh % 4]
     s1 = fit(j['l1'], W - 200, 120); words = j['l1'].split(); WL = [text_layer(w, F(9, s1), WHITE) for w in words]; SP = int(s1 * 0.25)
@@ -280,6 +308,7 @@ def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
             for l, y, t0 in C: put(fr, l, (W - l.width) // 2, y, t0, t)
             if t < 12.2: put(fr, C_phone, 80, 1420, 11.6, t, 60)
             else: pz = 1 + 0.035 * math.sin((t - 12.2) * 6); cp = C_phone.resize((int(C_phone.width * pz), int(C_phone.height * pz)), Image.BILINEAR); fr.alpha_composite(cp, ((W - cp.width) // 2, 1420 - (cp.height - C_phone.height) // 2))
+            put(fr, C_qr, (W - C_qr.width) // 2, 1580, 12.0, t, 40)
             for e, x, sp, ph in FALL:
                 y = (ph + (t - 10.2) * sp) % (H + 200) - 100; ic = emo(e, 70); ic2 = ic.copy(); ic2.putalpha(ic.getchannel('A').point(lambda a: a * 3 // 5)); fr.alpha_composite(ic2, (x - 35, int(y)))
         draw_particles(fr, P, dy=t * 70, H=H, style=PS)

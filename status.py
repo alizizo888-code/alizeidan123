@@ -347,11 +347,12 @@ def dz_ready():
     if getattr(dz_ready, "ok", None) is not None: return dz_ready.ok
     try:
         os.makedirs(DZ + "/fonts", exist_ok=True)
-        subprocess.run(["apk", "add", "-q", "--no-cache", "fribidi", "harfbuzz", "freetype"], capture_output=True, timeout=300)
+        subprocess.run(["apk", "add", "-q", "--no-cache", "fribidi", "harfbuzz", "freetype", "cairo", "fontconfig", "font-dejavu"], capture_output=True, timeout=300)
+        subprocess.run(["pip", "install", "-q", "--no-cache-dir", "cairocffi", "qrcode"], capture_output=True, timeout=600)
         try: import PIL  # noqa
         except Exception: subprocess.run(["pip", "install", "-q", "--no-cache-dir", "Pillow"], capture_output=True, timeout=600)
         os.makedirs(DZ + "/emoji", exist_ok=True)
-        for f in ["design.py", "logo.png", "fonts/Cairo_500Medium.ttf", "fonts/Cairo_700Bold.ttf", "fonts/Cairo_900Black.ttf"] + ["emoji/" + e for e in ['1f321-fe0f.png', '1f381.png', '1f3c6.png', '1f3f7-fe0f.png', '1f44c.png', '1f4a1.png', '1f4a8.png', '1f4af.png', '1f4b0.png', '1f4cd.png', '1f4de.png', '1f4f2.png', '1f525.png', '1f527.png', '1f6e0-fe0f.png', '1f6e1-fe0f.png', '1f9ca.png', '1f9fc.png', '23f3.png', '26a0-fe0f.png', '26a1.png', '2705.png', '2728.png', '2744-fe0f.png', '2b50.png']]:
+        for f in ["design.py", "illus.py", "logo.png", "fonts/Cairo_500Medium.ttf", "fonts/Cairo_700Bold.ttf", "fonts/Cairo_900Black.ttf"] + ["emoji/" + e for e in ['1f321-fe0f.png', '1f381.png', '1f3c6.png', '1f3f7-fe0f.png', '1f44c.png', '1f4a1.png', '1f4a8.png', '1f4af.png', '1f4b0.png', '1f4cd.png', '1f4de.png', '1f4f2.png', '1f525.png', '1f527.png', '1f6e0-fe0f.png', '1f6e1-fe0f.png', '1f9ca.png', '1f9fc.png', '23f3.png', '26a0-fe0f.png', '26a1.png', '2705.png', '2728.png', '2744-fe0f.png', '2b50.png']]:
             open(DZ + "/" + f, "wb").write(get(DZRAW + f + "?t=" + str(int(time.time())), 120))
         import sys; sys.path.insert(0, DZ)
         from PIL import features
@@ -372,7 +373,9 @@ def design():
     Dm = dz_ready.mod; logo = Image.open(DZ + "/logo.png")
     for j in jobs[:2]:
         try:
-            src = Image.open(io.BytesIO(get(j["url"], 60))); src.load()
+            if j.get("illus"):
+                import illus; src = illus.render(j["illus"], j.get("seed", 1))
+            else: src = Image.open(io.BytesIO(get(j["url"], 60))); src.load()
             j["audio_file"] = None
             if j.get("vid") and j.get("audio"):
                 try: open("/tmp/dz_a.m4a", "wb").write(get(j["audio"], 60)); j["audio_file"] = "/tmp/dz_a.m4a"
