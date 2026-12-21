@@ -344,6 +344,7 @@ class MWC_Social {
         return $n;
     }
     static function vid_id($f, $n) { return substr(sha1($f . '/' . $n), 0, 16); }
+    static function vid_url($id) { $u = wp_upload_dir(); return rtrim($u['baseurl'], '/') . '/mwc-status-video/' . $id . '.mp4'; }
     static function vid_path($id) { $u = wp_upload_dir(); return rtrim($u['basedir'], '/') . '/mwc-status-video/' . $id . '.mp4'; }
     static function vid_need($f, $n) {
         $id = self::vid_id($f, $n); if (is_file(self::vid_path($id))) return $id;
@@ -635,10 +636,10 @@ class MWC_Social {
                 elseif ($ch['p'] === 'facebook') $id = self::fb_post($ch, $url, $cap);
                 elseif ($ch['p'] === 'instagram') $id = self::ig_post($ch, $url, $cap);
                 elseif ($ch['p'] === 'x') $id = self::x_post($ch, $file, $cap);
-                elseif ($ch['p'] === 'tiktok') $id = self::tt_post($ch, $url, $cap);
                 elseif ($ch['p'] === 'threads') $id = self::th_media($ch, $it, $url, $cap, false);
-                elseif ($ch['p'] === 'youtube') {
-                    $id = self::yt_post($ch, $it['f'], $it['n'], $cap);
+                elseif ($ch['p'] === 'youtube' || $ch['p'] === 'tiktok') {   // تيك توك (علي 2026-12-21): الصورة تتحول فيديو صور مدمجة + نشيد زي يوتيوب
+                    if ($ch['p'] === 'youtube') $id = self::yt_post($ch, $it['f'], $it['n'], $cap);
+                    else { $vi = self::vid_need($it['f'], $it['n']); $id = $vi ? self::tt_video($ch, self::vid_url($vi), $cap) : null; }
                     if ($id === null) { $it['tries'] = (int) ($it['tries'] ?? 0) + 1; $done--;
                         if ($it['tries'] < 60) { $it['due'] = time() + 90; $q[] = $it; update_option(self::Q, $q, false); }
                         else self::log($ch['name'], $it['f'], $it['n'], false, 'الفيديو ما اتعملش على السيرفر (الـVPS) خلال ساعة ونص');
