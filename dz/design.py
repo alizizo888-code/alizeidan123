@@ -38,10 +38,13 @@ def particles(W, H, n, seed, top=0, bottom=None):
     """نقط تلج/لمعة ثابتة (للصور) — بترجع قايمة (x, y, r, a)"""
     import random; R = random.Random(seed); bottom = bottom or H
     return [(R.uniform(0, W), R.uniform(top, bottom), R.choice([2, 2, 3, 4, 6]), R.randint(50, 170)) for _ in range(n)]
-def draw_particles(im, P, dy=0.0, H=None):
+PSTYLE = {'ac-wash': 'bubble', 'cold-maint': 'snow', 'ac-maint': 'spark', 'ac-install': 'spark', 'brand': 'star'}
+def draw_particles(im, P, dy=0.0, H=None, style='snow'):
     d = ImageDraw.Draw(im, 'RGBA'); H = H or im.height
     for x, y, r, a in P:
-        yy = (y - dy) % H
+        yy = (y - dy * (1.6 if style == 'spark' else 1)) % H
+        if style == 'bubble': rr = r * 2.2; d.ellipse((x - rr, yy - rr, x + rr, yy + rr), outline=(190, 240, 255, a), width=2); d.ellipse((x - rr * .5, yy - rr * .6, x - rr * .1, yy - rr * .2), fill=(255, 255, 255, a)); continue
+        if style == 'spark': d.ellipse((x - r * .7, yy - r * .7, x + r * .7, yy + r * .7), fill=(255, 190, 90, a)); d.line((x, yy, x, yy + r * 4), fill=(255, 160, 60, a // 3), width=2); continue
         d.ellipse((x - r, yy - r, x + r, yy + r), fill=(255, 255, 255, a))
         if r >= 6: d.line((x - r * 2, yy, x + r * 2, yy), fill=(255, 255, 255, a // 2), width=1); d.line((x, yy - r * 2, x, yy + r * 2), fill=(255, 255, 255, a // 2), width=1)
 def streak(W, H, x0=0.55, a=38):
@@ -77,6 +80,9 @@ def tw(t, f): return int(f.getlength(t, direction='rtl'))
 def text_layer(t, f, fill):
     w = tw(t, f) + 20; a, d = f.getmetrics(); im = Image.new('RGBA', (w, a + d + 20), (0, 0, 0, 0))
     ImageDraw.Draw(im).text((10, 10), t, font=f, fill=fill, direction='rtl'); return im
+def fit(t, w, size, wt=9):
+    while size > 48 and tw(t, F(wt, size)) > w: size -= 6
+    return size
 def two_tone(a, b, f, ca=WHITE, cb=TEAL):
     """سطر واحد: كلمة بيضا + كلمة ملونة (اليمين للأبيض)"""
     la, lb = text_layer(a, f, ca), text_layer(b, f, cb); sp = int(f.size * 0.25)
@@ -176,13 +182,13 @@ def post(src, logo, j, W=1080, H=1350):
 
 def _fx(im, j):
     """إفكتات الخلفية: شعاع نور + نقط تلج/لمعة"""
-    W, H = im.size; im.alpha_composite(streak(W, H, 0.62)); draw_particles(im, particles(W, H, 38, j.get('id', 'x')))
+    W, H = im.size; im.alpha_composite(streak(W, H, 0.62)); draw_particles(im, particles(W, H, 38, j.get('id', 'x')), style=PSTYLE.get(j.get('topic', ''), 'snow'))
 def _sticker(im, j, x, y):
     st = sticker(*STICKERS[(j.get('k', 0) + 2) % 4], s=215); im.alpha_composite(st, (x, y))
 def _head(im, j, R, y, size=92):
     p = pill(j['pill'], e=TOPIC_E.get(j.get('topic', ''), 'snow')); im.alpha_composite(p, (R - p.width, y))
-    h1 = text_layer(j['l1'], F(9, size), WHITE); im.alpha_composite(h1, (R - h1.width + 10, y + 80))
-    h2 = glow_text(j['l2'], F(9, size), TEAL, TEAL); im.alpha_composite(h2, (R - h2.width + 40, y + 80 + int(size * 1.3) - 30))
+    h1 = text_layer(j['l1'], F(9, fit(j['l1'], R - 80, size)), WHITE); im.alpha_composite(h1, (R - h1.width + 10, y + 80))
+    h2 = glow_text(j['l2'], F(9, fit(j['l2'], R - 80, size)), TEAL, TEAL); im.alpha_composite(h2, (R - h2.width + 40, y + 80 + int(size * 1.3) - 30))
     s = text_layer(j['sub'], F(5, 38), MUTED); im.alpha_composite(s, (R - s.width + 10, y + 80 + int(size * 2.8)))
 def _foot(im, logo, W):
     pb = phone_bar(W - 140 - 120); im.alpha_composite(pb, (70, 1210))
@@ -211,9 +217,9 @@ def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
         A_bg = ImageOps.fit(src.convert('RGB'), (W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(22))
         A_bg = Image.blend(A_bg, Image.new('RGB', (W, H), NAVY0), 0.62).convert('RGBA')
         fade = Image.linear_gradient('L').resize((W, H)).point(lambda v: int(v * 0.9)); A_bg.paste((*NAVY0, 255), (0, 0), fade)
-    A_l2 = glow_text(j['l2'], F(9, 120), TEAL, TEAL)
-    A = [(pill(j['pill'], 38, e=TOPIC_E.get(j.get('topic', ''), 'snow')), 380, 0.2), (text_layer(j['l1'], F(9, 120), WHITE), 460, 0.45),
-         (text_layer(j['sub'], F(5, 46), MUTED), 790, 1.0)]
+    A_l2 = glow_text(j['l2'], F(9, fit(j['l2'], W - 200, 120)), TEAL, TEAL)
+    A = [(pill(j['pill'], 38, e=TOPIC_E.get(j.get('topic', ''), 'snow')), 380, 0.2),
+         (text_layer(j['sub'], F(5, 46), MUTED), 835, 1.0)]
     A_card = photo_card(src, 900, 760)
     # scene B: offers cards
     B_bg = bg(W, H, (0.15, 0.2))
@@ -224,7 +230,10 @@ def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
     C = [(text_layer('أكسجين للصيانة', F(9, 104), WHITE), 1010, 10.6), (text_layer('غسيل • صيانة • تركيب • غرف تبريد', F(7, 44), TEAL), 1170, 10.9),
          (text_layer('مكة • جدة — كلّمنا دلوقتي', F(5, 44), MUTED), 1250, 11.2)]
     C_phone = phone_bar(W - 160)
-    P = particles(W, H, 55, j.get('id', 'x')); ST = sticker(*STICKERS[(j.get('k', 0) + 2) % 4], s=250)
+    P = particles(W, H, 55, j.get('id', 'x')); PS = PSTYLE.get(j.get('topic', ''), 'snow')
+    import zlib; hsh = zlib.crc32(str(j.get('id', 'x')).encode()); TR = ['fade', 'slide', 'zoom', 'wipe'][hsh % 4]
+    s1 = fit(j['l1'], W - 200, 120); words = j['l1'].split(); WL = [text_layer(w, F(9, s1), WHITE) for w in words]; SP = int(s1 * 0.25)
+    ST = sticker(*STICKERS[(j.get('k', 0) + 2) % 4], s=250)
     FALL = [(e, x, sp, ph) for e, x, sp, ph in zip(['snow', 'wind', 'spark', 'snow', 'ice', 'spark'], [70, 170, 930, 1010, 110, 970], [90, 120, 70, 110, 80, 100], [0, 300, 700, 150, 500, 900])]
     def shine(lay, t, t0):
         """لمعة بتعدّي على الكلام"""
@@ -253,9 +262,11 @@ def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
             z = 1 + 0.06 * t / 5; bgz = A_bg.resize((int(W * z), int(H * z)), Image.BILINEAR)
             fr = bgz.crop(((bgz.width - W) // 2, (bgz.height - H) // 2, (bgz.width - W) // 2 + W, (bgz.height - H) // 2 + H))
             for l, y, t0 in A: put(fr, l, R - l.width + 10, y, t0, t)
+            xr = R + 10
+            for i, wl in enumerate(WL): xr -= wl.width - 20; put(fr, wl, xr, 460, 0.4 + i * 0.18, t, 40); xr -= SP   # كلمة كلمة
             put(fr, shine(A_l2, t, 1.6), R - A_l2.width + 40, 580, 0.7, t)
-            if not hero: put(fr, A_card, (W - A_card.width) // 2, 880, 1.4, t, 120)
-            pop(fr, ST, 230, 1000 if hero else 900, 2.2, t)
+            if not hero: put(fr, A_card, (W - A_card.width) // 2, 920, 1.4, t, 120)
+            pop(fr, ST, 230, 1050, 2.2, t)
         elif t < 10.2:
             fr = B_bg.copy()
             for l, y, t0 in B: put(fr, l, R - l.width + 10, y, t0, t)
@@ -271,7 +282,7 @@ def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
             else: pz = 1 + 0.035 * math.sin((t - 12.2) * 6); cp = C_phone.resize((int(C_phone.width * pz), int(C_phone.height * pz)), Image.BILINEAR); fr.alpha_composite(cp, ((W - cp.width) // 2, 1420 - (cp.height - C_phone.height) // 2))
             for e, x, sp, ph in FALL:
                 y = (ph + (t - 10.2) * sp) % (H + 200) - 100; ic = emo(e, 70); ic2 = ic.copy(); ic2.putalpha(ic.getchannel('A').point(lambda a: a * 3 // 5)); fr.alpha_composite(ic2, (x - 35, int(y)))
-        draw_particles(fr, P, dy=t * 70, H=H)
+        draw_particles(fr, P, dy=t * 70, H=H, style=PS)
         return fr
 
     if stills:
@@ -280,15 +291,45 @@ def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
     tmp = out + '.tmp.mp4'
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(fps), '-i', '-',
                           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', tmp], stdin=subprocess.PIPE)
-    n = int(T * fps); XF = 0.35
+    n = int(T * fps); XF = 0.45
     for i in range(n):
         t = i / fps
         fr = scene(t)
-        for b in (5.0, 10.2):   # crossfade
-            if b - XF < t < b: fr = Image.blend(fr, scene(b + 0.001), (t - (b - XF)) / XF)
+        for b in (5.0, 10.2):   # انتقال بين المشاهد: fade / slide / zoom / wipe
+            if b - XF < t < b:
+                nx = scene(b + 0.001); e = ease((t - (b - XF)) / XF)
+                if TR == 'slide': o = fr.copy(); o.alpha_composite(nx, (int(W * (1 - e)), 0)); fr = o
+                elif TR == 'zoom': z = 1 + 0.25 * e; zz = fr.resize((int(W * z), int(H * z)), Image.BILINEAR).crop((int(W * (z - 1) / 2), int(H * (z - 1) / 2), int(W * (z - 1) / 2) + W, int(H * (z - 1) / 2) + H)); fr = Image.blend(zz, nx, e)
+                elif TR == 'wipe': m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).rectangle((W - int(W * e), 0, W, H), fill=255); fr = Image.composite(nx, fr, m)
+                else: fr = Image.blend(fr, nx, e)
         if t > T - 0.5: fr = Image.blend(fr, Image.new('RGBA', (W, H), NAVY0 + (255,)), (t - (T - 0.5)) / 0.5 * 0.0)
         p.stdin.write(fr.convert('RGB').tobytes())
     p.stdin.close()
     if p.wait() != 0: raise RuntimeError('ffmpeg failed')
-    os.replace(tmp, out)
+    mix(tmp, out, T, j.get('audio_file'), TR)
     return out
+
+def sfx():
+    """مؤثرات صوتية بتتولد مرة واحدة (مش موسيقى): ووش للانتقال، بوب للستيكر، دينج للأرقام"""
+    D = '/tmp/dz_sfx'; os.makedirs(D, exist_ok=True)
+    spec = {'whoosh': "anoisesrc=d=0.7:c=pink:a=0.6,highpass=f=300,lowpass=f=4000,afade=t=in:d=0.25,afade=t=out:st=0.3:d=0.4",
+            'pop': "sine=f=900:d=0.12,afade=t=out:d=0.12,volume=0.7",
+            'ding': "sine=f=1320:d=0.9,afade=t=out:st=0.05:d=0.85,volume=0.45",
+            'rise': "anoisesrc=d=1.0:c=white:a=0.35,bandpass=f=2500:width_type=o:w=2,afade=t=in:d=0.8,afade=t=out:st=0.85:d=0.15"}
+    for k, v in spec.items():
+        f = f'{D}/{k}.wav'
+        if not os.path.exists(f): subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', v, '-ar', '44100', '-ac', '2', f], check=True)
+    return D
+def mix(vid, out, T, nasheed, tr):
+    D = sfx(); ev = [('rise', 0.1), ('pop', 2.2), ('whoosh', 4.6), ('pop', 7.6), ('whoosh', 9.8), ('ding', 11.6), ('pop', 12.4)]
+    cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-i', vid]; fc = []; lab = []
+    if nasheed: cmd += ['-stream_loop', '-1', '-i', nasheed]
+    for k, _ in ev: cmd += ['-i', f'{D}/{k}.wav']
+    base = 2 if nasheed else 1
+    if nasheed: fc.append(f'[1:a]atrim=0:{T},volume=0.85,afade=t=in:d=0.6,afade=t=out:st={T - 1.5}:d=1.5[n]'); lab.append('[n]')
+    for i, (k, at) in enumerate(ev): ms = int(at * 1000); fc.append(f'[{base + i}:a]adelay={ms}|{ms},volume={0.55 if nasheed else 0.9}[s{i}]'); lab.append(f'[s{i}]')
+    fc.append(''.join(lab) + f'amix=inputs={len(lab)}:normalize=0:duration=longest,atrim=0:{T}[a]')
+    cmd += ['-filter_complex', ';'.join(fc), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-t', str(T), '-movflags', '+faststart', out + '.mix.mp4']
+    r = subprocess.run(cmd, capture_output=True)
+    if r.returncode != 0: os.replace(vid, out); return   # الصوت فشل: الفيديو يطلع صامت وسيرفر الأناشيد يركّب عليه بعدين
+    os.replace(out + '.mix.mp4', out); os.remove(vid)

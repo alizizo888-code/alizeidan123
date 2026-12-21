@@ -373,6 +373,10 @@ def design():
     for j in jobs[:2]:
         try:
             src = Image.open(io.BytesIO(get(j["url"], 60))); src.load()
+            j["audio_file"] = None
+            if j.get("vid") and j.get("audio"):
+                try: open("/tmp/dz_a.m4a", "wb").write(get(j["audio"], 60)); j["audio_file"] = "/tmp/dz_a.m4a"
+                except Exception as e: log("dz audio skip", str(e)[:60])
             if j.get("img"):
                 open("/tmp/dz.jpg", "wb").write(Dm.post(src, logo, j))
                 send_chunks(lambda b: dzpost(dict(b, kind="img")), j["id"], "/tmp/dz.jpg", "post.jpg")
