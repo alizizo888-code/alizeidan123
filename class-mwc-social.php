@@ -396,7 +396,11 @@ class MWC_Social {
             $c['auth']['token'] = $t['access_token']; $c['auth']['exp'] = time() + (int) ($t['expires_in'] ?? 3600) - 120;
         }
         $len = filesize($file);
-        $title = mb_substr(trim(preg_replace('~\s+~u', ' ', preg_replace('~https?://\S+~u', '', $cap))), 0, 88) . ' #Shorts';
+        // العنوان = أول سطرين كلام بس (من غير فواصل ━ ولا إيموجي زيادة) + المدينة، عشان بحث يوتيوب
+        $hl = trim(preg_replace('~\s+~u', ' ', preg_replace('~https?://\S+|[\x{2190}-\x{2BFF}\x{FE0F}\x{1F000}-\x{1FAFF}]~u', '', explode('━', $cap)[0])));
+        if (mb_strlen($hl) > 72) { $hl = mb_substr($hl, 0, 72); $sp = mb_strrpos($hl, ' '); if ($sp > 30) $hl = mb_substr($hl, 0, $sp); }
+        if (mb_strpos($hl, 'مكة') === false && mb_strpos($hl, 'جدة') === false) $hl .= ' | مكة وجدة';
+        $title = $hl . ' #Shorts';
         $meta = ['snippet' => ['title' => $title, 'description' => $cap . "\n\n#صيانة_مكيفات #مكة #جدة #أكسجين", 'categoryId' => '22'], 'status' => ['privacyStatus' => 'public', 'selfDeclaredMadeForKids' => false]];
         $r = wp_remote_post('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', ['timeout' => 60, 'headers' => ['Authorization' => 'Bearer ' . $c['auth']['token'],
             'Content-Type' => 'application/json; charset=UTF-8', 'X-Upload-Content-Type' => $mime, 'X-Upload-Content-Length' => (string) $len], 'body' => wp_json_encode($meta)]);
