@@ -21,6 +21,50 @@ def F(w, s):
     if k not in _fc: _fc[k] = ImageFont.truetype(os.path.join(FD, {5: 'Cairo_500Medium.ttf', 7: 'Cairo_700Bold.ttf', 9: 'Cairo_900Black.ttf'}[w]), s, layout_engine=ImageFont.Layout.RAQM)
     return _fc[k]
 
+ED = os.path.join(os.path.dirname(FD), 'emoji'); _ec = {}
+E = {'snow': '2744-fe0f', 'fire': '1f525', 'wind': '1f4a8', 'spark': '2728', 'wrench': '1f527', 'soap': '1f9fc', 'tools': '1f6e0-fe0f', 'thermo': '1f321-fe0f',
+     'bolt': '26a1', 'gift': '1f381', 'shield': '1f6e1-fe0f', 'check': '2705', 'phone': '1f4de', 'pin': '1f4cd', 'trophy': '1f3c6', 'star': '2b50', 'money': '1f4b0',
+     'hour': '23f3', 'bulb': '1f4a1', 'warn': '26a0-fe0f', 'tag': '1f3f7-fe0f', 'ice': '1f9ca', 'mobile': '1f4f2', 'ok': '1f44c', 'hundred': '1f4af'}
+TOPIC_E = {'ac-wash': 'soap', 'ac-maint': 'wrench', 'ac-install': 'tools', 'cold-maint': 'snow', 'tips-general': 'bulb', 'tips-guide': 'warn', 'brand': 'trophy'}
+def emo(name, s):
+    k = (name, s)
+    if k not in _ec:
+        p = os.path.join(ED, E.get(name, name) + '.png')
+        _ec[k] = Image.open(p).convert('RGBA').resize((s, s), Image.LANCZOS) if os.path.exists(p) else Image.new('RGBA', (s, s), (0, 0, 0, 0))
+    return _ec[k]
+
+# ---- effects ----
+def particles(W, H, n, seed, top=0, bottom=None):
+    """نقط تلج/لمعة ثابتة (للصور) — بترجع قايمة (x, y, r, a)"""
+    import random; R = random.Random(seed); bottom = bottom or H
+    return [(R.uniform(0, W), R.uniform(top, bottom), R.choice([2, 2, 3, 4, 6]), R.randint(50, 170)) for _ in range(n)]
+def draw_particles(im, P, dy=0.0, H=None):
+    d = ImageDraw.Draw(im, 'RGBA'); H = H or im.height
+    for x, y, r, a in P:
+        yy = (y - dy) % H
+        d.ellipse((x - r, yy - r, x + r, yy + r), fill=(255, 255, 255, a))
+        if r >= 6: d.line((x - r * 2, yy, x + r * 2, yy), fill=(255, 255, 255, a // 2), width=1); d.line((x, yy - r * 2, x, yy + r * 2), fill=(255, 255, 255, a // 2), width=1)
+def streak(W, H, x0=0.55, a=38):
+    """شعاع نور مايل"""
+    m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
+    for i, w in enumerate((260, 140, 60)): d.polygon([(W * x0, 0), (W * x0 + w, 0), (W * x0 + w - H * 0.45, H), (W * x0 - H * 0.45, H)], fill=a // 3 * (i + 1))
+    m = m.filter(ImageFilter.GaussianBlur(40)); lay = Image.new('RGBA', (W, H), (255, 255, 255, 0)); lay.putalpha(m); return lay
+def glow_text(t, f, fill, glow):
+    l = text_layer(t, f, fill); g = Image.new('RGBA', (l.width + 60, l.height + 60), (0, 0, 0, 0))
+    sh = Image.new('RGBA', l.size, glow + (0,)); sh.putalpha(l.getchannel('A').point(lambda v: int(v * 0.75)))
+    g.alpha_composite(sh, (30, 30)); g = g.filter(ImageFilter.GaussianBlur(16)); g.alpha_composite(l, (30, 30)); return g
+def sticker(top, big, s=230, col=None):
+    """ستيكر عرض دايري مايل (🔥 + خصم)"""
+    col = col or CORAL; im = Image.new('RGBA', (s, s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.ellipse((6, 6, s - 6, s - 6), fill=col + (255,)); d.ellipse((20, 20, s - 20, s - 20), outline=(255, 255, 255, 200), width=3)
+    im.alpha_composite(emo('fire', 54), ((s - 54) // 2, 30))
+    fb = F(9, 46); fb = fb if tw(big, fb) < s * .72 else F(9, int(46 * s * .72 / tw(big, fb)))
+    ft = F(7, 22); ft = ft if tw(top, ft) < s * .66 else F(7, max(14, int(22 * s * .66 / tw(top, ft))))
+    d.text((s // 2, s * .55), big, font=fb, fill=WHITE, anchor='mm', direction='rtl')
+    d.text((s // 2, s * .74), top, font=ft, fill=WHITE, anchor='mm', direction='rtl')
+    return im.rotate(-12, resample=Image.BICUBIC, expand=True)
+STICKERS = [('أول طلب بالتطبيق', 'خصم 30%'), ('لحد وحدتين', 'كشف مجاني'), ('ضمان على الشغل', 'مضمون'), ('في مكة وجدة', 'نفس اليوم')]
+
 def bg(W, H, glow=(0.85, 0.12)):
     im = Image.linear_gradient('L').resize((W, H)); g = Image.merge('RGB', [im.point(lambda v, a=a, b=b: a + (b - a) * v / 255) for a, b in zip(NAVY0, NAVY1)])
     g = g.transpose(Image.FLIP_TOP_BOTTOM)
@@ -39,12 +83,13 @@ def two_tone(a, b, f, ca=WHITE, cb=TEAL):
     im = Image.new('RGBA', (la.width + lb.width + sp - 20, max(la.height, lb.height)), (0, 0, 0, 0))
     im.alpha_composite(la, (im.width - la.width, 0)); im.alpha_composite(lb, (0, 0)); return im
 
-def pill(t, s=34, col=TEAL):
-    f = F(7, s); w = tw(t, f) + s * 2 + 30; h = int(s * 2.1)
+def pill(t, s=34, col=None, e=None):
+    col = col or TEAL; f = F(7, s); es = int(s * 1.25); w = tw(t, f) + s * 2 + 30 + (es if e else 0); h = int(s * 2.1)
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, w - 1, h - 1), h // 2, fill=col + (38,), outline=col + (150,), width=2)
-    d.ellipse((w - s - 6, h // 2 - 7, w - s + 8, h // 2 + 7), fill=col)
-    d.text((w - s - 22, h // 2), t, font=f, fill=col, anchor='rm', direction='rtl'); return im
+    if e: im.alpha_composite(emo(e, es), (w - s - es + 6, (h - es) // 2)); x = w - s - es - 10
+    else: d.ellipse((w - s - 6, h // 2 - 7, w - s + 8, h // 2 + 7), fill=col); x = w - s - 22
+    d.text((x, h // 2), t, font=f, fill=col, anchor='rm', direction='rtl'); return im
 
 def rounded(img, r):
     m = Image.new('L', img.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, img.width - 1, img.height - 1), r, fill=255)
@@ -68,7 +113,9 @@ def chip_card(ic, title, sub, w, accent=TEAL):
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, w - 1, h - 1), 28, fill=CARD + (235,), outline=(255, 255, 255, 30), width=2)
     y0 = (h - b) // 2 - 4; d.rounded_rectangle((w - 22 - b, y0, w - 22, y0 + b), 22, fill=accent + (45,))
-    icon(d, ic, w - 22 - b / 2, y0 + b / 2, b * .5, accent)
+    EM = {'check': 'check', 'star': 'shield', 'pct': 'gift', 'bolt': 'bolt'}
+    if ic in EM: es = int(b * .62); im.alpha_composite(emo(EM[ic], es), (int(w - 22 - b / 2 - es / 2), int(y0 + b / 2 - es / 2)))
+    else: icon(d, ic, w - 22 - b / 2, y0 + b / 2, b * .5, accent)
     d.text((w - 44 - b, h * .36), title, font=F(9, ts), fill=WHITE, anchor='rm', direction='rtl')
     d.text((w - 44 - b, h * .72), sub, font=F(5, ss), fill=MUTED, anchor='rm', direction='rtl')
     d.rounded_rectangle((30, h - 16, 30 + int((w - 60) * 0.62), h - 10), 3, fill=accent)
@@ -83,7 +130,8 @@ def logo_disc(logo, s):
 def phone_bar(w):
     h = 120; im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, w - 1, h - 1), h // 2, fill=CORAL + (255,))
-    d.text((w // 2, h // 2 - 4), '  •  '.join(PHONES[::-1]), font=F(9, 54), fill=WHITE, anchor='mm'); return im
+    d.text((w // 2 - 45, h // 2 - 4), '  •  '.join(PHONES[::-1]), font=F(9, 52), fill=WHITE, anchor='mm')
+    im.alpha_composite(emo('phone', 58), (w - 92, (h - 58) // 2)); return im
 
 OFFERS = [('check', 'فحص مجاني', 'لحد وحدتين في الزيارة'), ('star', 'ضمان على الشغل', 'شغل مضمون ومتابعة'),
           ('pct', 'خصم 30%', 'أول طلب من التطبيق'), ('bolt', 'نفس اليوم', 'فني عندك في مكة وجدة')]
@@ -118,37 +166,37 @@ def post(src, logo, j, W=1080, H=1350):
         if pp is not None: return post_hero(pp, logo, j, W, H)
         lay = 'card'
     if lay == 'split': return post_split(src, logo, j, W, H)
-    im = bg(W, H); R = W - 70
-    p = pill(j['pill']); im.alpha_composite(p, (R - p.width, 70))
-    h1 = text_layer(j['l1'], F(9, 92), WHITE); im.alpha_composite(h1, (R - h1.width + 10, 150))
-    h2 = text_layer(j['l2'], F(9, 92), TEAL); im.alpha_composite(h2, (R - h2.width + 10, 270))
-    s = text_layer(j['sub'], F(5, 38), MUTED); im.alpha_composite(s, (R - s.width + 10, 410))
+    im = bg(W, H); _fx(im, j); _head(im, j, W - 70, 70)
     c = photo_card(src, 900, 520); im.alpha_composite(c, ((W - c.width) // 2, 445))
+    _sticker(im, j, W - 70 - 215, 500)
     o1, o2 = OFFERS[j.get('k', 0) % 4], OFFERS[(j.get('k', 0) + 1) % 4]
     for i, o in enumerate((o1, o2)):
         cc = chip_card(o[0], o[1], o[2], 460, (TEAL, CORAL)[i]); im.alpha_composite(cc, (W - 70 - cc.width - i * 480, 1052))
-    pb = phone_bar(W - 140 - 120); im.alpha_composite(pb, (70, 1230 - 20))
-    ld = logo_disc(logo, 104); im.alpha_composite(ld, (W - 70 - ld.width, 1200))
-    b = io.BytesIO(); im.convert('RGB').save(b, 'JPEG', quality=90); return b.getvalue()
+    _foot(im, logo, W); return _jpg(im)
 
+def _fx(im, j):
+    """إفكتات الخلفية: شعاع نور + نقط تلج/لمعة"""
+    W, H = im.size; im.alpha_composite(streak(W, H, 0.62)); draw_particles(im, particles(W, H, 38, j.get('id', 'x')))
+def _sticker(im, j, x, y):
+    st = sticker(*STICKERS[(j.get('k', 0) + 2) % 4], s=215); im.alpha_composite(st, (x, y))
 def _head(im, j, R, y, size=92):
-    p = pill(j['pill']); im.alpha_composite(p, (R - p.width, y))
+    p = pill(j['pill'], e=TOPIC_E.get(j.get('topic', ''), 'snow')); im.alpha_composite(p, (R - p.width, y))
     h1 = text_layer(j['l1'], F(9, size), WHITE); im.alpha_composite(h1, (R - h1.width + 10, y + 80))
-    h2 = text_layer(j['l2'], F(9, size), TEAL); im.alpha_composite(h2, (R - h2.width + 10, y + 80 + int(size * 1.3)))
+    h2 = glow_text(j['l2'], F(9, size), TEAL, TEAL); im.alpha_composite(h2, (R - h2.width + 40, y + 80 + int(size * 1.3) - 30))
     s = text_layer(j['sub'], F(5, 38), MUTED); im.alpha_composite(s, (R - s.width + 10, y + 80 + int(size * 2.8)))
 def _foot(im, logo, W):
     pb = phone_bar(W - 140 - 120); im.alpha_composite(pb, (70, 1210))
     ld = logo_disc(logo, 104); im.alpha_composite(ld, (W - 70 - ld.width, 1200))
 def _jpg(im): b = io.BytesIO(); im.convert('RGB').save(b, 'JPEG', quality=90); return b.getvalue()
 def post_hero(src, logo, j, W, H):
-    im = hero_bg(src, W, H); _head(im, j, W - 70, 70)
+    im = hero_bg(src, W, H); draw_particles(im, particles(W, H, 26, j.get('id', 'x'), 0, H * .4)); _head(im, j, W - 70, 70); _sticker(im, j, 60, 560)
     k = j.get('k', 0)
     for i in range(2):
         o = OFFERS[(k + i) % 4]; cc = chip_card(o[0], o[1], o[2], 460, (TEAL, CORAL)[i]); im.alpha_composite(cc, (W - 70 - cc.width - i * 480, 1052))
     _foot(im, logo, W); return _jpg(im)
 def post_split(src, logo, j, W, H):
-    im = bg(W, H, (0.2, 0.15)); _head(im, j, W - 70, 70)
-    c = photo_card(src, 520, 640); im.alpha_composite(c, (10, 470))
+    im = bg(W, H, (0.2, 0.15)); _fx(im, j); _head(im, j, W - 70, 70)
+    c = photo_card(src, 520, 640); im.alpha_composite(c, (10, 470)); _sticker(im, j, 360, 930)
     k = j.get('k', 0)
     for i in range(3):
         o = OFFERS[(k + i) % 4]; cc = chip_card(o[0], o[1], o[2], 470, (TEAL, CORAL)[i % 2]); im.alpha_composite(cc, (W - 70 - cc.width, 520 + i * 160))
@@ -163,7 +211,8 @@ def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
         A_bg = ImageOps.fit(src.convert('RGB'), (W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(22))
         A_bg = Image.blend(A_bg, Image.new('RGB', (W, H), NAVY0), 0.62).convert('RGBA')
         fade = Image.linear_gradient('L').resize((W, H)).point(lambda v: int(v * 0.9)); A_bg.paste((*NAVY0, 255), (0, 0), fade)
-    A = [(pill(j['pill'], 38), 380, 0.2), (text_layer(j['l1'], F(9, 120), WHITE), 460, 0.45), (text_layer(j['l2'], F(9, 120), TEAL), 610, 0.7),
+    A_l2 = glow_text(j['l2'], F(9, 120), TEAL, TEAL)
+    A = [(pill(j['pill'], 38, e=TOPIC_E.get(j.get('topic', ''), 'snow')), 380, 0.2), (text_layer(j['l1'], F(9, 120), WHITE), 460, 0.45),
          (text_layer(j['sub'], F(5, 46), MUTED), 790, 1.0)]
     A_card = photo_card(src, 900, 760)
     # scene B: offers cards
@@ -175,6 +224,22 @@ def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
     C = [(text_layer('أكسجين للصيانة', F(9, 104), WHITE), 1010, 10.6), (text_layer('غسيل • صيانة • تركيب • غرف تبريد', F(7, 44), TEAL), 1170, 10.9),
          (text_layer('مكة • جدة — كلّمنا دلوقتي', F(5, 44), MUTED), 1250, 11.2)]
     C_phone = phone_bar(W - 160)
+    P = particles(W, H, 55, j.get('id', 'x')); ST = sticker(*STICKERS[(j.get('k', 0) + 2) % 4], s=250)
+    FALL = [(e, x, sp, ph) for e, x, sp, ph in zip(['snow', 'wind', 'spark', 'snow', 'ice', 'spark'], [70, 170, 930, 1010, 110, 970], [90, 120, 70, 110, 80, 100], [0, 300, 700, 150, 500, 900])]
+    def shine(lay, t, t0):
+        """لمعة بتعدّي على الكلام"""
+        e = (t - t0) / 0.9
+        if not 0 < e < 1: return lay
+        w, h = lay.size; band = Image.new('L', (w, h), 0); x = int(-200 + (w + 400) * e)
+        ImageDraw.Draw(band).polygon([(x, 0), (x + 90, 0), (x + 30, h), (x - 60, h)], fill=200); band = band.filter(ImageFilter.GaussianBlur(14))
+        m = Image.composite(band, Image.new('L', (w, h), 0), lay.getchannel('A').point(lambda v: 255 if v > 128 else 0))
+        o = lay.copy(); o.paste((255, 255, 255, 255), (0, 0), m); return o
+    def pop(fr, lay, cx, cy, t0, t):
+        x = (t - t0) / 0.5
+        if x <= 0: return
+        x = min(1, x); sc = 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2; sc = max(0.05, sc)
+        l = lay.resize((max(1, int(lay.width * sc)), max(1, int(lay.height * sc))), Image.BILINEAR)
+        fr.alpha_composite(l, (int(cx - l.width / 2), int(cy - l.height / 2)))
 
     def put(fr, lay, x, y, t0, t, dy=50):
         e = ease((t - t0) / 0.6)
@@ -188,18 +253,25 @@ def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
             z = 1 + 0.06 * t / 5; bgz = A_bg.resize((int(W * z), int(H * z)), Image.BILINEAR)
             fr = bgz.crop(((bgz.width - W) // 2, (bgz.height - H) // 2, (bgz.width - W) // 2 + W, (bgz.height - H) // 2 + H))
             for l, y, t0 in A: put(fr, l, R - l.width + 10, y, t0, t)
+            put(fr, shine(A_l2, t, 1.6), R - A_l2.width + 40, 580, 0.7, t)
             if not hero: put(fr, A_card, (W - A_card.width) // 2, 880, 1.4, t, 120)
+            pop(fr, ST, 230, 1000 if hero else 900, 2.2, t)
         elif t < 10.2:
             fr = B_bg.copy()
             for l, y, t0 in B: put(fr, l, R - l.width + 10, y, t0, t)
             for l, y, t0 in B_cards: put(fr, l, 80, y, t0, t, 80)
+            pop(fr, ST, W - 220, 1640, 7.6, t)
         else:
             fr = C_bg.copy(); e = ease((t - 10.2) / 0.7); s = max(1, int(C_logo.width * (0.6 + 0.4 * e)))
             lg = C_logo.resize((s, s), Image.LANCZOS)
             if e < 1: lg.putalpha(lg.getchannel('A').point(lambda a: int(a * e)))
             fr.alpha_composite(lg, ((W - s) // 2, 790 - s // 2))
             for l, y, t0 in C: put(fr, l, (W - l.width) // 2, y, t0, t)
-            put(fr, C_phone, 80, 1420, 11.6, t, 60)
+            if t < 12.2: put(fr, C_phone, 80, 1420, 11.6, t, 60)
+            else: pz = 1 + 0.035 * math.sin((t - 12.2) * 6); cp = C_phone.resize((int(C_phone.width * pz), int(C_phone.height * pz)), Image.BILINEAR); fr.alpha_composite(cp, ((W - cp.width) // 2, 1420 - (cp.height - C_phone.height) // 2))
+            for e, x, sp, ph in FALL:
+                y = (ph + (t - 10.2) * sp) % (H + 200) - 100; ic = emo(e, 70); ic2 = ic.copy(); ic2.putalpha(ic.getchannel('A').point(lambda a: a * 3 // 5)); fr.alpha_composite(ic2, (x - 35, int(y)))
+        draw_particles(fr, P, dy=t * 70, H=H)
         return fr
 
     if stills:
