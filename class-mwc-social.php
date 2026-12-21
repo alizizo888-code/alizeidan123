@@ -527,8 +527,10 @@ class MWC_Social {
         return $n;
     }
     static function caption($f, $n, $platform = 'facebook') {
-        $m = MWC_Status::meta_of($f, $n); if ($f === MWC_Status::VF || $f === 'designs') $f = (string) ($m['topic'] ?? 'brand'); $fd = MWC_Status::feed(new WP_REST_Request()); $fb = $fd['captions'][$f] ?? 'أكسجين للصيانة — مكة وجدة';
-        return class_exists('MWC_PostLib') ? MWC_PostLib::compose($platform, $f, $n, (string) ($m['caption'] ?? ''), $fb) : (trim((string) ($m['caption'] ?? '')) ?: $fb);
+        $m = MWC_Status::meta_of($f, $n); $own = (string) ($m['caption'] ?? '');
+        if (($m['src'] ?? '') === 'design' && trim($own) === '' && class_exists('MWC_Design')) $own = MWC_Design::lead($m);   // التصميم: عنوانه هو أول سطر في البوست
+        if ($f === MWC_Status::VF || $f === 'designs') $f = (string) ($m['topic'] ?? 'brand'); $fd = MWC_Status::feed(new WP_REST_Request()); $fb = $fd['captions'][$f] ?? 'أكسجين للصيانة — مكة وجدة';
+        return class_exists('MWC_PostLib') ? MWC_PostLib::compose($platform, $f, $n, $own, $fb) : (trim($own) ?: $fb);
     }
     /** «زي الكل» = فولدرات النشر العامة، «مخصص» = اللي متعلّم عليه للحساب ده (ممكن فيه فولدرات خاصة) */
     static function eff($c) { return ($c['mode'] ?? 'all') === 'custom' ? array_values(array_diff(array_intersect((array) ($c['folders'] ?? []), array_keys(MWC_Status::all_folders())), [MWC_Status::VF, 'inbox'])) : MWC_Status::enabled(); }

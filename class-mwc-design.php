@@ -244,6 +244,11 @@ class MWC_Design {
     }
     static function tick() { self::migrate(); if (empty(self::cfg()['on'])) return; if (!get_transient('mwc_dz_fill')) { set_transient('mwc_dz_fill', 1, 600); self::fill_base(); } $h = (int) gmdate('G', time() + 3 * 3600); if ($h >= 3) self::evolve(); }
 
+    /** أول سطر في بوست التصميم = عنوانه */
+    static function lead($m) {
+        $id = (string) ($m['v']['h'] ?? ''); foreach (self::heads() as $h) if ($h['id'] === $id) return '🔥 ' . $h['l1'] . ' ' . $h['l2'] . "\n" . $h['sub'] . ' — أكسجين للصيانة في مكة وجدة';
+        return '';
+    }
     /* ---------- الأقسام (التخصصات) جوه المكتبة ---------- */
     const SECTIONS = ['ac-wash' => '🧼 غسيل', 'ac-maint' => '🔧 صيانة وإصلاح', 'ac-install' => '🛠️ تركيب', 'cold-maint' => '❄️ غرف تبريد', 'tips-general' => '💡 نصايح', 'tips-guide' => '⚠️ تنبيهات وجداول', 'brand' => '🏷️ أكسجين وعروض'];
     static function topic_of($n) { return self::topic((string) (MWC_Status::meta_of(self::FD, $n)['topic'] ?? 'brand')); }
@@ -274,10 +279,9 @@ class MWC_Design {
         foreach (array_slice($vn, 0, 3) as $n) $vids += MWC_Social::queue_video($n);
         // واتساب: 3 تصميمات لكل رقم من أقسام مختلفة
         $wa = 0; $accs = MWC_Status::pub_accounts([]); $P = array_values($picked); $q = get_option(MWC_Status::PQ, []); $q = is_array($q) ? $q : [];
-        $fd = MWC_Status::feed(new WP_REST_Request()); $caps = $fd['captions'] ?? [];
         foreach ($accs as $i => $a) for ($j = 0; $j < min(3, count($P)); $j++) {
             $n = $P[($i + $j) % count($P)]; $t = self::topic_of($n);
-            $q[] = ['acc' => (int) $a['id'], 'f' => self::FD, 'n' => $n, 'url' => MWC_Status::base()['url'] . '/' . self::FD . '/' . rawurlencode($n), 'cap' => $caps[$t] ?? ($caps['designs'] ?? ''), 'by' => 'تصميمات أكسجين', 'at' => time()]; $wa++;
+            $q[] = ['acc' => (int) $a['id'], 'f' => self::FD, 'n' => $n, 'url' => MWC_Status::base()['url'] . '/' . self::FD . '/' . rawurlencode($n), 'cap' => MWC_Social::caption(self::FD, $n, 'whatsapp'), 'by' => 'تصميمات أكسجين', 'at' => time()]; $wa++;
         }
         update_option(MWC_Status::PQ, $q, false);
         $t = 'أول نشر لتصميمات أكسجين: ' . count($picked) . ' قسم (' . implode('، ', $rep) . ') • ' . $soc . ' نشرة على المنصات • ' . $vids . ' نشرة ريلز • ' . $wa . ' حالة واتساب على ' . count($accs) . ' رقم';

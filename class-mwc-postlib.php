@@ -203,9 +203,28 @@ class MWC_PostLib {
         return array_slice($out, 0, $want);
     }
     /** نص البوست للصورة دي على المنصة دي: كابشن الصورة لو مكتوب، وإلا بوست من المكتبة بالدور، وإلا كابشن الفولدر */
+    /** بوستات جاهزة لما مكتبة البوستات تكون فاضية (علي 2026-12-21: «بتتنشر من غير بوستات») — المالك يقدر يضيف بتاعه من «#️⃣ مكتبة البوستات» */
+    const DEFPOSTS = [
+        'ac-wash' => ['🧼 مكيفك بيطلع هوا سخن أو ريحة؟ غالبًا محتاج غسيل.\nفريق أكسجين بيغسل الوحدة الداخلية والخارجية بالضغط، وينظف الفلتر والكويلات والمروحة، ويتأكد من التصريف قبل ما يمشي.',
+                      '💨 تبريد أقوى من أول غسلة!\nالتراب اللي على الكويلات بيخلي المكيف يشتغل ضعف الوقت ويرفع فاتورة الكهربا. غسيل دوري كل 6 شهور بيرجّع له كفاءته.',
+                      '✨ غسيل مكيفات سبليت وشباك ودولابي في مكة وجدة — شغل نضيف ومن غير بهدلة للبيت.'],
+        'ac-maint' => ['🔧 المكيف شغال ومش بيبرّد؟ صوت عالي؟ مية بتنقّط؟\nفني أكسجين بيكشف العطل الحقيقي ويصلّحه من جذوره، مش مجرد تعبئة غاز.',
+                       '⚡ صيانة مكيفات في نفس اليوم: كمبروسر • فريون • كهربا • تصريف — مع ضمان على الشغل.',
+                       '🛠️ قبل ما العطل الصغير يبقى مصيبة كبيرة… كشف وصيانة دورية لمكيفك مع أكسجين.'],
+        'ac-install' => ['🛠️ تركيب مكيفات على أصوله: مواسير نحاس وعزل وتشطيب نظيف، والتجربة قدامك قبل ما الفني يمشي.',
+                         '📦 مكيف جديد؟ فك ونقل وتركيب سبليت وشباك ودولابي في مكة وجدة — بسرعة وبضمان.'],
+        'cold-maint' => ['❄️ غرفة التبريد أو التجميد وقفت؟ بضاعتك ما تستناش!\nأكسجين بتصين وتركّب غرف التبريد والتجميد للمحلات والمطاعم والمستودعات.',
+                         '🌡️ متابعة دورية لغرف التبريد: كشف تسريب، كمبروسر، حرارة مظبوطة 24 ساعة.'],
+        'tips-general' => ['💡 نصيحة أكسجين: اضبط المكيف على 24 درجة ونضّف الفلتر كل أسبوعين — هتحس بالفرق في الفاتورة.',
+                           '💡 هل تعلم؟ الفلتر المسدود ممكن يزوّد استهلاك الكهربا ويضعّف التبريد. خليك منتظم في الغسيل.'],
+        'tips-guide' => ['⚠️ علامات إن مكيفك محتاج صيانة: هوا ضعيف، صوت غريب، مية بتنقّط، أو بيفصل لوحده. لو شفت واحدة منهم كلّمنا.',
+                         '📅 جدول بسيط: تنظيف الفلتر كل أسبوعين، غسيل كامل كل 6 شهور، وكشف قبل الصيف.'],
+        'brand' => ['🏷️ أكسجين للصيانة — معلم مكيفات في مكة وجدة.\nغسيل • صيانة • تركيب • غرف تبريد، وفني عندك في نفس اليوم.',
+                    '🤝 شركة صيانة مكيفات بتهتم بشغلها: فحص مجاني لحد وحدتين، ضمان على الشغل، ومواعيد مظبوطة.'],
+    ];
     static function text_for($folder, $fallback, $key) {
         $L = array_values(array_filter(self::posts(), function ($x) use ($folder) { return $x['f'] === $folder || $x['f'] === '*'; }));
-        if (!$L) return $fallback;
+        if (!$L) foreach (self::DEFPOSTS[$folder] ?? self::DEFPOSTS['brand'] as $t) $L[] = ['text' => $t];
         $cur = get_option(self::CUR, []); $cur = is_array($cur) ? $cur : []; $i = (int) ($cur[$key] ?? 0); $cur[$key] = $i + 1; update_option(self::CUR, $cur, false);
         return $L[$i % count($L)]['text'];
     }
@@ -213,7 +232,11 @@ class MWC_PostLib {
         $seed = $platform . '|' . $folder . '|' . $name . '|' . gmdate('Ymd');
         $text = trim((string) $own) !== '' ? trim($own) : self::text_for($folder, $fallback, $key ?? ($platform . '|' . $folder));
         $tags = self::hashtags($platform, $folder, $seed);
-        if ($platform === 'whatsapp') return $text . ($tags ? "\n\n" . implode(' ', $tags) : '');
+        if ($platform === 'whatsapp') {   // حالة الواتساب (علي 2026-12-21): شرح + عرض/خصم + المناطق + هاشتاجات — من غير أرقام
+            $d = self::details($folder, $seed); $lo = self::locale($seed); $pl = self::promo_line($seed);
+            $tags = array_values(array_unique(array_merge($tags, array_slice($lo['tags'], 0, 3), [self::seeded_pick(self::tags()['deals'], $seed . 'dl', 1)[0] ?? '#عروض'])));
+            return $text . "\n\n" . $d['info'] . "\n" . ($pl !== '' ? $pl . "\n" : '') . $d['offer'] . "\n" . $lo['line'] . ($tags ? "\n\n" . implode(' ', $tags) : '');
+        }
         // كل المنصات غير الواتساب (علي 2026-12-21): شرح + عرض + الرقمين ثابتين + هاشتاجات متنوعة
         $tags = array_values(array_unique(array_merge([self::BRAND[crc32($seed) % count(self::BRAND)]], $tags)));
         $text = preg_replace('~(?:\+?966|0)5\d(?:[\s-]?\d){7}~u', self::PHONES[0], $text);   // أي رقم تاني جوه النص بيتبدل بالرقم الثابت
@@ -233,9 +256,9 @@ class MWC_PostLib {
     /** للواتساب على الـVPS: قايمة كابشنات جاهزة لكل فولدر (الـVPS بيختار منها بالدور) */
     static function pool($folder, $fallback, $n = 12) {
         $L = array_values(array_filter(self::posts(), function ($x) use ($folder) { return $x['f'] === $folder || $x['f'] === '*'; }));
-        if (!$L) $L = [['text' => $fallback]];
+        if (!$L) foreach (self::DEFPOSTS[$folder] ?? self::DEFPOSTS['brand'] as $t) $L[] = ['text' => $t];
         $out = []; $d = gmdate('Ymd');
-        for ($i = 0; $i < min($n, max(count($L), 3)); $i++) { $t = $L[$i % count($L)]['text']; $tags = self::hashtags('whatsapp', $folder, $d . $i); $out[] = $t . ($tags ? "\n\n" . implode(' ', $tags) : ''); }
+        for ($i = 0; $i < min($n, max(count($L), 3)); $i++) $out[] = self::compose('whatsapp', $folder, 'pool' . $d . $i, $L[$i % count($L)]['text'], $fallback);
         return $out;
     }
     static function preview(WP_REST_Request $req) {
