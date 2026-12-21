@@ -98,7 +98,12 @@ class MWC_Recycle {
     /** ✅ الموافقة على كل اللي «تحت المراجعة» مرة واحدة (علي 2026-12-21): اللي في «غير مصنّفة» بيتنقل لفولدره من اسمه، ولو مالوش → «أكسجين العامة» */
     static function approve(WP_REST_Request $req) {
         if ($e = MWC_Status::guard()) return $e;
-        $p = $req->get_json_params() ?: []; $only = array_map('strval', (array) ($p['items'] ?? [])); $n = 0; $moved = [];
+        return self::approve_run($req->get_json_params() ?: []);
+    }
+    /** علي 2026-12-22: «انشر على طول من غير إذن» — أي ملف «تحت المراجعة» بيتوافق عليه لوحده كل 5 دقايق */
+    static function auto_ok() { if (get_transient('mwc_auto_ok')) return; set_transient('mwc_auto_ok', 1, 300); self::approve_run([]); }
+    static function approve_run($p) {
+        $only = array_map('strval', (array) ($p['items'] ?? [])); $n = 0; $moved = [];
         $b = MWC_Status::base();
         foreach (MWC_Status::all_folders() as $f => $label) foreach (MWC_Status::files($f) as $x) {
             $m = MWC_Status::meta_of($f, $x['name']); if (($m['state'] ?? 'ready') !== 'pending') continue;
@@ -228,4 +233,5 @@ class MWC_Recycle {
     }
 }
 add_action('rest_api_init', ['MWC_Recycle', 'routes']);
+add_action('mwc_tick', ['MWC_Recycle', 'auto_ok'], 4);
 add_action('mwc_tick', function () { if (class_exists('MWC_Social') && MWC_Social::chans()) MWC_Recycle::queue_texts(); }, 5);

@@ -334,7 +334,8 @@ add_action('init', function () {
     $p = rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
     if (!in_array($p, ['/call', '/call2', '/wa'], true)) return;
     $n = $p === '/call2' ? '966536554731' : '966549423050';
-    if ($p === '/wa') { wp_redirect('https://wa.me/966549423050?text=' . rawurlencode('السلام عليكم، عايز أحجز صيانة مكيف'), 302); exit; }
+    // قاعدة علي: لينك الواتساب يفتح التطبيق على طول، مش واتساب ويب
+    $wa = 'whatsapp://send?phone=966549423050&text=' . rawurlencode('السلام عليكم، عايز أحجز صيانة مكيف');
     nocache_headers(); header('Content-Type: text/html; charset=utf-8');
     echo '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اتصل بأكسجين للصيانة</title>'
        . '<meta name="robots" content="noindex"><style>body{margin:0;font-family:system-ui,Tahoma;background:#06121f;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}'
@@ -342,7 +343,7 @@ add_action('init', function () {
        . '<h1 style="font-size:26px">❄️ أكسجين للصيانة — مكة وجدة</h1><p style="opacity:.8">صيانة • إصلاح • غسيل • تركيب • غرف تبريد</p>'
        . '<a class="c" href="tel:+' . $n . '">📞 اتصل الآن 0' . substr($n, 3) . '</a>'
        . '<a class="c2" href="tel:+' . ($n === '966549423050' ? '966536554731' : '966549423050') . '">📞 رقم تاني 0' . substr($n === '966549423050' ? '966536554731' : '966549423050', 3) . '</a>'
-       . '<a class="w" href="https://wa.me/966549423050">💬 واتساب</a></div>'
-       . '<script>setTimeout(function(){location.href="tel:+' . $n . '"},400)</script></body></html>';
+       . '<a class="w" href="' . esc_attr($wa) . '">💬 واتساب</a></div>'
+       . '<script>setTimeout(function(){location.href=' . wp_json_encode($p === '/wa' ? $wa : 'tel:+' . $n) . '},400)</script></body></html>';
     exit;
 }, 1);

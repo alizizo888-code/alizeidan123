@@ -269,6 +269,10 @@ class MWC_PostLib {
         }
         $d = self::details($folder, $seed); $lo = self::locale($seed);
         $tags = array_values(array_unique(array_merge($tags, array_slice($lo['tags'], 0, $platform === 'instagram' ? 7 : 4), [self::seeded_pick(self::tags()['deals'], $seed . 'dl', 1)[0] ?? '#عروض'])));
+        // (2026-12-22) انستجرام حده الرسمي 5 هاشتاجات وثريدز 1، والحشو بيقلل الوصول: قليل ومحلي — مكة + حي + جدة + الخدمة + عرض
+        $cap_n = ['instagram' => 5, 'facebook' => 4, 'threads' => 1, 'tiktok' => 5, 'youtube' => 5][$platform] ?? 0;
+        if ($cap_n) { $svc = self::seeded((array) (self::tags()[(self::FMAP[$folder] ?? ['maint'])[count(self::FMAP[$folder] ?? [1]) > 3 ? 2 : 0]] ?? []), $seed . 'svc'); $l3 = array_slice($lo['tags'], 0, 3);
+            $tags = array_slice(array_values(array_unique(array_filter([$l3[0] ?? '', $svc[0] ?? '', $l3[2] ?? '', $l3[1] ?? '', self::seeded_pick(self::tags()['deals'], $seed . 'dl', 1)[0] ?? '#عروض']))), 0, $cap_n); }
         $pl = self::promo_line($seed);
         $cap = $text . ' ' . self::vibe($folder, $seed) . "\n━━━━━━━━━━\n" . $d['info'] . "\n" . ($pl !== '' ? $pl . "\n" : '') . $d['offer'] . "\n" . $lo['line'] . "\n━━━━━━━━━━\n" . self::contact() . ($tags ? "\n\n" . implode(' ', $tags) : '');
         return $cap;
