@@ -21,6 +21,7 @@ class MWC_Recycle {
         $r('/status-media/fetch/jobs', 'GET', [__CLASS__, 'jobs'], '__return_true');
         $r('/status-media/fetch/done', 'POST', [__CLASS__, 'done'], '__return_true');
         $r('/social/texts', 'POST', [__CLASS__, 'texts_cfg'], $auth);
+        $r('/status-media/approve', 'POST', [__CLASS__, 'approve'], $auth);
     }
     static function jobs_all() { $j = get_option(self::JOBS, []); return is_array($j) ? $j : []; }
     static function put($j) { update_option(self::JOBS, $j, false); }
@@ -92,6 +93,29 @@ class MWC_Recycle {
         $c = MWC_Social::chans(); $q = get_option(MWC_Social::Q, []); $q = is_array($q) ? $q : []; $k = 0;
         foreach ($c as $ch) if (!empty($ch['on']) && in_array($f, MWC_Social::eff($ch), true)) $k += MWC_Social::push($q, $ch, $f, $n, 'link');
         update_option(MWC_Social::Q, $q, false); return $k;
+    }
+
+    /** ✅ الموافقة على كل اللي «تحت المراجعة» مرة واحدة (علي 2026-12-21): اللي في «غير مصنّفة» بيتنقل لفولدره من اسمه، ولو مالوش → «أكسجين العامة» */
+    static function approve(WP_REST_Request $req) {
+        if ($e = MWC_Status::guard()) return $e;
+        $p = $req->get_json_params() ?: []; $only = array_map('strval', (array) ($p['items'] ?? [])); $n = 0; $moved = [];
+        $b = MWC_Status::base();
+        foreach (MWC_Status::all_folders() as $f => $label) foreach (MWC_Status::files($f) as $x) {
+            $m = MWC_Status::meta_of($f, $x['name']); if (($m['state'] ?? 'ready') !== 'pending') continue;
+            if ($only && !in_array($f . '/' . $x['name'], $only, true)) continue;
+            $to = $f;
+            if ($f === 'inbox') { $to = MWC_Status::classify((string) ($m['orig'] ?? $x['name'])); if ($to === 'inbox') $to = 'brand'; }
+            if ($to !== $f) {
+                wp_mkdir_p($b['dir'] . '/' . $to);
+                if (!@rename($b['dir'] . '/' . $f . '/' . $x['name'], $b['dir'] . '/' . $to . '/' . $x['name'])) continue;
+                $all = MWC_Status::metas(); unset($all[$f . '/' . $x['name']]); update_option(MWC_Status::META, $all, false);
+                $moved[$to] = ($moved[$to] ?? 0) + 1;
+            }
+            MWC_Status::meta_put($to, $x['name'], array_merge($m, ['state' => 'ready', 'ok_at' => time()])); $n++;
+        }
+        $t = 'اتوافق على ' . $n . ' ملف';
+        if ($moved) { $fl = MWC_Status::all_folders(); $t .= ' (اتنقل: ' . implode('، ', array_map(function ($k, $c) use ($fl) { return ($fl[$k] ?? $k) . ' ' . $c; }, array_keys($moved), $moved)) . ')'; }
+        return ['ok' => 1, 'n' => $n, 'text' => $t];
     }
 
     /* ---------- السيرفر (yt-dlp) ---------- */

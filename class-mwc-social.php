@@ -366,7 +366,7 @@ class MWC_Social {
         if (!self::key_ok($req)) return new WP_Error('forbidden', 'مفتاح غلط', ['status' => 403]);
         self::nocache();
         $all = (array) get_option(self::VID, []); $d = MWC_Status::base()['dir']; $out = []; $keep = [];
-        foreach ($all as $id => $j) { if (!is_file($d . '/' . $j['f'] . '/' . $j['n']) || ($j['at'] ?? 0) < time() - 3 * 86400) continue; $keep[$id] = $j; $out[] = ['id' => $id, 'url' => $j['url'], 'urls' => $j['urls'] ?? [$j['url']]]; }   // صورة اتنقلت أو اتشالت = الطلب يتلغي
+        foreach ($all as $id => $j) { if (!is_file($d . '/' . $j['f'] . '/' . $j['n']) || ($j['at'] ?? 0) < time() - 3 * 86400) continue; $keep[$id] = $j; $out[] = ['id' => $id, 'url' => $j['url'], 'urls' => $j['urls'] ?? [$j['url']], 'audio' => class_exists('MWC_Audio') ? MWC_Audio::pick($j['n']) : '']; }   // صورة اتنقلت أو اتشالت = الطلب يتلغي
         if (count($keep) !== count($all)) update_option(self::VID, $keep, false);
         return ['jobs' => array_slice($out, 0, 10)];
     }
