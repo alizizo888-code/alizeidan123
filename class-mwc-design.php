@@ -241,6 +241,46 @@ class MWC_Design {
     }
     static function tick() { self::migrate(); if (empty(self::cfg()['on'])) return; if (!get_transient('mwc_dz_fill')) { set_transient('mwc_dz_fill', 1, 600); self::fill_base(); } $h = (int) gmdate('G', time() + 3 * 3600); if ($h >= 3) self::evolve(); }
 
+    /* ---------- الأقسام (التخصصات) جوه المكتبة ---------- */
+    const SECTIONS = ['ac-wash' => '🧼 غسيل', 'ac-maint' => '🔧 صيانة وإصلاح', 'ac-install' => '🛠️ تركيب', 'cold-maint' => '❄️ غرف تبريد', 'tips-general' => '💡 نصايح', 'tips-guide' => '⚠️ تنبيهات وجداول', 'brand' => '🏷️ أكسجين وعروض'];
+    static function topic_of($n) { return self::topic((string) (MWC_Status::meta_of(self::FD, $n)['topic'] ?? 'brand')); }
+    /** من الصور الفاضية في الدور: نختار من القسم اللي اتنشر منه أقل */
+    static function balance($free, $used) {
+        $cnt = array_fill_keys(array_keys(self::SECTIONS), 0); foreach (array_slice($used, -14) as $u) $cnt[self::topic_of($u)] = ($cnt[self::topic_of($u)] ?? 0) + 1;
+        $by = []; foreach ($free as $n) $by[self::topic_of($n)][] = $n; if (!$by) return $free;
+        uksort($by, function ($a, $b) use ($cnt) { return ($cnt[$a] ?? 0) <=> ($cnt[$b] ?? 0); });
+        return reset($by);
+    }
+    static function sections() {
+        $o = []; foreach (self::SECTIONS as $k => $l) $o[$k] = ['name' => $l, 'img' => 0, 'vid' => 0];
+        foreach (MWC_Social::lib(self::FD) as $x) $o[self::topic_of($x['name'])]['img']++;
+        foreach (MWC_Status::files(MWC_Status::VF) as $x) { $m = MWC_Status::meta_of(MWC_Status::VF, $x['name']); if (($m['src'] ?? '') === 'design' && ($m['state'] ?? 'ready') !== 'archived') $o[self::topic((string) ($m['topic'] ?? 'brand'))]['vid']++; }
+        return $o;
+    }
+    /** 🚀 أول نشر: من كل قسم تصميم على كل المنصات + ريل، وحالات واتساب (3 لكل رقم من أقسام مختلفة) */
+    static function launch() {
+        $pubs = []; foreach (self::o(self::STATS) as $k => $s) $pubs[$k] = count($s['pubs']);
+        $by = []; foreach (MWC_Social::lib(self::FD) as $x) $by[self::topic_of($x['name'])][] = $x['name'];
+        $soc = 0; $picked = []; $rep = [];
+        foreach (self::SECTIONS as $t => $label) {
+            if (empty($by[$t])) continue; $L = $by[$t]; usort($L, function ($a, $b) use ($pubs) { return ($pubs[self::FD . '/' . $a] ?? 0) <=> ($pubs[self::FD . '/' . $b] ?? 0); });
+            $n = $L[0]; $picked[$t] = $n; $k = MWC_Recycle::queue_file(self::FD, $n); $soc += $k; $rep[] = $label;
+        }
+        $vids = 0; $vn = [];
+        foreach (MWC_Status::files(MWC_Status::VF) as $x) { $m = MWC_Status::meta_of(MWC_Status::VF, $x['name']); if (($m['src'] ?? '') === 'design' && empty($vn[$m['topic'] ?? 'brand'])) $vn[$m['topic'] ?? 'brand'] = $x['name']; }
+        foreach (array_slice($vn, 0, 3) as $n) $vids += MWC_Social::queue_video($n);
+        // واتساب: 3 تصميمات لكل رقم من أقسام مختلفة
+        $wa = 0; $accs = MWC_Status::pub_accounts([]); $P = array_values($picked); $q = get_option(MWC_Status::PQ, []); $q = is_array($q) ? $q : [];
+        $fd = MWC_Status::feed(new WP_REST_Request()); $caps = $fd['captions'] ?? [];
+        foreach ($accs as $i => $a) for ($j = 0; $j < min(3, count($P)); $j++) {
+            $n = $P[($i + $j) % count($P)]; $t = self::topic_of($n);
+            $q[] = ['acc' => (int) $a['id'], 'f' => self::FD, 'n' => $n, 'url' => MWC_Status::base()['url'] . '/' . self::FD . '/' . rawurlencode($n), 'cap' => $caps[$t] ?? ($caps['designs'] ?? ''), 'by' => 'تصميمات أكسجين', 'at' => time()]; $wa++;
+        }
+        update_option(MWC_Status::PQ, $q, false);
+        $t = 'أول نشر لتصميمات أكسجين: ' . count($picked) . ' قسم (' . implode('، ', $rep) . ') • ' . $soc . ' نشرة على المنصات • ' . $vids . ' نشرة ريلز • ' . $wa . ' حالة واتساب على ' . count($accs) . ' رقم';
+        self::logx($t); return $t;
+    }
+
     /* ---------- الواجهة ---------- */
     static function state() {
         $A = self::arms(); $rank = function ($k, $names) use ($A) { $o = []; foreach ($A[$k] as $id => $a) $o[] = ['id' => $id, 'name' => $names[$id] ?? $id, 'n' => $a['n'], 'avg' => round($a['s'] / max(1, $a['n']), 1)]; usort($o, function ($a, $b) { return $b['avg'] <=> $a['avg']; }); return $o; };
@@ -248,7 +288,7 @@ class MWC_Design {
         $q = self::o(self::Q); $St = self::o(self::STATS);
         return ['cfg' => self::cfg(), 'sources' => count(self::sources()), 'designed' => count(self::o(self::SRC)), 'queue' => count($q), 'imgs' => count(MWC_Status::files(self::FD)),
                 'vids' => count(array_filter(array_keys($St), function ($k) { return strpos($k, MWC_Status::VF . '/') === 0; })), 'pubs' => array_sum(array_map(function ($s) { return count($s['pubs']); }, $St)),
-                'heads' => $live, 'lay' => $rank('lay', self::LAYOUTS), 'pal' => $rank('pal', self::PALS), 'top' => array_slice($rank('h', $hn), 0, 5), 'log' => array_slice(self::o(self::LOG), 0, 8)];
+                'heads' => $live, 'lay' => $rank('lay', self::LAYOUTS), 'pal' => $rank('pal', self::PALS), 'top' => array_slice($rank('h', $hn), 0, 5), 'sections' => self::sections(), 'log' => array_slice(self::o(self::LOG), 0, 8)];
     }
     static function cfg_save(WP_REST_Request $req) {
         if (!MWC_Users::can('settings')) return new WP_Error('mwc_perm', 'للمالك بس', ['status' => 403]);
@@ -257,6 +297,7 @@ class MWC_Design {
         if (isset($p['daily'])) $c['daily'] = max(0, min(30, (int) $p['daily']));
         update_option(self::CFG, $c, false);
         if (!empty($p['wave'])) self::logx('دفعة يدوية ' . self::wave(max(1, (int) $c['daily'])));
+        if (!empty($p['launch'])) return array_merge(self::state(), ['text' => self::launch()]);
         return self::state();
     }
 }

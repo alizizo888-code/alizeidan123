@@ -521,6 +521,7 @@ class MWC_Social {
         $used = array_values(array_intersect((array) ($c['used'][$f] ?? []), $L));
         $free = array_values(array_diff($L, $used));
         if (!$free) { $used = []; $free = $L; $c['round'][$f] = (int) ($c['round'][$f] ?? 1) + 1; }
+        if ($f === 'designs' && class_exists('MWC_Design')) $free = MWC_Design::balance($free, $used);   // التخصصات بالدور: غسيل ← صيانة ← تركيب ← تبريد ← نصايح ← عامة
         $n = $free[$k % count($free)];   // القنوات بتبدأ من أماكن مختلفة عشان ما تنشرش نفس الصورة في نفس اليوم
         $used[] = $n; $c['used'][$f] = $used;
         return $n;
