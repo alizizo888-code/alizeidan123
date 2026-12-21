@@ -57,7 +57,7 @@ class MWC_Social {
         $packs = get_option(self::PACK, []); $packs = is_array($packs) ? array_values(array_filter($packs, function ($x) { return empty($x['done']); })) : [];
         return ['apps' => $apps, 'channels' => $ch, 'folders' => MWC_Status::all_folders(), 'custom' => MWC_Status::custom(), 'enabled' => MWC_Status::enabled(), 'hour' => self::HOUR,
             'queue' => count((array) get_option(self::Q, [])), 'log' => array_slice((array) get_option(self::LOG, []), 0, 60), 'packs' => array_slice($packs, 0, 40),
-            'domain' => wp_parse_url(home_url(), PHP_URL_HOST), 'site' => home_url('/')];
+            'domain' => wp_parse_url(home_url(), PHP_URL_HOST), 'site' => home_url('/'), 'texts' => class_exists('MWC_Recycle') ? MWC_Recycle::tcfg() : null];
     }
     /** «👁️ معاينة»: صفحة الحساب نفسه على المنصة (علي 2026-12-21) */
     static function view_url($c) {
@@ -348,14 +348,22 @@ class MWC_Social {
     static function vid_need($f, $n) {
         $id = self::vid_id($f, $n); if (is_file(self::vid_path($id))) return $id;
         $j = get_option(self::VID, []); $j = is_array($j) ? $j : [];
-        if (empty($j[$id])) { $j[$id] = ['f' => $f, 'n' => $n, 'url' => MWC_Status::base()['url'] . '/' . $f . '/' . rawurlencode($n), 'at' => time()]; update_option(self::VID, $j, false); }
+        if (empty($j[$id])) { $j[$id] = ['f' => $f, 'n' => $n, 'url' => MWC_Status::base()['url'] . '/' . $f . '/' . rawurlencode($n), 'urls' => self::slides($f, $n), 'at' => time()]; update_option(self::VID, $j, false); }
         return null;
+    }
+    /** فيديو يوتيوب المصنوع = أكتر من صورة (علي 2026-12-21): الصورة الأساسية + 3 من نفس الفولدر (بالدور) + صورة من «أكسجين العامة» في الآخر */
+    static function slides($f, $n) {
+        $b = MWC_Status::base()['url']; $u = function ($ff, $nn) use ($b) { return $b . '/' . $ff . '/' . rawurlencode($nn); };
+        $out = [$u($f, $n)]; $L = array_values(array_diff(array_column(self::lib($f), 'name'), [$n]));
+        if ($L) { $s = crc32($n); for ($i = 0; $i < min(3, count($L)); $i++) $out[] = $u($f, $L[($s + $i * 7) % count($L)]); }
+        if ($f !== 'brand' && ($B = array_column(self::lib('brand'), 'name'))) $out[] = $u('brand', $B[crc32($n . 'b') % count($B)]);
+        return array_values(array_unique($out));
     }
     static function key_ok(WP_REST_Request $req) { $k = (string) get_option('mwc_render_key', ''); return $k !== '' && hash_equals($k, (string) ($req->get_param('key') ?: $req->get_header('x-render-key'))); }
     static function render_jobs(WP_REST_Request $req) {
         if (!self::key_ok($req)) return new WP_Error('forbidden', 'مفتاح غلط', ['status' => 403]);
         $all = (array) get_option(self::VID, []); $d = MWC_Status::base()['dir']; $out = []; $keep = [];
-        foreach ($all as $id => $j) { if (!is_file($d . '/' . $j['f'] . '/' . $j['n']) || ($j['at'] ?? 0) < time() - 3 * 86400) continue; $keep[$id] = $j; $out[] = ['id' => $id, 'url' => $j['url']]; }   // صورة اتنقلت أو اتشالت = الطلب يتلغي
+        foreach ($all as $id => $j) { if (!is_file($d . '/' . $j['f'] . '/' . $j['n']) || ($j['at'] ?? 0) < time() - 3 * 86400) continue; $keep[$id] = $j; $out[] = ['id' => $id, 'url' => $j['url'], 'urls' => $j['urls'] ?? [$j['url']]]; }   // صورة اتنقلت أو اتشالت = الطلب يتلغي
         if (count($keep) !== count($all)) update_option(self::VID, $keep, false);
         return ['jobs' => array_slice($out, 0, 10)];
     }
@@ -595,6 +603,9 @@ class MWC_Social {
             self::log($c['ch'], $c['f'], $c['n'], false, $c['tag'] . ': اتقطع — ' . ($e ? mb_substr($e['message'], 0, 180) : 'الطلب وقف قبل ما يخلص'));
             delete_transient('mwc_soc_lock');
         });
+        // الأولوية للفيديوهات (علي 2026-12-21): الفيديو قبل الصور، والنصوص في الآخر — الترتيب جوه كل نوع زي ما هو
+        $rank = function ($it) { $f = $it['fmt'] ?? 'post'; return MWC_Status::is_video((string) ($it['n'] ?? '')) ? 0 : (in_array($f, ['text', 'headline'], true) ? 2 : 1); };
+        $q = array_values($q); $ix = array_keys($q); usort($ix, function ($a, $b2) use ($q, $rank) { return [$rank($q[$a]), $a] <=> [$rank($q[$b2]), $b2]; }); $q = array_map(function ($i) use ($q) { return $q[$i]; }, $ix);
         $b = MWC_Status::base(); $done = 0; $seen = 0; $total = count($q);
         while ($done < $max && $seen < $total && $q) {
             $it = array_shift($q); $seen++;
@@ -602,11 +613,16 @@ class MWC_Social {
             update_option(self::Q, $q, false);
             $c = self::chans(); $idx = array_search($it['ch'], array_column($c, 'id'), true); if ($idx === false) continue;
             $ch = $c[$idx]; $file = $b['dir'] . '/' . $it['f'] . '/' . $it['n']; $url = $b['url'] . '/' . $it['f'] . '/' . rawurlencode($it['n']);
-            if (!is_file($file)) { self::log($ch['name'], $it['f'], $it['n'], false, 'الملف اتشال من المكتبة'); continue; }
+            $txt = in_array($it['fmt'] ?? '', ['text', 'headline'], true);
+            if (!$txt && !is_file($file)) { self::log($ch['name'], $it['f'], $it['n'], false, 'الملف اتشال من المكتبة'); continue; }
             $done++;
-            $vid = MWC_Status::is_video($it['n']); $fmt = $it['fmt'] ?? 'post'; $tag = ($vid ? '🎬 ' : '') . ['post' => 'بوست', 'story' => 'ستوري', 'reel' => 'ريلز'][$fmt] ?? $fmt;
+            $vid = !$txt && MWC_Status::is_video($it['n']); $fmt = $it['fmt'] ?? 'post'; $tag = ($vid ? '🎬 ' : '') . (['post' => 'بوست', 'story' => 'ستوري', 'reel' => 'ريلز', 'text' => '📝 نص', 'headline' => '📰 مانشيت'][$fmt] ?? $fmt);
             self::$cur = ['ch' => $ch['name'], 'f' => $it['f'], 'n' => $it['n'], 'tag' => $tag];
             try {
+                if ($txt) {
+                    $id = MWC_Recycle::text_post($ch, $it);
+                    if ($id === false) { self::log($ch['name'], $it['f'], $it['n'], false, $tag . ': ' . self::P[$ch['p']] . ' مالوش بوست نص بس'); continue; }
+                } else {
                 $cap = self::caption($it['f'], $it['n'], $ch['p']);
                 if ($vid || $fmt !== 'post') {
                     $id = self::media($ch, $it, $file, $url, $cap, $vid, $fmt);
@@ -625,6 +641,7 @@ class MWC_Social {
                         continue; }
                 }
                 else { self::pack($ch, $it['f'], $it['n'], $url, $cap); $id = 'باقة جاهزة'; }
+                }
                 $ch['last'] = ['at' => time(), 'ok' => 1, 'msg' => '']; self::log($ch['name'], $it['f'], $it['n'], true, $tag . ' ' . (string) $id);
             } catch (MWC_Later $l) {   // المنصة لسه بتجهّز الفيديو: نرجع له بعد شوية
                 $done--; $it = array_merge($it, $l->data); $it['tries'] = (int) ($it['tries'] ?? 0) + 1; $it['due'] = time() + $l->wait;

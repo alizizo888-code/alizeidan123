@@ -16,7 +16,7 @@ class MWC_PostLib {
         'trends' => 'ترند', 'local' => 'مكة وجدة'];
     const PLATFORMS = ['whatsapp' => 'واتساب', 'facebook' => 'فيسبوك', 'instagram' => 'انستجرام', 'tiktok' => 'تيك توك', 'x' => 'X', 'youtube' => 'يوتيوب', 'threads' => 'ثريدز', 'haraj' => 'حراج'];
     /** عدد الهاشتاجات لكل منصة */
-    const COUNT = ['whatsapp' => 3, 'facebook' => 4, 'instagram' => 12, 'tiktok' => 5, 'x' => 2, 'youtube' => 3, 'threads' => 3, 'haraj' => 5];
+    const COUNT = ['whatsapp' => 3, 'facebook' => 7, 'instagram' => 15, 'tiktok' => 7, 'x' => 3, 'youtube' => 8, 'threads' => 5, 'haraj' => 6];
     const FMAP = ['ac-maint' => ['maint', 'features', 'orders'], 'ac-wash' => ['wash', 'savings', 'offers'], 'ac-install' => ['install', 'features', 'orders'],
         'cold-maint' => ['cold', 'maint', 'features'], 'brand' => ['offers', 'features', 'orders'], 'tips-general' => ['tips', 'knowledge', 'savings'], 'tips-guide' => ['guide', 'tips', 'knowledge']];
     const DEF = [
@@ -36,6 +36,26 @@ class MWC_PostLib {
         'local' => ['#مكة', '#جدة', '#مكة_المكرمة', '#جده', '#صيانة_مكيفات_مكة', '#صيانة_مكيفات_جدة'],
         '_tiktok' => ['#fyp', '#foryou', '#تيك_توك'], '_instagram' => ['#reels', '#explorepage'], '_youtube' => ['#Shorts'], '_x' => [], '_facebook' => [], '_whatsapp' => [], '_haraj' => ['#حراج'],
     ];
+
+    const PHONES = ['0549423050', '0536554731'];
+    const BRAND = ['#أكسجين_للصيانة', '#اكسجين', '#oxygen11', '#أكسجين_للتكييف'];
+    /** شرح الخدمة لكل فولدر (بالدور) */
+    const INFO = [
+        'ac-maint' => ['🔧 نصلّح كل أعطال المكيفات: سبليت وشباك ومركزي ودولابي — عدم التبريد، تنقيط المية، الصوت العالي، والفريون.', '🔧 فني متخصص يكشف العطل ويقولك السبب والحل قبل ما يبدأ، وقطع غيار أصلية.', '🔧 صيانة دورية تحافظ على عمر المكيف وتوفّر في فاتورة الكهرباء.'],
+        'ac-wash' => ['🧼 غسيل الوحدة الداخلية والخارجية بالبخار والضغط، وتنظيف الفلاتر ومجاري التصريف.', '🧼 المكيف النظيف يبرد أسرع ويستهلك كهرباء أقل ويحمي من الروائح والحساسية.', '🧼 غسيل كامل للسبليت والشباك مع فحص الفريون والتصريف.'],
+        'ac-install' => ['🛠️ تركيب وفك ونقل المكيفات بكل أنواعها، مع تمديد النحاس والعزل والتصريف بطريقة صحيحة.', '🛠️ تركيب احترافي يحمي المكيف من التسريب والأعطال من أول يوم.', '🛠️ تأسيس تكييف للفلل والشقق والمحلات والمكاتب.'],
+        'cold-maint' => ['❄️ صيانة وإصلاح وتركيب غرف التبريد والتجميد للمطاعم والمستودعات والفنادق والسوبرماركت.', '❄️ كشف أعطال الكمبروسر والمراوح والتسريب وضبط الحرارة لغرف التبريد.', '❄️ عقود صيانة دورية لغرف التبريد والثلاجات التجارية.'],
+        'brand' => ['🏆 مجموعة أكسجين للصيانة والمقاولات العامة: مكيفات وغرف تبريد وصيانة منزلية وتجارية في مكة وجدة.', '🏆 فنيين محترفين، مواعيد مضبوطة، وشغل بضمان.', '🏆 من الطلب للتنفيذ في نفس اليوم في مكة وجدة.'],
+        'tips-general' => ['💡 نصيحة من فنيين أكسجين علشان مكيفك يعيش أطول ويبرد أحسن.', '💡 معلومة صغيرة توفر عليك عطل كبير وفاتورة عالية.'],
+        'tips-guide' => ['⚠️ تنبيه مهم من أكسجين للصيانة — خليك متابع لمكيفك قبل الصيف.', '⚠️ إرشادات بسيطة تحميك وتحمي جهازك.'],
+    ];
+    /** عروض حقيقية بس (من غير أسعار مخترعة) */
+    const OFFERS = ['🎁 الكشف مجاني حتى مكيفين', '🎁 خصم 30% على أول طلب من تطبيق أكسجين', '🛡️ ضمان على الشغل وقطع الغيار', '⚡ خدمة في نفس اليوم في مكة وجدة', '🏢 عقود صيانة دورية للفنادق والمطاعم والشركات والمستودعات'];
+    static function contact() { return "📞 للتواصل والحجز اتصل مباشرة:\n" . implode(' — ', self::PHONES); }
+    static function details($folder, $seed) {
+        $L = self::INFO[$folder] ?? self::INFO['brand']; $h = crc32($seed . 'd');
+        return ['info' => $L[$h % count($L)], 'offer' => self::OFFERS[($h >> 3) % count(self::OFFERS)] . ' • ' . self::OFFERS[(($h >> 3) + 2) % count(self::OFFERS)]];
+    }
 
     static function routes() {
         $auth = ['MWC_Rest', 'auth'];
@@ -126,8 +146,18 @@ class MWC_PostLib {
         $seed = $platform . '|' . $folder . '|' . $name . '|' . gmdate('Ymd');
         $text = trim((string) $own) !== '' ? trim($own) : self::text_for($folder, $fallback, $key ?? ($platform . '|' . $folder));
         $tags = self::hashtags($platform, $folder, $seed);
-        $cap = $text . ($tags ? "\n\n" . implode(' ', $tags) : '');
-        if ($platform === 'x') { $cap = preg_replace('~https?://\S+~u', '', $cap); while (mb_strlen($cap) > 270 && $tags) { array_pop($tags); $cap = $text . ($tags ? "\n\n" . implode(' ', $tags) : ''); } $cap = mb_substr($cap, 0, 270); }
+        if ($platform === 'whatsapp') return $text . ($tags ? "\n\n" . implode(' ', $tags) : '');
+        // كل المنصات غير الواتساب (علي 2026-12-21): شرح + عرض + الرقمين ثابتين + هاشتاجات متنوعة
+        $tags = array_values(array_unique(array_merge([self::BRAND[crc32($seed) % count(self::BRAND)]], $tags)));
+        $text = preg_replace('~(?:\+?966|0)5\d(?:[\s-]?\d){7}~u', self::PHONES[0], $text);   // أي رقم تاني جوه النص بيتبدل بالرقم الثابت
+        if ($platform === 'x') {
+            $contact = '📞 ' . implode(' - ', self::PHONES);
+            $cap = ''; while ($tags !== null) { $t = $tags ? "\n" . implode(' ', $tags) : ''; $room = 270 - mb_strlen("\n" . $contact . $t);
+                if ($room >= 80 || !$tags) { $cap = mb_substr(trim(preg_replace('~https?://\S+~u', '', $text)), 0, max(40, $room)) . "\n" . $contact . $t; break; } array_pop($tags); }
+            return mb_substr($cap, 0, 280);
+        }
+        $d = self::details($folder, $seed);
+        $cap = $text . "\n\n" . $d['info'] . "\n" . $d['offer'] . "\n\n" . self::contact() . ($tags ? "\n\n" . implode(' ', $tags) : '');
         return $cap;
     }
     /** للواتساب على الـVPS: قايمة كابشنات جاهزة لكل فولدر (الـVPS بيختار منها بالدور) */
