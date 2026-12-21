@@ -19,7 +19,6 @@
 - 67. [مكيفات المكاتب والشركات: استهلاك الكهرباء المرتفع وكيف تخفضه في الفنادق والشقق المفروشة | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_469.html) — 1469 كلمة — claude-code — mistakes — 2026-12-21
 
 ## آخر الأحداث
-- 2026-12-19 05:23 published 56: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_415.html
 - 2026-12-19 07:25 published 57: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_878.html
 - 2026-12-19 10:25 published 58: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_468.html
 - 2026-12-20 00:28 published 59: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_19.html
@@ -31,3 +30,4 @@
 - 2026-12-21 02:31 published 65: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_879.html
 - 2026-12-21 04:32 published 66: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_260.html
 - 2026-12-21 06:29 published 67: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_469.html
+- 2026-12-21 09:22 plan 68 rejected: short: 1156 words

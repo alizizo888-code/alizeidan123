@@ -19,7 +19,6 @@
 - 64. [تعبئة الفريون وكشف التسريب: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في المدارس والمعاهد | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_919.html) — 1687 كلمة — claude-code — guide — 2026-12-21
 
 ## آخر الأحداث
-- 2026-12-19 04:22 published 53: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_285.html
 - 2026-12-19 06:19 published 54: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_740.html
 - 2026-12-19 09:20 published 55: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_654.html
 - 2026-12-20 01:23 published 56: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_19.html
@@ -31,3 +30,4 @@
 - 2026-12-21 03:20 published 62: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_717.html
 - 2026-12-21 05:19 published 63: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_532.html
 - 2026-12-21 07:27 published 64: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_919.html
+- 2026-12-21 09:26 plan 65 rejected: short: 1162 words
