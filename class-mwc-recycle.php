@@ -97,6 +97,7 @@ class MWC_Recycle {
     /* ---------- السيرفر (yt-dlp) ---------- */
     static function jobs(WP_REST_Request $req) {
         if (!MWC_Social::key_ok($req)) return new WP_Error('forbidden', 'مفتاح غلط', ['status' => 403]);
+        MWC_Social::nocache();
         $j = self::jobs_all(); $out = []; $ch = false;
         foreach ($j as $id => &$x) {
             if ($x['at'] < time() - 7 * 86400) { unset($j[$id]); $ch = true; continue; }

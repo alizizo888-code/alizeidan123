@@ -360,8 +360,11 @@ class MWC_Social {
         return array_values(array_unique($out));
     }
     static function key_ok(WP_REST_Request $req) { $k = (string) get_option('mwc_render_key', ''); return $k !== '' && hash_equals($k, (string) ($req->get_param('key') ?: $req->get_header('x-render-key'))); }
+    /** كاش LiteSpeed كان بيخزن ردود REST: السيرفر كان بياخد قايمة شغل فاضية قديمة (2026-12-21) */
+    static function nocache() { do_action('litespeed_control_set_nocache', 'mwc jobs'); if (!headers_sent()) { nocache_headers(); header('X-LiteSpeed-Cache-Control: no-cache'); } }
     static function render_jobs(WP_REST_Request $req) {
         if (!self::key_ok($req)) return new WP_Error('forbidden', 'مفتاح غلط', ['status' => 403]);
+        self::nocache();
         $all = (array) get_option(self::VID, []); $d = MWC_Status::base()['dir']; $out = []; $keep = [];
         foreach ($all as $id => $j) { if (!is_file($d . '/' . $j['f'] . '/' . $j['n']) || ($j['at'] ?? 0) < time() - 3 * 86400) continue; $keep[$id] = $j; $out[] = ['id' => $id, 'url' => $j['url'], 'urls' => $j['urls'] ?? [$j['url']]]; }   // صورة اتنقلت أو اتشالت = الطلب يتلغي
         if (count($keep) !== count($all)) update_option(self::VID, $keep, false);
@@ -643,6 +646,7 @@ class MWC_Social {
                 else { self::pack($ch, $it['f'], $it['n'], $url, $cap); $id = 'باقة جاهزة'; }
                 }
                 $ch['last'] = ['at' => time(), 'ok' => 1, 'msg' => '']; self::log($ch['name'], $it['f'], $it['n'], true, $tag . ' ' . (string) $id);
+                if (!$txt && in_array(MWC_Status::meta_of($it['f'], $it['n'])['state'] ?? 'ready', ['ready', 'scheduled'], true)) MWC_Status::meta_put($it['f'], $it['n'], ['state' => 'published', 'pub_at' => time()]);   // المكتبة تبيّن اللي اتنشر
             } catch (MWC_Later $l) {   // المنصة لسه بتجهّز الفيديو: نرجع له بعد شوية
                 $done--; $it = array_merge($it, $l->data); $it['tries'] = (int) ($it['tries'] ?? 0) + 1; $it['due'] = time() + $l->wait;
                 if ($it['tries'] < 30) { $q[] = $it; update_option(self::Q, $q, false); } else self::log($ch['name'], $it['f'], $it['n'], false, $tag . ': المنصة ما خلّصتش تجهيز الفيديو');
