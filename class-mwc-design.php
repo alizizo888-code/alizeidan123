@@ -16,29 +16,31 @@ class MWC_Design {
     /** 🎨 رسومات جديدة (علي 2026-12-21: «نفس الفكرة بس عربي وصور مختلفة وجديدة»): مشاهد مرسومة على السيرفر، مش من المكتبة */
     const SCENES = ['gauges' => 'ac-maint', 'cooling' => 'brand', 'wash' => 'ac-wash', 'install' => 'ac-install', 'cold' => 'cold-maint', 'gas' => 'ac-maint', 'tools' => 'ac-maint', 'outdoor' => 'tips-general'];
     const PALS = ['teal' => 'تركواز', 'coral' => 'مرجاني', 'gold' => 'دهبي', 'green' => 'أخضر'];
-    /** بنك العناوين: [سطر أبيض، سطر ملون] بيمشوا مع بعض + سطور صغيرة + تيكتات — التركيب بينهم بيولّد عناوين جديدة */
+    /** بنك العناوين — لهجة سعودية، والكلام الأول لأهل البيت (علي 2026-12-22: «بستهدف السعوديين وبالأخص النساء السعوديات»).
+     *  [سطر أبيض، سطر ملون] بيمشوا مع بعض + سطور صغيرة + تيكتات. لما البنك يتغير زوّد BANK_V: القديم بيتأرشف وبيتعمل بداله. */
+    const BANK_V = 'ksa1';
     const BANK = [
-        'ac-wash' => ['pairs' => [['مكيفك محتاج', 'غسيل عميق؟'], ['التراب بيخنق', 'مكيفك وانت مش حاسس'], ['هوا أنضف', 'وريحة أحلى'], ['غسلة واحدة', 'تفرق في التبريد'], ['فلتر مسدود', '= فاتورة أعلى'], ['رجّع مكيفك', 'زي الجديد']],
-                      'subs' => ['تبريد أقوى وفاتورة أقل من أول غسلة', 'غسيل الداخلية والخارجية بالضغط', 'نغسل الفلتر والكويلات والمروحة', 'غسيل سبليت وشباك ودولابي'],
-                      'pills' => ['غسيل مكيفات • مكة وجدة', 'غسيل مكيفات', 'غسيل سبليت وشباك']],
-        'ac-maint' => ['pairs' => [['مكيفك شغال', 'ومش بيبرّد؟'], ['صوت عالي؟', 'مية بتنقّط؟'], ['تبريد ضعيف', 'وفاتورة نار؟'], ['المكيف بيفصل', 'لوحده؟'], ['قبل ما العطل', 'يكبر'], ['معلم مكيفات', 'يكشف صح']],
-                       'subs' => ['فني متخصص يكشف ويصلّح في نفس اليوم', 'نصلّح العطل من جذوره ومعاه ضمان', 'نكشف التسريب ونشحن الفريون صح', 'كمبروسر • فريون • كهربا • تصريف'],
+        'ac-wash' => ['pairs' => [['ريحة المكيف', 'مضايقتك؟'], ['متى آخر مرة', 'غسلتي مكيفك؟'], ['هواء نظيف', 'لبيتك وعيالك'], ['غبار المكيف', 'يوصل لغرفتك'], ['غسلة وحدة', 'وتحسين بالفرق'], ['قبل العزيمة', 'جهّزي مكيفاتك'], ['مكيفك يرجع', 'مثل الجديد']],
+                      'subs' => ['غسيل عميق للوحدة الداخلية والخارجية', 'ننظف الفلتر والمروحة ومجرى التصريف', 'سبليت وشباك ودولابي في مكة وجدة', 'نحافظ على نظافة المكان وقت الشغل'],
+                      'pills' => ['غسيل مكيفات • مكة وجدة', 'غسيل مكيفات البيت', 'نظافة مكيفك']],
+        'ac-maint' => ['pairs' => [['المكيف شغال', 'وما يبرّد؟'], ['صوته عالي', 'وينقّط موية؟'], ['غرفتك حارة', 'والمكيف شغال؟'], ['المكيف يفصل', 'من نفسه؟'], ['لا تنتظرين', 'العطل يكبر'], ['فاتورة الكهرباء', 'مرتفعة عليك؟']],
+                       'subs' => ['فني متخصص يوصلكم في نفس اليوم', 'نكشف السبب ونوضحه لك قبل نبدأ', 'فحص مجاني لحد مكيفين', 'إصلاح بضمان في مكة وجدة'],
                        'pills' => ['صيانة مكيفات • مكة وجدة', 'صيانة وإصلاح', 'فني مكيفات']],
-        'ac-install' => ['pairs' => [['تركيب صح', 'من أول مرة'], ['مكيف جديد؟', 'ركّبه مع أكسجين'], ['مواسير وعزل', 'على أصولها'], ['نقل المكيف', 'من غير تعب']],
-                         'subs' => ['مواسير وعزل وتشطيب نظيف', 'سبليت وشباك ودولابي بضمان', 'فك ونقل وتركيب في نفس اليوم'],
-                         'pills' => ['تركيب مكيفات • مكة وجدة', 'تركيب ونقل', 'مهندس مكيفات']],
-        'cold-maint' => ['pairs' => [['غرفة التبريد', 'وقفت فجأة؟'], ['بضاعتك أمانة', 'خلي حرارتها مظبوطة'], ['غرف تجميد', 'شغالة 24 ساعة'], ['ثلاجة المحل', 'محتاجة صيانة؟']],
-                         'subs' => ['صيانة وتركيب غرف التبريد في مكة وجدة', 'متابعة وصيانة دورية للمحلات والمستودعات', 'كشف أعطال الكمبروسر والتسريب'],
+        'ac-install' => ['pairs' => [['بيت جديد؟', 'مكيفاتك علينا'], ['شريتي مكيف؟', 'نركّبه لك صح'], ['ناقلين بيت؟', 'ننقل مكيفاتكم'], ['تركيب مرتب', 'من أول مرة']],
+                         'subs' => ['تمديد نحاس وعزل وتشطيب مرتب', 'سبليت وشباك ودولابي بضمان', 'فك ونقل وتركيب في مكة وجدة'],
+                         'pills' => ['تركيب مكيفات • مكة وجدة', 'فك ونقل وتركيب', 'تركيب مكيفات']],
+        'cold-maint' => ['pairs' => [['غرفة التبريد', 'وقفت فجأة؟'], ['بضاعتك أمانة', 'لا تخاطر فيها'], ['ثلاجة المحل', 'ما تبرّد؟'], ['غرف تجميد', 'تشتغل بثبات']],
+                         'subs' => ['صيانة وتركيب غرف التبريد في مكة وجدة', 'متابعة دورية للمحلات والمستودعات', 'كشف أعطال الكمبروسر والتسريب'],
                          'pills' => ['غرف تبريد وتجميد', 'غرف تبريد', 'للمحلات والمستودعات']],
-        'tips-general' => ['pairs' => [['معلومة تفرق', 'في فاتورتك'], ['مكيف نضيف', 'يوفّر كهربا'], ['اضبط الحرارة', 'على 24'], ['هل تعلم؟', 'الفلتر بيفرق']],
-                           'subs' => ['اعرف إزاي تحافظ على مكيفك', 'الغسيل الدوري بيرجّع كفاءة التبريد', 'نصايح أكسجين لصيف أبرد'],
-                           'pills' => ['نصيحة أكسجين', 'هل تعلم؟', 'معلومة']],
-        'tips-guide' => ['pairs' => [['علامات', 'مكيفك بيستنجد'], ['قبل الصيف', 'جهّز مكيفك'], ['كل 6 شهور', 'صيانة دورية'], ['انتبه', 'للصوت ده']],
-                         'subs' => ['لو شفت واحدة منهم كلّمنا', 'غسيل وصيانة قبل ما الحر يشتد', 'جدول بسيط يطوّل عمر المكيف'],
-                         'pills' => ['انتبه!', 'تذكير أكسجين', 'جدول الصيانة']],
-        'brand' => ['pairs' => [['معلم مكيفات', 'في مكة وجدة'], ['الحق العرض', 'قبل ما يخلص'], ['فني محترف', 'عند بابك'], ['شركة صيانة', 'مكيفات موثوقة'], ['أكسجين', 'تبريد يريّحك']],
-                    'subs' => ['غسيل • صيانة • تركيب • غرف تبريد', 'فحص مجاني لحد وحدتين في الزيارة', 'خدمة في نفس اليوم مع ضمان'],
-                    'pills' => ['أكسجين للصيانة', 'عروض أكسجين', 'شركة صيانة مكيفات']],
+        'tips-general' => ['pairs' => [['تبين فاتورة', 'كهرباء أقل؟'], ['مكيف نظيف', 'يوفّر عليك'], ['خلي مكيفك', 'على 24'], ['فلتر المكيف', 'متى تنظفينه؟']],
+                           'subs' => ['نظفي الفلتر كل أسبوعين', 'الغسيل الدوري يرجّع قوة التبريد', 'نصايح أكسجين لبيت أبرد'],
+                           'pills' => ['نصيحة أكسجين', 'تعرفين؟', 'معلومة تهمك']],
+        'tips-guide' => ['pairs' => [['علامات تقول لك', 'المكيف يبي صيانة'], ['قبل الصيف', 'جهّزي مكيفات البيت'], ['كل 6 شهور', 'غسيل للمكيف'], ['انتبهي', 'لصوت المكيف']],
+                         'subs' => ['لو لاحظتي وحدة منها تواصلي معنا', 'غسيل وصيانة قبل يشتد الحر', 'جدول بسيط يطوّل عمر المكيف'],
+                         'pills' => ['انتبهي!', 'تذكير أكسجين', 'جدول الصيانة']],
+        'brand' => ['pairs' => [['مكيفات بيتك', 'علينا'], ['راحة بيتك', 'تبدأ من هواه'], ['الحقي العرض', 'قبل ينتهي'], ['فني مكيفات', 'لين باب بيتك'], ['أكسجين', 'برودة تريّحك']],
+                    'subs' => ['غسيل • صيانة • تركيب • غرف تبريد', 'فحص مجاني لحد مكيفين', 'خدمة في نفس اليوم مع ضمان'],
+                    'pills' => ['أكسجين للصيانة', 'عروض أكسجين', 'مكة وجدة']],
     ];
 
     static function routes() {
@@ -54,9 +56,19 @@ class MWC_Design {
 
     /* ---------- العناوين (بتتولد وتتقاعد) ---------- */
     static function heads() {
-        $h = self::o(self::HEADS_O);
+        $h = self::o(self::HEADS_O); self::rebank($h);
         if (!$h) { foreach (self::BANK as $f => $b) foreach ($b['pairs'] as $i => $p) $h[] = self::mk($f, $p, $b['subs'][$i % count($b['subs'])], $b['pills'][$i % count($b['pills'])]); update_option(self::HEADS_O, $h, false); }
         return $h;
+    }
+    /** البنك اتغير: نبدأ بعناوين جديدة، والتصميمات بالكلام القديم تتأرشف (مش بتتمسح) وصورها ترجع الطابور */
+    static function rebank(&$h) {
+        if (get_option('mwc_design_bankv') === self::BANK_V) return; update_option('mwc_design_bankv', self::BANK_V, false);
+        update_option('mwc_design_heads_old', array_merge(self::o('mwc_design_heads_old'), $h), false); $h = []; $n = 0;
+        $all = MWC_Status::metas();
+        foreach ($all as $k => &$m) if (($m['src'] ?? '') === 'design' && ($m['state'] ?? '') !== 'archived') { $m['state'] = 'archived'; $m['why'] = 'bank-' . self::BANK_V; $n++; }
+        unset($m); update_option(MWC_Status::META, $all, false);
+        update_option(self::Q, [], false); update_option(self::SRC, [], false); delete_transient('mwc_dz_fill'); delete_option('mwc_design_illus0');
+        self::logx('🇸🇦 محتوى سعودي جديد: اتأرشف ' . $n . ' تصميم قديم وبيتعمل بدالهم');
     }
     static function mk($f, $p, $sub, $pill) { return ['id' => substr(md5($f . $p[0] . $p[1] . $sub . $pill), 0, 8), 'f' => $f, 'l1' => $p[0], 'l2' => $p[1], 'sub' => $sub, 'pill' => $pill, 'born' => time(), 'off' => 0]; }
     static function topic($f) { return isset(self::BANK[$f]) ? $f : 'brand'; }
@@ -100,13 +112,13 @@ class MWC_Design {
         return $out;
     }
     static function enqueue($k, $vid) {
-        [$f] = explode('/', $k, 2); $q = self::o(self::Q); $v = self::variant($f);
+        [$f] = explode('/', $k, 2); $v = self::variant($f); $q = self::o(self::Q);
         $id = substr(sha1($k . json_encode($v) . microtime()), 0, 16);
         $q[$id] = ['k' => $k, 'v' => $v, 'vid' => $vid ? 1 : 0, 'st' => 'wait', 't' => 0, 'tries' => 0, 'at' => time()];
         update_option(self::Q, $q, false); return $id;
     }
     static function enqueue_illus($n) {
-        $q = self::o(self::Q); $A = self::arms(); $Hs = self::heads(); $sc = array_keys(self::SCENES);
+        $Hs = self::heads(); $q = self::o(self::Q); $A = self::arms(); $sc = array_keys(self::SCENES);
         for ($i = 0; $i < $n; $i++) {
             $scene = $sc[($i + mt_rand(0, 99)) % count($sc)]; $t = self::SCENES[$scene];
             $H = array_values(array_filter($Hs, function ($h) use ($t) { return $h['f'] === $t && empty($h['off']); }));
@@ -135,7 +147,7 @@ class MWC_Design {
         if (!MWC_Social::key_ok($req)) return new WP_Error('forbidden', 'مفتاح غلط', ['status' => 403]);
         MWC_Social::nocache();
         $c = self::cfg(); if (empty($c['on'])) return ['jobs' => []];
-        $q = self::o(self::Q); $S = self::sources(); $H = []; foreach (self::heads() as $h) $H[$h['id']] = $h;
+        self::heads(); $q = self::o(self::Q); $S = self::sources(); $H = []; foreach (self::heads() as $h) $H[$h['id']] = $h;
         $out = []; $ch = false;
         // الأقسام بالتبادل: غسيل ← صيانة ← تركيب ← تبريد ← نصايح … عشان كل قسم يتملي بسرعة
         $seen = []; $rk = []; foreach ($q as $id => $x) { $tf = explode('/', $x['k'], 2)[0]; $seen[$tf] = ($seen[$tf] ?? 0) + 1; $rk[$id] = $seen[$tf]; }
@@ -145,7 +157,7 @@ class MWC_Design {
             if ((!$il && !isset($S[$x['k']])) || $x['at'] < time() - 10 * 86400 || ($x['st'] === 'run' && $x['tries'] >= 3 && $x['t'] < time() - 1800)) { unset($q[$id]); $ch = true; continue; }
             if (count($out) >= 2 || !($x['st'] === 'wait' || ($x['st'] === 'run' && $x['t'] < time() - 1800))) continue;
             [$f, $sn] = explode('/', $x['k'], 2); if ($il) $f = self::SCENES[$sn] ?? 'brand'; $h = $H[$x['v']['h'] ?? ''] ?? null;
-            if (!$h) { $x['v'] = self::variant($f); $h = $H[$x['v']['h']] ?? ['pill' => 'أكسجين للصيانة', 'l1' => 'معلم مكيفات', 'l2' => 'في مكة وجدة', 'sub' => 'غسيل • صيانة • تركيب • غرف تبريد']; }
+            if (!$h) { $x['v'] = self::variant($f); $h = $H[$x['v']['h']] ?? ['pill' => 'أكسجين للصيانة', 'l1' => 'مكيفات بيتك', 'l2' => 'علينا', 'sub' => 'غسيل • صيانة • تركيب • غرف تبريد']; }
             $out[] = ['id' => $id, 'url' => $il ? '' : $S[$x['k']], 'illus' => $il ? $sn : '', 'seed' => (int) ($x['seed'] ?? 0), 'img' => (int) $c['img'], 'vid' => (int) ($c['vid'] && $x['vid']), 'layout' => $x['v']['lay'], 'pal' => $x['v']['pal'],
                       'pill' => $h['pill'], 'l1' => $h['l1'], 'l2' => $h['l2'], 'sub' => $h['sub'], 'k' => crc32($x['k'] . $id) % 4, 'topic' => self::topic($f), 'audio' => class_exists('MWC_Audio') ? MWC_Audio::pick($id) : ''];
             $x['st'] = 'run'; $x['t'] = time(); $x['tries']++; $ch = true;
@@ -258,11 +270,11 @@ class MWC_Design {
         }
         update_option(self::STATS, $St, false);
     }
-    static function tick() { self::migrate(); if (empty(self::cfg()['on'])) return; if (!get_transient('mwc_dz_fill')) { set_transient('mwc_dz_fill', 1, 600); self::fill_base(); } $h = (int) gmdate('G', time() + 3 * 3600); if ($h >= 3) self::evolve(); }
+    static function tick() { self::migrate(); self::heads(); if (empty(self::cfg()['on'])) return; if (!get_transient('mwc_dz_fill')) { set_transient('mwc_dz_fill', 1, 600); self::fill_base(); } $h = (int) gmdate('G', time() + 3 * 3600); if ($h >= 3) self::evolve(); }
 
     /** أول سطر في بوست التصميم = عنوانه */
     static function lead($m) {
-        $id = (string) ($m['v']['h'] ?? ''); foreach (self::heads() as $h) if ($h['id'] === $id) return '🔥 ' . $h['l1'] . ' ' . $h['l2'] . "\n" . $h['sub'] . ' — أكسجين للصيانة في مكة وجدة';
+        $id = (string) ($m['v']['h'] ?? ''); foreach (self::heads() as $h) if ($h['id'] === $id) return $h['l1'] . ' ' . $h['l2'] . "\n" . $h['sub'] . ' — أكسجين للصيانة في مكة وجدة';
         return '';
     }
     /* ---------- الأقسام (التخصصات) جوه المكتبة ---------- */
@@ -271,6 +283,7 @@ class MWC_Design {
     /** من الصور الفاضية في الدور: نختار من القسم اللي اتنشر منه أقل */
     static function balance($free, $used) {
         $cnt = array_fill_keys(array_keys(self::SECTIONS), 0); foreach (array_slice($used, -14) as $u) $cnt[self::topic_of($u)] = ($cnt[self::topic_of($u)] ?? 0) + 1;
+        $cnt['cold-maint'] = $cnt['cold-maint'] * 2 + 1;   // غرف التبريد للمحلات مش للبيوت: نص التكرار
         $by = []; foreach ($free as $n) $by[self::topic_of($n)][] = $n; if (!$by) return $free;
         uksort($by, function ($a, $b) use ($cnt) { return ($cnt[$a] ?? 0) <=> ($cnt[$b] ?? 0); });
         return reset($by);
@@ -335,7 +348,7 @@ add_action('init', function () {
     if (!in_array($p, ['/call', '/call2', '/wa'], true)) return;
     $n = $p === '/call2' ? '966536554731' : '966549423050';
     // قاعدة علي: لينك الواتساب يفتح التطبيق على طول، مش واتساب ويب
-    $wa = 'whatsapp://send?phone=966549423050&text=' . rawurlencode('السلام عليكم، عايز أحجز صيانة مكيف');
+    $wa = 'whatsapp://send?phone=966549423050&text=' . rawurlencode('السلام عليكم، أبغى أحجز صيانة مكيف');
     nocache_headers(); header('Content-Type: text/html; charset=utf-8');
     echo '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اتصل بأكسجين للصيانة</title>'
        . '<meta name="robots" content="noindex"><style>body{margin:0;font-family:system-ui,Tahoma;background:#06121f;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}'
