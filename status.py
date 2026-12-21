@@ -234,13 +234,18 @@ def render():
             D1, X = 3.5, 0.6
             cmd = ["ffmpeg", "-y", "-loglevel", "error"]
             for sp in srcs: cmd += ["-loop", "1", "-framerate", "30", "-t", str(D1), "-i", sp]
-            cmd += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+            aud = None
+            if j.get("audio"):
+                try: open("/tmp/ra.m4a", "wb").write(get(j["audio"], 60)); aud = "/tmp/ra.m4a"
+                except Exception as e: log("render audio skip", str(e)[:60])
+            cmd += (["-stream_loop", "-1", "-i", aud] if aud else ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"])
             fc = ";".join("[%d:v]scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x0b1f2a,setsar=1,fps=30,format=yuv420p[v%d]" % (i, i) for i in range(len(srcs)))
             last = "v0"
             for i in range(1, len(srcs)):
                 fc += ";[%s][v%d]xfade=transition=%s:duration=%s:offset=%.2f[x%d]" % (last, i, ["fade", "slideleft", "circleopen", "wipeup", "smoothleft"][i % 5], X, i * (D1 - X), i); last = "x%d" % i
             total = len(srcs) * D1 - (len(srcs) - 1) * X
-            cmd += ["-filter_complex", fc, "-map", "[" + last + "]", "-map", "%d:a" % len(srcs), "-t", "%.2f" % total, "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+            if aud: fc += ";[%d:a]afade=t=in:d=0.5,afade=t=out:st=%.2f:d=1.2[au]" % (len(srcs), max(0, total - 1.2))
+            cmd += ["-filter_complex", fc, "-map", "[" + last + "]", "-map", "[au]" if aud else "%d:a" % len(srcs), "-t", "%.2f" % total, "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                     "-c:a", "aac", "-b:a", "64k", "-shortest", "-movflags", "+faststart", out]
             r = subprocess.run(cmd, capture_output=True, timeout=300)
             if r.returncode != 0: log("render ffmpeg fail", j["id"], r.stderr.decode()[-200:]); continue
@@ -250,6 +255,49 @@ def render():
             log("render done", j["id"], len(srcs), "imgs", os.path.getsize(out))
         except Exception as e:
             log("render error", j.get("id"), str(e)[:160])
+
+AVJOBS = FEED.replace("/status-media/feed", "/status-media/av/jobs")
+AVDONE = FEED.replace("/status-media/feed", "/status-media/av/done")
+def avpost(body):
+    req = urllib.request.Request(AVDONE + "?key=" + RKEY, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}, method="POST")
+    return urllib.request.urlopen(req, timeout=180).read()
+def has_audio(fn):
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", fn], capture_output=True, timeout=60)
+    return bool(r.stdout.strip())
+def dur(fn):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", fn], capture_output=True, timeout=60)
+    try: return float(r.stdout.strip() or 0)
+    except Exception: return 0
+def send_chunks(post, jid, fn, name):
+    C = 4 * 1024 * 1024; size = os.path.getsize(fn); n = max(1, (size + C - 1) // C)
+    with open(fn, "rb") as fh:
+        for i in range(n): post({"id": jid, "i": i, "n": n, "name": name, "data": base64.b64encode(fh.read(C)).decode()})
+    return size
+def av():
+    """🎵 الأناشيد: يسحب الصوت من فيديوهات اللينكات، ويركّب أنشودة على الفيديو الصامت."""
+    if not RKEY: return
+    try: jobs = json.loads(get(AVJOBS + "?key=" + RKEY + "&t=" + str(int(time.time())), 30)).get("jobs", [])
+    except Exception as e: log("av jobs error", str(e)[:120]); return
+    for j in jobs[:2]:
+        v, a, o = "/tmp/av.mp4", "/tmp/av_a.m4a", "/tmp/av_out"
+        try:
+            open(v, "wb").write(get(j["video"], 300))
+            if j["type"] == "extract":
+                if not has_audio(v): avpost({"id": j["id"], "skip": "no_audio"}); log("av extract: no audio", j["id"]); continue
+                r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", v, "-vn", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", o + ".m4a"], capture_output=True, timeout=300)
+                if r.returncode != 0: raise RuntimeError(r.stderr.decode()[-160:])
+                log("av extract done", j["id"], send_chunks(avpost, j["id"], o + ".m4a", "nasheed.m4a"))
+            else:
+                if has_audio(v): avpost({"id": j["id"], "skip": "has_audio"}); log("av dub: already has audio", j["id"]); continue
+                open(a, "wb").write(get(j["audio"], 120)); d = dur(v) or 30
+                r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", v, "-stream_loop", "-1", "-i", a, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+                                    "-af", "afade=t=in:d=0.5,afade=t=out:st=%.2f:d=1.5" % max(0, d - 1.5), "-t", "%.2f" % d, "-movflags", "+faststart", o + ".mp4"], capture_output=True, timeout=600)
+                if r.returncode != 0: raise RuntimeError(r.stderr.decode()[-160:])
+                log("av dub done", j["id"], send_chunks(avpost, j["id"], o + ".mp4", "dub.mp4"))
+        except Exception as e:
+            log("av error", j.get("id"), str(e)[:160])
+            try: avpost({"id": j["id"], "error": str(e)[:180]})
+            except Exception: pass
 
 FJOBS = FEED.replace("/status-media/feed", "/status-media/fetch/jobs")
 FDONE = FEED.replace("/status-media/feed", "/status-media/fetch/done")
@@ -320,6 +368,8 @@ def main():
         render()
         try: fetch()
         except Exception as e: log("fetch loop error", str(e)[:160])
+        try: av()
+        except Exception as e: log("av loop error", str(e)[:160])
         time.sleep(60)
 
 main()
