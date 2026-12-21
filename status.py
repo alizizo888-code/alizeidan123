@@ -339,6 +339,51 @@ def vid_now(s, fd):
         for t in th: t.start()
         for t in th: t.join()
 
+DZJOBS = FEED.replace("/status-media/feed", "/status-media/design/jobs")
+DZDONE = FEED.replace("/status-media/feed", "/status-media/design/done")
+DZ = "/opt/dz"; DZRAW = "https://raw.githubusercontent.com/alizizo888-code/alizeidan123/wa-status-dist/dz/"
+def dz_ready():
+    """🎨 تصميمات أكسجين: Pillow (مع raqm للعربي) + الخطوط + اللوجو + design.py من الفرع"""
+    if getattr(dz_ready, "ok", None) is not None: return dz_ready.ok
+    try:
+        os.makedirs(DZ + "/fonts", exist_ok=True)
+        subprocess.run(["apk", "add", "-q", "--no-cache", "fribidi", "harfbuzz", "freetype"], capture_output=True, timeout=300)
+        try: import PIL  # noqa
+        except Exception: subprocess.run(["pip", "install", "-q", "--no-cache-dir", "Pillow"], capture_output=True, timeout=600)
+        for f in ["design.py", "logo.png", "fonts/Cairo_500Medium.ttf", "fonts/Cairo_700Bold.ttf", "fonts/Cairo_900Black.ttf"]:
+            open(DZ + "/" + f, "wb").write(get(DZRAW + f + "?t=" + str(int(time.time())), 120))
+        import sys; sys.path.insert(0, DZ)
+        from PIL import features
+        if not features.check("raqm"): log("dz: no raqm — Arabic shaping unavailable"); dz_ready.ok = False; return False
+        import design; dz_ready.mod = design; dz_ready.ok = True; log("dz ready")
+    except Exception as e: log("dz setup error", str(e)[:160]); dz_ready.ok = None; return False
+    return dz_ready.ok
+def dzpost(body):
+    req = urllib.request.Request(DZDONE + "?key=" + RKEY, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}, method="POST")
+    return urllib.request.urlopen(req, timeout=180).read()
+def design():
+    if not RKEY or not dz_ready(): return
+    try: jobs = json.loads(get(DZJOBS + "?key=" + RKEY + "&t=" + str(int(time.time())), 30)).get("jobs", [])
+    except Exception as e: log("dz jobs error", str(e)[:120]); return
+    if not jobs: return
+    import io
+    from PIL import Image
+    Dm = dz_ready.mod; logo = Image.open(DZ + "/logo.png")
+    for j in jobs[:2]:
+        try:
+            src = Image.open(io.BytesIO(get(j["url"], 60))); src.load()
+            if j.get("img"):
+                open("/tmp/dz.jpg", "wb").write(Dm.post(src, logo, j))
+                send_chunks(lambda b: dzpost(dict(b, kind="img")), j["id"], "/tmp/dz.jpg", "post.jpg")
+            if j.get("vid"):
+                Dm.reel(src, logo, j, "/tmp/dz.mp4")
+                send_chunks(lambda b: dzpost(dict(b, kind="vid")), j["id"], "/tmp/dz.mp4", "reel.mp4")
+            log("dz done", j["id"])
+        except Exception as e:
+            log("dz error", j.get("id"), str(e)[:160])
+            try: dzpost({"id": j["id"], "error": str(e)[:180]})
+            except Exception: pass
+
 def main():
     for f in ALL: os.makedirs(M + "/" + f, exist_ok=True)
     fd = feed(); main.fd = fd; log("start burst mode, daily at", BURST_H, "feed", "ok" if fd else "none")
@@ -370,6 +415,8 @@ def main():
         except Exception as e: log("fetch loop error", str(e)[:160])
         try: av()
         except Exception as e: log("av loop error", str(e)[:160])
+        try: design()
+        except Exception as e: log("dz loop error", str(e)[:160])
         time.sleep(60)
 
 main()
