@@ -53,7 +53,7 @@ class MWC_Story {
                 $t = $x['w'] === 't'; $txt .= ($t ? 'Technician' : 'Customer') . ': ' . $x['ar'] . "\n";
 $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad'; $ok = in_array($sc, ['cool', 'ba'], true) || $md === 'ok';
                 $st = $t ? ($i === $last ? 'warm, confident, inviting' : ($md === 'alert' ? 'serious, caring warning' : ($up ? 'storytelling, a bit concerned' : ($ok ? 'proud, happy storytelling' : 'confident, friendly, reassuring')))) : ($up ? 'upset, worried, complaining' : ($ok ? 'relieved, happy, grateful' : ($c ? 'natural conversational' : 'curious, conversational'))); $c++;
-                if ($sc === 'wise') $st = 'wise, slow, deep, reflective'; elseif ($sc === 'spot' && $t) $st = 'warm, respectful, addressing a dear customer'; if (!$t && !empty($x['age'])) $st = ($x['age'] === 'old' ? 'elderly man with an aged gentle voice, ' : 'energetic young man, ') . $st;
+                if ($sc === 'wise') $st = 'wise, slow, deep, reflective'; elseif ($sc === 'spot' && $t) $st = 'warm, respectful, addressing a dear customer'; if (!empty($x['st'])) $st = $x['st']; if (!$t && !empty($x['age'])) $st = ($x['age'] === 'old' ? 'elderly man with an aged gentle voice, ' : 'energetic young man, ') . $st;
                 $parts[] = ['text' => $x['ar'] . ' <long pause>', 'speech_metadata' => ['speaker' => $t ? 'Technician' : 'Customer', 'style' => $st . ', Saudi Hijazi dialect, lively pace']];
             }
             $txt .= "\n";
@@ -73,7 +73,9 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
         wp_mkdir_p($dir); if (@file_put_contents($dir . '/' . $n, substr($raw, 0, 4) === 'RIFF' ? $raw : self::wav($raw)) === false) return 'fs'; return $url;
     }
     /** الرسايل الموجهة والحِكم ليها الأولوية في الرسم والنشر (علي 2026-12-22) */
-    static function hot($sk) { return (bool) preg_match('/^(for|wise)-/', (string) $sk); }
+    static function hot($sk) { return (bool) preg_match('/^(toy|for|wise)-/', (string) $sk); }
+    /** نوعيات الفيديو: toy كوميديا مجسّمة، wise حكمة، for رسالة لكل، talk المكيف يتكلم، chat محادثة، tale/regret/race روايات، myth صح ولا غلط، signs ٣ علامات، std شكوى وحل */
+    static function type($sk) { $p = explode('-', (string) $sk)[0]; return in_array($p, ['toy', 'wise', 'for', 'talk', 'chat', 'tale', 'regret', 'race', 'myth', 'signs'], true) ? $p : 'std'; }
     static function enqueue($k, $voice, $vl = null, $vo = 0) {
         $b = self::bank()[$k];
         return MWC_Long::add(['k' => 'illus/story', 'top' => $b['f'], 'vid' => 1, 'story' => $b['l'], 'voice' => $voice, 'vl' => $vl, 'vo' => $vo, 'sk' => $k, 'cap' => $b['cap']]);
@@ -82,7 +84,8 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
     const XCAP = ['facebook' => 8, 'instagram' => 4, 'youtube' => 3, 'threads' => 6, 'tiktok' => 1]; const XWA = 4;
     static function express() {
         $h = (int) MWC_Store::riyadh('G'); if ($h < 8 || $h >= 23 || !class_exists('MWC_Social')) return; $o = self::o(); if (time() < (int) ($o['xnext'] ?? 0)) return;
-        $n = ''; foreach (MWC_Status::metas() as $k => $m) if (strpos($k, MWC_Status::VF . '/') === 0 && !empty($m['story']) && empty($m['xp']) && ($m['state'] ?? '') !== 'archived') { $c_ = substr($k, strlen(MWC_Status::VF) + 1); if ($n === '') $n = $c_; if (self::hot($m['story'])) { $n = $c_; break; } }
+        // النوعيات بالدور: الأقدم نشرًا الأول، وجوه كل نوعية الأقدم في المكتبة
+        $n = ''; $ty = ''; $best = PHP_INT_MAX; $xt = (array) ($o['xt'] ?? []); foreach (MWC_Status::metas() as $k => $m) if (strpos($k, MWC_Status::VF . '/') === 0 && !empty($m['story']) && empty($m['xp']) && ($m['state'] ?? '') !== 'archived') { $y = self::type($m['story']); $w = (int) ($xt[$y] ?? 0); if ($w < $best) { $best = $w; $ty = $y; $n = substr($k, strlen(MWC_Status::VF) + 1); } }
         if ($n === '') return; $day = MWC_Store::riyadh('Y-m-d'); $x = ($o['xday'] ?? '') === $day ? (array) $o['xn'] : []; $c = MWC_Social::chans(); $q = get_option(MWC_Social::Q, []); $q = is_array($q) ? $q : []; $p = 0;
         foreach ($c as &$ch) {
             $cap = self::XCAP[$ch['p']] ?? 0; if (empty($ch['on']) || MWC_Social::held($ch) || !MWC_Social::wants($ch, 'vid') || (int) ($x[$ch['id']] ?? 0) >= $cap) continue;
@@ -91,7 +94,7 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
         }
         unset($ch); if ($p) { MWC_Social::put_chans($c); update_option(MWC_Social::Q, $q, false); }
         if ((int) ($x['wa'] ?? 0) < self::XWA) { $x['wa'] = (int) ($x['wa'] ?? 0) + 1; $v = array_values(array_filter((array) get_option('mwc_vid_now', []), function ($z) { return ($z['ts'] ?? 0) > time() - 86400; })); $v[] = ['n' => $n, 'ts' => time()]; update_option('mwc_vid_now', $v, false); }
-        MWC_Status::meta_put(MWC_Status::VF, $n, ['xp' => time()]); self::put(['xday' => $day, 'xn' => $x, 'xnext' => time() + 1800]); MWC_Design::logx('🚀 حكاية نزلت على طول: ' . $n . ' • ' . $p . ' نشرة');
+        MWC_Status::meta_put(MWC_Status::VF, $n, ['xp' => time()]); $xt[$ty] = time(); self::put(['xday' => $day, 'xn' => $x, 'xnext' => time() + 1800, 'xt' => $xt]); MWC_Design::logx('🚀 حكاية نزلت على طول: ' . $n . ' • ' . $p . ' نشرة');
     }
     /** علي: «مش صور متركبة» — الريلز المعمولة من صور ثابتة بتتأرشف (مش بتتمسح) أول ما يبقى عندنا 6 حكايات جاهزة */
     static function retire() {
