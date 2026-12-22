@@ -1,8 +1,7 @@
 # مكتبة aziz
 
-المنشور: 69 · المعاد تدويره: 0
+المنشور: 70 · المعاد تدويره: 0
 
-- 55. [مكيفات المنازل والفلل: اختيار الفني وأسئلة تطرحها قبل الاتفاق في المستودعات والورش | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_270.html) — 1689 كلمة — claude-code — story — 2026-12-19
 - 56. [مكيفات المنازل والفلل: استهلاك الكهرباء المرتفع وكيف تخفضه في المستودعات والورش | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_261.html) — 1765 كلمة — claude-code — guide — 2026-12-19
 - 57. [مكيفات المنازل والفلل: جدول صيانة دورية على مدار السنة في المستودعات والورش | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_19.html) — 1559 كلمة — claude-code — mistakes — 2026-12-19
 - 58. [مكيفات المنازل والفلل: المكيف يعمل ولا يبرد كما ينبغي في المستودعات والورش | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_932.html) — 1496 كلمة — claude-code — compare — 2026-12-20
@@ -17,9 +16,9 @@
 - 67. [مكيفات المنازل والفلل: متى يكون الاستبدال أوفر من الإصلاح؟ في المستودعات والورش | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_231.html) — 1891 كلمة — claude-code — guide — 2026-12-21
 - 68. [مكيفات المنازل والفلل: ضعف التبريد في غرفة دون أخرى في المستودعات والورش | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_21.html) — 1480 كلمة — claude-code — mistakes — 2026-12-22
 - 69. [مكيفات المنازل والفلل: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المستودعات والورش | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_202.html) — 1641 كلمة — claude-code — guide — 2026-12-22
+- 70. [مكيفات المنازل والفلل: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المستودعات والورش | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_589.html) — 1797 كلمة — claude-code — checklist — 2026-12-22
 
 ## آخر الأحداث
-- 2026-12-20 03:17 published 59: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_761.html
 - 2026-12-20 05:20 published 60: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_846.html
 - 2026-12-20 07:19 published 61: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_756.html
 - 2026-12-20 09:31 published 62: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_459.html
@@ -31,3 +30,4 @@
 - 2026-12-22 01:33 plan 68: no article (ai-rewrite gemini: fetch failed | ai-rewrite gemini: fetch failed)
 - 2026-12-22 02:18 published 68: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_21.html
 - 2026-12-22 03:31 published 69: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_202.html
+- 2026-12-22 06:24 published 70: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_589.html
