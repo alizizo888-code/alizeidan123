@@ -748,7 +748,7 @@ def lights(c, M, s, t, u):
         g = u / .9; c.save(); c.set_operator(cairo.OPERATOR_ADD); X = -500 + g * 2100; q = rgb(col); L = cairo.LinearGradient(X, 0, X + 260, 90); [L.add_color_stop_rgba(p_, *q, a_ * .22 * math.sin(g * math.pi)) for p_, a_ in ((0, 0), (.5, 1), (1, 0))]; c.set_source(L); c.paint(); c.restore()
 def beat(st, voice):
     """صوت المزاج: نبضة هادية طول الفيديو + مؤثر على كل قطع"""
-    M = mood(st); P = 60. / M[0]; T = total(st); f = M[4]; out = [(f"aevalsrc='0.6*sin(2*PI*{f}*mod(t,{P:.4f}))*exp(-11*mod(t,{P:.4f}))+0.12*sin(2*PI*{f * 2}*mod(t,{P * 2:.4f}))*exp(-7*mod(t,{P * 2:.4f}))':s=44100:d={T:.2f},afade=t=in:d=0.6,afade=t=out:st={T - 1:.2f}:d=1", 0, .34 if voice else .5)]; at = 0
+    M = mood(st); P = 60. / M[0]; T = total(st); f = M[4]; out = [(f"aevalsrc='0.6*sin(2*PI*{f}*mod(t,{P:.4f}))*exp(-11*mod(t,{P:.4f}))+0.12*sin(2*PI*{f * 2}*mod(t,{P * 2:.4f}))*exp(-7*mod(t,{P * 2:.4f}))':s=44100:d={T:.2f},afade=t=in:d=0.6,afade=t=out:st={T - 1:.2f}:d=1", 0, .5)]; at = 0
     W_ = {'whoosh': "anoisesrc=d=0.5:c=pink:a=0.9,bandpass=f=1100:width_type=o:w=2,afade=t=in:d=0.22,afade=t=out:st=0.24:d=0.26", 'air': "anoisesrc=d=0.8:c=pink:a=0.8,highpass=f=1800,afade=t=in:d=0.25,afade=t=out:st=0.28:d=0.5", 'metal': "aevalsrc='(0.5*sin(2*PI*523*t)+0.35*sin(2*PI*1187*t)+0.25*sin(2*PI*2093*t))*exp(-9*t)':s=44100:d=0.7", 'water': "aevalsrc='0.6*sin(2*PI*(420+900*t)*t)*exp(-8*t)+0.4*sin(2*PI*(700+1500*t)*t)*exp(-12*t)':s=44100:d=0.5"}[M[5]]
     for s in st[:-1]: at += s['T']; out.append((W_, max(0, at - (.03 if M[5] in ('metal', 'water') else .24)), .42))
     return out
@@ -870,23 +870,24 @@ def _pcm(args, dur, vol, key=None):
 def _dur(sp):
     import re; m = re.search(r'(?:anoisesrc=d|:d)=([0-9.]+)', sp); return float(m.group(1)) if m else 1.
 def track(st, wav, nasheed, A):
-    T = total(st); N = int(T * SR); buf = bytearray(N * 2)
-    def at_(pcm, t):
+    T = total(st); N = int(T * SR); buf = bytearray(N * 2); vb = bytearray(N * 2)
+    def at_(pcm, t, buf=buf):
         i = max(0, int(t * SR)) * 2; n = min(len(pcm), len(buf) - i)
         if n > 0: buf[i:i + n] = _add(bytes(buf[i:i + n]), pcm[:n])
     t0 = 0; v = _pcm(['-i', wav], None, 1.5) if A else b''
     for i, s in enumerate(st):
-        if A: a, b = A[i]; at_(v[max(0, int((a - .04) * SR)) * 2:int((b + .1) * SR) * 2], t0 + .15)
-        for sp, d, vol in fx(s): at_(_pcm(['-f', 'lavfi', '-i', sp], _dur(sp), vol * (.55 if A else .5)), t0 + d)
+        if A: a, b = A[i]; at_(v[max(0, int((a - .04) * SR)) * 2:int((b + .1) * SR) * 2], t0 + .15, vb)
+        for sp, d, vol in fx(s): at_(_pcm(['-f', 'lavfi', '-i', sp], _dur(sp), vol * (.8 if A else .5)), t0 + d)
         t0 += s['T']
     for sp, d, vol in beat(st, bool(A)): at_(_pcm(['-f', 'lavfi', '-i', sp], _dur(sp), vol), d)
     if nasheed and not A: at_(_pcm(['-stream_loop', '-1', '-i', nasheed], T, .9), 0)
-    return bytes(buf)
+    return bytes(buf), bytes(vb)
 def make(st, out, wav=None, nasheed=None, vl=None, vo=0):
-    A = prep(st, wav, vl, vo); tmp = out + '.v.mp4'; render(st, tmp, 22); T = total(st); w = out + '.pcm'; open(w, 'wb').write(track(st, wav, nasheed, A))
-    r = subprocess.run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-i', tmp, '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', w, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'alimiter=limit=0.95', '-ac', '2', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', '-t', f'{T:.3f}', out], capture_output=True, timeout=120)
+    A = prep(st, wav, vl, vo); tmp = out + '.v.mp4'; render(st, tmp, 22); T = total(st); w = out + '.pcm'; w2 = out + '.v.pcm'; fxs, vo_ = track(st, wav, nasheed, A); open(w, 'wb').write(fxs); open(w2, 'wb').write(vo_); raw = ['-f', 's16le', '-ar', str(SR), '-ac', '1', '-i']
+    fc = '[2:a]highpass=f=85,equalizer=f=3000:t=q:w=1:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=8:release=140:makeup=2,asplit=2[v][k];[1:a][k]sidechaincompress=threshold=0.02:ratio=9:attack=15:release=320[b];[b][v]amix=inputs=2:normalize=0,' if A else '[1:a]'
+    r = subprocess.run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-i', tmp] + raw + [w] + raw + [w2] + ['-filter_complex', fc + 'loudnorm=I=-14:TP=-1.5:LRA=9,aresample=44100[a]', '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-ac', '2', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-t', f'{T:.3f}', out], capture_output=True, timeout=150)
     if r.returncode: raise RuntimeError('mix ' + r.stderr.decode()[-300:])
-    os.remove(tmp); os.remove(w); return T
+    os.remove(tmp); os.remove(w); os.remove(w2); return T
 # ---------- صورة «المشكلة والحل» ----------
 def shot(s, u, box_):
     sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(sf); SC[s['s']](c, u, s.get('T', 4), s); sf.flush(); return Image.frombuffer('RGBA', (W, H), bytes(sf.get_data()), 'raw', 'BGRA', 0, 1).convert('RGB').crop(box_)
