@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) exit;
  * الحكايات في story-bank.json، الصوت من Gemini (صوتين رجال، لهجة حجازية)، والرسم على الـVPS (dz/story.py).
  */
 class MWC_Story {
-    const OPT = 'mwc_story', DAILY = 14;   // حد الصوت اليومي (علي زوّد المعدل). لو Gemini رد 429 بنستنى 3 ساعات، فردود الواتساب الصوتية ما تتخنقش
+    const OPT = 'mwc_story', DAILY = 30;   // حد الصوت اليومي (علي زوّد المعدل). لو Gemini رد 429 بنستنى 3 ساعات، فردود الواتساب الصوتية ما تتخنقش
     static function o() { $o = get_option(self::OPT, []); return array_merge(['done' => [], 'day' => '', 'n' => 0, 'next' => 0, 'err' => ''], is_array($o) ? $o : []); }
     static function put($b) { $o = array_merge(self::o(), $b); update_option(self::OPT, $o, false); return $o; }
     static function bank() { static $b = null; if ($b === null) $b = json_decode((string) file_get_contents(__DIR__ . '/story-bank.json'), true) ?: []; return $b; }
