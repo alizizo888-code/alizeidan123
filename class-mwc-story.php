@@ -25,8 +25,15 @@ class MWC_Story {
         $vl = []; $at = []; foreach ($ks as $x) { $at[$x] = count($vl); foreach ($B[$x]['l'] as $z) $vl[] = $z['ar']; }
         $r = self::voice($ks, $B, $m);
         if (is_string($r) && strpos($r, 'http') === 0) {
-            foreach ($ks as $x) self::enqueue($x, $r, $vl, $at[$x]);
-            $o = self::o(); foreach ($ks as $x) $o['done'][$x] = time(); self::put(['done' => $o['done'], 'sn' => (int) $o['sn'] + count($ks), 'next' => time() + 420, 'err' => '', 'sz' => self::BATCH, 'last' => $m]); MWC_Design::logx('🎭 حكايات جديدة بصوت: ' . implode('، ', $ks) . ' • ' . $m);
+            $u = wp_upload_dir(); $qa = self::listen(rtrim($u['basedir'], '/') . '/mutqan-tts/' . basename($r), $vl); $o = self::o(); $try = (array) ($o['try'] ?? []); $good = [];
+            foreach ($ks as $x) {
+                $w = 0; if ($qa) foreach ($qa[1] as $b_) if ($b_ > $at[$x] && $b_ <= $at[$x] + count($B[$x]['l'])) $w++;
+                if ($qa && ($qa[0] < 5 || $w > 1) && (int) ($try[$x] ?? 0) < 2) { $try[$x] = (int) ($try[$x] ?? 0) + 1; continue; }
+                $good[] = $x; self::enqueue($x, $r, $vl, $at[$x]);
+            }
+            $lg = (array) ($o['qa'] ?? []); array_unshift($lg, ['t' => time(), 'm' => $m, 'k' => implode(' ', $ks), 'ok' => count($good), 'r' => $qa]); $o = self::put(['try' => $try, 'qa' => array_slice($lg, 0, 20)]);
+            if (count($good) < count($ks)) MWC_Design::logx('🎧 فحص الصوت رجّع ' . (count($ks) - count($good)) . ' حكاية للتسجيل: ' . ($qa[2] ?? '')); $ks = $good;
+            foreach ($ks as $x) $o['done'][$x] = time(); self::put(['done' => $o['done'], 'sn' => (int) $o['sn'] + count($ks), 'next' => time() + 420, 'err' => '', 'sz' => self::BATCH, 'last' => $m]); MWC_Design::logx('🎭 حكايات جديدة بصوت: ' . implode('، ', $ks) . ' • ' . $m);
         } else {
             $o = self::o(); $r = (string) $r; $q = strpos($r, '429') !== false; $bad = (bool) preg_match('/HTTP 40[034]/', $r);
             // رصيد خلص أو الموديل مش متاح: نسيبه ونجرب اللي بعده. غير كده: نصغّر الطلب
@@ -44,21 +51,36 @@ class MWC_Story {
     /** حكايات متسجلة ومستنية الرسم */
     static function backlog() { $n = 0; foreach (MWC_Design::o(MWC_Design::Q) as $x) if (!empty($x['story'])) $n++; return $n; }
     static function wav($pcm) { $z = strlen($pcm); return 'RIFF' . pack('V', 36 + $z) . 'WAVEfmt ' . pack('VvvVVvv', 16, 1, 1, 24000, 48000, 2, 16) . 'data' . pack('V', $z) . $pcm; }
+    /** النطق الحجازي: تشكيل الكلمات اللي بتتقري فصحى أو غلط. للصوت بس، الكتابة على الشاشة ما بتتغيرش */
+    const SAY = ['دحين' => 'دَحِينْ', 'ودحين' => 'ودَحِينْ', 'إيش' => 'إِيشْ', 'يبغى' => 'يِبْغَى', 'تبغى' => 'تِبْغَى', 'نبغى' => 'نِبْغَى', 'أبغى' => 'أَبْغَى', 'أبغاه' => 'أَبْغَاهْ', 'إحنا' => 'إِحْنَا', 'وإحنا' => 'وإِحْنَا', 'كويس' => 'كْوَيِّسْ', 'شوية' => 'شْوَيَّة', 'أبشر' => 'أَبْشِرْ', 'مو' => 'مُو', 'موية' => 'مُويَة', 'الموية' => 'المُويَة', 'والموية' => 'والمُويَة', 'مرة' => 'مَرَّة', 'يبرد' => 'يِبَرِّدْ', 'يبرّد' => 'يِبَرِّدْ', 'تبرّد' => 'تِبَرِّدْ', 'تبرد' => 'تِبَرِّدْ',
+        'ينقّط' => 'يِنَقِّطْ', 'تنقّط' => 'تِنَقِّطْ', 'يفصل' => 'يِفْصِلْ', 'يثلّج' => 'يِثَلِّجْ', 'يزنّ' => 'يِزِنّْ', 'يطقطق' => 'يِطَقْطِقْ', 'يهتز' => 'يِهْتَزّْ', 'أكسجين' => 'أُكْسِجِينْ', 'سبليت' => 'سْبِلِتْ', 'السبليت' => 'السْبِلِتْ', 'الدكت' => 'الدَّكْتْ', 'دكت' => 'دَكْتْ', 'الكاسيت' => 'الكَاسِيتْ', 'كاسيت' => 'كَاسِيتْ', 'الكونسول' => 'الكُونْسُولْ', 'الشيلر' => 'التْشِيلَرْ', 'شيلر' => 'تْشِيلَرْ', 'الباكج' => 'البَاكِجْ', 'الكمبروسر' => 'الكُمْبِرِيسَرْ', 'كمبروسر' => 'كُمْبِرِيسَرْ', 'الكمبروسور' => 'الكُمْبِرِيسَرْ', 'الفريون' => 'الفِرْيُونْ', 'فريون' => 'فِرْيُونْ', 'الثرموستات' => 'الثِّرْمُوسْتَاتْ', 'الكونتاكتور' => 'الكُونْتَاكْتُورْ', 'الجوان' => 'الجِوَانْ', 'جوان' => 'جِوَانْ', 'البلي' => 'البِلِي', 'بلي' => 'بِلِي', 'الكويل' => 'الكُويِلْ', 'الفني' => 'الفَنِّي', 'فني' => 'فَنِّي', 'والفني' => 'والفَنِّي',
+        'غسلنا' => 'غَسَلْنَا', 'غسلناه' => 'غَسَلْنَاهْ', 'وغسلنا' => 'وغَسَلْنَا', 'بدّلنا' => 'بَدَّلْنَا', 'بدّلناه' => 'بَدَّلْنَاهْ', 'ركّبنا' => 'رَكَّبْنَا', 'وركّبنا' => 'ورَكَّبْنَا', 'لحمنا' => 'لَحَمْنَا', 'عبّينا' => 'عَبِّينَا', 'وعبّينا' => 'وعَبِّينَا', 'سلّكنا' => 'سَلَّكْنَا', 'جايك' => 'جَايِّكْ', 'جايين' => 'جَايِّينْ', 'جايينكم' => 'جَايِّينْكُمْ', 'خلّ' => 'خَلّْ', 'خلّني' => 'خَلِّنِي', 'برّا' => 'بَرَّا', 'جوّا' => 'جُوَّا', 'قدام' => 'قِدَّامْ', 'دايم' => 'دَايِمْ', 'بكرة' => 'بُكْرَة', 'اطفيه' => 'اِطْفِيهْ', 'اطفي' => 'اِطْفِي', 'افصل' => 'اِفْصِلْ', 'افصله' => 'اِفْصِلُهْ', 'اتصلوا' => 'اِتَّصِلُوا', 'ريحة' => 'رِيحَة', 'عيال' => 'عْيَالْ', ];
+    static function spoken($t) { return preg_replace_callback('/[\x{0621}-\x{0652}]+/u', function ($m) { return self::SAY[$m[0]] ?? $m[0]; }, (string) $t); }
+    /** فحص التسجيل قبل ما يترسم: Gemini يسمعه ويقارنه بالنص ويحكم على اللهجة. بيرجع [درجة، أرقام الجمل الغلط، ملاحظة] أو null لو الفحص ما اشتغلش */
+    static function listen($file, $vl) {
+        $c = (array) (Mutqan_AI::runtime()['providers']['gemini'] ?? []); if (empty($c['key']) || !is_file($file) || filesize($file) > 13000000) return null;
+        $L = ''; foreach ($vl as $i => $x) $L .= ($i + 1) . ') ' . $x . "\n";
+        $q = "The audio is a voice-over for Saudi ads. Expected lines in order:\n" . $L . "\nListen carefully and compare. Return JSON only: {\"score\": 1-10 (how natural the SAUDI / Hijazi dialect sounds; Egyptian, Levantine or classical reading lowers it), \"bad\": [numbers of lines that are missing, repeated, or have a wrongly pronounced or replaced word], \"note\": \"short reason in Arabic\"}";
+        $r = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode((string) $c['model']) . ':generateContent', ['timeout' => 70, 'headers' => ['x-goog-api-key' => $c['key'], 'Content-Type' => 'application/json'], 'body' => wp_json_encode(['contents' => [['role' => 'user', 'parts' => [['inlineData' => ['mimeType' => 'audio/wav', 'data' => base64_encode((string) file_get_contents($file))]], ['text' => $q]]]], 'generationConfig' => ['responseMimeType' => 'application/json', 'temperature' => 0]])]);
+        if (is_wp_error($r) || (int) wp_remote_retrieve_response_code($r) !== 200) return null;
+        $j = json_decode(wp_remote_retrieve_body($r), true); $a = json_decode((string) ($j['candidates'][0]['content']['parts'][0]['text'] ?? ''), true); if (!is_array($a) || !isset($a['score'])) return null;
+        return [(int) $a['score'], array_values(array_filter(array_map('intval', (array) ($a['bad'] ?? [])))), mb_substr((string) ($a['note'] ?? ''), 0, 160)];
+    }
     /** الحوارات كلها في طلب واحد بصوتين → ملف wav في uploads/mutqan-tts */
     static function voice($ks, $B, $m) {
         $b = $B[$ks[0]]; if (!class_exists('Mutqan_AI')) return 'no_ai'; $new = !empty(self::MODELS[$m]['new']); $txt = ''; $parts = [];
         foreach ($ks as $k) {
             $L = $B[$k]['l']; $c = 0; $last = count($L) - 1;
             foreach ($L as $i => $x) {
-                $t = $x['w'] === 't'; $txt .= ($t ? 'Technician' : 'Customer') . ': ' . $x['ar'] . "\n";
+                $t = $x['w'] === 't'; $txt .= ($t ? 'Technician' : 'Customer') . ': ' . self::spoken($x['ar']) . "\n";
 $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad'; $ok = in_array($sc, ['cool', 'ba'], true) || $md === 'ok';
                 $st = $t ? ($i === $last ? 'warm, confident, inviting' : ($md === 'alert' ? 'serious, caring warning' : ($up ? 'storytelling, a bit concerned' : ($ok ? 'proud, happy storytelling' : 'confident, friendly, reassuring')))) : ($up ? 'upset, worried, complaining' : ($ok ? 'relieved, happy, grateful' : ($c ? 'natural conversational' : 'curious, conversational'))); $c++;
                 if ($sc === 'wise') $st = 'wise, slow, deep, reflective'; elseif ($sc === 'spot' && $t) $st = 'warm, respectful, addressing a dear customer'; if (!empty($x['st'])) $st = $x['st']; if (!$t && !empty($x['age'])) $st = ($x['age'] === 'old' ? 'elderly man with an aged gentle voice, ' : 'energetic young man, ') . $st;
-                $parts[] = ['text' => $x['ar'] . ' <long pause>', 'speech_metadata' => ['speaker' => $t ? 'Technician' : 'Customer', 'style' => $st . ', Saudi Hijazi dialect, lively pace']];
+                $parts[] = ['text' => self::spoken($x['ar']) . ' <long pause>', 'speech_metadata' => ['speaker' => $t ? 'Technician' : 'Customer', 'style' => $st . ', native Saudi man from Makkah speaking everyday Hijazi dialect (not Egyptian, not classical Arabic), lively natural pace']];
             }
             $txt .= "\n";
         }
-        $u = wp_upload_dir(); $n = 'story-' . md5($m . $b['v'] . $txt) . '.wav'; $dir = rtrim($u['basedir'], '/') . '/mutqan-tts'; $url = rtrim($u['baseurl'], '/') . '/mutqan-tts/' . $n;
+        $u = wp_upload_dir(); $n = 'story-' . md5($m . $b['v'] . $txt . (int) (((array) (self::o()['try'] ?? []))[$ks[0]] ?? 0)) . '.wav'; $dir = rtrim($u['basedir'], '/') . '/mutqan-tts'; $url = rtrim($u['baseurl'], '/') . '/mutqan-tts/' . $n;
         if (is_file($dir . '/' . $n)) return $url;
         $key = (string) (Mutqan_AI::runtime()['providers']['gemini']['key'] ?? ''); if ($key === '') return 'no_gemini'; @set_time_limit(300);
         $say = "Read the following " . count($ks) . " short separate Saudi Arabic (Hijazi accent) dialogue(s) aloud, one after another, EXACTLY as written, word for word, in natural acting voices. Customer: an adult Saudi man, worried and upset at the start of each dialogue, then happy and relieved at its end. Technician: an adult Saudi man, confident, warm and calm. Natural lively pace. Leave a clear pause of about one second between lines and between dialogues, and no long pause inside a line. Do not read the speaker names.\n\n" . $txt;
