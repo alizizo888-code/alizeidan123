@@ -231,3 +231,25 @@ add_action('mwc_incoming', ['MWC_Promo', 'reply'], 3, 3);
 add_action('rest_api_init', function () {
     register_rest_route(MWC_NS, '/promo', [['methods' => 'GET', 'callback' => ['MWC_Promo', 'state'], 'permission_callback' => ['MWC_Rest', 'auth']], ['methods' => 'POST', 'callback' => ['MWC_Promo', 'save'], 'permission_callback' => ['MWC_Rest', 'auth']]]);
 });
+
+/** صور الترويج في مكتبة النشر (علي 2026-12-22): مرة واحدة، وبتاخد أولوية في دور «تصميمات أكسجين» على كل المنصات */
+class MWC_PromoLib {
+    const L = [   // ملف => [القسم، أول سطر في البوست]
+        'hotel-1' => ['ac-maint', "🏨 مكيفات فندقكم كلها علينا\nأسعار خاصة حسب عدد الغرف، وتكييف مركزي وأنظمة VRF."], 'hotel-2' => ['ac-install', "🏨 نزلاء مرتاحين وغرف باردة\nتركيب وصيانة وغسيل مكيفات الفنادق والشقق المخدومة."],
+        'food-1' => ['ac-wash', "🍽️ مطعم بارد وزباين مرتاحين\nغسيل وصيانة مكيفات المطاعم والمقاهي."], 'food-2' => ['ac-maint', "☕ جو الصالة يفرق معكم\nصيانة وإصلاح مكيفات المطاعم والمقاهي."],
+        'org-1' => ['ac-maint', "🏢 مكيفات منشأتكم بإيد أمينة\nللشركات والمصانع والمستشفيات والجهات الحكومية."], 'org-2' => ['ac-install', "🏢 تكييف مركزي وأنظمة VRF\nللشركات والمصانع والمستشفيات في مكة وجدة."],
+        'biz-1' => ['ac-wash', "🛍️ محل بارد وزبون مرتاح\nغسيل عميق لمكيفات المحلات والمعارض."], 'biz-2' => ['ac-install', "🛍️ مكيفات محلكم من الغسيل للتركيب\nفريق واحد لكل الشغل."],
+        'cold-1' => ['cold-maint', "🧊 غرف التبريد والتجميد\nصيانة وتركيب للفنادق والمطاعم والمستودعات."], 'cold-2' => ['cold-maint', "🧊 بضاعتكم باردة وشغلكم ماشي\nصيانة وتركيب غرف التبريد للشركات والمصانع والمستشفيات."],
+        'home-1' => ['ac-wash', "✨ مكيف نظيف وهواء يريّح\nغسيل عميق لمكيفات البيت."], 'home-2' => ['ac-maint', "🔧 المكيف ضعيف؟ نرجّع برودته\nصيانة وإصلاح في مكة وجدة."],
+        'home-3' => ['ac-install', "🛠️ مكيف جديد؟ التركيب علينا\nتركيب وفك ونقل بضمان."], 'home-4' => ['tips-general', "💡 بيتك بارد وفاتورة أقل\nنظفي فلتر المكيف كل أسبوعين، يبرّد أسرع ويصرف أقل."]];
+    static function seed() {
+        $d = get_option('mwc_promolib', []); if (!is_array($d)) $d = []; if (count($d) >= count(self::L) || !class_exists('MWC_Design')) return;
+        foreach (self::L as $k => $x) {
+            if (isset($d[$k])) continue; $raw = @file_get_contents(__DIR__ . '/lib/' . $k . '.jpg'); if (!$raw) continue;
+            $r = MWC_Status::store(MWC_Design::FD, $raw, str_replace(' ', '-', MWC_Design::kw($x[0], $k)) . '-' . $k . '.jpg', ['src' => 'promo', 'topic' => $x[0], 'to' => ['all'], 'state' => 'ready', 'cat' => 'ads', 'caption' => $x[1], 'first' => 1, 'v' => ['lay' => 'card', 'pal' => 'teal', 'h' => '']]);
+            $d[$k] = is_wp_error($r) ? $r->get_error_message() : $r['name'];
+        }
+        update_option('mwc_promolib', $d, false);
+    }
+}
+add_action('mwc_tick', ['MWC_PromoLib', 'seed'], 3);
