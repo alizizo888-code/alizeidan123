@@ -666,6 +666,22 @@ def sc_clip(c, t, T, o):
     sf = Clip.at(f"{o['tpl']}-{o['i']}", min(CN - 1, max(0, int(t / T * CN)))); put(c, sf, 0, 0)
     if o.get('chip'):
         g = ez(t / .3); q = g * (1 + .10 * math.sin(min(1, t / .5) * math.pi)); lb = cached('chip' + o['chip'], 800, 150, lambda k: put(k, surf(_chip(o['chip'])), 0, 0)); c.save(); c.translate(540, 390); c.rotate(-.03 + .02 * math.sin(t * 5)); c.scale(q + .001, q + .001); put(c, lb, -400, -75); c.restore()
+# ---------- «نصايح غبية»: لقطات سريعة بعيون وشخصيات، ملصقات، أبيض وأسود على «غلط» ----------
+SKC = {'1': '#f97316', '2': '#7c3aed', '3': '#0891b2', 'x': '#dc2626', 'n': '#dc2626', 'w': '#f59e0b', 'z': '#16a34a', 'ok': '#16a34a'}
+def _stk(x, k):
+    im = Image.new('RGBA', (900, 210), (0, 0, 0, 0)); d = ImageDraw.Draw(im); f = D.F(9, 84); tw_ = D.tw(x, f); n = tw_ + 200; a = (900 - n) // 2; col = tuple(int(v * 255) for v in rgb(SKC[k])); d.rounded_rectangle((a, 20, a + n, 190), 46, fill=(255, 255, 255, 255)); d.rounded_rectangle((a + 11, 31, a + n - 11, 179), 38, fill=col + (255,)); cx = a + n - 82; cy = 105; d.ellipse((cx - 44, cy - 44, cx + 44, cy + 44), fill=(255, 255, 255)); L = dict(fill=col, width=14)
+    if k in ('x', 'n'): d.line((cx - 20, cy - 20, cx + 20, cy + 20), **L); d.line((cx - 20, cy + 20, cx + 20, cy - 20), **L)
+    elif k in ('ok', 'z'): d.line((cx - 24, cy + 2, cx - 6, cy + 20), **L); d.line((cx - 8, cy + 20, cx + 24, cy - 18), **L)
+    elif k == 'w': d.line((cx, cy - 28, cx, cy + 8), **L); d.ellipse((cx - 8, cy + 17, cx + 8, cy + 33), fill=col)
+    else: d.ellipse((cx - 17, cy - 28, cx + 17, cy + 8), fill=col); d.rectangle((cx - 9, cy + 6, cx + 9, cy + 16), fill=col); d.line((cx - 9, cy + 25, cx + 9, cy + 25), fill=col, width=7)
+    d.text((a + 40 + tw_ / 2, 103), x, font=f, fill=(255, 255, 255), anchor='mm', direction='rtl'); return im
+def sc_skit(c, t, T, o):
+    k = o.get('k'); z = 1 + .10 * o.get('z', 0) + (.05 * math.exp(-7 * t) * math.sin(t * 60) if k in ('x', 'n', 'w') else 0)
+    c.save(); c.translate(540, 960); c.scale(-z if o.get('z', 0) % 2 and o['n'].split('_')[0] not in ('tech', 'tech-ac', 'cold-ok', 'money', 'push', 'fridges', 'cold-door', 'cold-fan', 'cold-ice') else z, z); c.translate(-540, -960); put(c, Clip.at(f"sk-{o['n']}", min(CN - 1, max(0, int(t / max(T, 2.2) * CN)))), 0, 0); c.restore()
+    if k in ('x', 'n') and t < .75:   # أبيض وأسود لحظة «غلط»
+        c.save(); c.set_operator(cairo.OPERATOR_HSL_SATURATION); c.set_source_rgba(.5, .5, .5, 1 if t < .55 else (.75 - t) / .2); c.paint(); c.restore()
+    if k:
+        g = ez(t / .16); q = g * (1 + .22 * math.sin(min(1, t / .32) * math.pi)); lb = cached('stk' + k + o['stk'], 900, 210, lambda key: put(key, surf(_stk(o['stk'], k)), 0, 0)); c.save(); c.translate(540, 420); c.rotate((-.07 if k in ('1', 'x', 'w') else .05) + .02 * math.sin(t * 6)); c.scale(q + .001, q + .001); put(c, lb, -450, -105); c.restore()
 def _chip(x):
     im = Image.new('RGBA', (800, 150), (0, 0, 0, 0)); d = ImageDraw.Draw(im); f = D.F(9, 70); n = D.tw(x, f) + 190; a = (800 - n) // 2; d.rounded_rectangle((a, 10, a + n, 136), 40, fill=(255, 255, 255, 255), outline=(249, 115, 22, 255), width=8); cx = a + n - 72; d.ellipse((cx - 38, 35, cx + 38, 111), fill=(249, 115, 22, 255)); d.line((cx, 73, cx, 48), fill=(255, 255, 255), width=8); d.line((cx, 73, cx + 18, 84), fill=(255, 255, 255), width=8); d.text((a + (n - 120) / 2 + 6, 70), x, font=f, fill=(15, 30, 52), anchor='mm', direction='rtl'); return im
 def pop(c, s, t):
@@ -674,7 +690,7 @@ def pop(c, s, t):
     for i in range(n):
         if C.t[i] <= t < (C.t[i + 1] if i < n - 1 else 99):
             w = ws[i]; big = '!' in w; q = txt(w, 150 if len(w) < 9 else 118, '#ffd21f' if big else '#ffffff', 14); u = (t - C.t[i]) / .14; z = .72 + .28 * ez(u) + .14 * math.sin(min(1, max(0, u)) * math.pi); c.save(); c.translate(540, 1390); c.rotate(-.04 if i % 2 else .03); c.scale(z, z); tput(c, q, 0, 0); c.restore(); break
-SC = {'clip': sc_clip, 'spot': sc_spot, 'wise': sc_wise, 'face': sc_face, 'chat': sc_chat, 'sign': sc_sign, 'judge': sc_judge, 'ba': sc_ba, 'call': sc_call, 'hot': sc_hot, 'walk': sc_walk, 'top': sc_top, 'fix': sc_fix, 'cool': sc_cool, 'store': sc_store, 'roof': sc_roof, 'types': sc_types, 'alert': sc_alert, 'phone': sc_phone, 'van': sc_van, 'filter': sc_filter, 'eq': sc_eq, 'end': sc_end}
+SC = {'clip': sc_clip, 'skit': sc_skit, 'spot': sc_spot, 'wise': sc_wise, 'face': sc_face, 'chat': sc_chat, 'sign': sc_sign, 'judge': sc_judge, 'ba': sc_ba, 'call': sc_call, 'hot': sc_hot, 'walk': sc_walk, 'top': sc_top, 'fix': sc_fix, 'cool': sc_cool, 'store': sc_store, 'roof': sc_roof, 'types': sc_types, 'alert': sc_alert, 'phone': sc_phone, 'van': sc_van, 'filter': sc_filter, 'eq': sc_eq, 'end': sc_end}
 # ---------- الكلام ----------
 class Cap:
     def __init__(s, ar, en, T, v=None):
@@ -720,7 +736,7 @@ def _brand():
 MOOD = {'fire': (108, '#ff5a1f', '#6fd3ff', 'whip', 52, 'whoosh'), 'ice': (78, '#7dd3fc', '#e0f7ff', 'frost', 44, 'air'), 'power': (96, '#ffb020', '#8fdcff', 'flash', 60, 'metal'), 'pulse': (120, '#f43f5e', '#34d399', 'zoom', 48, 'whoosh'), 'gold': (84, '#ffd166', '#a5f3fc', 'iris', 41, 'air'), 'clean': (92, '#22d3ee', '#bbf7d0', 'wipe', 55, 'water')}
 def mood(st):
     m = st[0].get('m'); return MOOD.get(m) or MOOD[sorted(MOOD)[sum(map(ord, st[0]['ar'])) % len(MOOD)]]
-def calm(s): return s.get('i') == 5 or s['s'] in ('cool', 'ba', 'end') or s.get('mode') in ('ok', 'yes', 'fix', 'tip')
+def calm(s): return s.get('i') == 5 or s.get('n', '').startswith(('tech', 'cold-ok', 'laundry')) or s['s'] in ('cool', 'ba', 'end') or s.get('mode') in ('ok', 'yes', 'fix', 'tip')
 TR = .24
 def trans(c, kind, u, col):
     """قبل رسم المشهد. u: -1..0 خروج، 0..1 دخول (0 = لحظة القطع)"""
@@ -758,13 +774,14 @@ def frame(st, t, sf=None):
         if t < a + s['T'] or i == len(st) - 1: break
         a += s['T']
     u = t - a; M = mood(st); tv = None
-    if i and u < TR: tv = u / TR if u > 0 else .001
-    elif i < len(st) - 1 and s['T'] - u < TR: tv = -(s['T'] - u) / TR
+    cut = lambda j: 0 < j < len(st) and st[j]['s'] == 'skit' and st[j].get('k') not in ('x', 'n', 'ok')   # النصايح: قطع سريع، والانتقال بس على «غلط» و«الصح»
+    if i and u < TR and not cut(i): tv = u / TR if u > 0 else .001
+    elif i < len(st) - 1 and s['T'] - u < TR and not cut(i + 1): tv = -(s['T'] - u) / TR
     c.set_source_rgb(.02, .05, .1); c.paint(); c.save(); c.save(); tv is not None and trans(c, M[3], tv, M[1]); z = 1 + .035 * u / s['T']; c.translate(540, 1050); c.scale(z, z); c.translate(-540, -1050); SC[s['s']](c, u, s['T'], s); c.restore(); lights(c, M, s, t, u); c.restore(); c.save()
     if s['s'] != 'end':
-        g = cairo.LinearGradient(0, 0, 0, 760 if s['s'] not in ('chat', 'clip') else 330); g.add_color_stop_rgba(0, 0, .01, .04, .72); g.add_color_stop_rgba(.7, 0, .01, .04, .42); g.add_color_stop_rgba(1, 0, .01, .04, 0); c.set_source(g); c.rectangle(0, 0, W, 760 if s['s'] not in ('chat', 'clip') else 330); c.fill(); brandbar(c)
+        g = cairo.LinearGradient(0, 0, 0, 760 if s['s'] not in ('chat', 'clip', 'skit') else 330); g.add_color_stop_rgba(0, 0, .01, .04, .72); g.add_color_stop_rgba(.7, 0, .01, .04, .42); g.add_color_stop_rgba(1, 0, .01, .04, 0); c.set_source(g); c.rectangle(0, 0, W, 760 if s['s'] not in ('chat', 'clip', 'skit') else 330); c.fill(); brandbar(c)
         if '_c' not in s: s['_c'] = Cap(s['ar'], s.get('en', ''), s['T'], s.get('v'))
-        if s['s'] == 'clip': pop(c, s, u)
+        if s['s'] in ('clip', 'skit'): pop(c, s, u)
         elif s['s'] != 'chat': s['_c'].draw(c, u)
     wm = cached('wm', 1000, 1000, lambda k_: put(k_, surf(_wm()), 0, 0)); c.save(); c.translate(540 + 36 * math.sin(t * .5), 1090 + 50 * math.cos(t * .37)); c.rotate(-.12); put(c, wm, -500, -500, .17 if s['s'] != 'end' else .0); c.restore()
     c.restore(); tv is not None and trans2(c, M[3], tv, M[2] if calm(s) and M[3] != 'wipe' else M[1])
@@ -820,6 +837,14 @@ def fx(s):
         if f == 'spark': return [("anoisesrc=d=0.18:c=white:a=0.7,highpass=f=2500,afade=t=out:d=0.18", i / 1.7, .5) for i in range(int(T * 1.7))]
         if f in ('drip',) or k == 'store': return [("sine=f=1650:d=0.07,afade=t=out:d=0.07", .2 + i * .5, .3) for i in range(int(T / .5))]
         return [(f"anoisesrc=d={T:.2f}:c=brown:a=0.5,lowpass=f=420", 0, .3)]
+    if k == 'skit':
+        q = s['n'].split('_')[0]; nz = lambda c_, f_, v, x='': (f"anoisesrc=d={T:.2f}:c={c_}:a=0.9,{f_}{x}", 0, v); boing = ("aevalsrc='0.6*sin(2*PI*(260+240*exp(-5*t)*sin(2*PI*9*t))*t)*exp(-5*t)':s=44100:d=0.7", .1, .4)
+        r = {'ac-angry': [nz('brown', 'tremolo=f=17:d=0.9,lowpass=f=800', .34)], 'pillow': [nz('brown', 'tremolo=f=15:d=0.95,lowpass=f=1300', .34)], 'ac-cry': [nz('pink', 'lowpass=f=1600', .26)], 'umbrella': [nz('pink', 'highpass=f=900,lowpass=f=4200', .2)], 'buckets': [("sine=f=1650:d=0.07,afade=t=out:d=0.07", .1 + i * .34, .35) for i in range(int(T / .34))],
+            'ac-sleep': [(f"anoisesrc=d={T:.2f}:c=brown:a=1,lowpass=f=420,tremolo=f=0.8:d=0.95", 0, .5)], 'hit': [("aevalsrc='0.9*sin(2*PI*(190-60*t)*t)*exp(-16*t)':s=44100:d=0.3", .15 + i * .52, .75) for i in range(int(T / .52))], 'ac-walk': [("sine=f=130:d=0.09,afade=t=out:d=0.09", i * .27, .6) for i in range(int(T / .27))], 'push': [("aevalsrc='0.8*sin(2*PI*85*t)*exp(-9*t)':s=44100:d=0.4", i * .4, .6) for i in range(int(T / .4))],
+            'panel': [(f"aevalsrc='0.4*sin(2*PI*100*t)*gt(sin(2*PI*11*t),0.1)+0.25*sin(2*PI*3100*t)*gt(sin(2*PI*17*t),0.75)':s=44100:d={T:.2f}", 0, .4)], 'egg': [nz('white', 'highpass=f=3200,tremolo=f=22:d=0.7', .2)], 'perfume': [("anoisesrc=d=0.3:c=white:a=0.6,highpass=f=3500,afade=t=out:st=0.1:d=0.2", .2 + i * .55, .4) for i in range(int(T / .55))], 'laundry': [("aevalsrc='0.5*sin(2*PI*(500+900*t)*t)*exp(-12*t)':s=44100:d=0.3", i * .23, .3) for i in range(int(T / .23))],
+            'sun': [nz('brown', 'lowpass=f=500,tremolo=f=5:d=0.4', .3)], 'mask': [nz('brown', 'lowpass=f=1100', .3)], 'door': [nz('brown', 'tremolo=f=19:d=0.9,lowpass=f=700', .3)], 'money': [nz('white', 'bandpass=f=3800:width_type=o:w=1.4,tremolo=f=13:d=0.95', .3)], 'comp-eyes': [nz('brown', 'tremolo=f=9:d=0.9,lowpass=f=520', .42)], 'cold-peng': [nz('white', 'highpass=f=5200,tremolo=f=9:d=0.9', .14)], 'frozen': [nz('pink', 'highpass=f=1500,tremolo=f=0.7:d=0.7', .24)], 'fridges': [(f"aevalsrc='0.9*sin(2*PI*70*t)*exp(-9*mod(t,0.4))':s=44100:d={T:.2f}", 0, .5)],
+            'thermo': [(f"aevalsrc='0.35*sin(2*PI*(300+260*t)*t)':s=44100:d={T:.2f},afade=t=in:d=0.2", 0, .16)], 'meat-cry': [boing], 'camel': [boing], 'penguin': [boing], 'hug': [boing], 'screws': [("aevalsrc='(0.5*sin(2*PI*1523*t)+0.35*sin(2*PI*2187*t))*exp(-16*t)':s=44100:d=0.3", .2 + .17 * i, .4 - .03 * i) for i in range(8)]}.get(q, [])[:]
+        r += {'x': [("aevalsrc='0.55*sin(2*PI*147*t)+0.4*sin(2*PI*196*t)':s=44100:d=0.55,tremolo=f=22:d=0.6,afade=t=out:st=0.35:d=0.2", 0, .55)], 'n': [("aevalsrc='0.55*sin(2*PI*147*t)+0.4*sin(2*PI*196*t)':s=44100:d=0.55,tremolo=f=22:d=0.6,afade=t=out:st=0.35:d=0.2", 0, .55)], 'ok': [("sine=f=1046:d=0.3,afade=t=out:d=0.3", .1, .3), ("sine=f=1318:d=0.3,afade=t=out:d=0.3", .22, .3), ("sine=f=1568:d=0.7,afade=t=out:d=0.7", .34, .3)], None: []}.get(s.get('k'), [("aevalsrc='0.6*sin(2*PI*(500+1400*t)*t)*exp(-14*t)':s=44100:d=0.3", .02, .5)]); return r
     if k == 'clip':
         x = s['tpl'].split('-')[1]; i = s['i']
         if i == 5: return [("aevalsrc='0.8*sin(2*PI*(150-90*t)*t)*exp(-6*t)':s=44100:d=0.6", .12, .7), ("sine=f=1046:d=0.3,afade=t=out:d=0.3", .5, .28), ("sine=f=1318:d=0.3,afade=t=out:d=0.3", .62, .28), ("sine=f=1568:d=0.7,afade=t=out:d=0.7", .74, .28)]
@@ -851,7 +876,7 @@ def prep(st, wav=None, vl=None, vo=0):
         def bad(A): r = sorted((b - a) / (len(s['ar']) + 5) for s, (a, b) in zip(st, A)); m_ = r[len(r) // 2]; return r[0] < m_ * .4 or r[-1] > m_ * 2.4
         if bad(A): A = align(wav, vl, True)[vo:vo + len(st)]
         if bad(A): raise RuntimeError('voice split bad ' + str([round(b - a, 1) for a, b in A]))
-    for s, (a, b) in zip(st, A): s['v'] = b - a; s['T'] = max(5. if s['s'] == 'end' else 2.9 if s['s'] == 'clip' and s['i'] in (3, 5) else 2.3 if s['s'] == 'clip' else 2.6, b - a + .62)
+    for s, (a, b) in zip(st, A): s['v'] = b - a; s['T'] = max(5. if s['s'] == 'end' else 2.9 if s['s'] == 'clip' and s['i'] in (3, 5) else 2.3 if s['s'] == 'clip' else 1.7 if s['s'] == 'skit' else 2.6, b - a + (.34 if s['s'] == 'skit' else .62))
     return A
 SR = 44100
 def _add(a, b):
@@ -892,8 +917,9 @@ def make(st, out, wav=None, nasheed=None, vl=None, vo=0):
 def shot(s, u, box_):
     sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(sf); SC[s['s']](c, u, s.get('T', 4), s); sf.flush(); return Image.frombuffer('RGBA', (W, H), bytes(sf.get_data()), 'raw', 'BGRA', 0, 1).convert('RGB').crop(box_)
 def poster(st):
+    if any(s['s'] == 'skit' for s in st): z_ = [s for s in st if s['s'] == 'skit']; b_ = next((s for s in z_ if s.get('k') == '1'), z_[1]); o_ = next(s for s in z_[::-1] if s['n'].startswith(('tech-ac', 'cold-ok'))) if any(s['n'].startswith(('tech-ac', 'cold-ok')) for s in z_) else z_[-1]; st = [dict(st[0], s='clip', tpl='', i=0)] + [dict(b_, s='clip', i=3, skit=1), dict(o_, s='clip', i=5, skit=1), dict(b_, s='clip', i=3, skit=1), dict(b_, s='clip', i=3, skit=1), dict(o_, s='clip', i=5, skit=1), st[-1]]
     K_ = [s for s in st if s['s'] == 'clip']; J = next((s for s in st if s['s'] == 'judge' and s['mode'] == 'no'), None); G_ = [s for s in st if s['s'] == 'sign']
-    bad = J or (K_[3] if K_ else None) or (G_[0] if G_ else None) or next((s for s in st if s['s'] == 'hot' or s.get('mode') == 'bad'), None) or st[0]; q0 = next((s for s in st if s.get('w') == 'c'), bad); ok = next((s for s in st if s['s'] == 'judge' and s['mode'] == 'yes'), None) or (K_[5] if K_ else None) or (G_[1] if len(G_) > 1 else None) or next((s for s in st[::-1] if s['s'] in ('cool', 'store', 'ba') or (s['s'] in ('eq', 'face') and s.get('mode') == 'ok')), st[-2]); tip = next((s for s in st if s['s'] == 'alert'), None) or (dict(ar=st[0]['tip'], mode='tip') if st[0].get('tip') else None); LB = ('الغلط', 'الصح') if J else ('علامة ١', 'علامة ٢') if G_ else ('لو أجّلت', 'مع أكسجين') if K_ else ('المشكلة', 'الحل'); ok = dict(ok, s='cool') if ok['s'] == 'ba' else ok
+    bad = J or (K_[3] if K_ else None) or (G_[0] if G_ else None) or next((s for s in st if s['s'] == 'hot' or s.get('mode') == 'bad'), None) or st[0]; q0 = next((s for s in st if s.get('w') == 'c'), bad); ok = next((s for s in st if s['s'] == 'judge' and s['mode'] == 'yes'), None) or (K_[5] if K_ else None) or (G_[1] if len(G_) > 1 else None) or next((s for s in st[::-1] if s['s'] in ('cool', 'store', 'ba') or (s['s'] in ('eq', 'face') and s.get('mode') == 'ok')), st[-2]); tip = next((s for s in st if s['s'] == 'alert'), None) or (dict(ar=st[0]['tip'], mode='tip') if st[0].get('tip') else None); LB = ('نصيحة غبية', 'الصح') if st[1].get('skit') else ('الغلط', 'الصح') if J else ('علامة ١', 'علامة ٢') if G_ else ('لو أجّلت', 'مع أكسجين') if K_ else ('المشكلة', 'الحل'); ok = dict(ok, s='cool') if ok['s'] == 'ba' else ok
     PW, PH = W, 1350; im = Image.new('RGB', (PW, PH)); g = Image.new('L', (1, 256)); g.putdata(range(256)); im.paste((5, 22, 48), (0, 0, PW, PH)); im.paste((14, 92, 146), (0, 0), g.resize((PW, PH))); im = im.convert('RGBA'); im.alpha_composite(_brand(), (0, 6)); d = ImageDraw.Draw(im)
     z = 78; q = '«' + (bad if bad['s'] == 'call' else (bad if bad.get('w') == 'c' else q0))['ar'] + '»'
     while D.tw(q, D.F(9, z)) > PW - 80 and z > 46: z -= 2
@@ -905,7 +931,7 @@ def poster(st):
         d.text((PW // 2, (205 if len(ls) == 1 else 158) + i * 78), x, font=D.F(9, zz), fill=(255, 214, 72), anchor='mm', direction='rtl', stroke_width=5, stroke_fill=(4, 12, 28))
     pw, ph, y = 500, 610, 330
     for s, u, x, lb, col in ((bad, 1.9, PW - 30 - pw, LB[0], (220, 38, 38)), (ok, 2.6, 30, LB[1], (22, 163, 74))):
-        p = (shot(dict(s, chip=None, T=4), 3.4, (60, 460, 1040, 1656)) if K_ else shot(s, u, (60, 540, 1040, 1736) if G_ else (60, 600, 1040, 1796))).resize((pw, ph), Image.LANCZOS); m = Image.new('L', (pw * 2, ph * 2), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, pw * 2, ph * 2), 80, fill=255); im.paste(p, (x, y), m.resize((pw, ph))); d.rounded_rectangle((x, y, x + pw, y + ph), 40, outline=col, width=9); d.rounded_rectangle((x + pw // 2 - 125, y - 34, x + pw // 2 + 125, y + 40), 37, fill=col if not G_ else (249, 115, 22)); d.text((x + pw // 2, y + 1), lb, font=D.F(9, 44), fill=(255, 255, 255), anchor='mm', direction='rtl')
+        p = (shot(dict(s, s='skit' if s.get('skit') else 'clip', chip=None, k=None, z=0, T=4), 3.4, (60, 460, 1040, 1656)) if K_ else shot(s, u, (60, 540, 1040, 1736) if G_ else (60, 600, 1040, 1796))).resize((pw, ph), Image.LANCZOS); m = Image.new('L', (pw * 2, ph * 2), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, pw * 2, ph * 2), 80, fill=255); im.paste(p, (x, y), m.resize((pw, ph))); d.rounded_rectangle((x, y, x + pw, y + ph), 40, outline=col, width=9); d.rounded_rectangle((x + pw // 2 - 125, y - 34, x + pw // 2 + 125, y + 40), 37, fill=col if not G_ else (249, 115, 22)); d.text((x + pw // 2, y + 1), lb, font=D.F(9, 44 if len(lb) < 9 else 38), fill=(255, 255, 255), anchor='mm', direction='rtl')
     if tip:
         al = tip.get('mode') == 'alert'; d.rounded_rectangle((30, 966, PW - 30, 1150), 36, fill=(255, 255, 255)); d.rounded_rectangle((PW - 300, 940, PW - 60, 1000), 30, fill=(220, 38, 38) if al else (13, 148, 136)); d.text((PW - 180, 968), 'تنبيه' if al else 'نصيحة الفني', font=D.F(9, 36), fill=(255, 255, 255), anchor='mm', direction='rtl'); x = tip['ar']; zz = 50
         while D.tw(x, D.F(9, zz)) > PW - 120 and zz > 40: zz -= 2
