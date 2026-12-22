@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) exit;
  * الحكايات في story-bank.json، الصوت من Gemini (صوتين رجال، لهجة حجازية)، والرسم على الـVPS (dz/story.py).
  */
 class MWC_Story {
-    const OPT = 'mwc_story', MAXS = 90, BATCH = 4;   // 90 حكاية في اليوم بالكتير (عشان الرسم على السيرفر)
+    const OPT = 'mwc_story', MAXS = 120, BATCH = 4;   // 120 حكاية في اليوم بالكتير (عشان الرسم على السيرفر)
     /** كل موديل صوت له رصيد مجاني يومي لوحده (حوالي 10 طلبات). 2.5-flash آخر واحد وبحد أقل لأنه بيخدم ردود الواتساب الصوتية. new = صيغة 3.8 (speech_metadata) */
     const MODELS = ['gemini-3.8-flash-tts' => ['max' => 9, 'new' => 1], 'gemini-3.8-flash-lite-tts' => ['max' => 9, 'new' => 1], 'gemini-3.1-flash-tts-preview' => ['max' => 9, 'new' => 0], 'gemini-2.5-flash-preview-tts' => ['max' => 6, 'new' => 0]];
     static function o() { $o = get_option(self::OPT, []); return array_merge(['done' => [], 'day' => '', 'n' => 0, 'next' => 0, 'err' => ''], is_array($o) ? $o : []); }
@@ -19,7 +19,7 @@ class MWC_Story {
         if ((int) $o['sn'] >= self::MAXS || time() < (int) $o['next'] || self::backlog() >= 12) return;
         $m = ''; foreach (self::MODELS as $x => $c) if ((int) ($o['mu'][$x] ?? 0) < $c['max'] && time() >= (int) ($o['mb'][$x] ?? 0)) { $m = $x; break; }
         if ($m === '') return;
-        $sz = max(1, min(self::BATCH, (int) ($o['sz'] ?? self::BATCH))); $ks = []; $B = self::bank(); foreach ($B as $x => $_) if (!isset($o['done'][$x])) { $ln = ($ln ?? 0) + count($B[$x]['l']); if ($ks && $ln > 30) break; $ks[] = $x; if (count($ks) >= $sz) break; }
+        $sz = max(1, min(self::BATCH, (int) ($o['sz'] ?? self::BATCH))); $ks = []; $B = self::bank(); foreach ($B as $x => $_) if (!isset($o['done'][$x])) { $ln = ($ln ?? 0) + count($B[$x]['l']); if ($ks && $ln > 36) break; $ks[] = $x; if (count($ks) >= $sz) break; }
         if (!$ks) return;
         $o['mu'][$m] = (int) ($o['mu'][$m] ?? 0) + 1; self::put(['next' => time() + 420, 'mu' => $o['mu']]);   // لو الطلب اتقطع ما نعيدش فورًا
         $vl = []; $at = []; foreach ($ks as $x) { $at[$x] = count($vl); foreach ($B[$x]['l'] as $z) $vl[] = $z['ar']; }
