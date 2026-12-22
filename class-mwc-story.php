@@ -19,7 +19,7 @@ class MWC_Story {
         if ((int) $o['sn'] >= self::MAXS || time() < (int) $o['next'] || self::backlog() >= 12) return;
         $m = ''; foreach (self::MODELS as $x => $c) if ((int) ($o['mu'][$x] ?? 0) < $c['max'] && time() >= (int) ($o['mb'][$x] ?? 0)) { $m = $x; break; }
         if ($m === '') return;
-        $sz = max(1, min(self::BATCH, (int) ($o['sz'] ?? self::BATCH))); $ks = []; $B = self::bank(); foreach ($B as $x => $_) if (!isset($o['done'][$x])) { $ks[] = $x; if (count($ks) >= $sz) break; }
+        $sz = max(1, min(self::BATCH, (int) ($o['sz'] ?? self::BATCH))); $ks = []; $B = self::bank(); foreach ($B as $x => $_) if (!isset($o['done'][$x])) { $ln = ($ln ?? 0) + count($B[$x]['l']); if ($ks && $ln > 30) break; $ks[] = $x; if (count($ks) >= $sz) break; }
         if (!$ks) return;
         $o['mu'][$m] = (int) ($o['mu'][$m] ?? 0) + 1; self::put(['next' => time() + 420, 'mu' => $o['mu']]);   // لو الطلب اتقطع ما نعيدش فورًا
         $vl = []; $at = []; foreach ($ks as $x) { $at[$x] = count($vl); foreach ($B[$x]['l'] as $z) $vl[] = $z['ar']; }
@@ -62,7 +62,7 @@ class MWC_Story {
         $L = ''; foreach ($vl as $i => $x) $L .= ($i + 1) . ') ' . $x . "\n";
         $q = "The audio is a voice-over for Saudi ads. Expected lines in order:\n" . $L . "\nListen carefully and compare. Return JSON only: {\"score\": 1-10 (how natural the SAUDI / Hijazi dialect sounds; Egyptian, Levantine or classical reading lowers it), \"bad\": [numbers of lines that are missing, repeated, or have a wrongly pronounced or replaced word], \"note\": \"short reason in Arabic\"}";
         $r = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode((string) $c['model']) . ':generateContent', ['timeout' => 70, 'headers' => ['x-goog-api-key' => $c['key'], 'Content-Type' => 'application/json'], 'body' => wp_json_encode(['contents' => [['role' => 'user', 'parts' => [['inlineData' => ['mimeType' => 'audio/wav', 'data' => base64_encode((string) file_get_contents($file))]], ['text' => $q]]]], 'generationConfig' => ['responseMimeType' => 'application/json', 'temperature' => 0]])]);
-        if (is_wp_error($r) || (int) wp_remote_retrieve_response_code($r) !== 200) return null;
+        if (is_wp_error($r) || (int) wp_remote_retrieve_response_code($r) !== 200) { self::put(['qae' => gmdate('H:i ') . $c['model'] . ' ' . (is_wp_error($r) ? $r->get_error_message() : wp_remote_retrieve_response_code($r) . ' ' . mb_substr((string) wp_remote_retrieve_body($r), 0, 200))]); return null; }
         $j = json_decode(wp_remote_retrieve_body($r), true); $a = json_decode((string) ($j['candidates'][0]['content']['parts'][0]['text'] ?? ''), true); if (!is_array($a) || !isset($a['score'])) return null;
         return [(int) $a['score'], array_values(array_filter(array_map('intval', (array) ($a['bad'] ?? [])))), mb_substr((string) ($a['note'] ?? ''), 0, 160)];
     }
@@ -95,9 +95,9 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
         wp_mkdir_p($dir); if (@file_put_contents($dir . '/' . $n, substr($raw, 0, 4) === 'RIFF' ? $raw : self::wav($raw)) === false) return 'fs'; return $url;
     }
     /** الرسايل الموجهة والحِكم ليها الأولوية في الرسم والنشر (علي 2026-12-22) */
-    static function hot($sk) { return (bool) preg_match('/^(toy|for|wise)-/', (string) $sk); }
-    /** نوعيات الفيديو: toy كوميديا مجسّمة، wise حكمة، for رسالة لكل، talk المكيف يتكلم، chat محادثة، tale/regret/race روايات، myth صح ولا غلط، signs ٣ علامات، std شكوى وحل */
-    static function type($sk) { $p = explode('-', (string) $sk)[0]; return in_array($p, ['toy', 'wise', 'for', 'talk', 'chat', 'tale', 'regret', 'race', 'myth', 'signs'], true) ? $p : 'std'; }
+    static function hot($sk) { return (bool) preg_match('/^(skit|mix|toy|for|wise)-/', (string) $sk); }
+    /** نوعيات الفيديو: skit نصايح غبية، mix توليفة من الفصائل، toy كوميديا مجسّمة، wise حكمة، for رسالة لكل، talk المكيف يتكلم، chat محادثة، tale/regret/race روايات، myth صح ولا غلط، signs ٣ علامات، std شكوى وحل */
+    static function type($sk) { $p = explode('-', (string) $sk)[0]; return in_array($p, ['skit', 'mix', 'toy', 'wise', 'for', 'talk', 'chat', 'tale', 'regret', 'race', 'myth', 'signs'], true) ? $p : 'std'; }
     static function enqueue($k, $voice, $vl = null, $vo = 0) {
         $b = self::bank()[$k];
         return MWC_Long::add(['k' => 'illus/story', 'top' => $b['f'], 'vid' => 1, 'story' => $b['l'], 'voice' => $voice, 'vl' => $vl, 'vo' => $vo, 'sk' => $k, 'cap' => $b['cap']]);
