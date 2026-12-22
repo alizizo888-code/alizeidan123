@@ -19,7 +19,6 @@
 - 70. [عقود صيانة المكيفات السنوية: رائحة كريهة أو صوت غريب من المكيف في الشقق والعمائر السكنية | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_991.html) — 1797 كلمة — claude-code — qa — 2026-12-22
 
 ## آخر الأحداث
-- 2026-12-20 09:34 published 61: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_177.html
 - 2026-12-21 00:29 published 62: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_20.html
 - 2026-12-21 01:33 published 63: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_658.html
 - 2026-12-21 03:35 published 64: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_204.html
@@ -31,3 +30,4 @@
 - 2026-12-22 05:20 published 68: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_624.html
 - 2026-12-22 06:27 published 69: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_541.html
 - 2026-12-22 08:29 published 70: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_991.html
+- 2026-12-22 11:20 plan 71 rejected: short: 860 words
