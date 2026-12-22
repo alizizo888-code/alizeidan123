@@ -255,7 +255,7 @@ def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
     B_cards = [(chip_card(*o, W - 160, (TEAL, CORAL)[i % 2]), 800 + i * 190, 6.0 + i * 0.35) for i, o in enumerate(OFFERS)]
     # scene C: logo + CTA
     C_bg = bg(W, H, (0.5, 0.35)); C_logo = logo_disc(logo, 330)
-    C = [(text_layer('أكسجين للصيانة', F(9, 104), WHITE), 1010, 10.6), (text_layer('غسيل • صيانة • تركيب • غرف تبريد', F(7, 44), TEAL), 1170, 10.9),
+    C = [(text_layer('أكسجين للصيانة', F(9, 104), WHITE), 1010, 10.6), (text_layer('صيانة • إصلاح • تركيب غرف التبريد' if j.get('topic') == 'cold-maint' else 'غسيل • صيانة • إصلاح • تركيب', F(7, 44), TEAL), 1170, 10.9),
          (text_layer('مكة • جدة — تواصلوا معنا الآن', F(5, 44), MUTED), 1250, 11.2)]
     C_phone = phone_bar(W - 160); C_qr = call_box(230)
     P = particles(W, H, 55, j.get('id', 'x')); PS = PSTYLE.get(j.get('topic', ''), 'snow')

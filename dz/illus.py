@@ -195,7 +195,7 @@ def scene_cold(c, S, R, pal):
     c.set_source_rgba(0, 0, 0, .15); c.set_line_width(3)
     for k in range(1, 6): c.move_to(S * .22, S * (.1 + k * .12)); c.line_to(S * .78, S * (.1 + k * .12)); c.stroke()
     c.set_source_rgb(*rgb('#475569')); rr(c, S * .68, S * .38, S * .05, S * .2, 10); c.fill()
-    thermo(c, S * .36, S * .16, S * .14, f'-{R.choice([18, 20, 22])}°C', '#f43f5e')
+    thermo(c, S * .36, S * .16, S * .175, f'-{R.choice([18, 20, 22])}°C', '#f43f5e')
     for i in range(4): box(c, S * (.02 + i * .07), S * (.74 - (i % 2) * .1), S * .16, S * .16, R.choice(['#b45309', '#92400e', '#a16207']))
     for i in range(3): box(c, S * (.8 + (i % 2) * .05), S * (.7 - i * .14), S * .16, S * .14, '#0369a1')
     for _ in range(30): snowflake(c, R.uniform(0, 1) * S, R.uniform(0, .7) * S, R.uniform(10, 30), R.uniform(.5, .95), rgb('#0ea5e9'))
