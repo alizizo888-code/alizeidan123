@@ -126,6 +126,7 @@ class MWC_Identity {
             }
         }
         if ($add) { uasort($v, function ($a, $b) { return $b['at'] <=> $a['at']; }); $v = array_slice($v, 0, 500, true); update_option(self::VIDS, $v, false); }
+        $T = get_option('mwc_yt_titles', []); foreach ($v as $k => &$x) { if (!empty($T[$k])) $x['t'] = $T[$k]; else $x['t'] = trim(preg_replace('~🎬[^|]*|🎨 تصميمات أكسجين~u', 'صيانة مكيفات ', $x['t'])); } unset($x);   // عنوان يوتيوب نفسه
         return array_values($v);
     }
     static function vschema($x) {

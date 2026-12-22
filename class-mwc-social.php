@@ -399,10 +399,8 @@ class MWC_Social {
         $len = filesize($file);
         // العنوان = أول سطرين كلام بس (من غير فواصل ━ ولا إيموجي زيادة) + المدينة، عشان بحث يوتيوب
         $hl = trim(preg_replace('~\s+~u', ' ', preg_replace('~https?://\S+|[\x{2190}-\x{2BFF}\x{FE0F}\x{1F000}-\x{1FAFF}]~u', '', explode('━', $cap)[0])));
-        if (mb_strlen($hl) > 72) { $hl = mb_substr($hl, 0, 72); $sp = mb_strrpos($hl, ' '); if ($sp > 30) $hl = mb_substr($hl, 0, $sp); }
-        if (mb_strpos($hl, 'مكة') === false && mb_strpos($hl, 'جدة') === false) $hl .= ' | مكة وجدة';
-        $title = $hl . ' #Shorts';
-        $meta = ['snippet' => ['title' => $title, 'description' => $cap . "\n\n#صيانة_مكيفات #مكة #جدة #أكسجين", 'categoryId' => '22'], 'status' => ['privacyStatus' => 'public', 'selfDeclaredMadeForKids' => false]];
+        $Y = self::yt_meta($hl, self::$topic, $c['id'] . '|' . $file . '|' . $cap);
+        $meta = ['snippet' => ['title' => $Y['title'], 'description' => $Y['kw'] . "\n\n" . $cap . "\n\n🖼️ أعمالنا: " . home_url('/oxygen-gallery/'), 'tags' => $Y['tags'], 'categoryId' => '26', 'defaultLanguage' => 'ar', 'defaultAudioLanguage' => 'ar'], 'status' => ['privacyStatus' => 'public', 'selfDeclaredMadeForKids' => false]];
         $r = wp_remote_post('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', ['timeout' => 60, 'headers' => ['Authorization' => 'Bearer ' . $c['auth']['token'],
             'Content-Type' => 'application/json; charset=UTF-8', 'X-Upload-Content-Type' => $mime, 'X-Upload-Content-Length' => (string) $len], 'body' => wp_json_encode($meta)]);
         if (is_wp_error($r)) throw new Exception($r->get_error_message());
@@ -410,7 +408,18 @@ class MWC_Social {
         if (!$loc) { $b = json_decode(wp_remote_retrieve_body($r), true); throw new Exception('HTTP ' . wp_remote_retrieve_response_code($r) . ': ' . mb_substr((string) ($b['error']['message'] ?? wp_remote_retrieve_body($r)), 0, 200)); }
         $v = self::http('PUT', $loc, ['timeout' => 280, 'headers' => ['Authorization' => 'Bearer ' . $c['auth']['token'], 'Content-Type' => $mime], 'body' => file_get_contents($file)]);
         if (($v['status']['privacyStatus'] ?? '') !== 'public') $c['note'] = 'يوتيوب بينزل الفيديو «خاص» لحد ما جوجل يراجع التطبيق (YouTube API audit).';
+        if (!empty($v['id'])) { $T = get_option('mwc_yt_titles', []); $T = is_array($T) ? $T : []; $T[$v['id']] = trim(str_replace('#Shorts', '', $Y['title'])); update_option('mwc_yt_titles', array_slice($T, -500, null, true), false); }
         return $v['id'] ?? 'ok';
+    }
+    /** عنوان وكلمات يوتيوب (2026-12-22): الناس بتبحث «الخدمة + الحي + المدينة» ← ده أول العنوان، وبعده جملة التصميم */
+    static function yt_meta($hl, $topic, $seed) {
+        $KW = class_exists('MWC_Design') ? MWC_Design::KW : ['brand' => ['شركة صيانة مكيفات']]; $L = $KW[$topic] ?? $KW['brand']; $h = crc32((string) $seed);
+        $city = $h % 2 ? 'جدة' : 'مكة'; $D = MWC_PostLib::DISTRICTS[$city]; $d = $D[intdiv($h, 3) % count($D)]; $k = $L[intdiv($h, 5) % count($L)];
+        $loc = in_array($topic, ['tips-general', 'tips-guide'], true) ? $city : (strpos($d, 'حي ') === 0 ? $d : 'حي ' . $d) . ' ' . $city;
+        $kw = $k . ' ' . $loc; $room = 90 - mb_strlen($kw) - 3; $t = trim((string) preg_replace('~^[\s\-|—.،]+|[\s\-|—.،]+$~u', '', $hl));
+        if (mb_strlen($t) > $room) { $t = mb_substr($t, 0, $room); $sp = mb_strrpos($t, ' '); if ($sp > 12) $t = mb_substr($t, 0, $sp); }
+        $tags = []; $n = 0; foreach (array_merge([$kw], array_map(function ($x) { return $x . ' مكة'; }, $L), array_map(function ($x) { return $x . ' جدة'; }, $L), ['أكسجين للصيانة', 'صيانة مكيفات', 'غسيل مكيفات', 'فني مكيفات', 'مكيفات ' . $d]) as $x) { $n += mb_strlen($x) + 3; if ($n > 420) break; $tags[$x] = $x; }
+        return ['title' => $kw . ($t !== '' ? ' | ' . $t : '') . ' #Shorts', 'kw' => $kw . ' — أكسجين للصيانة', 'tags' => array_values($tags)];
     }
 
     /* ---------- 🎬 فيديو / ريلز / ستوري (علي 2026-12-17): كل حاجة بتتنشر بوست وستوري وريلز في نفس الوقت ---------- */
@@ -532,10 +541,11 @@ class MWC_Social {
         $used[] = $n; $c['used'][$f] = $used;
         return $n;
     }
+    static $topic = 'brand';   // قسم آخر كابشن (يوتيوب بيبني منه العنوان والكلمات)
     static function caption($f, $n, $platform = 'facebook') {
         $m = MWC_Status::meta_of($f, $n); $own = (string) ($m['caption'] ?? '');
         if (($m['src'] ?? '') === 'design' && trim($own) === '' && class_exists('MWC_Design')) $own = MWC_Design::lead($m);   // التصميم: عنوانه هو أول سطر في البوست
-        if ($f === MWC_Status::VF || $f === 'designs') $f = (string) ($m['topic'] ?? 'brand'); $fd = MWC_Status::feed(new WP_REST_Request()); $fb = $fd['captions'][$f] ?? 'أكسجين للصيانة — مكة وجدة';
+        if ($f === MWC_Status::VF || $f === 'designs') $f = (string) ($m['topic'] ?? 'brand'); self::$topic = (string) $f; $fd = MWC_Status::feed(new WP_REST_Request()); $fb = $fd['captions'][$f] ?? 'أكسجين للصيانة — مكة وجدة';
         return class_exists('MWC_PostLib') ? MWC_PostLib::compose($platform, $f, $n, $own, $fb) : (trim($own) ?: $fb);
     }
     /** «زي الكل» = فولدرات النشر العامة، «مخصص» = اللي متعلّم عليه للحساب ده (ممكن فيه فولدرات خاصة) */
