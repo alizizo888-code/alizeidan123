@@ -48,6 +48,8 @@ def head(c, x, y, s, hat, face=1, talk=0.):
         c.move_to(-46, -10); c.curve_to(-50, -66, 50, -66, 46, -10); c.curve_to(58, 40, 62, 66, 66, 88); c.line_to(38, 76); c.curve_to(44, 40, 42, 10, 37, -18); c.line_to(-37, -18); c.curve_to(-42, 10, -44, 40, -38, 76); c.line_to(-66, 88); c.curve_to(-62, 66, -58, 40, -46, -10); c.set_source_rgb(*rgb(q)); c.fill_preserve(); c.set_source_rgb(*rgb(e)); c.set_line_width(2); c.stroke()
         for yy in (-37, -28): limb(c, [(-42, yy + 4), (0, yy), (42, yy + 4)], 7, '#111111')
     c.restore()
+def _phone(c, x, y, s, face):
+    c.save(); c.translate(x, y); c.scale(s, s); c.rotate(.16 * face); box(c, -15, -44, 30, 78, 8, '#0f172a'); box(c, -11, -38, 22, 58, 4, '#38bdf8'); circ(c, 0, 14, 20, SK); c.restore()
 def saudi(c, x, y, s=1., hat='white', vest=None, face=1, t=0., arms='call', talk=0.):
     """زبون سعودي: ثوب وشماغ. y = الأرض"""
     b = math.sin(t * 9) * 5 * s; c.save(); c.translate(x, y + (b if arms == 'run' else 0)); c.scale(s, s); wk = hat in ('chef', 'helmet'); slv = '#ece6da'
@@ -58,12 +60,14 @@ def saudi(c, x, y, s=1., hat='white', vest=None, face=1, t=0., arms='call', talk
         if hat == 'chef': poly(c, [(-44, -230), (44, -230), (56, -84), (-56, -84)], '#e2572b'); [circ(c, q, yy, 5, '#94a3b8') for q in (-16, 16) for yy in (-300, -276, -252)]
         else: rr(c, -58, -322, 116, 160, 20); c.set_source_rgb(*rgb('#f97316')); c.fill(); [box(c, q, -322, 15, 160, 2, '#fef08a') for q in (-40, 25)]; box(c, -58, -226, 116, 15, 2, '#fef08a')
     else: poly(c, [(-62, -318), (62, -318), (82, -10), (-82, -10)], '#f4efe6'); poly(c, [(20, -318), (62, -318), (82, -10), (40, -10)], '#ddd5c7', .75); limb(c, [(0, -314), (0, -150)], 3, '#cfc6b6')
-    A = {'call': [(-66, -300, -128, -352, -112, -436), (66, -300, 128, -352, 112, -436)], 'run': [(-66, -300, -112, -240, -72, -196), (66, -300, 130, -290, 166, -340)], 'idle': [(-66, -300, -92, -220, -80, -146), (66, -300, 92, -220, 80, -146)], 'happy': [(-66, -300, -92, -220, -80, -146), (66, -300, 120, -290, 112, -376)], 'point': [(-66 * face, -300, -92 * face, -220, -80 * face, -146), (66 * face, -300, 136 * face, -318, 206 * face, -346)]}[arms]
+    A = {'call': [(-66, -300, -128, -352, -112, -436), (66, -300, 128, -352, 112, -436)], 'run': [(-66, -300, -112, -240, -72, -196), (66, -300, 130, -290, 166, -340)], 'idle': [(-66, -300, -92, -220, -80, -146), (66, -300, 92, -220, 80, -146)], 'happy': [(-66, -300, -92, -220, -80, -146), (66, -300, 120, -290, 112, -376)], 'phone': [(-66 * face, -300, -92 * face, -220, -80 * face, -146), (66 * face, -300, 128 * face, -300, 66 * face, -392)], 'point': [(-66 * face, -300, -92 * face, -220, -80 * face, -146), (66 * face, -300, 136 * face, -318, 206 * face, -346)]}[arms]
     w = math.sin(t * 12) * 9 if arms == 'call' else 0
     if vest: poly(c, [(-66, -318), (-10, -318), (-22, -150), (-76, -150)], vest); poly(c, [(66, -318), (10, -318), (22, -150), (76, -150)], vest)
     for i, (a, b_, m, n, p, q) in enumerate(A): limb(c, [(a, b_ + 14), (m, n), (p + w * (1 if i else -1), q)], 40, vest or slv); circ(c, p + w * (1 if i else -1), q - 6, 19, SK)
     if arms == 'happy': limb(c, [(112, -384), (114, -416)], 13, SK)
+    ph_ = arms == 'phone'
     c.restore(); head(c, x, y + (b if arms == 'run' else 0) - 392 * s, s * 1.12, hat, face, talk)
+    if ph_: _phone(c, x + 54 * face * s, y - 404 * s, s, face)
 def tech(c, x, y, s=1., face=1, t=0., pose='idle', lamp=1., talk=0.):
     """فني أكسجين: أفرول أزرق وكاب وحزام عدة وكشاف"""
     walk = pose == 'walk'; ph = t * 6.2; bob = abs(math.sin(ph)) * 9 * s if walk else math.sin(t * 2) * 2 * s; c.save(); c.translate(x, y); c.save(); c.scale(s, s * .16); circ(c, 0, 0, 108, '#000000', .32); c.restore(); c.translate(0, -bob); c.scale(s * face, s)
@@ -77,12 +81,14 @@ def tech(c, x, y, s=1., face=1, t=0., pose='idle', lamp=1., talk=0.):
     rr(c, -60, -334, 120, 178, 30); lin(c, -60, 0, 60, 0, [(0, rgb(B3)), (.6, rgb(B1)), (1, rgb('#2b83d6'))]); c.fill(); limb(c, [(6, -326), (6, -190)], 3, '#0a3767'); box(c, -62, -182, 124, 22, 6, '#5b3a21'); box(c, 26, -172, 16, 34, 4, '#94a3b8'); box(c, 46, -172, 10, 40, 4, '#f97316')
     if pose == 'walk' or pose == 'talk': hx, hy = 112, -262 + math.sin(ph) * 5; limb(c, [(34, -300), (74, -244), (hx, hy)], 38, B1)
     elif pose == 'work': hx, hy = 96 + math.sin(t * 7) * 12, -452 + math.cos(t * 7) * 10; limb(c, [(34, -304), (96, -350), (hx, hy)], 38, B1)
+    elif pose == 'phone': hx, hy = 62, -392; limb(c, [(34, -300), (112, -296), (hx, hy)], 38, B1)
     elif pose == 'ok': hx, hy = 100, -386; limb(c, [(34, -300), (104, -290), (hx, hy)], 38, B1); limb(c, [(hx, hy - 8), (hx + 2, hy - 42)], 13, SK)
     else: hx, hy = 62, -166; limb(c, [(34, -300), (66, -232), (hx, hy)], 38, B1)
     circ(c, hx, hy, 19, SK); c.restore()
     lg(c, x + 14 * face * s, y - bob - 262 * s, 62 * s)
     X = x + hx * s * face; Y = y - bob + hy * s
     head(c, x + 4 * face * s, y - bob - 402 * s, s * 1.1, 'cap', face, talk)
+    if pose == 'phone': _phone(c, x + 58 * face * s, y - bob - 414 * s, s, face)
     if lamp and pose in ('walk', 'talk'):
         f = 1 + .05 * math.sin(t * 17) + .04 * math.sin(t * 7.3); c.save(); c.translate(X, Y); c.scale(s, s); c.rotate(math.sin(ph) * .07 if walk else 0)
         limb(c, [(0, 0), (0, 22)], 5, '#334155'); box(c, -20, 20, 40, 12, 4, '#334155'); box(c, -17, 32, 34, 52, 8, '#dff6ff'); box(c, -8, 38, 16, 40, 6, '#ffffff'); box(c, -21, 82, 42, 12, 4, '#334155'); c.restore()
@@ -306,6 +312,54 @@ def sc_roof(c, t, T, o):
             circ(c, X, Y, 13, '#e2e8f0')
         circ(c, x + 106, y + 452, 13, '#22c55e' if on > .5 else '#ef4444'); glow(c, x + 106, y + 452, 60, '#22c55e' if on > .5 else '#ef4444', .7); c.select_font_face('DejaVu Sans', 0, 1); c.set_font_size(26); c.set_source_rgb(*rgb('#0369a1')); c.move_to(x + 20, y + 462); c.show_text('VRF')
     limb(c, [(330, 1476), (1080, 1476)], 14, '#c2703d'); limb(c, [(330, 1502), (1080, 1502)], 14, '#e2e8f0'); tech(c, 190, 1660, 1.42, 1, t, 'talk' if t < T * .6 else 'ok', 1., abs(math.sin(t * 9)) * .8); dust(c, t, 26, '#ffe3b0', 9)
+def sc_phone(c, t, T, o):
+    """مكالمة: الزبون في ناحية والفني في ناحية"""
+    who = o.get('w', 'c'); tk = abs(math.sin(t * 10))
+    def side(cols, seed, st_): return lambda k: (sky(k, W, cols, 0, seed), [(k.set_source_rgba(1, 1, 1, .05), k.rectangle(i * 135, 0, 60, H), k.fill()) for i in range(8)])
+    put(c, cached('phA', W, H, side(('#3b0f0a', '#9a3412', '#ea580c', '#fdba74'), 1, 0)), 0, 0); c.save(); q = 24 * math.sin(t * .8); poly_ = [(600 + q, 0), (W, 0), (W, H), (420 + q, H)]; c.move_to(*poly_[0]); [c.line_to(*p_) for p_ in poly_[1:]]; c.close_path(); c.clip()
+    put(c, cached('phB', W, H, side(('#031126', '#0a3a6b', '#0e7490', '#67e8f9'), 2, 0)), 0, 0); c.restore(); limb(c, [(600 + q, -20), (420 + q, H + 20)], 16, '#ffffff')
+    for sx, on, col in ((250, who == 'c', '#ffd9a0'), (800, who == 't', '#a5f3fc')):
+        if on:
+            glow(c, sx, 1150, 460, col, .5)
+            for k in range(3): u = (t * 1.3 + k * .33) % 1; c.new_path(); c.arc(sx + (60 if sx < 540 else -60), 1060, 90 + u * 170, -.9 + (0 if sx < 540 else math.pi), .5 + (0 if sx < 540 else math.pi)); c.set_line_width(12 * (1 - u) + 2); c.set_source_rgba(1, 1, 1, .8 * (1 - u)); c.stroke()
+    saudi(c, 245, 1660, 1.5, o.get('hat', 'red'), o.get('vest'), 1, t, 'phone', tk if who == 'c' else 0); tech(c, 800, 1670, 1.5, -1, t, 'phone', 0, tk if who == 't' else 0); dust(c, t, 24, '#ffffff', 6)
+def sc_van(c, t, T, o):
+    """سيارة أكسجين في الطريق"""
+    sc_bg = cached('nfar', W, H, lambda k: (sky(k, W, ('#030816', '#081a3a', '#143864', '#1d4f7f'), 130, 8, GY + 40), circ(k, 820, 700, 62, '#f4f8ff'), circ(k, 846, 684, 56, '#0a2044'))); put(c, sc_bg, 0, 0)
+    for key, sp, col, a, b, lit, sd in (('n1', 90, '#0c2546', 150, 420, .22, 12), ('n2', 260, '#071831', 70, 250, .34, 21)):
+        s = cached(key, 2600, 560, lambda k: city(k, 2600, 558, col, sd, a, b, lit)); x = -(t * sp + o.get('off', 0)) % 2600 - 2600; put(c, s, x, GY - 556); put(c, s, x + 2600, GY - 556)
+    put(c, cached('ngr', W, H - GY, lambda k: (k.translate(0, -GY), ground(k, W, GY, '#13263f', '#040a14'))), 0, GY); c.set_source_rgba(1, 1, 1, .3)
+    for k in range(6): c.rectangle((k * 300 - t * 900) % 1800 - 300, GY + 215, 170, 11); c.fill()
+    x, y = 150 + 60 * ez(t / T) - 420 * (1 - ez(t / .8)), 1080 + 5 * math.sin(t * 19); box(c, x + 20, y + 440, 760, 34, 17, '#000000', .4)
+    rr(c, x, y, 560, 400, 34); lin(c, 0, y, 0, y + 400, [(0, (1, 1, 1)), (1, rgb('#cfdbe7'))]); c.fill(); c.move_to(x + 540, y + 90); c.line_to(x + 680, y + 100); c.curve_to(x + 740, y + 130, x + 770, y + 230, x + 800, y + 250); c.line_to(x + 800, y + 400); c.line_to(x + 540, y + 400); c.close_path(); c.set_source_rgb(*rgb('#1767b3')); c.fill()
+    poly(c, [(x + 580, y + 130), (x + 676, y + 136), (x + 742, y + 240), (x + 580, y + 240)], '#bfe8ff'); box(c, x, y + 300, 800, 34, 0, '#f97316'); lg(c, x + 180, y + 155, 220); im = cached('vantx', 300, 180, lambda k: put(k, surf(_vt()), 0, 0)); put(c, im, x + 300, y + 60); box(c, x + 780, y + 290, 30, 40, 8, '#fff3b0')
+    for wx in (150, 660):
+        circ(c, x + wx, y + 410, 74, '#0b1220'); circ(c, x + wx, y + 410, 40, '#94a3b8')
+        for k in range(5): a = t * 14 + k * P2 / 5; limb(c, [(x + wx, y + 410), (x + wx + math.cos(a) * 34, y + 410 + math.sin(a) * 34)], 8, '#475569')
+    g = cairo.LinearGradient(x + 800, 0, x + 1250, 0); g.add_color_stop_rgba(0, 1, .95, .7, .6); g.add_color_stop_rgba(1, 1, .95, .7, 0); c.move_to(x + 805, y + 300); c.line_to(x + 1300, y + 210); c.line_to(x + 1300, y + 520); c.line_to(x + 805, y + 330); c.close_path(); c.set_source(g); c.fill()
+    for k in range(7): u = (t * 2.2 + k * .143) % 1; limb(c, [(x - 40 - u * 300, y + 60 + k * 52), (x - 130 - u * 300, y + 60 + k * 52)], 6 * (1 - u) + 1, '#9fd8ff')
+def _vt():
+    im = Image.new('RGBA', (300, 180), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.text((112, 50), 'أكسجين', font=D.F(9, 56), fill=(12, 58, 112), anchor='mm', direction='rtl'); d.text((112, 114), 'للصيانة', font=D.F(9, 46), fill=(249, 115, 22), anchor='mm', direction='rtl'); return im
+def sc_filter(c, t, T, o):
+    """لقطة قريبة: فلتر وسخ بيتغسل ويرجع نظيف"""
+    put(c, cached('fibg', W, H, lambda k: sky(k, W, ('#03132b', '#0a3d6e', '#1288b8', '#8be0f7'), 0, 3)), 0, 0)
+    def mesh(dirty):
+        def fn(k):
+            box(k, 0, 0, 860, 700, 40, '#e2e8f0'); box(k, 34, 34, 792, 632, 20, '#f8fdff' if not dirty else '#8a6b48'); k.set_line_width(4); k.set_source_rgba(*rgb('#7aa5c4' if not dirty else '#4d3a24'), .75)
+            for i in range(1, 27): k.move_to(34 + i * 29.4, 34); k.line_to(34 + i * 29.4, 666); k.stroke()
+            for i in range(1, 22): k.move_to(34, 34 + i * 28.8); k.line_to(826, 34 + i * 28.8); k.stroke()
+            for i in (1, 2): box(k, 34 + i * 264 - 9, 34, 18, 632, 0, '#cbd5e1')
+            if dirty:
+                R = random.Random(6)
+                for _ in range(170): circ(k, 40 + R.random() * 780, 40 + R.random() * 620, R.uniform(10, 48), R.choice(['#5b4227', '#6e5233', '#3f2d19', '#87694a']), .55)
+        return fn
+    x0, y0 = 110, 760; u = ez((t - .5) / (T * .7)); X = x0 + 860 * (1 - u); put(c, cached('fiD', 860, 700, mesh(True)), x0, y0); c.save(); c.rectangle(X, y0 - 10, 900, 730); c.clip(); put(c, cached('fiC', 860, 700, mesh(False)), x0, y0); c.restore(); R = random.Random(3)
+    if u < 1:
+        glow(c, X, y0 + 350, 420, '#c8f2ff', .5)
+        for k in range(60): q = (t * 2.4 + R.random()) % 1; yy = y0 + R.random() * 700; circ(c, X + (R.random() - .25) * 190 * q, yy + q * q * 190, 6 + 12 * (1 - q), '#dff7ff', .85 * (1 - q))
+    for k in range(26): q = (t * .5 + R.random()) % 1; r_ = R.uniform(10, 34); xx = x0 + R.random() * 860; circ(c, xx, y0 + 700 + 260 * q - 160, r_, '#ffffff', .35 * (1 - q)); circ(c, xx - r_ * .3, y0 + 540 + 260 * q - r_ * .3 + 0, r_ * .22, '#ffffff', .8 * (1 - q))
+    if u > .97:
+        for k in range(7): a = k * .9; q = (t * 1.4 + k * .3) % 1; snowflake(c, 200 + k * 115, 850 + 220 * math.sin(a * 3), 34 * math.sin(q * math.pi) + 1, .95, (1, 1, 1))
 def sc_alert(c, t, T, o):
     """تنبيه (مثلث أحمر/أصفر) أو نصيحة (لمبة) من الفني"""
     al = o.get('mode', 'tip') == 'alert'; put(c, cached('al' + str(al), W, H, lambda k: (sky(k, W, ('#2a0710', '#5c0f1c', '#a3261f', '#e2622b') if al else ('#04142e', '#0a3a63', '#0e7490', '#2dd4bf'), 40, 3), ground(k, W, 1560, '#3a0d12' if al else '#0b3b52', '#120406' if al else '#04141f'))), 0, 0)
@@ -342,7 +396,7 @@ def sc_end(c, t, T, o):
     put(c, cached('nfar2', W, H, lambda k: (sky(k, W, ('#030816', '#081f45', '#0f4a7a', '#1a78ad'), 120, 8), city(k, W, 1920, '#051630', 12, 120, 330, .35))), 0, 0); glow(c, 540, 420, 560 + 20 * math.sin(t * 2), '#6fd3ff', .4); R = random.Random(5)
     for k in range(26): u = (t * .12 + R.random()) % 1; snowflake(c, R.random() * W + math.sin(t + k) * 24, u * H, R.uniform(8, 20), .5, (1, 1, 1))
     s = cached('end' + str(o), W, H, lambda k: put(k, surf(endcard(o)), 0, 0)); g = ez(t / .6); c.save(); c.translate(540, 960); q = .92 + .08 * g; c.scale(q, q); put(c, s, -540, -960, g); c.restore()
-SC = {'call': sc_call, 'hot': sc_hot, 'walk': sc_walk, 'top': sc_top, 'fix': sc_fix, 'cool': sc_cool, 'store': sc_store, 'roof': sc_roof, 'types': sc_types, 'alert': sc_alert, 'end': sc_end}
+SC = {'call': sc_call, 'hot': sc_hot, 'walk': sc_walk, 'top': sc_top, 'fix': sc_fix, 'cool': sc_cool, 'store': sc_store, 'roof': sc_roof, 'types': sc_types, 'alert': sc_alert, 'phone': sc_phone, 'van': sc_van, 'filter': sc_filter, 'end': sc_end}
 # ---------- الكلام ----------
 class Cap:
     def __init__(s, ar, en, T, v=None):
@@ -430,7 +484,7 @@ def align(wav, lines):
             for i in range(m - 1, -1, -1): cut.append(G[k]); k = P[i][k]
         cut = cut[::-1]
     e0 = [st] + [g[1] for g in cut]; e1 = [g[0] for g in cut] + [en]; return list(zip(e0, e1))
-SFX = {'call': [("anoisesrc=d=0.7:c=pink:a=0.5,highpass=f=300,lowpass=f=4000,afade=t=in:d=0.25,afade=t=out:st=0.3:d=0.4", 0, .5)], 'walk': 'steps', 'top': [("anoisesrc=d=1.2:c=pink:a=0.4,lowpass=f=900,afade=t=in:d=0.5,afade=t=out:st=0.6:d=0.6", 0, .5)], 'alert': [("sine=f=1180:d=0.5,afade=t=out:st=0.02:d=0.48", 0, .35), ("sine=f=1570:d=0.7,afade=t=out:st=0.02:d=0.68", .22, .3)], 'end': [("sine=f=1320:d=1.1,afade=t=out:st=0.05:d=1", .1, .3), ("sine=f=1760:d=1.2,afade=t=out:st=0.05:d=1.1", .3, .22)], 'cool': [("anoisesrc=d=3:c=pink:a=0.35,lowpass=f=1100,afade=t=in:d=0.8,afade=t=out:st=1.8:d=1.2", 0, .4), ("sine=f=1480:d=0.8,afade=t=out:st=0.03:d=0.77", .1, .22)]}
+SFX = {'call': [("anoisesrc=d=0.7:c=pink:a=0.5,highpass=f=300,lowpass=f=4000,afade=t=in:d=0.25,afade=t=out:st=0.3:d=0.4", 0, .5)], 'walk': 'steps', 'phone': [("sine=f=440:d=0.35,tremolo=f=22:d=0.8,afade=t=out:st=0.25:d=0.1", 0, .3), ("sine=f=480:d=0.35,tremolo=f=22:d=0.8,afade=t=out:st=0.25:d=0.1", 0, .3)], 'top': [("anoisesrc=d=1.2:c=pink:a=0.4,lowpass=f=900,afade=t=in:d=0.5,afade=t=out:st=0.6:d=0.6", 0, .5)], 'alert': [("sine=f=1180:d=0.5,afade=t=out:st=0.02:d=0.48", 0, .35), ("sine=f=1570:d=0.7,afade=t=out:st=0.02:d=0.68", .22, .3)], 'end': [("sine=f=1320:d=1.1,afade=t=out:st=0.05:d=1", .1, .3), ("sine=f=1760:d=1.2,afade=t=out:st=0.05:d=1.1", .3, .22)], 'cool': [("anoisesrc=d=3:c=pink:a=0.35,lowpass=f=1100,afade=t=in:d=0.8,afade=t=out:st=1.8:d=1.2", 0, .4), ("sine=f=1480:d=0.8,afade=t=out:st=0.03:d=0.77", .1, .22)]}
 def fx(s):
     k = s['s']; T = s['T']
     if k == 'walk': return [("sine=f=88:d=0.1,afade=t=out:d=0.1", .15 + i * .505, .8) for i in range(int(T / .505))]
@@ -440,6 +494,8 @@ def fx(s):
         if f == 'spark': return [("anoisesrc=d=0.18:c=white:a=0.7,highpass=f=2500,afade=t=out:d=0.18", i / 1.7, .5) for i in range(int(T * 1.7))]
         if f in ('drip',) or k == 'store': return [("sine=f=1650:d=0.07,afade=t=out:d=0.07", .2 + i * .5, .3) for i in range(int(T / .5))]
         return [(f"anoisesrc=d={T:.2f}:c=brown:a=0.5,lowpass=f=420", 0, .3)]
+    if k == 'van': return [(f"anoisesrc=d={T:.2f}:c=brown:a=0.9,lowpass=f=240,tremolo=f=11:d=0.4,afade=t=in:d=0.5", 0, .4)]
+    if k == 'filter': return [(f"anoisesrc=d={T:.2f}:c=white:a=0.4,bandpass=f=2700:width_type=o:w=2,afade=t=in:d=0.4,afade=t=out:st={T - .8:.2f}:d=0.7", 0, .24)]
     if k == 'fix': return [(f"anoisesrc=d={max(1, T - .6):.2f}:c=white:a=0.4,bandpass=f=3200:width_type=o:w=2,afade=t=in:d=0.4", .5, .2)] if s.get('mode') == 'wash' else [("anoisesrc=d=0.09:c=white:a=0.6,bandpass=f=2600:width_type=o:w=1", .6 + i * .32, .3) for i in range(int((T - 1) / .32))]
     if k in ('store', 'roof'): return [(f"anoisesrc=d={T:.2f}:c=brown:a=0.6,lowpass=f=300,afade=t=in:d=1", 0, .3)]
     v = SFX.get(k, []); return v if isinstance(v, list) else []
