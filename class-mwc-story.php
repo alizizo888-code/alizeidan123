@@ -25,7 +25,12 @@ class MWC_Story {
         $vl = []; $at = []; foreach ($ks as $x) { $at[$x] = count($vl); foreach ($B[$x]['l'] as $z) $vl[] = $z['ar']; }
         $r = self::voice($ks, $B, $m);
         if (is_string($r) && strpos($r, 'http') === 0) {
-            $u = wp_upload_dir(); $qa = self::listen(rtrim($u['basedir'], '/') . '/mutqan-tts/' . basename($r), $vl); $o = self::o(); $try = (array) ($o['try'] ?? []); $good = [];
+            $u = wp_upload_dir(); $wf = rtrim($u['basedir'], '/') . '/mutqan-tts/' . basename($r);
+            if (count($vl) > 12 && self::gaps($wf) < count($vl) - 1) {   // التسجيل من غير سكتات كفاية = الرسم مش هيعرف يقسم الجمل. نعيده بعدد أقل
+                $o = self::o(); $try = (array) ($o['try'] ?? []); foreach ($ks as $x) $try[$x] = (int) ($try[$x] ?? 0) + 1; self::put(['try' => $try, 'sz' => max(1, intdiv(count($ks), 2)), 'next' => time() + 60]);
+                MWC_Design::logx('🎧 تسجيل من غير سكتات كفاية، هيتعاد: ' . implode('، ', $ks)); return;
+            }
+            $qa = self::listen(rtrim($u['basedir'], '/') . '/mutqan-tts/' . basename($r), $vl); $o = self::o(); $try = (array) ($o['try'] ?? []); $good = [];
             foreach ($ks as $x) {
                 $w = 0; if ($qa) foreach ($qa[1] as $b_) if ($b_ > $at[$x] && $b_ <= $at[$x] + count($B[$x]['l'])) $w++;
                 if ($qa && ($qa[0] < 5 || $w > 1) && (int) ($try[$x] ?? 0) < 2) { $try[$x] = (int) ($try[$x] ?? 0) + 1; continue; }
@@ -41,8 +46,15 @@ class MWC_Story {
             self::put(['mb' => $o['mb'], 'next' => time() + ($q || $bad ? 60 : 900), 'sz' => $q || $bad ? $sz : max(1, intdiv($sz, 2)), 'err' => gmdate('H:i') . ' ' . $ks[0] . ' ' . mb_substr($r, 0, 260)]);
         }
     }
+    /** عدد السكتات (≥ ٠٫٢٢ ثانية تحت -٣٦ ديسيبل) جوه التسجيل، نفس مقياس الرسام */
+    static function gaps($f) {
+        $h = @fopen($f, 'rb'); if (!$h) return 999; $hd = fread($h, 44); $sr = strlen($hd) === 44 ? unpack('V', substr($hd, 24, 4))[1] : 24000; $n = max(200, intdiv($sr, 50)) * 2; $run = 0; $g = 0; $voice = false;
+        while (($b = fread($h, $n)) !== false && strlen($b) > 1) { $q = true; foreach (unpack('s*', $b) as $v) if ($v > 519 || $v < -519) { $q = false; break; } if ($q) $run++; else { if ($run >= 11 && $voice) $g++; $run = 0; $voice = true; } }
+        fclose($h); return $g;
+    }
     /** فيديو تقسيم صوته طلع غلط: يتأرشف ويتسجل من جديد (مرة واحدة) */
     static function redo() {
+        $o = self::o(); if (empty($o['redo2'])) { foreach (['tale-1', 'kitchen-1', 'regret-1', 'bakery-1'] as $x) unset($o['done'][$x]); self::put(['done' => $o['done'], 'redo2' => 1]); }   // التسجيل ده كان من غير سكتات وما اترسمش
         $o = self::o(); if (!empty($o['redo1'])) return; $all = MWC_Status::metas(); foreach ($all as $k => $m) if (($m['story'] ?? '') === 'duct-1') { $all[$k]['state'] = 'archived'; $all[$k]['why'] = 'voice'; } update_option(MWC_Status::META, $all, false);
         unset($o['done']['duct-1']); self::put(['done' => $o['done'], 'redo1' => 1]);
     }
