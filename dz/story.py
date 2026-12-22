@@ -545,7 +545,54 @@ def sc_ba(c, t, T, o):
     faults(c, f, 300, 690, t); glow(c, 300, 900, 520, '#ff8a2a', .3); c.save(); c.rectangle(X, 0, W, H); c.clip(); put(c, cached('cold' + kd, W, H, lambda k: room(k, kd, 1)), 0, 0); unit(c, u_, 300, 690, True, t, '20°'); cool_air(c, 300, 850, 480, t, 1); c.restore()
     box(c, X - 6, 0, 12, H, 0, '#ffffff'); circ(c, X, 1180, 46, '#ffffff'); poly(c, [(X - 14, 1158), (X - 32, 1180), (X - 14, 1202)], '#0b63b8'); poly(c, [(X + 14, 1158), (X + 32, 1180), (X + 14, 1202)], '#0b63b8')
     for s_, x, col in (('قبل', X - 170, '#dc2626'), ('بعد', X + 170, '#16a34a')): box(c, x - 110, 1650, 220, 100, 50, col); tput(c, txt(s_, 62, '#ffffff'), x, 1700)
-SC = {'sign': sc_sign, 'judge': sc_judge, 'ba': sc_ba, 'call': sc_call, 'hot': sc_hot, 'walk': sc_walk, 'top': sc_top, 'fix': sc_fix, 'cool': sc_cool, 'store': sc_store, 'roof': sc_roof, 'types': sc_types, 'alert': sc_alert, 'phone': sc_phone, 'van': sc_van, 'filter': sc_filter, 'eq': sc_eq, 'end': sc_end}
+def sc_face(c, t, T, o):
+    """المكيف (أو غرفة التبريد) هو اللي بيتكلم"""
+    ok = o.get('mode') == 'ok'; u_, kd, f = o.get('unit', 'split'), o.get('kind', 'home'), o.get('fault', 'smell'); put(c, cached(('cold' if ok else 'hot') + kd, W, H, lambda k: room(k, kd, 1 if ok else 0)), 0, 0); glow(c, 540, 1000, 720, '#8fdcff' if ok else '#ff8a2a', .4)
+    tk = abs(math.sin(t * 11)); b = math.sin(t * 2.4) * 12; g = ez(t / .45); art = u_ != 'split'; c.save(); c.translate(540, 960 + b); q = (.6 + .4 * g) * (1 + .012 * math.sin(t * 11)); c.scale(q, q); c.rotate(math.sin(t * 1.7) * (.02 if ok else .035))
+    if art: a = cached('fa' + u_, 860, 640, lambda k: put(k, surf(K.art(u_, 820)), 20, 20)); put(c, a, -430, -300); ey, my = -110, 70
+    else: c.save(); c.scale(1.8, 1.8); split(c, -240, -78, 480, ok, t, '20°' if ok else '--'); c.restore(); ey, my = -40, 66
+    R = random.Random(7)
+    if not ok and u_ == 'split': [circ(c, R.uniform(-400, 400), R.uniform(-120, 110), R.uniform(6, 18), '#6b4a2a', .6) for _ in range(40)]
+    bl = .12 if (t % 2.7) < .12 else 1
+    for sd in (-1, 1):
+        c.save(); c.translate(sd * 105 - (40 if u_ == 'split' else 0), ey); c.scale(1, bl); circ(c, 0, 0, 58, '#0b1220'); circ(c, 0, 0, 52, '#ffffff'); circ(c, 14 * math.sin(t * 1.3), 8, 25, '#0b1220'); circ(c, 14 * math.sin(t * 1.3) + 8, -2, 8, '#ffffff'); c.restore()
+        limb(c, [(sd * 105 - (40 if u_ == 'split' else 0) - 46, ey - 74 - (0 if ok else sd * 14)), (sd * 105 - (40 if u_ == 'split' else 0) + 46, ey - 74 + (0 if ok else sd * 14))], 14, '#0b1220')
+    c.save(); c.translate(-40 if u_ == 'split' else 0, my + (0 if u_ != 'split' else 44)); c.scale(1, .3 + .8 * tk)
+    if ok: c.new_path(); c.arc(0, -16, 62, .1, math.pi - .1); c.close_path(); c.set_source_rgb(*rgb('#7c1d2b')); c.fill_preserve(); c.set_source_rgb(*rgb('#0b1220')); c.set_line_width(8); c.stroke()
+    else: circ(c, 0, 14, 46, '#0b1220'); circ(c, 0, 20, 34, '#7c1d2b')
+    c.restore(); c.restore()
+    if ok: cool_air(c, 300, 1120, 480, t, 1)
+    else:
+        faults(c, f if f != 'ice' else 'drip', 300, 960, t)
+        for k in range(3): u = (t * .7 + k * .33) % 1; circ(c, 150 + k * 30, 860 + u * 260, 13 * (1 - u * .4), '#8bd3ff', .9 * (1 - u))
+    if o.get('w') == 't' or ok: tech(c, 230, 1760, 1.3, 1, t, 'ok', 0, tk if o.get('w') == 't' else 0)
+    dust(c, t, 26, '#d8f1ff' if ok else '#ffce8a')
+def bub(x, me):
+    """فقاعة رسالة: me = الزبون"""
+    f = D.F(9, 50); ws = x.split(); L = [[]]
+    for w in ws:
+        if L[-1] and D.tw(' '.join(L[-1] + [w]), f) > 600: L.append([])
+        L[-1].append(w)
+    L = [' '.join(q) for q in L]; w = max(D.tw(q, f) for q in L) + 80; h = 46 + 74 * len(L) + 30; im = Image.new('RGBA', (w + 20, h + 10), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle((8, 6, w + 8, h), 34, fill=(255, 255, 255, 255) if me else (11, 99, 184, 255)); col = (15, 30, 52) if me else (255, 255, 255)
+    for i, q in enumerate(L): d.text((w - 32, 56 + i * 74), q, font=f, fill=col, anchor='rm', direction='rtl')
+    return surf(im)
+def sc_chat(c, t, T, o):
+    """محادثة مكتوبة: الرسايل بتنزل واحدة واحدة"""
+    put(c, cached('chbg', W, H, lambda k: (sky(k, W, ('#04142e', '#0a3a63', '#0f6a8c', '#5cc6dd'), 50, 9), city(k, W, 1920, '#05203c', 5, 160, 420, .3))), 0, 0); glow(c, 540, 1150, 760, '#6fd3ff', .22)
+    def ph(k):
+        box(k, 90, 330, 900, 1440, 70, '#0b1220'); box(k, 114, 354, 852, 1392, 52, '#e6eef5'); box(k, 114, 354, 852, 170, 52, '#0b63b8'); box(k, 114, 450, 852, 80, 0, '#0b63b8'); lg(k, 880, 442, 104); tput(k, txt('أكسجين للصيانة', 50, '#ffffff'), 610, 420); tput(k, txt('متصل الآن', 34, '#bbf7d0'), 720, 484)
+        box(k, 140, 1640, 800, 80, 40, '#ffffff'); circ(k, 186, 1680, 30, '#f97316'); tput(k, txt('اكتب رسالتك..', 34, '#94a3b8'), 760, 1680)
+    put(c, cached('chph', W, H, ph), 0, 0); L = list(o.get('log', [])) + [[o['w'], o['ar']]]; it = [(w, x, cached('bb' + w + x, 760, 420, lambda k, w=w, x=x: put(k, bub(x, w == 'c'), 0, 0)), bub_h(x)) for w, x in L]; y = 1430; g = ez(t / .3); c.save(); c.rectangle(114, 540, 852, 1080); c.clip()
+    for i, (w, x, sf_, (bw, bh)) in enumerate(it[::-1]):
+        y -= (bh + 26) * (g if i == 0 else 1); a = g if i == 0 else 1.; X = 946 - bw if w == 'c' else 134; c.save(); c.translate(X + bw / 2, y + bh / 2); q = .8 + .2 * a; c.scale(q, q); put(c, sf_, -bw / 2, -bh / 2, a); c.restore()
+        if y < 420: break
+    c.restore(); sd = o['w'] == 'c'
+    (saudi(c, 940, 1900, 1.05, o.get('hat', 'red'), o.get('vest'), -1, t, 'phone', abs(math.sin(t * 10))) if sd else tech(c, 160, 1900, 1.1, 1, t, 'phone', 0, abs(math.sin(t * 10)))); dust(c, t, 22, '#ffffff', 5)
+def bub_h(x):
+    k = 'bh' + x
+    if k not in _C: q = bub(x, True); _C[k] = (q.get_width(), q.get_height())
+    return _C[k]
+SC = {'face': sc_face, 'chat': sc_chat, 'sign': sc_sign, 'judge': sc_judge, 'ba': sc_ba, 'call': sc_call, 'hot': sc_hot, 'walk': sc_walk, 'top': sc_top, 'fix': sc_fix, 'cool': sc_cool, 'store': sc_store, 'roof': sc_roof, 'types': sc_types, 'alert': sc_alert, 'phone': sc_phone, 'van': sc_van, 'filter': sc_filter, 'eq': sc_eq, 'end': sc_end}
 # ---------- الكلام ----------
 class Cap:
     def __init__(s, ar, en, T, v=None):
@@ -586,19 +633,59 @@ def brandbar(c):
     s = cached('brand', W, 130, lambda k: put(k, surf(_brand()), 0, 0)); put(c, s, 0, 118, .96)
 def _brand():
     im = Image.new('RGBA', (W, 130), (0, 0, 0, 0)); l = D.logo_disc(LOGO, 92); d = ImageDraw.Draw(im); t = 'أكسجين للصيانة'; f = D.F(9, 40); n = D.tw(t, f); x = (W + n + l.width + 16) // 2; im.alpha_composite(l, (x - l.width, 6)); d.text((x - l.width - 16, 6 + l.height // 2), t, font=f, fill=(255, 255, 255), anchor='rm', direction='rtl', stroke_width=3, stroke_fill=(6, 10, 22)); return im
+# ---------- المزاج: إيقاع واحد بيحرّك الإضاءة والفلاشات والدخول والخروج والمؤثرات (غيّر سطر واحد يتغير كله مع بعض) ----------
+# (نبضة/دقيقة، لون الشدة، لون الراحة، الانتقال، تردد النبضة، شكل المؤثر). من غير آلات موسيقية
+MOOD = {'fire': (108, '#ff5a1f', '#6fd3ff', 'whip', 52, 'whoosh'), 'ice': (78, '#7dd3fc', '#e0f7ff', 'frost', 44, 'air'), 'power': (96, '#ffb020', '#8fdcff', 'flash', 60, 'metal'), 'pulse': (120, '#f43f5e', '#34d399', 'zoom', 48, 'whoosh'), 'gold': (84, '#ffd166', '#a5f3fc', 'iris', 41, 'air'), 'clean': (92, '#22d3ee', '#bbf7d0', 'wipe', 55, 'water')}
+def mood(st):
+    m = st[0].get('m'); return MOOD.get(m) or MOOD[sorted(MOOD)[sum(map(ord, st[0]['ar'])) % len(MOOD)]]
+def calm(s): return s['s'] in ('cool', 'ba', 'end') or s.get('mode') in ('ok', 'yes', 'fix', 'tip')
+TR = .24
+def trans(c, kind, u, col):
+    """قبل رسم المشهد. u: -1..0 خروج، 0..1 دخول (0 = لحظة القطع)"""
+    a = 1 - abs(u); e = a * a
+    if kind == 'whip': c.translate(-W * 1.05 * e if u < 0 else W * 1.05 * e, 0)
+    elif kind == 'zoom': z = 1 + .8 * e if u < 0 else 1 + .45 * e; c.translate(540, 1050); c.scale(z, z); c.translate(-540, -1050)
+    elif kind == 'iris': c.new_path(); c.arc(540, 1050, 1300 * (1 - e) + 1, 0, P2); c.clip()
+def trans2(c, kind, u, col):
+    """فوق المشهد"""
+    a = 1 - abs(u); e = a * a; q = rgb(col)
+    if kind == 'flash': c.set_source_rgba(1, 1, 1, e); c.paint()
+    elif kind == 'whip':
+        R = random.Random(3); [(c.set_source_rgba(*q, .5 * a), c.rectangle(0, R.random() * H, W, R.uniform(3, 14)), c.fill()) for _ in range(14)]
+    elif kind == 'zoom': c.set_source_rgba(*q, .55 * e); c.paint()
+    elif kind == 'iris': glow(c, 540, 1050, 1300 * (1 - e) + 60, col, .5 * a)
+    elif kind == 'frost':
+        c.set_source_rgba(.86, .96, 1, .92 * e); c.paint(); R = random.Random(9); [snowflake(c, R.random() * W, R.random() * H, R.uniform(30, 110) * a + 1, a, (1, 1, 1)) for _ in range(20)]
+    elif kind == 'wipe':
+        w_ = 1900
+        X = -w_ - 300 + (u + 1) * (W + w_ + 600) / 2; poly(c, [(X + 300, 0), (X + 300 + w_, 0), (X + w_, H), (X, H)], col, .96); poly(c, [(X + 300 + w_, 0), (X + 360 + w_, 0), (X + 60 + w_, H), (X + w_, H)], '#ffffff', .9); lg(c, X + w_ / 2 + 150, 960, 380)
+def lights(c, M, s, t, u):
+    """نبضة ضوء على نفس إيقاع الصوت + شعاع بيعدّي أول كل مشهد"""
+    P = 60. / M[0]; b = math.exp(-5 * ((t % P) / P)); col = M[2] if calm(s) else M[1]; k = int(t / P) % 4; x = (90, 990, 90, 990)[k]; glow(c, x, 640 if k < 2 else 1500, 620, col, .30 * b)
+    if u < .9:
+        g = u / .9; c.save(); c.set_operator(cairo.OPERATOR_ADD); X = -500 + g * 2100; q = rgb(col); L = cairo.LinearGradient(X, 0, X + 260, 90); [L.add_color_stop_rgba(p_, *q, a_ * .22 * math.sin(g * math.pi)) for p_, a_ in ((0, 0), (.5, 1), (1, 0))]; c.set_source(L); c.paint(); c.restore()
+def beat(st, voice):
+    """صوت المزاج: نبضة هادية طول الفيديو + مؤثر على كل قطع"""
+    M = mood(st); P = 60. / M[0]; T = total(st); f = M[4]; out = [(f"aevalsrc='0.6*sin(2*PI*{f}*mod(t,{P:.4f}))*exp(-11*mod(t,{P:.4f}))+0.12*sin(2*PI*{f * 2}*mod(t,{P * 2:.4f}))*exp(-7*mod(t,{P * 2:.4f}))':s=44100:d={T:.2f},afade=t=in:d=0.6,afade=t=out:st={T - 1:.2f}:d=1", 0, .34 if voice else .5)]; at = 0
+    W_ = {'whoosh': "anoisesrc=d=0.5:c=pink:a=0.9,bandpass=f=1100:width_type=o:w=2,afade=t=in:d=0.22,afade=t=out:st=0.24:d=0.26", 'air': "anoisesrc=d=0.8:c=pink:a=0.8,highpass=f=1800,afade=t=in:d=0.25,afade=t=out:st=0.28:d=0.5", 'metal': "aevalsrc='(0.5*sin(2*PI*523*t)+0.35*sin(2*PI*1187*t)+0.25*sin(2*PI*2093*t))*exp(-9*t)':s=44100:d=0.7", 'water': "aevalsrc='0.6*sin(2*PI*(420+900*t)*t)*exp(-8*t)+0.4*sin(2*PI*(700+1500*t)*t)*exp(-12*t)':s=44100:d=0.5"}[M[5]]
+    for s in st[:-1]: at += s['T']; out.append((W_, max(0, at - (.03 if M[5] in ('metal', 'water') else .24)), .42))
+    return out
 def frame(st, t, sf=None):
     sf = sf or cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(sf); a = 0
     for i, s in enumerate(st):
         if t < a + s['T'] or i == len(st) - 1: break
         a += s['T']
-    u = t - a; c.save(); z = 1 + .035 * u / s['T']; c.translate(540, 1050); c.scale(z, z); c.translate(-540, -1050); SC[s['s']](c, u, s['T'], s); c.restore()
+    u = t - a; M = mood(st); tv = None
+    if i and u < TR: tv = u / TR if u > 0 else .001
+    elif i < len(st) - 1 and s['T'] - u < TR: tv = -(s['T'] - u) / TR
+    c.set_source_rgb(.02, .05, .1); c.paint(); c.save(); c.save(); tv is not None and trans(c, M[3], tv, M[1]); z = 1 + .035 * u / s['T']; c.translate(540, 1050); c.scale(z, z); c.translate(-540, -1050); SC[s['s']](c, u, s['T'], s); c.restore(); lights(c, M, s, t, u); c.restore(); c.save()
     if s['s'] != 'end':
-        lin(c, 0, 0, 0, 760, [(0, (0, 0, 0)), (1, (0, 0, 0))]); g = cairo.LinearGradient(0, 0, 0, 760); g.add_color_stop_rgba(0, 0, .01, .04, .72); g.add_color_stop_rgba(.7, 0, .01, .04, .42); g.add_color_stop_rgba(1, 0, .01, .04, 0); c.set_source(g); c.rectangle(0, 0, W, 760); c.fill(); brandbar(c)
+        g = cairo.LinearGradient(0, 0, 0, 760 if s['s'] != 'chat' else 330); g.add_color_stop_rgba(0, 0, .01, .04, .72); g.add_color_stop_rgba(.7, 0, .01, .04, .42); g.add_color_stop_rgba(1, 0, .01, .04, 0); c.set_source(g); c.rectangle(0, 0, W, 760 if s['s'] != 'chat' else 330); c.fill(); brandbar(c)
         if '_c' not in s: s['_c'] = Cap(s['ar'], s.get('en', ''), s['T'], s.get('v'))
-        s['_c'].draw(c, u)
+        if s['s'] != 'chat': s['_c'].draw(c, u)
     wm = cached('wm', 1000, 1000, lambda k_: put(k_, surf(_wm()), 0, 0)); c.save(); c.translate(540 + 36 * math.sin(t * .5), 1090 + 50 * math.cos(t * .37)); c.rotate(-.12); put(c, wm, -500, -500, .17 if s['s'] != 'end' else .0); c.restore()
-    k = min(1, u / .16, (s['T'] - u) / .16 if i < len(st) - 1 else 1)
-    if k < 1: c.set_source_rgba(0, 0, 0, 1 - max(0, k)); c.paint()
+    c.restore(); tv is not None and trans2(c, M[3], tv, M[2] if calm(s) and M[3] != 'wipe' else M[1])
+    if not i and u < .3: c.set_source_rgba(1, 1, 1, .8 * (1 - u / .3)); c.paint()
     return sf
 def total(st): return sum(s['T'] for s in st)
 def render(st, out, crf=21, preset='veryfast'):
@@ -650,6 +737,8 @@ def fx(s):
         if f == 'spark': return [("anoisesrc=d=0.18:c=white:a=0.7,highpass=f=2500,afade=t=out:d=0.18", i / 1.7, .5) for i in range(int(T * 1.7))]
         if f in ('drip',) or k == 'store': return [("sine=f=1650:d=0.07,afade=t=out:d=0.07", .2 + i * .5, .3) for i in range(int(T / .5))]
         return [(f"anoisesrc=d={T:.2f}:c=brown:a=0.5,lowpass=f=420", 0, .3)]
+    if k == 'chat': return [("aevalsrc='0.5*sin(2*PI*(1100+700*t)*t)*exp(-22*t)':s=44100:d=0.25", .02, .6)]
+    if k == 'face': return [(f"anoisesrc=d={T:.2f}:c=pink:a=0.35,lowpass=f=1300,afade=t=in:d=0.5", 0, .25)] if s.get('mode') == 'ok' else [(f"anoisesrc=d={T:.2f}:c=brown:a=0.9,tremolo=f=13:d=0.8,lowpass=f=600", 0, .25)]
     if k == 'sign': return [("sine=f=880:d=0.25,afade=t=out:st=0.02:d=0.23", 0, .3), ("sine=f=1320:d=0.35,afade=t=out:st=0.02:d=0.33", .12, .28)]
     if k == 'judge': return {'q': [("sine=f=620:d=0.2,afade=t=out:d=0.2", 0, .3), ("sine=f=830:d=0.3,afade=t=out:d=0.3", .2, .3)], 'no': [("sine=f=196:d=0.5,tremolo=f=18:d=0.6,afade=t=out:st=0.2:d=0.3", .1, .5)], 'yes': [("sine=f=1046:d=0.3,afade=t=out:d=0.3", .1, .3), ("sine=f=1568:d=0.6,afade=t=out:d=0.6", .26, .3)]}[s.get('mode', 'q')]
     if k == 'ba': return [("anoisesrc=d=1.4:c=pink:a=0.45,lowpass=f=1600,afade=t=in:d=0.6,afade=t=out:st=0.7:d=0.7", 0, .45), ("sine=f=1480:d=0.8,afade=t=out:st=0.03:d=0.77", 1.3, .22)]
@@ -666,26 +755,46 @@ def prep(st, wav=None, vl=None, vo=0):
     A = align(wav, vl)[vo:vo + len(st)] if vl else align(wav, [s['ar'] for s in st])
     for s, (a, b) in zip(st, A): s['v'] = b - a; s['T'] = max(5. if s['s'] == 'end' else 2.6, b - a + .62)
     return A
-def make(st, out, wav=None, nasheed=None, vl=None, vo=0):
-    A = prep(st, wav, vl, vo); tmp = out + '.v.mp4'; render(st, tmp, 22); T = total(st); cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp]; fc = []; lab = []; n = 1; at = 0
-    if A: cmd += ['-i', wav]; n = 2
-    elif nasheed: cmd += ['-stream_loop', '-1', '-i', nasheed]; n = 2; fc.append(f'[1:a]atrim=0:{T},volume=0.9,afade=t=out:st={T - 1.5}:d=1.5[n]'); lab.append('[n]')
-    if A:
-        fc.append(f'[1:a]asplit={len(st)}' + ''.join(f'[q{i}]' for i in range(len(st))))
+SR = 44100
+def _add(a, b):
+    try:
+        import audioop; return audioop.add(a, b, 2)
+    except ImportError:
+        import array; x, y = array.array('h', a), array.array('h', b); return array.array('h', [max(-32768, min(32767, p + q)) for p, q in zip(x, y)]).tobytes()
+def _pcm(args, dur, vol, key=None):
+    """أي مصدر صوت → PCM مونو 44100. كل مؤثر لوحده وبحد زمني، ولو فشل بنكمل من غيره (الفلتر الكبير الواحد كان بيعلّق على السيرفر)"""
+    k = 'pcm' + repr((args, dur, vol))
+    if k not in _C:
+        try: r = subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error'] + (['-t', f'{dur:.3f}'] if dur else []) + args + ['-af', f'volume={vol:.3f}', '-ac', '1', '-ar', str(SR), '-f', 's16le'] + (['-t', f'{dur:.3f}'] if dur else []) + ['-'], capture_output=True, timeout=40).stdout
+        except subprocess.TimeoutExpired: print('sfx skip', str(args)[:120], flush=True); r = b''
+        _C[k] = r[:len(r) // 2 * 2]
+    return _C[k]
+def _dur(sp):
+    import re; m = re.search(r'(?:anoisesrc=d|:d)=([0-9.]+)', sp); return float(m.group(1)) if m else 1.
+def track(st, wav, nasheed, A):
+    T = total(st); N = int(T * SR); buf = bytearray(N * 2)
+    def at_(pcm, t):
+        i = max(0, int(t * SR)) * 2; n = min(len(pcm), len(buf) - i)
+        if n > 0: buf[i:i + n] = _add(bytes(buf[i:i + n]), pcm[:n])
+    t0 = 0; v = _pcm(['-i', wav], None, 1.5) if A else b''
     for i, s in enumerate(st):
-        if A: a, b = A[i]; ms = int((at + .15) * 1000); fc.append(f'[q{i}]atrim={max(0, a - .04):.3f}:{b + .1:.3f},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=stereo,volume=1.5,adelay={ms}|{ms}[v{i}]'); lab.append(f'[v{i}]')
-        for sp, d, vol in fx(s): cmd += ['-f', 'lavfi', '-i', sp]; ms = int((at + d) * 1000); fc.append(f'[{n}:a]aresample=44100,aformat=channel_layouts=stereo,volume={vol * (.55 if A else .5):.3f},adelay={ms}|{ms}[x{n}]'); lab.append(f'[x{n}]'); n += 1
-        at += s['T']
-    fc.append(''.join(lab) + f'amix=inputs={len(lab)}:normalize=0:duration=longest,alimiter=limit=0.95,apad,atrim=0:{T:.3f}[a]')
-    r = subprocess.run(cmd + ['-filter_complex', ';'.join(fc), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', '-t', f'{T:.3f}', out], capture_output=True, timeout=120)
+        if A: a, b = A[i]; at_(v[max(0, int((a - .04) * SR)) * 2:int((b + .1) * SR) * 2], t0 + .15)
+        for sp, d, vol in fx(s): at_(_pcm(['-f', 'lavfi', '-i', sp], _dur(sp), vol * (.55 if A else .5)), t0 + d)
+        t0 += s['T']
+    for sp, d, vol in beat(st, bool(A)): at_(_pcm(['-f', 'lavfi', '-i', sp], _dur(sp), vol), d)
+    if nasheed and not A: at_(_pcm(['-stream_loop', '-1', '-i', nasheed], T, .9), 0)
+    return bytes(buf)
+def make(st, out, wav=None, nasheed=None, vl=None, vo=0):
+    A = prep(st, wav, vl, vo); tmp = out + '.v.mp4'; render(st, tmp, 22); T = total(st); w = out + '.pcm'; open(w, 'wb').write(track(st, wav, nasheed, A))
+    r = subprocess.run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-i', tmp, '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', w, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'alimiter=limit=0.95', '-ac', '2', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', '-t', f'{T:.3f}', out], capture_output=True, timeout=120)
     if r.returncode: raise RuntimeError('mix ' + r.stderr.decode()[-300:])
-    os.remove(tmp); return T
+    os.remove(tmp); os.remove(w); return T
 # ---------- صورة «المشكلة والحل» ----------
 def shot(s, u, box_):
     sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(sf); SC[s['s']](c, u, s.get('T', 4), s); sf.flush(); return Image.frombuffer('RGBA', (W, H), bytes(sf.get_data()), 'raw', 'BGRA', 0, 1).convert('RGB').crop(box_)
 def poster(st):
     J = next((s for s in st if s['s'] == 'judge' and s['mode'] == 'no'), None); G_ = [s for s in st if s['s'] == 'sign']
-    bad = J or (G_[0] if G_ else None) or next((s for s in st if s['s'] == 'hot' or s.get('mode') == 'bad'), None) or st[0]; q0 = next((s for s in st if s.get('w') == 'c'), bad); ok = next((s for s in st if s['s'] == 'judge' and s['mode'] == 'yes'), None) or (G_[1] if len(G_) > 1 else None) or next((s for s in st[::-1] if s['s'] in ('cool', 'store', 'ba') or (s['s'] == 'eq' and s.get('mode') == 'ok')), st[-2]); tip = next((s for s in st if s['s'] == 'alert'), None); LB = ('الغلط', 'الصح') if J else ('علامة ١', 'علامة ٢') if G_ else ('المشكلة', 'الحل'); ok = dict(ok, s='cool') if ok['s'] == 'ba' else ok
+    bad = J or (G_[0] if G_ else None) or next((s for s in st if s['s'] == 'hot' or s.get('mode') == 'bad'), None) or st[0]; q0 = next((s for s in st if s.get('w') == 'c'), bad); ok = next((s for s in st if s['s'] == 'judge' and s['mode'] == 'yes'), None) or (G_[1] if len(G_) > 1 else None) or next((s for s in st[::-1] if s['s'] in ('cool', 'store', 'ba') or (s['s'] in ('eq', 'face') and s.get('mode') == 'ok')), st[-2]); tip = next((s for s in st if s['s'] == 'alert'), None); LB = ('الغلط', 'الصح') if J else ('علامة ١', 'علامة ٢') if G_ else ('المشكلة', 'الحل'); ok = dict(ok, s='cool') if ok['s'] == 'ba' else ok
     PW, PH = W, 1350; im = Image.new('RGB', (PW, PH)); g = Image.new('L', (1, 256)); g.putdata(range(256)); im.paste((5, 22, 48), (0, 0, PW, PH)); im.paste((14, 92, 146), (0, 0), g.resize((PW, PH))); im = im.convert('RGBA'); im.alpha_composite(_brand(), (0, 6)); d = ImageDraw.Draw(im)
     z = 78; q = '«' + (bad if bad['s'] == 'call' else (bad if bad.get('w') == 'c' else q0))['ar'] + '»'
     while D.tw(q, D.F(9, z)) > PW - 80 and z > 46: z -= 2
