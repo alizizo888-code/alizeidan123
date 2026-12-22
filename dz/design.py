@@ -217,7 +217,7 @@ def _head(im, j, R, y, size=92):
     p = pill(j['pill'], e=TOPIC_E.get(j.get('topic', ''), 'snow')); im.alpha_composite(p, (R - p.width, y))
     h1 = text_layer(j['l1'], F(9, fit(j['l1'], R - 80, size)), WHITE); im.alpha_composite(h1, (R - h1.width + 10, y + 80))
     h2 = glow_text(j['l2'], F(9, fit(j['l2'], R - 80, size)), TEAL, TEAL); im.alpha_composite(h2, (R - h2.width + 40, y + 80 + int(size * 1.3) - 30))
-    s = text_layer(j['sub'], F(5, 38), MUTED); im.alpha_composite(s, (R - s.width + 10, y + 80 + int(size * 2.8)))
+    s = text_layer(j['sub'], F(5, 38), MUTED); im.alpha_composite(s, (R - s.width + 10, y + 80 + int(size * 2.8) + 14))
 def _foot(im, logo, W):
     pb = phone_bar(W - 140 - 120); im.alpha_composite(pb, (70, 1210))
     ld = logo_disc(logo, 104); im.alpha_composite(ld, (W - 70 - ld.width, 1200))
