@@ -10,7 +10,7 @@ class MWC_Promo {
     const SKIP = ['536554731', '549423050'];           // أرقام مستثناة من الإرسال (آخر 9)
     const WEEK = 7; const GAP = 3; const ROUNDS = 4;   // أسبوع لنفس النوع، 3 أيام بين النوعين، وبعد 4 رسايل من غير رد بنقف عن العميل
 
-    static function cfg() { $c = get_option(self::CFG, []); return array_merge(['on' => 1, 'start' => '2026-12-22', 'day' => '', 'runs' => 0, 'max' => 40, 'note' => ''], is_array($c) ? $c : []); }
+    static function cfg() { $c = get_option(self::CFG, []); return array_merge(['on' => 1, 'start' => '2026-12-22', 'day' => '', 'runs' => 0, 'max' => 40, 'note' => '', 'yes' => 0, 'no' => 0], is_array($c) ? $c : []); }
     static function put($b) { $c = array_merge(self::cfg(), $b); update_option(self::CFG, $c, false); return $c; }
     /** تدريج: 20 لكل رقم أول 3 أيام، 30 بعدها، وبعدين الحد */
     static function cap($runs, $max) { return min($max, $runs < 3 ? 20 : ($runs < 6 ? 30 : 40)); }
@@ -28,7 +28,7 @@ class MWC_Promo {
 
     const IMG = ['hotel' => ['hotel-1', 'hotel-2'], 'food' => ['food-1', 'food-2'], 'org' => ['org-1', 'org-2'], 'biz' => ['biz-1', 'biz-2'], 'cold' => ['cold-1', 'cold-2']];
     const HI = "{السلام عليكم ورحمة الله 🌷|حياكم الله 🌷|السلام عليكم، أسعد الله أوقاتكم 🌷}\n{إدارة|فريق} {name}\n\n";
-    const END = "\n\n🌐 احجزوا من متقن:\nhttps://mutqan.oxygen11.com\n💬 {أو ردّوا على هالرسالة ونرتب لكم الموعد|ردّوا بكلمة «عرض» ونجهز لكم السعر}\n\n%s\n\nلإيقاف الرسائل أرسلوا: إيقاف";
+    const END = "\n\n🌐 احجزوا من متقن:\nhttps://mutqan.oxygen11.com\n\n%s\n\n❓ *{يهمكم العرض؟|هل العرض يناسبكم؟}*\n1️⃣ أرسلوا *1* — يهمني، تواصلوا معي\n2️⃣ أرسلوا *2* — ما يهمني، ونوقف مراسلتكم احترامًا لرغبتكم 🙏";
     const BODY = [
         'hotel' => ["❄️ نزيلكم أول ما يدخل الغرفة يحس بالمكيف!\n\n✨ غسيل وصيانة وإصلاح مكيفات الفنادق والشقق في مكة\n🏷️ أسعار خاصة للكميات وعدد الغرف\n🎁 فحص مجاني لحد مكيفين\n🛡️ ضمان على الشغل\n\n💡 نصيحة: غسيل فلاتر الغرف كل أسبوعين يقلل الشكاوى ويوفّر الكهرباء.",
                     "🏨 غرف باردة = نزلاء مرتاحين 😍\n\n🧼 غسيل عميق  🔧 صيانة  🛠️ إصلاح\n🏷️ عرض خاص للفنادق حسب عدد المكيفات\n🎁 نبدأ بفحص مجاني لحد مكيفين\n\nℹ️ معلومة: المكيف المتسخ يسحب كهرباء أكثر ويبرّد أقل."],
@@ -127,6 +127,38 @@ class MWC_Promo {
     }
     static function bad($last) { $f = 0; foreach ($last as $i) if ($i['status'] === 'failed' && !preg_match('/exist|not.*whatsapp|not registered|غير مسجل|131026/i', (string) $i['error'])) $f++; return $f >= 6; }
 
+    /* ---------------- رد العميل: 1 مهتم / 2 إيقاف (علي 2026-12-22) ---------------- */
+    const OPS = '966536554731';   // غرفة العمليات
+    /** 1 مهتم، 2 مش مهتم، 0 كلام عادي (يكمّل مع الرد الآلي) */
+    static function answer($t) {
+        $t = strtr((string) $t, ['١' => '1', '٢' => '2', 'أ' => 'ا', 'إ' => 'ا', 'ة' => 'ه']);
+        $t = trim(preg_replace('/[^\p{L}\p{N} ]+/u', '', preg_replace('/\x{FE0F}|\x{20E3}/u', '', $t)));
+        if (in_array($t, ['1', 'واحد', 'نعم', 'يهمني', 'مهتم', 'رقم 1', 'عرض', 'نعم يهمني'], true)) return 1;
+        if (in_array($t, ['2', 'اثنين', 'اتنين', 'لا', 'لا شكرا', 'ما يهمني', 'مايهمني', 'غير مهتم', 'مو مهتم', 'مش مهتم', 'رقم 2', 'ايقاف', 'الغاء', 'stop', 'Stop', 'STOP'], true)) return 2;
+        return 0;
+    }
+    static function reply($m, $chat, $acc) {
+        global $wpdb; if (($m['type'] ?? '') !== 'text' || !($a = self::answer($m['body'] ?? ''))) return;
+        $mt = MWC_Store::t('messages');   // لازم آخر رسالة مننا في المحادثة تكون من الترويج نفسه، وإلا «1» تبقى رد على حاجة تانية
+        $last = $wpdb->get_row($wpdb->prepare("SELECT sender, ts FROM $mt WHERE chat_id=%d AND direction='out' ORDER BY id DESC LIMIT 1", $chat['id']), ARRAY_A);
+        if (!$last || strpos((string) $last['sender'], 'حملة: ' . self::TAG) !== 0 || (int) $last['ts'] < time() - 30 * 86400) return;
+        remove_all_actions('mwc_bot_incoming');   // الرد هنا، فالبوت ما يردش على نفس الرسالة
+        $lt = MWC_Store::t('leads'); $l = MWC_Leads::by_phone($chat['wa_id']); $c = self::cfg();
+        if ($a === 2) {
+            if ($l) $wpdb->update($lt, ['status' => 'blocked', 'updated' => time()], ['id' => $l['id']]);
+            $wpdb->query($wpdb->prepare('UPDATE ' . MWC_Store::t('items') . " SET status='skipped', error='طلب الإيقاف' WHERE phone=%s AND status='queued'", $chat['wa_id']));
+            self::put(['no' => (int) ($c['no'] ?? 0) + 1]);
+            MWC_Rest::do_send((int) $chat['id'], ['type' => 'text', 'body' => "تم ✅\nأوقفنا الرسائل الدعائية عنكم بناءً على رغبتكم، ونعتذر عن الإزعاج 🌷\nوإذا احتجتم خدمتنا بأي وقت، حياكم الله."], 'ترويج: إيقاف');
+            MWC_Store::log('optout', 'العميل ' . $chat['wa_id'] . ' اختار 2 — اتمنع من الترويج', 'النظام'); return;
+        }
+        if ($l) { $tags = array_unique(array_filter(array_merge(explode(',', (string) $l['tags']), ['مهتم']))); $wpdb->update($lt, ['tags' => implode(',', $tags), 'updated' => time()], ['id' => $l['id']]); }
+        self::put(['yes' => (int) ($c['yes'] ?? 0) + 1]);
+        MWC_Rest::do_send((int) $chat['id'], ['type' => 'text', 'body' => "حياكم الله 🌷 سعدنا باهتمامكم.\n\nعشان نجهز لكم العرض المناسب، أرسلوا لنا:\n🔹 الخدمة: غسيل / صيانة / إصلاح / غرف تبريد وتجميد\n🔹 عدد الأجهزة تقريبًا\n🔹 الحي أو موقعكم في مكة 📍\n\nوفريقنا يتواصل معكم."], 'ترويج: مهتم');
+        $cid = MWC_Store::contact_upsert(self::OPS, ['_auto' => 1]);
+        if ($cid) MWC_Rest::do_send(MWC_Store::chat_get_or_create($acc['id'], $cid), ['type' => 'text', 'body' => "🔥 *عميل مهتم من ترويج مكة*\n🏢 " . ($l['name'] ?? $chat['name'] ?? '') . "\n🏷️ " . ($l['category'] ?? '') . "\n📱 +" . $chat['wa_id'] . "\n💬 المحادثة على رقم: " . ($acc['label'] ?? '')], 'ترويج: تنبيه');
+        MWC_Store::log('campaign', '🔥 مهتم من ترويج مكة: ' . ($l['name'] ?? '') . ' ' . $chat['wa_id'], 'النظام');
+    }
+
     static function state() {
         $c = self::cfg(); $L = self::lines(); $T = ['total' => 0, 'sent' => 0, 'failed' => 0, 'replied' => 0]; $list = [];
         foreach (MWC_Campaigns::all() as $o) if (strpos($o['name'], self::TAG) === 0) { foreach ($T as $k => $v) $T[$k] += $o[$k]; if (count($list) < 14) $list[] = ['name' => $o['name'], 'status' => $o['status'], 'total' => $o['total'], 'sent' => $o['sent'], 'failed' => $o['failed'], 'replied' => $o['replied']]; }
@@ -142,6 +174,7 @@ class MWC_Promo {
     }
 }
 add_action('mwc_tick', ['MWC_Promo', 'tick'], 9);
+add_action('mwc_incoming', ['MWC_Promo', 'reply'], 3, 3);
 add_action('rest_api_init', function () {
     register_rest_route(MWC_NS, '/promo', [['methods' => 'GET', 'callback' => ['MWC_Promo', 'state'], 'permission_callback' => ['MWC_Rest', 'auth']], ['methods' => 'POST', 'callback' => ['MWC_Promo', 'save'], 'permission_callback' => ['MWC_Rest', 'auth']]]);
 });
