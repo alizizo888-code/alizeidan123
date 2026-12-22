@@ -1,8 +1,7 @@
 # مكتبة fakhama
 
-المنشور: 69 · المعاد تدويره: 0
+المنشور: 70 · المعاد تدويره: 0
 
-- 55. [عقود صيانة المكيفات السنوية: الريموت والحساسات ومشاكل التحكم في الفلل والبيوت المستقلة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_930.html) — 1866 كلمة — claude-code — guide — 2026-12-19
 - 56. [عقود صيانة المكيفات السنوية: اختيار قدرة المكيف المناسبة للمساحة في الفلل والبيوت المستقلة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_19.html) — 1531 كلمة — claude-code — qa — 2026-12-19
 - 57. [عقود صيانة المكيفات السنوية: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الفلل والبيوت المستقلة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_878.html) — 1448 كلمة — claude-code — checklist — 2026-12-20
 - 58. [عقود صيانة المكيفات السنوية: صوت اهتزاز من الوحدة الخارجية في الفلل والبيوت المستقلة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_162.html) — 1578 كلمة — claude-code — qa — 2026-12-20
@@ -17,9 +16,9 @@
 - 67. [عقود صيانة المكيفات السنوية: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في الشقق والعمائر السكنية | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_21.html) — 1665 كلمة — claude-code — qa — 2026-12-22
 - 68. [عقود صيانة المكيفات السنوية: صيانة ما قبل الصيف في الشقق والعمائر السكنية | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_624.html) — 1601 كلمة — claude-code — guide — 2026-12-22
 - 69. [عقود صيانة المكيفات السنوية: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الشقق والعمائر السكنية | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_541.html) — 1428 كلمة — claude-code — mistakes — 2026-12-22
+- 70. [عقود صيانة المكيفات السنوية: رائحة كريهة أو صوت غريب من المكيف في الشقق والعمائر السكنية | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_991.html) — 1797 كلمة — claude-code — qa — 2026-12-22
 
 ## آخر الأحداث
-- 2026-12-20 07:22 published 60: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_709.html
 - 2026-12-20 09:34 published 61: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_177.html
 - 2026-12-21 00:29 published 62: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_20.html
 - 2026-12-21 01:33 published 63: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_658.html
@@ -31,3 +30,4 @@
 - 2026-12-22 03:33 plan 68 rejected: short: 1159 words · network similarity not checked
 - 2026-12-22 05:20 published 68: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_624.html
 - 2026-12-22 06:27 published 69: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_541.html
+- 2026-12-22 08:29 published 70: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_991.html
