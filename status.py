@@ -421,7 +421,14 @@ def design():
             try: dzpost({"id": j["id"], "error": str(e)[:180]})
             except Exception: pass
 
+def tame():
+    """سحب الخرائط بياخد المعالج كله؛ حد 60% وأولوية أقل من الواتساب (من غير إعادة تشغيل، ويترجع بـ docker update --cpus 0)"""
+    r = subprocess.run(["docker", "update", "--cpus", "0.6", "--cpu-shares", "256", "wa-tools-maps-1"], capture_output=True, timeout=60)
+    log("maps cpu cap", "ok" if r.returncode == 0 else r.stderr.decode()[-150:])
+
 def main():
+    try: tame()
+    except Exception as e: log("tame error", str(e)[:120])
     for f in ALL: os.makedirs(M + "/" + f, exist_ok=True)
     fd = feed(); main.fd = fd; log("start burst mode, daily at", BURST_H, "feed", "ok" if fd else "none")
     while True:
