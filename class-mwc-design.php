@@ -157,7 +157,7 @@ class MWC_Design {
             if ((!$il && !isset($S[$x['k']])) || $x['at'] < time() - 10 * 86400 || ($x['st'] === 'run' && $x['tries'] >= 3 && $x['t'] < time() - 1800)) { unset($q[$id]); $ch = true; continue; }
             if (count($out) >= 2 || ((!empty($x['long']) || !empty($x['story'])) && $lng) || !($x['st'] === 'wait' || ($x['st'] === 'run' && $x['t'] < time() - 1800))) continue;
             if (!empty($x['story'])) {   // MWC_Story: ريل بصوت + صورة المشكلة والحل
-                $out[] = ['id' => $id, 'topic' => self::topic($x['top'] ?? 'brand'), 'img' => 1, 'vid' => 1, 'story' => $x['story'], 'voice' => $x['voice'] ?? '', 'audio' => '']; $lng = true; $x['st'] = 'run'; $x['t'] = time(); $x['tries']++; $ch = true; continue;
+                $out[] = ['id' => $id, 'topic' => self::topic($x['top'] ?? 'brand'), 'img' => 1, 'vid' => 1, 'story' => $x['story'], 'voice' => $x['voice'] ?? '', 'vl' => $x['vl'] ?? null, 'vo' => (int) ($x['vo'] ?? 0), 'audio' => '']; $lng = true; $x['st'] = 'run'; $x['t'] = time(); $x['tries']++; $ch = true; continue;
             }
             if (!empty($x['long']) || !empty($x['simple'])) {   // MWC_Long
                 $o = ['id' => $id, 'topic' => self::topic($x['top'] ?? 'brand'), 'img' => empty($x['long']) ? 1 : 0, 'vid' => empty($x['long']) ? 0 : 1, 'audio' => !empty($x['long']) && class_exists('MWC_Audio') ? MWC_Audio::pick($id) : ''];

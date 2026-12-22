@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) exit;
  * الحكايات في story-bank.json، الصوت من Gemini (صوتين رجال، لهجة حجازية)، والرسم على الـVPS (dz/story.py).
  */
 class MWC_Story {
-    const OPT = 'mwc_story', DAILY = 30;   // حد الصوت اليومي (علي زوّد المعدل). لو Gemini رد 429 بنستنى 3 ساعات، فردود الواتساب الصوتية ما تتخنقش
+    const OPT = 'mwc_story', DAILY = 7, BATCH = 4;   // Gemini المجاني حوالي 10 طلبات صوت في اليوم: 7 طلبات × 4 حكايات = 28 حكاية، والباقي لردود الواتساب الصوتية
     static function o() { $o = get_option(self::OPT, []); return array_merge(['done' => [], 'day' => '', 'n' => 0, 'next' => 0, 'err' => ''], is_array($o) ? $o : []); }
     static function put($b) { $o = array_merge(self::o(), $b); update_option(self::OPT, $o, false); return $o; }
     static function bank() { static $b = null; if ($b === null) $b = json_decode((string) file_get_contents(__DIR__ . '/story-bank.json'), true) ?: []; return $b; }
@@ -15,39 +15,42 @@ class MWC_Story {
         self::retire(); self::express();
         $o = self::o(); $day = MWC_Store::riyadh('Y-m-d'); $n = $o['day'] === $day ? (int) $o['n'] : 0;
         if ($n >= self::DAILY || time() < (int) $o['next']) return;
-        $k = ''; foreach (self::bank() as $x => $_) if (!isset($o['done'][$x])) { $k = $x; break; }
-        if ($k === '') return;
+        $sz = max(1, min(self::BATCH, (int) ($o['sz'] ?? self::BATCH))); $ks = []; $B = self::bank(); foreach ($B as $x => $_) if (!isset($o['done'][$x])) { $ks[] = $x; if (count($ks) >= $sz) break; }
+        if (!$ks) return;
         self::put(['next' => time() + 600]);   // لو الطلب اتقطع ما نعيدش فورًا
-        $r = self::voice($k, self::bank()[$k]);
+        $vl = []; $at = []; foreach ($ks as $x) { $at[$x] = count($vl); foreach ($B[$x]['l'] as $z) $vl[] = $z['ar']; }
+        $r = self::voice($ks, $B);
         if (is_string($r) && strpos($r, 'http') === 0) {
-            self::enqueue($k, $r); $o = self::o(); $o['done'][$k] = time(); self::put(['done' => $o['done'], 'day' => $day, 'n' => $n + 1, 'next' => time() + 100, 'err' => '']); MWC_Design::logx('🎭 حكاية جديدة بصوت: ' . $k);
-        } else self::put(['next' => time() + (strpos((string) $r, '429') !== false ? 3 * 3600 : 1500), 'err' => gmdate('H:i') . ' ' . $k . ' ' . mb_substr((string) $r, 0, 220)]);
+            foreach ($ks as $x) self::enqueue($x, $r, $vl, $at[$x]);
+            $o = self::o(); foreach ($ks as $x) $o['done'][$x] = time(); self::put(['done' => $o['done'], 'day' => $day, 'n' => $n + 1, 'next' => time() + 600, 'err' => '', 'sz' => self::BATCH]); MWC_Design::logx('🎭 حكايات جديدة بصوت: ' . implode('، ', $ks));
+        } else self::put(['next' => time() + (strpos((string) $r, '429') !== false ? 3 * 3600 : 1500), 'sz' => strpos((string) $r, '429') !== false ? $sz : max(1, intdiv($sz, 2)), 'err' => gmdate('H:i') . ' ' . $ks[0] . ' ' . mb_substr((string) $r, 0, 220)]);
     }
     /** الحوار كله في طلب واحد بصوتين → ملف wav في uploads/mutqan-tts */
-    static function voice($k, $b) {
+    static function voice($ks, $B) {
+        $b = $B[$ks[0]];
         if (!class_exists('Mutqan_AI')) return 'no_ai';
-        $txt = ''; foreach ($b['l'] as $x) $txt .= ($x['w'] === 't' ? 'Technician' : 'Customer') . ': ' . $x['ar'] . "\n";
+        $txt = ''; foreach ($ks as $k) { foreach ($B[$k]['l'] as $x) $txt .= ($x['w'] === 't' ? 'Technician' : 'Customer') . ': ' . $x['ar'] . "\n"; $txt .= "\n"; }
         $u = wp_upload_dir(); $n = 'story-' . md5($b['v'] . $txt) . '.wav'; $dir = rtrim($u['basedir'], '/') . '/mutqan-tts'; $url = rtrim($u['baseurl'], '/') . '/mutqan-tts/' . $n;
         if (is_file($dir . '/' . $n)) return $url;
-        $key = (string) (Mutqan_AI::runtime()['providers']['gemini']['key'] ?? ''); if ($key === '') return 'no_gemini'; @set_time_limit(240); $why = '';
-        $say = "Read this short Saudi Arabic (Hijazi accent) dialogue aloud EXACTLY as written, word for word, in natural acting voices. Customer: an adult Saudi man, worried and upset at first, then happy and relieved. Technician: an adult Saudi man, confident, warm and calm. Natural lively pace. Leave a clear pause of about one second between lines and no long pause inside a line. Do not read the speaker names.\n\n" . $txt;
+        $key = (string) (Mutqan_AI::runtime()['providers']['gemini']['key'] ?? ''); if ($key === '') return 'no_gemini'; @set_time_limit(460); $why = '';
+        $say = "Read the following " . count($ks) . " short separate Saudi Arabic (Hijazi accent) dialogue(s) aloud, one after another, EXACTLY as written, word for word, in natural acting voices. Customer: an adult Saudi man, worried and upset at the start of each dialogue, then happy and relieved at its end. Technician: an adult Saudi man, confident, warm and calm. Natural lively pace. Leave a clear pause of about one second between lines and between dialogues, and no long pause inside a line. Do not read the speaker names.\n\n" . $txt;
         $v = function ($s, $n) { return ['speaker' => $s, 'voiceConfig' => ['prebuiltVoiceConfig' => ['voiceName' => $n]]]; };
         foreach (['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'] as $m) {
-            $r = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . $m . ':generateContent', ['timeout' => 100, 'headers' => ['x-goog-api-key' => $key, 'Content-Type' => 'application/json'], 'body' => wp_json_encode([
+            $r = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . $m . ':generateContent', ['timeout' => 200, 'headers' => ['x-goog-api-key' => $key, 'Content-Type' => 'application/json'], 'body' => wp_json_encode([
                 'contents' => [['role' => 'user', 'parts' => [['text' => $say]]]],
                 'generationConfig' => ['responseModalities' => ['AUDIO'], 'speechConfig' => ['multiSpeakerVoiceConfig' => ['speakerVoiceConfigs' => [$v('Customer', $b['v']), $v('Technician', 'Charon')]]]]])]);
             if (is_wp_error($r)) { $why = $m . ' ' . $r->get_error_message(); continue; }
             $j = json_decode(wp_remote_retrieve_body($r), true); $a = $j['candidates'][0]['content']['parts'][0]['inlineData']['data'] ?? '';
             if ($a === '') { $why = 'HTTP ' . wp_remote_retrieve_response_code($r) . ' ' . $m . ' ' . mb_substr((string) ($j['error']['message'] ?? ($j['candidates'][0]['finishReason'] ?? '')), 0, 140); continue; }
-            $pcm = base64_decode($a); $z = strlen($pcm); if ($z < 24000 * 2 * 6) { $why = 'short audio'; continue; }
+            $pcm = base64_decode($a); $z = strlen($pcm); if ($z < 24000 * 2 * 8 * count($ks)) { $why = 'short audio'; continue; }
             $wav = 'RIFF' . pack('V', 36 + $z) . 'WAVEfmt ' . pack('VvvVVvv', 16, 1, 1, 24000, 48000, 2, 16) . 'data' . pack('V', $z) . $pcm; wp_mkdir_p($dir);
             if (@file_put_contents($dir . '/' . $n, $wav) === false) return 'fs'; return $url;
         }
         return $why;
     }
-    static function enqueue($k, $voice) {
+    static function enqueue($k, $voice, $vl = null, $vo = 0) {
         $b = self::bank()[$k];
-        return MWC_Long::add(['k' => 'illus/story', 'top' => $b['f'], 'vid' => 1, 'story' => $b['l'], 'voice' => $voice, 'sk' => $k, 'cap' => $b['cap']]);
+        return MWC_Long::add(['k' => 'illus/story', 'top' => $b['f'], 'vid' => 1, 'story' => $b['l'], 'voice' => $voice, 'vl' => $vl, 'vo' => $vo, 'sk' => $k, 'cap' => $b['cap']]);
     }
     /** أول ما الحكاية تجهز تتنشر على طول (علي 2026-12-22)، زيادة على المعدل اليومي: واحدة كل 50 دقيقة، وبحد لكل منصة عشان ما تتحظرش */
     const XCAP = ['facebook' => 6, 'instagram' => 2, 'youtube' => 3, 'threads' => 4, 'tiktok' => 1]; const XWA = 3;
