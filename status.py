@@ -377,7 +377,7 @@ def dz_ready():
         try: import PIL  # noqa
         except Exception: subprocess.run(["pip", "install", "-q", "--no-cache-dir", "Pillow"], capture_output=True, timeout=600)
         os.makedirs(DZ + "/emoji", exist_ok=True)
-        for f in ["design.py", "illus.py", "logo.png", "fonts/Cairo_500Medium.ttf", "fonts/Cairo_700Bold.ttf", "fonts/Cairo_900Black.ttf"] + ["emoji/" + e for e in ['1f321-fe0f.png', '1f381.png', '1f3c6.png', '1f3f7-fe0f.png', '1f44c.png', '1f4a1.png', '1f4a8.png', '1f4af.png', '1f4b0.png', '1f4cd.png', '1f4de.png', '1f4f2.png', '1f525.png', '1f527.png', '1f6e0-fe0f.png', '1f6e1-fe0f.png', '1f9ca.png', '1f9fc.png', '23f3.png', '26a0-fe0f.png', '26a1.png', '2705.png', '2728.png', '2744-fe0f.png', '2b50.png']]:
+        for f in ["design.py", "illus.py", "simple.py", "logo.png", "fonts/Cairo_500Medium.ttf", "fonts/Cairo_700Bold.ttf", "fonts/Cairo_900Black.ttf"] + ["emoji/" + e for e in ['1f321-fe0f.png', '1f381.png', '1f3c6.png', '1f3f7-fe0f.png', '1f44c.png', '1f4a1.png', '1f4a8.png', '1f4af.png', '1f4b0.png', '1f4cd.png', '1f4de.png', '1f4f2.png', '1f525.png', '1f527.png', '1f6e0-fe0f.png', '1f6e1-fe0f.png', '1f9ca.png', '1f9fc.png', '23f3.png', '26a0-fe0f.png', '26a1.png', '2705.png', '2728.png', '2744-fe0f.png', '2b50.png']]:
             open(DZ + "/" + f, "wb").write(get(DZRAW + f + "?t=" + str(int(time.time())), 120))
         import sys; sys.path.insert(0, DZ)
         from PIL import features
@@ -402,6 +402,18 @@ def design():
     for j in jobs[:2]:
         if mem_free() < 600: log("dz wait: low memory", mem_free()); return   # الواتساب أولى بالذاكرة
         try:
+            if j.get("long") or j.get("simple"):
+                import simple
+                if j.get("simple"):
+                    open("/tmp/dz.jpg", "wb").write(simple.post(j["simple"], logo)); send_chunks(lambda b: dzpost(dict(b, kind="img")), j["id"], "/tmp/dz.jpg", "post.jpg")
+                else:
+                    a = None
+                    if j.get("audio"):
+                        try: open("/tmp/dz_a.m4a", "wb").write(get(j["audio"], 60)); a = cut("/tmp/dz_a.m4a", 60)
+                        except Exception as e: log("dz audio skip", str(e)[:60])
+                    t0 = time.time(); T = simple.long({"slides": j["long"], "audio_file": a}, logo, "/tmp/dz.mp4")
+                    send_chunks(lambda b: dzpost(dict(b, kind="vid")), j["id"], "/tmp/dz.mp4", "reel.mp4"); log("long reel", round(T), "sec", os.path.getsize("/tmp/dz.mp4"), "took", round(time.time() - t0))
+                log("dz done", j["id"]); continue
             if j.get("illus"):
                 import illus; src = illus.render(j["illus"], j.get("seed", 1))
             else: src = Image.open(io.BytesIO(get(j["url"], 60))); src.load()
