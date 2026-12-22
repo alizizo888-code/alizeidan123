@@ -540,7 +540,7 @@ class MWC_Social {
         if (!$free) { $used = []; $free = $L; $c['round'][$f] = (int) ($c['round'][$f] ?? 1) + 1; }
         $free0 = $free;
         if ($f === 'designs' && class_exists('MWC_Design')) $free = MWC_Design::balance($free, $used);   // التخصصات بالدور: غسيل ← صيانة ← تركيب ← تبريد ← نصايح ← عامة
-        if ($f === 'designs' && count($used) % 2 === 0) { $pr = array_values(array_filter($free0, function ($n) use ($f) { return !empty(MWC_Status::meta_of($f, $n)['first']); })); if ($pr) $free = $pr; }   // الصور اللي علي طلب يبدأ بيها: دور ودور مع الباقي
+        if (($f === 'designs' && count($used) % 2 === 0) || $f === MWC_Status::VF) { $pr = array_values(array_filter($free0, function ($n) use ($f) { return !empty(MWC_Status::meta_of($f, $n)['first']); })); if ($pr) $free = $pr; }   // الصور اللي علي طلب يبدأ بيها: دور ودور مع الباقي
         $n = $free[$k % count($free)];   // القنوات بتبدأ من أماكن مختلفة عشان ما تنشرش نفس الصورة في نفس اليوم
         $used[] = $n; $c['used'][$f] = array_merge($sea, $used);
         return $n;

@@ -150,12 +150,17 @@ class MWC_Design {
         self::heads(); $q = self::o(self::Q); $S = self::sources(); $H = []; foreach (self::heads() as $h) $H[$h['id']] = $h;
         $out = []; $ch = false;
         // الأقسام بالتبادل: غسيل ← صيانة ← تركيب ← تبريد ← نصايح … عشان كل قسم يتملي بسرعة
-        $seen = []; $rk = []; foreach ($q as $id => $x) { $tf = explode('/', $x['k'], 2)[0]; $seen[$tf] = ($seen[$tf] ?? 0) + 1; $rk[$id] = $seen[$tf]; }
-        uksort($q, function ($a, $b) use ($rk) { return $rk[$a] <=> $rk[$b]; });
+        $lng = false; $seen = []; $rk = []; foreach ($q as $id => $x) { $tf = explode('/', $x['k'], 2)[0]; $seen[$tf] = ($seen[$tf] ?? 0) + 1; $rk[$id] = $seen[$tf]; }
+        uksort($q, function ($a, $b) use ($rk, $q) { return [empty($q[$a]['long']), empty($q[$a]['simple']), $rk[$a]] <=> [empty($q[$b]['long']), empty($q[$b]['simple']), $rk[$b]]; });   // الريلز الطويلة (واحد في المرة) والشكل البسيط الأول
         foreach ($q as $id => &$x) {
             $il = strpos($x['k'], 'illus/') === 0;
             if ((!$il && !isset($S[$x['k']])) || $x['at'] < time() - 10 * 86400 || ($x['st'] === 'run' && $x['tries'] >= 3 && $x['t'] < time() - 1800)) { unset($q[$id]); $ch = true; continue; }
-            if (count($out) >= 2 || !($x['st'] === 'wait' || ($x['st'] === 'run' && $x['t'] < time() - 1800))) continue;
+            if (count($out) >= 2 || (!empty($x['long']) && $lng) || !($x['st'] === 'wait' || ($x['st'] === 'run' && $x['t'] < time() - 1800))) continue;
+            if (!empty($x['long']) || !empty($x['simple'])) {   // MWC_Long
+                $o = ['id' => $id, 'topic' => self::topic($x['top'] ?? 'brand'), 'img' => empty($x['long']) ? 1 : 0, 'vid' => empty($x['long']) ? 0 : 1, 'audio' => !empty($x['long']) && class_exists('MWC_Audio') ? MWC_Audio::pick($id) : ''];
+                if (!empty($x['long'])) { $o['long'] = $x['long']; $lng = true; } else $o['simple'] = $x['simple'];
+                $out[] = $o; $x['st'] = 'run'; $x['t'] = time(); $x['tries']++; $ch = true; continue;
+            }
             [$f, $sn] = explode('/', $x['k'], 2); if ($il) $f = $x['top'] ?? (self::SCENES[$sn] ?? 'brand'); $h = $H[$x['v']['h'] ?? ''] ?? null;
             if (!$h) { $x['v'] = self::variant($f); $h = $H[$x['v']['h']] ?? ['pill' => 'أكسجين للصيانة', 'l1' => 'مكيفات بيتك', 'l2' => 'علينا', 'sub' => 'غسيل • صيانة • تركيب • غرف تبريد']; }
             $out[] = ['id' => $id, 'url' => $il ? '' : $S[$x['k']], 'illus' => $il ? $sn : '', 'seed' => (int) ($x['seed'] ?? 0), 'img' => (int) $c['img'], 'vid' => (int) ($c['vid'] && $x['vid']), 'layout' => $x['v']['lay'], 'pal' => $x['v']['pal'],
@@ -183,6 +188,7 @@ class MWC_Design {
         $stem = mb_substr(preg_replace('~^\d{8}-\d{6}-[a-f0-9]{6}-~', '', pathinfo($n, PATHINFO_FILENAME)), 0, 24) . '-' . $x['v']['lay'];
         $stem = str_replace(' ', '-', self::kw(self::topic($f), $id)) . '-' . substr($id, 0, 4);   // اسم الملف كلمة بحث: صور جوجل بتقراه
         $meta = ['src' => 'design', 'of' => $x['k'], 'topic' => $f, 'v' => $x['v'], 'to' => ['all'], 'state' => 'ready'];
+        if (!empty($x['cap'])) $meta['caption'] = $x['cap']; if (!empty($x['long'])) $meta += ['first' => 1, 'long' => 1];
         $sz = $x['season'] ?? ''; if (!$sz) foreach (self::heads() as $hh) if ($hh['id'] === ($x['v']['h'] ?? '')) $sz = $hh['season'] ?? '';
         if ($sz) $meta['season'] = $sz;   // تصميم مناسبة: بينزل في ميعادها بس
         $St = self::o(self::STATS);
@@ -201,7 +207,7 @@ class MWC_Design {
         }
         update_option(self::STATS, $St, false);
         $c = self::cfg();
-        if ((!$c['img'] || isset($q[$id]['img'])) && (!($c['vid'] && $x['vid']) || isset($q[$id]['vid_done']))) {
+        if ((!$c['img'] || !empty($x['long']) || isset($q[$id]['img'])) && (!($c['vid'] && $x['vid']) || isset($q[$id]['vid_done']))) {
             unset($q[$id]); if (!$il) { $src = self::o(self::SRC); $src[$x['k']] = ($src[$x['k']] ?? 0) + 1; update_option(self::SRC, $src, false); }
         }
         update_option(self::Q, $q, false);
