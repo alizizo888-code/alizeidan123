@@ -318,8 +318,8 @@ def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
         for t in stills: scene(t).convert('RGB').save(f'{out}-{t}.jpg', quality=85)
         return
     tmp = out + '.tmp.mp4'
-    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(fps), '-i', '-',
-                          '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', tmp], stdin=subprocess.PIPE)
+    p = subprocess.Popen(['nice', '-n', '15', 'ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(fps), '-i', '-',
+                          '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-threads', '1', '-x264-params', 'rc-lookahead=8:sync-lookahead=0', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', tmp], stdin=subprocess.PIPE)
     n = int(T * fps); XF = 0.45
     for i in range(n):
         t = i / fps

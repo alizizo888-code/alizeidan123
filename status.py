@@ -388,6 +388,9 @@ def dz_ready():
 def dzpost(body):
     req = urllib.request.Request(DZDONE + "?key=" + RKEY, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}, method="POST")
     return urllib.request.urlopen(req, timeout=180).read()
+def mem_free():
+    try: return int([l for l in open("/proc/meminfo") if l.startswith("MemAvailable")][0].split()[1]) // 1024
+    except Exception: return 9999
 def design():
     if not RKEY or not dz_ready(): return
     try: jobs = json.loads(get(DZJOBS + "?key=" + RKEY + "&t=" + str(int(time.time())), 30)).get("jobs", [])
@@ -397,6 +400,7 @@ def design():
     from PIL import Image
     Dm = dz_ready.mod; logo = Image.open(DZ + "/logo.png")
     for j in jobs[:2]:
+        if mem_free() < 600: log("dz wait: low memory", mem_free()); return   # الواتساب أولى بالذاكرة
         try:
             if j.get("illus"):
                 import illus; src = illus.render(j["illus"], j.get("seed", 1))
