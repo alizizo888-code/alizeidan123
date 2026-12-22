@@ -5,14 +5,14 @@ if (!defined('ABSPATH')) exit;
  * الحكايات في story-bank.json، الصوت من Gemini (صوتين رجال، لهجة حجازية)، والرسم على الـVPS (dz/story.py).
  */
 class MWC_Story {
-    const OPT = 'mwc_story', DAILY = 8;   // حد الصوت اليومي: نفس حصة Gemini بتاعة ردود الواتساب الصوتية
+    const OPT = 'mwc_story', DAILY = 14;   // حد الصوت اليومي (علي زوّد المعدل). لو Gemini رد 429 بنستنى 3 ساعات، فردود الواتساب الصوتية ما تتخنقش
     static function o() { $o = get_option(self::OPT, []); return array_merge(['done' => [], 'day' => '', 'n' => 0, 'next' => 0, 'err' => ''], is_array($o) ? $o : []); }
     static function put($b) { $o = array_merge(self::o(), $b); update_option(self::OPT, $o, false); return $o; }
     static function bank() { static $b = null; if ($b === null) $b = json_decode((string) file_get_contents(__DIR__ . '/story-bank.json'), true) ?: []; return $b; }
 
     static function tick() {
         if (!class_exists('MWC_Design') || empty(MWC_Design::cfg()['on'])) return;
-        self::retire();
+        self::retire(); self::express();
         $o = self::o(); $day = MWC_Store::riyadh('Y-m-d'); $n = $o['day'] === $day ? (int) $o['n'] : 0;
         if ($n >= self::DAILY || time() < (int) $o['next']) return;
         $k = ''; foreach (self::bank() as $x => $_) if (!isset($o['done'][$x])) { $k = $x; break; }
@@ -48,6 +48,21 @@ class MWC_Story {
     static function enqueue($k, $voice) {
         $b = self::bank()[$k];
         return MWC_Long::add(['k' => 'illus/story', 'top' => $b['f'], 'vid' => 1, 'story' => $b['l'], 'voice' => $voice, 'sk' => $k, 'cap' => $b['cap']]);
+    }
+    /** أول ما الحكاية تجهز تتنشر على طول (علي 2026-12-22)، زيادة على المعدل اليومي: واحدة كل 50 دقيقة، وبحد لكل منصة عشان ما تتحظرش */
+    const XCAP = ['facebook' => 6, 'instagram' => 2, 'youtube' => 3, 'threads' => 4, 'tiktok' => 1]; const XWA = 3;
+    static function express() {
+        $h = (int) MWC_Store::riyadh('G'); if ($h < 8 || $h >= 23 || !class_exists('MWC_Social')) return; $o = self::o(); if (time() < (int) ($o['xnext'] ?? 0)) return;
+        $n = ''; foreach (MWC_Status::metas() as $k => $m) if (strpos($k, MWC_Status::VF . '/') === 0 && !empty($m['story']) && empty($m['xp']) && ($m['state'] ?? '') !== 'archived') { $n = substr($k, strlen(MWC_Status::VF) + 1); break; }
+        if ($n === '') return; $day = MWC_Store::riyadh('Y-m-d'); $x = ($o['xday'] ?? '') === $day ? (array) $o['xn'] : []; $c = MWC_Social::chans(); $q = get_option(MWC_Social::Q, []); $q = is_array($q) ? $q : []; $p = 0;
+        foreach ($c as &$ch) {
+            $cap = self::XCAP[$ch['p']] ?? 0; if (empty($ch['on']) || MWC_Social::held($ch) || !MWC_Social::wants($ch, 'vid') || (int) ($x[$ch['id']] ?? 0) >= $cap) continue;
+            $u = (array) ($ch['used'][MWC_Status::VF] ?? []); if (in_array($n, $u, true)) continue;
+            $u[] = $n; $ch['used'][MWC_Status::VF] = $u; $x[$ch['id']] = (int) ($x[$ch['id']] ?? 0) + 1; $p += (int) MWC_Social::push($q, $ch, MWC_Status::VF, $n, 'story');
+        }
+        unset($ch); if ($p) { MWC_Social::put_chans($c); update_option(MWC_Social::Q, $q, false); }
+        if ((int) ($x['wa'] ?? 0) < self::XWA) { $x['wa'] = (int) ($x['wa'] ?? 0) + 1; $v = array_values(array_filter((array) get_option('mwc_vid_now', []), function ($z) { return ($z['ts'] ?? 0) > time() - 86400; })); $v[] = ['n' => $n, 'ts' => time()]; update_option('mwc_vid_now', $v, false); }
+        MWC_Status::meta_put(MWC_Status::VF, $n, ['xp' => time()]); self::put(['xday' => $day, 'xn' => $x, 'xnext' => time() + 3000]); MWC_Design::logx('🚀 حكاية نزلت على طول: ' . $n . ' • ' . $p . ' نشرة');
     }
     /** علي: «مش صور متركبة» — الريلز المعمولة من صور ثابتة بتتأرشف (مش بتتمسح) أول ما يبقى عندنا 6 حكايات جاهزة */
     static function retire() {
