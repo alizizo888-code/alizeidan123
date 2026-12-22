@@ -46,7 +46,8 @@ class MWC_Story {
             $L = $B[$k]['l']; $c = 0; $last = count($L) - 1;
             foreach ($L as $i => $x) {
                 $t = $x['w'] === 't'; $txt .= ($t ? 'Technician' : 'Customer') . ': ' . $x['ar'] . "\n";
-                $st = $t ? ($i === $last ? 'warm, confident, inviting' : (($x['mode'] ?? '') === 'alert' ? 'serious, caring warning' : 'confident, friendly, reassuring')) : ($c++ ? 'relieved, happy, grateful' : (($x['s'] ?? '') === 'judge' || ($x['s'] ?? '') === 'phone' ? 'curious, asking' : 'upset, worried, complaining'));
+$sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad'; $ok = in_array($sc, ['cool', 'ba'], true) || $md === 'ok';
+                $st = $t ? ($i === $last ? 'warm, confident, inviting' : ($md === 'alert' ? 'serious, caring warning' : ($up ? 'storytelling, a bit concerned' : ($ok ? 'proud, happy storytelling' : 'confident, friendly, reassuring')))) : ($up ? 'upset, worried, complaining' : ($ok ? 'relieved, happy, grateful' : ($c ? 'natural conversational' : 'curious, conversational'))); $c++;
                 $parts[] = ['text' => $x['ar'] . ' <long pause>', 'speech_metadata' => ['speaker' => $t ? 'Technician' : 'Customer', 'style' => $st . ', Saudi Hijazi dialect, lively pace']];
             }
             $txt .= "\n";
