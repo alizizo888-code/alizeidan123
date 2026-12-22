@@ -677,7 +677,7 @@ def make(st, out, wav=None, nasheed=None, vl=None, vo=0):
         for sp, d, vol in fx(s): cmd += ['-f', 'lavfi', '-i', sp]; ms = int((at + d) * 1000); fc.append(f'[{n}:a]aresample=44100,aformat=channel_layouts=stereo,volume={vol * (.55 if A else .5):.3f},adelay={ms}|{ms}[x{n}]'); lab.append(f'[x{n}]'); n += 1
         at += s['T']
     fc.append(''.join(lab) + f'amix=inputs={len(lab)}:normalize=0:duration=longest,alimiter=limit=0.95,apad,atrim=0:{T:.3f}[a]')
-    r = subprocess.run(cmd + ['-filter_complex', ';'.join(fc), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', '-t', f'{T:.3f}', out], capture_output=True)
+    r = subprocess.run(cmd + ['-filter_complex', ';'.join(fc), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', '-t', f'{T:.3f}', out], capture_output=True, timeout=120)
     if r.returncode: raise RuntimeError('mix ' + r.stderr.decode()[-300:])
     os.remove(tmp); return T
 # ---------- صورة «المشكلة والحل» ----------
