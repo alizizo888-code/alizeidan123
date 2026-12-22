@@ -1,9 +1,7 @@
 # مكتبة qimma
 
-المنشور: 73 · المعاد تدويره: 0
+المنشور: 75 · المعاد تدويره: 0
 
-- 59. [فرق درجات الحرارة بين أرفف الغرفة الواحدة في مستودعات اللحوم والدواجن | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_752.html) — 1953 كلمة — claude-code — guide — 2026-12-19
-- 60. [سلسلة التبريد وسلامة الغذاء أثناء الأعطال في مستودعات اللحوم والدواجن | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_62.html) — 1438 كلمة — claude-code — guide — 2026-12-19
 - 61. [استهلاك الكهرباء في غرف التبريد وكيف يخف في مستودعات اللحوم والدواجن | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_680.html) — 1499 كلمة — claude-code — mistakes — 2026-12-19
 - 62. [مروحة المبخر وأعطالها الشائعة في مستودعات اللحوم والدواجن | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_137.html) — 1669 كلمة — claude-code — checklist — 2026-12-19
 - 63. [الترموستات والتحكم الرقمي في غرف التبريد في مستودعات اللحوم والدواجن | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_19.html) — 1391 كلمة — claude-code — qa — 2026-12-20
@@ -17,10 +15,10 @@
 - 71. [انقطاع الكهرباء عن غرفة التجميد: كيف تحمي البضاعة؟ في محلات الخضار والفاكهة | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_330.html) — 1902 كلمة — claude-code — guide — 2026-12-21
 - 72. [تجهيز غرفة تبريد جديدة: أسئلة تحسمها قبل التركيب في محلات الخضار والفاكهة | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_294.html) — 1528 كلمة — claude-code — story — 2026-12-21
 - 73. [جدول صيانة وقائية لغرف التبريد قبل موسم الزحام في محلات الخضار والفاكهة | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_21.html) — 1696 كلمة — claude-code — compare — 2026-12-22
+- 74. [إصلاح غرفة التبريد أم استبدال وحدتها: كيف تقرر؟ في محلات الخضار والفاكهة | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_797.html) — 1580 كلمة — claude-code — qa — 2026-12-22
+- 75. [فرق درجات الحرارة بين أرفف الغرفة الواحدة في محلات الخضار والفاكهة | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_857.html) — 1658 كلمة — claude-code — checklist — 2026-12-22
 
 ## آخر الأحداث
-- 2026-12-19 10:21 published 62: https://blog-qimma.oxygen11.com/2026/12/blog-post_137.html
-- 2026-12-20 01:30 published 63: https://blog-qimma.oxygen11.com/2026/12/blog-post_19.html
 - 2026-12-20 02:25 published 64: https://blog-qimma.oxygen11.com/2026/12/blog-post_805.html
 - 2026-12-20 04:24 published 65: https://blog-qimma.oxygen11.com/2026/12/blog-post_925.html
 - 2026-12-20 06:20 published 66: https://blog-qimma.oxygen11.com/2026/12/blog-post_410.html
@@ -31,3 +29,5 @@
 - 2026-12-21 07:20 published 71: https://blog-qimma.oxygen11.com/2026/12/blog-post_330.html
 - 2026-12-21 10:27 published 72: https://blog-qimma.oxygen11.com/2026/12/blog-post_294.html
 - 2026-12-22 01:51 published 73: https://blog-qimma.oxygen11.com/2026/12/blog-post_21.html
+- 2026-12-22 03:40 published 74: https://blog-qimma.oxygen11.com/2026/12/blog-post_797.html
+- 2026-12-22 05:31 published 75: https://blog-qimma.oxygen11.com/2026/12/blog-post_857.html

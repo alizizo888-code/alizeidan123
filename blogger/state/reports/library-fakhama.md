@@ -1,8 +1,7 @@
 # مكتبة fakhama
 
-المنشور: 67 · المعاد تدويره: 0
+المنشور: 68 · المعاد تدويره: 0
 
-- 53. [عقود صيانة المكيفات السنوية: المكيف يفصل ويشتغل كل بضع دقائق في الفلل والبيوت المستقلة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_828.html) — 1998 كلمة — claude-code — guide — 2026-12-19
 - 54. [عقود صيانة المكيفات السنوية: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_188.html) — 1712 كلمة — claude-code — mistakes — 2026-12-19
 - 55. [عقود صيانة المكيفات السنوية: الريموت والحساسات ومشاكل التحكم في الفلل والبيوت المستقلة | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_930.html) — 1866 كلمة — claude-code — guide — 2026-12-19
 - 56. [عقود صيانة المكيفات السنوية: اختيار قدرة المكيف المناسبة للمساحة في الفلل والبيوت المستقلة | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_19.html) — 1531 كلمة — claude-code — qa — 2026-12-19
@@ -17,10 +16,9 @@
 - 65. [عقود صيانة المكيفات السنوية: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في الشقق والعمائر السكنية | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_87.html) — 1594 كلمة — claude-code — mistakes — 2026-12-21
 - 66. [عقود صيانة المكيفات السنوية: أسباب تسرب الماء من الوحدة الداخلية في الشقق والعمائر السكنية | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_172.html) — 1252 كلمة — groq — checklist — 2026-12-21
 - 67. [عقود صيانة المكيفات السنوية: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في الشقق والعمائر السكنية | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_21.html) — 1665 كلمة — claude-code — qa — 2026-12-22
+- 68. [عقود صيانة المكيفات السنوية: صيانة ما قبل الصيف في الشقق والعمائر السكنية | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_624.html) — 1601 كلمة — claude-code — guide — 2026-12-22
 
 ## آخر الأحداث
-- 2026-12-20 01:21 published 57: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_878.html
-- 2026-12-20 03:22 published 58: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_162.html
 - 2026-12-20 05:22 published 59: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_195.html
 - 2026-12-20 07:22 published 60: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_709.html
 - 2026-12-20 09:34 published 61: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_177.html
@@ -31,3 +29,5 @@
 - 2026-12-21 08:24 published 66: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_172.html
 - 2026-12-22 01:42 plan 67: no article (ai-rewrite gemini: gemini 404 This model models/gemini-2.5-flash is no longer available to new users. Please update you | ai-rewrite gemini gemini-2.5-flash-lite: gemini 404 This model models/gemini-2.5-flash-lite is no longer available to new users. Please updat)
 - 2026-12-22 02:22 published 67: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_21.html
+- 2026-12-22 03:33 plan 68 rejected: short: 1159 words · network similarity not checked
+- 2026-12-22 05:20 published 68: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_624.html

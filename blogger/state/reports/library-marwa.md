@@ -19,7 +19,6 @@
 - 68. [صيانة مكيفات جدة: تأثير الغبار والرطوبة على أداء المكيف في المستودعات والورش | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_904.html) — 1447 كلمة — claude-code — qa — 2026-12-22
 
 ## آخر الأحداث
-- 2026-12-20 01:28 published 57: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_19.html
 - 2026-12-20 03:29 published 58: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_671.html
 - 2026-12-20 05:29 published 59: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_381.html
 - 2026-12-20 07:29 published 60: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_192.html
@@ -31,3 +30,4 @@
 - 2026-12-21 08:27 published 66: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_806.html
 - 2026-12-22 00:21 published 67: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_21.html
 - 2026-12-22 01:56 published 68: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_904.html
+- 2026-12-22 03:43 plan 69: no article (ai-rewrite gemini: fetch failed | ai-rewrite gemini: fetch failed)

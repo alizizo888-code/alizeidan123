@@ -1,8 +1,7 @@
 # مكتبة barq
 
-المنشور: 34 · المعاد تدويره: 0
+المنشور: 35 · المعاد تدويره: 0
 
-- 20. [صيانة المكيفات السبليت: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_293.html) — 1506 كلمة — claude-code — mistakes — 2026-12-19
 - 21. [صيانة المكيفات السبليت: رائحة كريهة أو صوت غريب من المكيف مع الأجواء الرطبة قرب البحر | جدة](https://barq-ac-care.blogspot.com/2026/12/blog-post_252.html) — 1618 كلمة — claude-code — guide — 2026-12-19
 - 22. [صيانة المكيفات السبليت: أخطاء شائعة في التشغيل تقصر عمر المكيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_873.html) — 1930 كلمة — claude-code — qa — 2026-12-19
 - 23. [صيانة المكيفات السبليت: اختيار الفني وأسئلة تطرحها قبل الاتفاق مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_19.html) — 1762 كلمة — claude-code — checklist — 2026-12-19
@@ -17,9 +16,9 @@
 - 32. [صيانة المكيفات السبليت: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_807.html) — 2114 كلمة — gemini — compare — 2026-12-21
 - 33. [صيانة المكيفات السبليت: صوت اهتزاز من الوحدة الخارجية مع الأجواء الرطبة قرب البحر | جدة](https://barq-ac-care.blogspot.com/2026/12/blog-post_21.html) — 1658 كلمة — claude-code — story — 2026-12-21
 - 34. [صيانة المكيفات السبليت: تأثير الغبار والرطوبة على أداء المكيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_734.html) — 1715 كلمة — claude-code — compare — 2026-12-22
+- 35. [صيانة المكيفات السبليت: متى يكون الاستبدال أوفر من الإصلاح؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_180.html) — 1508 كلمة — claude-code — story — 2026-12-22
 
 ## آخر الأحداث
-- 2026-12-19 11:25 published 23: https://barq-ac-care.blogspot.com/2026/12/blog-post_19.html
 - 2026-12-20 02:17 published 24: https://barq-ac-care.blogspot.com/2026/12/blog-post_490.html
 - 2026-12-20 03:20 published 25: https://barq-ac-care.blogspot.com/2026/12/blog-post_814.html
 - 2026-12-20 06:18 published 26: https://barq-ac-care.blogspot.com/2026/12/blog-post_989.html
@@ -31,3 +30,4 @@
 - 2026-12-21 09:17 published 32: https://barq-ac-care.blogspot.com/2026/12/blog-post_807.html
 - 2026-12-21 11:22 published 33: https://barq-ac-care.blogspot.com/2026/12/blog-post_21.html
 - 2026-12-22 02:20 published 34: https://barq-ac-care.blogspot.com/2026/12/blog-post_734.html
+- 2026-12-22 05:17 published 35: https://barq-ac-care.blogspot.com/2026/12/blog-post_180.html
