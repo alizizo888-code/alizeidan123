@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) exit;
  * الحكايات في story-bank.json، الصوت من Gemini (صوتين رجال، لهجة حجازية)، والرسم على الـVPS (dz/story.py).
  */
 class MWC_Story {
-    const OPT = 'mwc_story', MAXS = 60, BATCH = 4;   // 60 حكاية في اليوم بالكتير (عشان الرسم على السيرفر)
+    const OPT = 'mwc_story', MAXS = 90, BATCH = 4;   // 90 حكاية في اليوم بالكتير (عشان الرسم على السيرفر)
     /** كل موديل صوت له رصيد مجاني يومي لوحده (حوالي 10 طلبات). 2.5-flash آخر واحد وبحد أقل لأنه بيخدم ردود الواتساب الصوتية. new = صيغة 3.8 (speech_metadata) */
     const MODELS = ['gemini-3.8-flash-tts' => ['max' => 9, 'new' => 1], 'gemini-3.8-flash-lite-tts' => ['max' => 9, 'new' => 1], 'gemini-3.1-flash-tts-preview' => ['max' => 9, 'new' => 0], 'gemini-2.5-flash-preview-tts' => ['max' => 6, 'new' => 0]];
     static function o() { $o = get_option(self::OPT, []); return array_merge(['done' => [], 'day' => '', 'n' => 0, 'next' => 0, 'err' => ''], is_array($o) ? $o : []); }
@@ -83,7 +83,7 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
         $u = wp_upload_dir(); $n = 'story-' . md5($m . $b['v'] . $txt . (int) (((array) (self::o()['try'] ?? []))[$ks[0]] ?? 0)) . '.wav'; $dir = rtrim($u['basedir'], '/') . '/mutqan-tts'; $url = rtrim($u['baseurl'], '/') . '/mutqan-tts/' . $n;
         if (is_file($dir . '/' . $n)) return $url;
         $key = (string) (Mutqan_AI::runtime()['providers']['gemini']['key'] ?? ''); if ($key === '') return 'no_gemini'; @set_time_limit(300);
-        $say = "Read the following " . count($ks) . " short separate Saudi Arabic (Hijazi accent) dialogue(s) aloud, one after another, EXACTLY as written, word for word, in natural acting voices. Customer: an adult Saudi man, worried and upset at the start of each dialogue, then happy and relieved at its end. Technician: an adult Saudi man, confident, warm and calm. Natural lively pace. Leave a clear pause of about one second between lines and between dialogues, and no long pause inside a line. Do not read the speaker names.\n\n" . $txt;
+        $say = "Read the following " . count($ks) . " short separate Saudi Arabic (Hijazi accent) dialogue(s) aloud, one after another, EXACTLY as written, word for word, in natural acting voices. " . (preg_match('/^(skit|mix)-/m', implode("\n", $ks)) ? "Customer: a deadpan, dry comedic Saudi narrator giving silly advice with total seriousness; he raises his voice only on the word غلط." : "Customer: an adult Saudi man, worried and upset at the start of each dialogue, then happy and relieved at its end.") . " Technician: an adult Saudi man, confident, warm and calm. Natural lively pace. Leave a clear pause of about one second between lines and between dialogues, and no long pause inside a line. Do not read the speaker names.\n\n" . $txt;
         $v = function ($s, $n) { return ['speaker' => $s, 'voiceConfig' => ['prebuiltVoiceConfig' => ['voiceName' => $n]]]; };
         $r = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . $m . ':generateContent', ['timeout' => 200, 'headers' => ['x-goog-api-key' => $key, 'Content-Type' => 'application/json'], 'body' => wp_json_encode([
             'contents' => [['role' => 'user', 'parts' => $new ? $parts : [['text' => $say]]]],
