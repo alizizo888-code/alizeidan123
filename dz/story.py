@@ -166,6 +166,14 @@ def unit(c, kind, x, y, on, t, deg='', fault=''):
     """أي نوع مكيف في مكان السبليت (480 عرض). fault: noise يهز"""
     if fault == 'noise': x += math.sin(t * 61) * 5; y += math.cos(t * 53) * 4
     if kind == 'split': return split(c, x, y, 480, on, t, deg)
+    if kind == 'console':
+        x, y = x + 60, y + 500; box(c, x + 10, y + 14, 380, 300, 24, '#000000', .25); lin(c, 0, y, 0, y + 300, [(0, (1, 1, 1)), (1, rgb('#cbd5e1'))]); rr(c, x, y, 380, 300, 24); c.fill(); box(c, x + 24, y + 20, 332, 46, 10, '#1e293b'); c.set_line_width(4)
+        for k in range(11): c.set_source_rgba(.4, .5, .6, .5); c.move_to(x + 34, y + 150 + k * 12); c.line_to(x + 346, y + 150 + k * 12); c.stroke()
+        box(c, x + 270, y + 84, 78, 42, 8, '#0f172a'); c.select_font_face('DejaVu Sans', 0, 1); c.set_font_size(28); c.set_source_rgb(*rgb('#22d3ee' if on else '#f87171')); c.move_to(x + 280, y + 115); c.show_text(deg); lg(c, x + 70, y + 104, 46)
+        if on:
+            c.set_line_cap(cairo.LINE_CAP_ROUND)
+            for k in range(6): u = (t * .7 + k * .17) % 1; X = x + 50 + k * 56; c.set_line_width(9); c.set_source_rgba(.72, .93, 1, .7 * math.sin(u * math.pi)); Y = y - u * 230; c.move_to(X, Y); c.curve_to(X + 26, Y - 34, X - 26, Y - 70, X + 8, Y - 104); c.stroke()
+        return
     K._air = _air0 if on else (lambda *a: None); z = {'window': 1.9, 'cassette': 1.85, 'duct': 1.85, 'central': 1.85, 'standing': 3.3}[kind]; dx, dy = {'standing': (-250, 390), 'window': (-45, -50)}.get(kind, (-38, -30))
     c.save(); c.translate(x + dx, y + dy); c.scale(z, z); K.K[kind][1](c, random.Random(kind)); c.restore(); K._air = _air0
 def faults(c, f, x, y, t, a=1.):
@@ -360,6 +368,74 @@ def sc_filter(c, t, T, o):
     for k in range(26): q = (t * .5 + R.random()) % 1; r_ = R.uniform(10, 34); xx = x0 + R.random() * 860; circ(c, xx, y0 + 700 + 260 * q - 160, r_, '#ffffff', .35 * (1 - q)); circ(c, xx - r_ * .3, y0 + 540 + 260 * q - r_ * .3 + 0, r_ * .22, '#ffffff', .8 * (1 - q))
     if u > .97:
         for k in range(7): a = k * .9; q = (t * 1.4 + k * .3) % 1; snowflake(c, 200 + k * 115, 850 + 220 * math.sin(a * 3), 34 * math.sin(q * math.pi) + 1, .95, (1, 1, 1))
+def fan(c, X, Y, R_, a0, col='#7b8ca3', sy=1.):
+    c.save(); c.translate(X, Y); c.scale(1, sy); circ(c, 0, 0, R_, '#1e293b')
+    for q in range(5): c.move_to(0, 0); c.arc(0, 0, R_ * .88, a0 + q * P2 / 5, a0 + q * P2 / 5 + .62); c.close_path(); c.set_source_rgb(*rgb(col)); c.fill()
+    circ(c, 0, 0, R_ * .15, '#e2e8f0'); c.restore()
+def steel(c, x, y, w, h, r=16): box(c, x + 12, y + 16, w, h, r, '#000000', .28); lin(c, x, 0, x + w, 0, [(0, rgb('#e9eef4')), (.3, (1, 1, 1)), (.7, rgb('#cdd7e1')), (1, rgb('#a9b7c6'))]); rr(c, x, y, w, h, r); c.fill()
+def cyl(c, x, y, w, h, col): lin(c, 0, y, 0, y + h, [(0, rgb('#f8fafc')), (.35, rgb(col)), (1, rgb('#334155'))]); rr(c, x, y, w, h, h / 2); c.fill(); [box(c, x + q, y, 9, h, 3, '#475569', .6) for q in (h * .5, w - h * .5)]
+EQ_BG = {'package': 'roof', 'chiller': 'roof', 'vrf': 'roof'}
+def equip(c, k, f, t):
+    """رسمة المعدة. f: 0 عطلان، 1 شغال"""
+    a = t * 14 * f; lamp = '#22c55e' if f > .5 else '#ef4444'
+    if k == 'package':
+        lin(c, 0, 1010, 0, 1190, [(0, rgb('#f1f5f9')), (1, rgb('#94a3b8'))]); c.rectangle(700, 1090, 330, 150); c.fill(); [box(c, 740 + q * 70, 1090, 6, 150, 0, '#64748b', .6) for q in range(4)]; steel(c, 70, 960, 650, 540); [fan(c, 230 + q * 310, 950, 112, a + q, sy=.34) for q in (0, 1)]
+        for q in range(15): box(c, 100, 1040 + q * 26, 270, 9, 3, '#7b8ca3', .8)
+        for q in (400, 560): c.set_source_rgba(*rgb('#64748b'), .7); c.set_line_width(4); rr(c, q, 1030, 140, 420, 8); c.stroke(); box(c, q + 112, 1220, 14, 50, 5, '#475569')
+        LX, LY = 470, 1090
+    elif k == 'chiller':
+        for q in range(3): c.save(); steel(c, 80 + q * 215, 850, 200, 210, 10); fan(c, 180 + q * 215, 850, 88, a + q, sy=.36); [box(c, 96 + q * 215, 900 + z * 24, 168, 9, 3, '#7b8ca3', .8) for z in range(6)]; c.restore()
+        cyl(c, 70, 1100, 660, 150, '#38bdf8'); cyl(c, 70, 1290, 660, 150, '#f97316'); steel(c, 300, 1060, 200, 80, 30); box(c, 100, 1440, 40, 70, 4, '#475569'); box(c, 660, 1440, 40, 70, 4, '#475569'); limb(c, [(730, 1175), (1000, 1175), (1000, 1500)], 44, '#2563eb'); limb(c, [(730, 1365), (900, 1365), (900, 1500)], 44, '#dc2626')
+        for q in range(6): u = (t * .8 * f + q / 6) % 1; circ(c, 740 + u * 250, 1175, 9, '#bfdbfe', f)
+        LX, LY = 400, 1098
+    elif k == 'vrf':
+        for i in range(3):
+            x = 70 + i * 235; steel(c, x, 950, 215, 540); [fan(c, x + 107, 1070 + z * 200, 86, a + i + z) for z in (0, 1)]; c.select_font_face('DejaVu Sans', 0, 1); c.set_font_size(30); c.set_source_rgb(*rgb('#0369a1')); c.move_to(x + 24, 1450); c.show_text('VRV'); circ(c, x + 180, 1440, 12, lamp)
+        LX, LY = 175, 1440
+    elif k == 'cooler':
+        steel(c, 200, 900, 430, 640, 26); box(c, 230, 930, 370, 90, 12, '#0f172a'); c.select_font_face('DejaVu Sans', 0, 1); c.set_font_size(54); c.set_source_rgb(*rgb('#38bdf8' if f > .5 else '#f87171')); c.move_to(300, 995); c.show_text(f'{24 - 18 * f:.0f}°C'); box(c, 216, 1200, 398, 40, 10, '#64748b'); box(c, 216, 1236, 398, 16, 6, '#334155')
+        for q in range(3):
+            X = 285 + q * 130; limb(c, [(X, 1072), (X, 1110)], 24, '#475569'); circ(c, X, 1066, 22, '#0ea5e9')
+            if f > .4: c.set_line_width(12); c.set_source_rgba(*rgb('#7dd3fc'), .9 * f); c.move_to(X, 1118); c.line_to(X + 2 * math.sin(t * 20 + q), 1200); c.stroke()
+        poly(c, [(255, 1152), (315, 1152), (306, 1202), (264, 1202)], '#e0f2fe', .8); lg(c, 415, 1390, 150); LX, LY = 560, 975
+    elif k == 'ice':
+        steel(c, 130, 860, 560, 680, 26); box(c, 160, 900, 500, 210, 14, '#e8f1f9'); [box(c, 178 + q * 80, 918 + z * 60, 66, 48, 8, '#7dd3fc' if f > .4 else '#94a3b8', .9) for q in range(6) for z in range(3)]; box(c, 160, 1150, 500, 330, 18, '#0f2c47'); R = random.Random(5); n = int(8 + 46 * f)
+        for q in range(n): X, Y = 176 + (q % 9) * 52, 1424 - (q // 9) * 46; c.save(); c.translate(X + 22, Y + 20); c.rotate(R.uniform(-.4, .4)); box(c, -21, -21, 42, 42, 9, R.choice(['#e0f7ff', '#bae6fd', '#ffffff']), .92); c.restore()
+        if f > .3:
+            for q in range(7): u = (t * 1.1 + q / 7) % 1; box(c, 190 + q * 66, 1110 + u * u * 250, 38, 38, 8, '#ffffff', .95 * f)
+        LX, LY = 640, 880
+    elif k == 'tunnel':
+        steel(c, 60, 900, 700, 420, 22); lin(c, 0, 960, 0, 1290, [(0, rgb('#7cc7f2' if f > .5 else '#8b7d74')), (1, rgb('#e0f4ff' if f > .5 else '#b8aaa0'))]); rr(c, 100, 960, 620, 330, 14); c.fill(); [fan(c, 200 + q * 210, 1010, 50, a + q) for q in range(3)]; box(c, 0, 1296, 1080, 44, 8, '#334155')
+        for q in range(12): X = (q * 100 + t * 90 * f) % 1200 - 60; box(c, X, 1230, 74, 66, 8, '#fb7185' if X < 380 or f < .4 else '#bae6fd'); box(c, X, 1230, 74, 14, 4, '#ffffff', .5)
+        [circ(c, 40 + q * 100, 1360, 24, '#64748b') for q in range(11)]; [box(c, q, 1370, 34, 150, 4, '#475569') for q in (90, 400, 690)]; LX, LY = 720, 930
+    else:   # hangar عنبر
+        c.move_to(0, 1130); c.curve_to(180, 690, 900, 690, 1080, 1130); c.line_to(1080, 1000); c.curve_to(900, 560, 180, 560, 0, 1000); c.close_path(); c.set_source_rgb(*rgb('#64748b')); c.fill()
+        for q in (150, 480): steel(c, q, 850, 250, 100, 12); [fan(c, q + 70 + z * 110, 900, 42, a + z) for z in (0, 1)]
+        R = random.Random(4)
+        for z in range(3):
+            for q in range(3): X, Y = 60 + q * 235, 1120 + z * 150; box(c, X, Y + 106, 220, 12, 2, '#f97316'); box(c, X, Y - 20, 10, 150, 2, '#1d4ed8'); [box(c, X + 16 + m * 66, Y + 106 - 74, 60, 74, 5, R.choice(['#b98a55', '#a9773f', '#c79a66'])) for m in range(3)]
+        LX, LY = 440, 870
+    circ(c, LX, LY, 14, lamp); glow(c, LX, LY, 90, lamp, .8)
+def sc_eq(c, t, T, o):
+    """معدة كبيرة: bad عطلانة، fix الفني يشتغل، ok رجعت"""
+    md = o.get('mode', 'ok'); k = o['eq']; f = {'bad': 0, 'ok': 1}.get(md, ez((t - T * .4) / (T * .4))); roof = EQ_BG.get(k) == 'roof'
+    def bg(cold):
+        def fn(q):
+            if roof: sky(q, W, ('#0a1a3c', '#24427a', '#4a90c4', '#bfe6f7') if cold else ('#2a1030', '#7a2e3a', '#e0702f', '#ffc774'), 40, 11, GY + 60); city(q, W, GY, '#16213f', 14, 70, 240, .3); ground(q, W, GY + 40, '#4b5563', '#111827')
+            else: lin(q, 0, 0, 0, 1500, [(0, rgb('#06233f' if cold else '#3a1712')), (1, rgb('#2f86b5' if cold else '#c2622f'))]); q.paint(); [box(q, i * 150, 0, 4, 1500, 0, '#ffffff', .05) for i in range(8)]; lin(q, 0, 1500, 0, H, [(0, rgb('#274358' if cold else '#4a2a1e')), (1, rgb('#081420'))]); q.rectangle(0, 1500, W, 420); q.fill()
+        return fn
+    put(c, cached('eqb' + str(roof), W, H, bg(False)), 0, 0)
+    if f > 0: put(c, cached('eqc' + str(roof), W, H, bg(True)), 0, 0, f)
+    fl = o.get('fault', 'w'); sh = (1 - f) * 5 if fl == 'noise' else 0; c.save(); c.translate(math.sin(t * 60) * sh, math.cos(t * 50) * sh); equip(c, k, f, t); c.restore()
+    if f < .6: faults(c, {'weak': 'smell' if k in ('chiller', 'package') and False else 'weak'}.get(fl, fl), 160, 960, t); glow(c, 400, 1150, 620, '#ff5a2a', (1 - f) * .3)
+    if f > .3:
+        R = random.Random(9); glow(c, 400, 1150, 640, '#8fdcff', .32 * f)
+        for q in range(26): u = (t * .22 + R.random()) % 1; snowflake(c, 60 + R.random() * 760 + math.sin(t + q) * 24, 900 + u * 640, R.uniform(9, 22), f * .85 * math.sin(u * math.pi), (1, 1, 1))
+    hat = o.get('hat', 'white'); tk = abs(math.sin(t * 10))
+    if md == 'bad': saudi(c, 870, 1740, 1.18, hat, o.get('vest'), -1, t, 'call' if math.sin(t * 1.4) > -.4 else 'point', tk)
+    elif md == 'fix': tech(c, 800, 1750, 1.4, -1, t, 'work' if t < T * .7 else 'ok', 0, tk)
+    else: tech(c, 560, 1760, 1.2, 1, t, 'ok', 0); saudi(c, 880, 1740, 1.14, hat, o.get('vest'), -1, t, 'happy', tk * .8)
+    dust(c, t, 22, '#ffffff', 5)
 def sc_alert(c, t, T, o):
     """تنبيه (مثلث أحمر/أصفر) أو نصيحة (لمبة) من الفني"""
     al = o.get('mode', 'tip') == 'alert'; put(c, cached('al' + str(al), W, H, lambda k: (sky(k, W, ('#2a0710', '#5c0f1c', '#a3261f', '#e2622b') if al else ('#04142e', '#0a3a63', '#0e7490', '#2dd4bf'), 40, 3), ground(k, W, 1560, '#3a0d12' if al else '#0b3b52', '#120406' if al else '#04141f'))), 0, 0)
@@ -396,11 +472,11 @@ def sc_end(c, t, T, o):
     put(c, cached('nfar2', W, H, lambda k: (sky(k, W, ('#030816', '#081f45', '#0f4a7a', '#1a78ad'), 120, 8), city(k, W, 1920, '#051630', 12, 120, 330, .35))), 0, 0); glow(c, 540, 420, 560 + 20 * math.sin(t * 2), '#6fd3ff', .4); R = random.Random(5)
     for k in range(26): u = (t * .12 + R.random()) % 1; snowflake(c, R.random() * W + math.sin(t + k) * 24, u * H, R.uniform(8, 20), .5, (1, 1, 1))
     s = cached('end' + str(o), W, H, lambda k: put(k, surf(endcard(o)), 0, 0)); g = ez(t / .6); c.save(); c.translate(540, 960); q = .92 + .08 * g; c.scale(q, q); put(c, s, -540, -960, g); c.restore()
-SC = {'call': sc_call, 'hot': sc_hot, 'walk': sc_walk, 'top': sc_top, 'fix': sc_fix, 'cool': sc_cool, 'store': sc_store, 'roof': sc_roof, 'types': sc_types, 'alert': sc_alert, 'phone': sc_phone, 'van': sc_van, 'filter': sc_filter, 'end': sc_end}
+SC = {'call': sc_call, 'hot': sc_hot, 'walk': sc_walk, 'top': sc_top, 'fix': sc_fix, 'cool': sc_cool, 'store': sc_store, 'roof': sc_roof, 'types': sc_types, 'alert': sc_alert, 'phone': sc_phone, 'van': sc_van, 'filter': sc_filter, 'eq': sc_eq, 'end': sc_end}
 # ---------- الكلام ----------
 class Cap:
     def __init__(s, ar, en, T, v=None):
-        words = ar.split(); z = 92
+        en = en or ''; s.has_en = bool(en); words = ar.split(); z = 92
         while True:
             f = D.F(9, z); sp = D.tw(' ', f) + 8; Ls = [[]]; w = 0
             for i, q in enumerate(words):
@@ -429,7 +505,7 @@ class Cap:
     def draw(s, c, t):
         for i, a, b, x, y in s.w:
             on = s.t[i] <= t < s.t[i + 1]; put(c, b if on else a, x, y, 1. if t >= s.t[i] else .30)
-        put(c, s.en, 0, s.ey, .92 * ez(t / .4))
+        if s.has_en: put(c, s.en, 0, s.ey, .92 * ez(t / .4))
 def _wm():
     """علامة مائية كبيرة شفافة (ضد سرقة المحتوى)"""
     im = Image.new('RGBA', (1000, 1000), (0, 0, 0, 0)); l = LOGO.convert('RGBA').resize((620, 620), Image.LANCZOS); m = Image.new('L', (620, 620), 0); ImageDraw.Draw(m).ellipse((4, 4, 616, 616), fill=255); im.paste(l, (190, 90), m); d = ImageDraw.Draw(im); d.ellipse((184, 84, 816, 716), outline=(255, 255, 255, 255), width=12); d.text((500, 810), 'أكسجين للصيانة', font=D.F(9, 118), fill=(255, 255, 255, 255), anchor='mm', direction='rtl', stroke_width=3, stroke_fill=(0, 0, 0, 160)); d.text((500, 915), '0549423050', font=D.F(9, 78), fill=(255, 255, 255, 255), anchor='mm'); return im
@@ -445,7 +521,7 @@ def frame(st, t, sf=None):
     u = t - a; c.save(); z = 1 + .035 * u / s['T']; c.translate(540, 1050); c.scale(z, z); c.translate(-540, -1050); SC[s['s']](c, u, s['T'], s); c.restore()
     if s['s'] != 'end':
         lin(c, 0, 0, 0, 760, [(0, (0, 0, 0)), (1, (0, 0, 0))]); g = cairo.LinearGradient(0, 0, 0, 760); g.add_color_stop_rgba(0, 0, .01, .04, .72); g.add_color_stop_rgba(.7, 0, .01, .04, .42); g.add_color_stop_rgba(1, 0, .01, .04, 0); c.set_source(g); c.rectangle(0, 0, W, 760); c.fill(); brandbar(c)
-        if '_c' not in s: s['_c'] = Cap(s['ar'], s['en'], s['T'], s.get('v'))
+        if '_c' not in s: s['_c'] = Cap(s['ar'], s.get('en', ''), s['T'], s.get('v'))
         s['_c'].draw(c, u)
     wm = cached('wm', 1000, 1000, lambda k_: put(k_, surf(_wm()), 0, 0)); c.save(); c.translate(540 + 36 * math.sin(t * .5), 1090 + 50 * math.cos(t * .37)); c.rotate(-.12); put(c, wm, -500, -500, .17 if s['s'] != 'end' else .0); c.restore()
     k = min(1, u / .16, (s['T'] - u) / .16 if i < len(st) - 1 else 1)
@@ -488,7 +564,8 @@ SFX = {'call': [("anoisesrc=d=0.7:c=pink:a=0.5,highpass=f=300,lowpass=f=4000,afa
 def fx(s):
     k = s['s']; T = s['T']
     if k == 'walk': return [("sine=f=88:d=0.1,afade=t=out:d=0.1", .15 + i * .505, .8) for i in range(int(T / .505))]
-    if k == 'hot' or (k == 'store' and s.get('mode') == 'bad'):
+    if k == 'eq' and s.get('mode') != 'bad': return [(f"anoisesrc=d={T:.2f}:c=brown:a=0.6,lowpass=f=320,afade=t=in:d=1", 0, .3)]
+    if k == 'hot' or (k in ('store', 'eq') and s.get('mode') == 'bad'):
         f = s.get('fault', 'drip')
         if f == 'noise': return [(f"anoisesrc=d={T:.2f}:c=brown:a=0.9,tremolo=f=17:d=0.9,lowpass=f=700", 0, .28)]
         if f == 'spark': return [("anoisesrc=d=0.18:c=white:a=0.7,highpass=f=2500,afade=t=out:d=0.18", i / 1.7, .5) for i in range(int(T * 1.7))]
@@ -525,7 +602,7 @@ def make(st, out, wav=None, nasheed=None):
 def shot(s, u, box_):
     sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(sf); SC[s['s']](c, u, s.get('T', 4), s); sf.flush(); return Image.frombuffer('RGBA', (W, H), bytes(sf.get_data()), 'raw', 'BGRA', 0, 1).convert('RGB').crop(box_)
 def poster(st):
-    bad = next((s for s in st if s['s'] == 'hot' or s.get('mode') == 'bad'), None) or st[0]; q0 = next((s for s in st if s.get('w') == 'c'), bad); ok = next(s for s in st[::-1] if s['s'] in ('cool', 'store')); fixs = next((s for s in st if s['s'] in ('fix', 'roof') or s.get('mode') == 'fix'), ok); tip = next((s for s in st if s['s'] == 'alert'), None)
+    bad = next((s for s in st if s['s'] == 'hot' or s.get('mode') == 'bad'), None) or st[0]; q0 = next((s for s in st if s.get('w') == 'c'), bad); ok = next(s for s in st[::-1] if s['s'] in ('cool', 'store') or (s['s'] == 'eq' and s.get('mode') == 'ok')); fixs = next((s for s in st if s['s'] in ('fix', 'roof') or s.get('mode') == 'fix'), ok); tip = next((s for s in st if s['s'] == 'alert'), None)
     PW, PH = W, 1350; im = Image.new('RGB', (PW, PH)); g = Image.new('L', (1, 256)); g.putdata(range(256)); im.paste((5, 22, 48), (0, 0, PW, PH)); im.paste((14, 92, 146), (0, 0), g.resize((PW, PH))); im = im.convert('RGBA'); im.alpha_composite(_brand(), (0, 6)); d = ImageDraw.Draw(im)
     z = 78; q = '«' + (bad if bad['s'] == 'call' else (bad if bad.get('w') == 'c' else q0))['ar'] + '»'
     while D.tw(q, D.F(9, z)) > PW - 80 and z > 46: z -= 2
