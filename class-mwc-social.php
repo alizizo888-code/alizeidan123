@@ -52,7 +52,7 @@ class MWC_Social {
         foreach (['meta', 'x', 'tiktok', 'google', 'threads'] as $k) $apps[$k] = ['id' => (string) ($a[$k]['id'] ?? ''), 'config' => (string) ($a[$k]['config'] ?? ''), 'has_secret' => !empty($a[$k]['secret']), 'redirect' => self::redirect($k)];
         $ch = array_map(function ($c) {
             return ['id' => $c['id'], 'p' => $c['p'], 'pname' => self::P[$c['p']] ?? $c['p'], 'name' => $c['name'], 'on' => !empty($c['on']), 'per_day' => (int) ($c['per_day'] ?? 0), 'mode' => $c['mode'] ?? 'all', 'story' => self::wants($c, 'story'), 'vid' => self::wants($c, 'vid'), 'folders' => ($c['mode'] ?? 'all') === 'custom' ? array_values((array) ($c['folders'] ?? [])) : MWC_Status::enabled(),
-                'last' => $c['last'] ?? null, 'note' => $c['note'] ?? '', 'progress' => self::progress($c), 'view' => self::view_url($c), 'last_post' => self::last_post($c)];
+                'last' => $c['last'] ?? null, 'note' => trim((self::held($c) ? '😴 الحساب وصل حد المنصة وبيرتاح لحد ' . wp_date('j/n g:i a', (int) $c['hold'], new DateTimeZone('Asia/Riyadh')) . '. ' : '') . ($c['note'] ?? '')), 'hold' => self::held($c) ? (int) $c['hold'] : 0, 'progress' => self::progress($c), 'view' => self::view_url($c), 'last_post' => self::last_post($c)];
         }, self::chans());
         $packs = get_option(self::PACK, []); $packs = is_array($packs) ? array_values(array_filter($packs, function ($x) { return empty($x['done']); })) : [];
         return ['apps' => $apps, 'channels' => $ch, 'folders' => MWC_Status::all_folders(), 'custom' => MWC_Status::custom(), 'enabled' => MWC_Status::enabled(), 'hour' => self::HOUR,
@@ -567,7 +567,7 @@ class MWC_Social {
     static function queue_all($why) {
         $c = self::chans(); $q = get_option(self::Q, []); $q = is_array($q) ? $q : []; $n = 0;
         foreach ($c as $k => &$ch) {
-            if (empty($ch['on'])) continue;
+            if (empty($ch['on']) || self::held($ch)) continue;
             if ($why === 'daily' && !empty($ch['per_day'])) continue;   // الحساب ده ليه معدل خاص بيتوزع على اليوم
             foreach (self::eff($ch) as $f) {
                 $name = self::pick($ch, $f, $k); if (!$name) continue;
@@ -597,6 +597,7 @@ class MWC_Social {
             $start = self::HOUR * 60; $span = 22 * 60 - $start; $step = $n > 1 ? $span / $n : 0;
             $due = $mins < $start ? 0 : min($n, (int) floor(($mins - $start) / max(1, $step)) + 1);
             if ($n === 1) $due = $mins >= $start ? 1 : 0;
+            if (self::held($ch)) { if ((int) $ch['rate_done'] < $due) { $ch['rate_done'] = $due; $ch_changed = true; } continue; }   // من غير تعويض دفعة واحدة بعد الراحة
             $fs = self::eff($ch); if (self::wants($ch, 'vid') && array_diff(self::auto_vids($ch), (array) ($ch['used'][MWC_Status::VF] ?? []))) $fs[] = MWC_Status::VF; if (!$fs) continue;
             while ((int) $ch['rate_done'] < $due) {
                 $i = (int) ($ch['rate_i'] ?? 0); $ch['rate_i'] = $i + 1; $f = $fs[$i % count($fs)];
@@ -610,6 +611,12 @@ class MWC_Social {
         if ($ch_changed) { self::put_chans($c); update_option(self::Q, $q, false); }
     }
     static $cur = null; static $fin = false;
+    /** المنصة قالت «وصلت الحد» ← الحساب يرتاح (ساعات) بدل ما نفضل نخبط ونحرق المحتوى (2026-12-22) */
+    const LIMITS = ['~too many actions|request limit|rate.?limit|HTTP 429~i' => 8, '~exceeded the number of videos|quotaExceeded|uploadLimit~i' => 12, '~pending_share~i' => 24, '~credits depleted|HTTP 402~i' => 24];
+    static function limit_hours($m) { foreach (self::LIMITS as $re => $h) if (preg_match($re, (string) $m)) return $h; return 0; }
+    static function held($c) { return (int) ($c['hold'] ?? 0) > time(); }
+    /** المحتوى اللي ما اتنشرش يرجع للدور */
+    static function unuse(&$c, $f, $n) { if (!empty($c['used'][$f])) $c['used'][$f] = array_values(array_diff((array) $c['used'][$f], [$n])); }
     static function drain($max) {
         $q = get_option(self::Q, []); if (!is_array($q) || !$q) return;
         if (get_transient('mwc_soc_lock')) return; set_transient('mwc_soc_lock', 1, 170);
@@ -629,6 +636,7 @@ class MWC_Social {
             if (($it['due'] ?? 0) > time()) { $q[] = $it; continue; }
             update_option(self::Q, $q, false);
             $c = self::chans(); $idx = array_search($it['ch'], array_column($c, 'id'), true); if ($idx === false) continue;
+            if (self::held($c[$idx])) { self::unuse($c[$idx], $it['f'], $it['n'] ?? ''); self::put_chans($c); continue; }   // الحساب بيرتاح: التصميم يستنى دوره من جديد
             $ch = $c[$idx]; $file = $b['dir'] . '/' . $it['f'] . '/' . $it['n']; $url = $b['url'] . '/' . $it['f'] . '/' . rawurlencode($it['n']);
             if ($ch['p'] === 'x' && ($it['fmt'] ?? 'post') === 'post' && !MWC_Status::is_video((string) $it['n'])) { $it['fmt'] = 'text'; $it['topic'] = $it['f']; }   // X: نص وهاشتاجات بس (علي 2026-12-21)
             $txt = in_array($it['fmt'] ?? '', ['text', 'headline', 'slogan', 'info', 'promo'], true);
@@ -666,11 +674,12 @@ class MWC_Social {
                 $done--; $it = array_merge($it, $l->data); $it['tries'] = (int) ($it['tries'] ?? 0) + 1; $it['due'] = time() + $l->wait;
                 if ($it['tries'] < 30) { $q[] = $it; update_option(self::Q, $q, false); } else self::log($ch['name'], $it['f'], $it['n'], false, $tag . ': المنصة ما خلّصتش تجهيز الفيديو');
             } catch (Throwable $e) {   // any failure (even a PHP error) is written down, never a silent drop (2026-12-20)
-                $ch['last'] = ['at' => time(), 'ok' => 0, 'msg' => mb_substr($e->getMessage(), 0, 200)]; self::log($ch['name'], $it['f'], $it['n'], false, $tag . ': ' . $e->getMessage());
+                $ch['last'] = ['at' => time(), 'ok' => 0, 'msg' => mb_substr($e->getMessage(), 0, 200)]; $hrs = self::limit_hours($e->getMessage()); if ($hrs) $ch['hold'] = time() + $hrs * 3600;
+                self::log($ch['name'], $it['f'], $it['n'], false, $tag . ': ' . $e->getMessage() . ($hrs ? ' — الحساب هيرتاح ' . $hrs . ' ساعة والتصميم رجع للدور' : ''));
             }
             self::$cur = null;
             $c = self::chans(); $idx = array_search($it['ch'], array_column($c, 'id'), true);
-            if ($idx !== false) { if (isset($ch['tt_mode'])) $c[$idx]['tt_mode'] = $ch['tt_mode']; $c[$idx]['auth'] = $ch['auth'] ?? null; $c[$idx]['last'] = $ch['last']; $c[$idx]['note'] = $ch['note'] ?? ''; self::put_chans($c); }
+            if ($idx !== false) { if (isset($ch['tt_mode'])) $c[$idx]['tt_mode'] = $ch['tt_mode']; $c[$idx]['auth'] = $ch['auth'] ?? null; $c[$idx]['last'] = $ch['last']; if (self::held($ch)) { $c[$idx]['hold'] = $ch['hold']; self::unuse($c[$idx], $it['f'], $it['n'] ?? ''); } $c[$idx]['note'] = $ch['note'] ?? ''; self::put_chans($c); }
         }
         update_option(self::Q, $q, false);
         self::$fin = true; self::$cur = null;   // خلص عادي: ما نسجلش «اتقطع» غلط (بند يوتيوب مستني السيرفر بيكمّل بـcontinue)
