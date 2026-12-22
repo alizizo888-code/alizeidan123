@@ -1,8 +1,7 @@
 # مكتبة qimma
 
-المنشور: 76 · المعاد تدويره: 0
+المنشور: 77 · المعاد تدويره: 0
 
-- 62. [مروحة المبخر وأعطالها الشائعة في مستودعات اللحوم والدواجن | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_137.html) — 1669 كلمة — claude-code — checklist — 2026-12-19
 - 63. [الترموستات والتحكم الرقمي في غرف التبريد في مستودعات اللحوم والدواجن | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_19.html) — 1391 كلمة — claude-code — qa — 2026-12-20
 - 64. [عزل غرفة التبريد وأثر تلفه على الأداء في مستودعات اللحوم والدواجن | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_805.html) — 1545 كلمة — claude-code — compare — 2026-12-20
 - 65. [غرفة التبريد لا تصل لدرجتها: ماذا تفحص قبل طلب الفني؟ في محلات الخضار والفاكهة | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_925.html) — 1678 كلمة — claude-code — story — 2026-12-20
@@ -17,9 +16,9 @@
 - 74. [إصلاح غرفة التبريد أم استبدال وحدتها: كيف تقرر؟ في محلات الخضار والفاكهة | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_797.html) — 1580 كلمة — claude-code — qa — 2026-12-22
 - 75. [فرق درجات الحرارة بين أرفف الغرفة الواحدة في محلات الخضار والفاكهة | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_857.html) — 1658 كلمة — claude-code — checklist — 2026-12-22
 - 76. [سلسلة التبريد وسلامة الغذاء أثناء الأعطال في محلات الخضار والفاكهة | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_157.html) — 1703 كلمة — claude-code — mistakes — 2026-12-22
+- 77. [استهلاك الكهرباء في غرف التبريد وكيف يخف في محلات الخضار والفاكهة | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_22.html) — 1630 كلمة — claude-code — guide — 2026-12-22
 
 ## آخر الأحداث
-- 2026-12-20 04:24 published 65: https://blog-qimma.oxygen11.com/2026/12/blog-post_925.html
 - 2026-12-20 06:20 published 66: https://blog-qimma.oxygen11.com/2026/12/blog-post_410.html
 - 2026-12-20 10:24 published 67: https://blog-qimma.oxygen11.com/2026/12/blog-post_937.html
 - 2026-12-21 01:29 published 68: https://blog-qimma.oxygen11.com/2026/12/blog-post_20.html
@@ -31,3 +30,4 @@
 - 2026-12-22 03:40 published 74: https://blog-qimma.oxygen11.com/2026/12/blog-post_797.html
 - 2026-12-22 05:31 published 75: https://blog-qimma.oxygen11.com/2026/12/blog-post_857.html
 - 2026-12-22 10:19 published 76: https://blog-qimma.oxygen11.com/2026/12/blog-post_157.html
+- 2026-12-22 12:19 published 77: https://blog-qimma.oxygen11.com/2026/12/blog-post_22.html
