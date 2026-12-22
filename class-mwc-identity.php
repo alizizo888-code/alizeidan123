@@ -80,7 +80,8 @@ class MWC_Identity {
     static function title_of($name) {
         $s = preg_replace('~^\d{8}-\d{6}-[0-9a-f]{6}-~', '', pathinfo($name, PATHINFO_FILENAME));
         $s = trim(preg_replace('~[_\-]+~u', ' ', $s));
-        if (preg_match('~^[a-z]+\s*\d*$~i', $s)) $s = '';   // tip 11 / offer 4 → بلا معنى
+        $s = trim(preg_replace('~\s+[0-9a-f]{4}$~', '', $s));   // لاحقة التمييز
+        if (preg_match('~^[a-z]+\s*\d*$~i', $s) || strpos($s, 'rasm ') === 0) $s = '';   // tip 11 / offer 4 → بلا معنى
         return $s;
     }
     static function cap_of($folder, $name) {
@@ -102,7 +103,8 @@ class MWC_Identity {
             $m = MWC_Status::meta_of($folder, $f['name']);
             if (in_array($m['state'] ?? 'ready', ['pending', 'archived'], true)) continue;
             $t = self::title_of($f['name']);
-            $alt = trim(($t ? $t . ' — ' : '') . $label . ' — ' . $brand . ' مكة وجدة');
+            $dz = ($m['src'] ?? '') === 'design' && class_exists('MWC_Design'); if ($dz) $t = MWC_Design::gtitle($m, $f['name']);
+            $alt = $dz ? $t . ' — ' . $brand : trim(($t ? $t . ' — ' : '') . $label . ' — ' . $brand . ' مكة وجدة');
             $out[] = ['url' => $f['url'], 'name' => $f['name'], 'alt' => $alt, 'title' => $t ?: $label, 'cap' => self::cap_of($folder, $f['name']) ?: $c['name'], 'ts' => $f['ts'], 'w' => (int) ($m['w'] ?? 0), 'h' => (int) ($m['h'] ?? 0)];
         }
         usort($out, function ($a, $b) { return $b['ts'] <=> $a['ts']; });
@@ -136,7 +138,7 @@ class MWC_Identity {
         $c = self::cfg();
         return ['@type' => 'ImageObject', 'contentUrl' => $i['url'], 'url' => $i['url'], 'name' => $i['title'], 'caption' => $i['alt'], 'description' => $i['cap'],
             'creator' => ['@id' => self::oid()], 'copyrightHolder' => ['@id' => self::oid()], 'creditText' => $c['name'],
-            'copyrightNotice' => '© ' . $c['name'], 'license' => self::gurl() . '#license', 'acquireLicensePage' => 'https://wa.me/' . $c['wa'], 'uploadDate' => gmdate('c', $i['ts'])];
+            'copyrightNotice' => '© ' . $c['name'], 'license' => self::gurl() . '#license', 'acquireLicensePage' => self::home() . 'wa', 'uploadDate' => gmdate('c', $i['ts'])];
     }
 
     /* ---------- الصفحات العامة ---------- */
@@ -260,7 +262,7 @@ class MWC_Identity {
         $t .= "\n## الحسابات الرسمية\n"; foreach (self::same_as() as $u) $t .= '- ' . $u . "\n";
         $t .= "\n## صور وفيديوهات رسمية\n- [معرض أكسجين](" . self::gurl() . ")\n";
         foreach (self::folders() as $k => $l) $t .= '- [' . $l . '](' . self::gurl($k) . ")\n";
-        $t .= '- [فيديوهات](' . self::gurl('videos') . ")\n\n## الطلب\n- اطلب خدمة من التطبيق: " . home_url('/app/') . "\n- واتساب: https://wa.me/" . $c['wa'] . "\n";
+        $t .= '- [فيديوهات](' . self::gurl('videos') . ")\n\n## الطلب\n- اطلب خدمة من التطبيق: " . home_url('/app/') . "\n- واتساب: " . self::home() . "wa" . "\n";
         return $t;
     }
 

@@ -181,7 +181,7 @@ class MWC_Design {
         file_put_contents($part, $bin, FILE_APPEND);
         if ($i < $cnt - 1) return ['ok' => 1];
         $stem = mb_substr(preg_replace('~^\d{8}-\d{6}-[a-f0-9]{6}-~', '', pathinfo($n, PATHINFO_FILENAME)), 0, 24) . '-' . $x['v']['lay'];
-        if ($il) $stem = 'rasm-' . $n . '-' . ($x['seed'] ?? 0);
+        $stem = str_replace(' ', '-', self::kw(self::topic($f), $id)) . '-' . substr($id, 0, 4);   // اسم الملف كلمة بحث: صور جوجل بتقراه
         $meta = ['src' => 'design', 'of' => $x['k'], 'topic' => $f, 'v' => $x['v'], 'to' => ['all'], 'state' => 'ready'];
         $St = self::o(self::STATS);
         if ($kind === 'img') {
@@ -273,6 +273,11 @@ class MWC_Design {
     static function tick() { self::migrate(); self::heads(); if (empty(self::cfg()['on'])) return; if (!get_transient('mwc_dz_fill')) { set_transient('mwc_dz_fill', 1, 600); self::fill_base(); } $h = (int) gmdate('G', time() + 3 * 3600); if ($h >= 3) self::evolve(); }
 
     /** أول سطر في بوست التصميم = عنوانه */
+    /** كلمات البحث لكل قسم (اسم الملف + عنوان ونص الصورة في جوجل) — مكة وجدة بالدور */
+    const KW = ['ac-wash' => ['غسيل مكيفات', 'تنظيف مكيفات سبليت', 'غسيل مكيفات البيت'], 'ac-maint' => ['صيانة مكيفات', 'إصلاح مكيفات', 'فني مكيفات'], 'ac-install' => ['تركيب مكيفات', 'فك وتركيب مكيفات', 'تركيب مكيف سبليت'],
+        'cold-maint' => ['صيانة غرف تبريد', 'تركيب غرف تجميد', 'غرف تبريد وتجميد'], 'tips-general' => ['نصائح المكيفات', 'توفير كهرباء المكيف'], 'tips-guide' => ['متى أغسل المكيف', 'جدول صيانة المكيفات'], 'brand' => ['شركة صيانة مكيفات', 'عروض صيانة مكيفات']];
+    static function kw($topic, $seed) { $L = self::KW[$topic] ?? self::KW['brand']; $h = crc32((string) $seed); return $L[$h % count($L)] . ' ' . (intdiv($h, 7) % 2 ? 'جدة' : 'مكة'); }
+    static function gtitle($m, $name) { $t = trim(strtok(self::lead($m), "\n") ?: ''); return self::kw(self::topic((string) ($m['topic'] ?? 'brand')), $name) . ($t !== '' ? ' — ' . $t : ''); }
     static function lead($m) {
         $id = (string) ($m['v']['h'] ?? ''); foreach (self::heads() as $h) if ($h['id'] === $id) return $h['l1'] . ' ' . $h['l2'] . "\n" . $h['sub'] . ' — أكسجين للصيانة في مكة وجدة';
         return '';
