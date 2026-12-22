@@ -34,16 +34,24 @@ def head(c, x, y, s, hat, face=1, talk=0.):
     """رأس من قدام مع لحية. face: اتجاه النظر"""
     box(c, x - 13 * s, y + 34 * s, 26 * s, 34 * s, 8 * s, SK2); c.save(); c.translate(x, y); c.scale(s, s)
     c.save(); c.scale(1, 1.14); circ(c, 0, 0, 40, SK); c.restore()
-    c.move_to(-39, 2); c.curve_to(-40, 62, 40, 62, 39, 2); c.curve_to(30, 26, 18, 14, 0, 15); c.curve_to(-18, 14, -30, 26, -39, 2); c.set_source_rgb(*rgb('#2a1c14')); c.fill()
+    bd = {'old': '#e5e7eb', 'teen': None, 'kid': None}.get(hat, '#2a1c14')
+    if bd: c.move_to(-39, 2); c.curve_to(-40, 62 + (16 if hat == 'old' else 0), 40, 62 + (16 if hat == 'old' else 0), 39, 2); c.curve_to(30, 26, 18, 14, 0, 15); c.curve_to(-18, 14, -30, 26, -39, 2); c.set_source_rgb(*rgb(bd)); c.fill()
     c.save(); c.translate(face * 3, 27); c.scale(1, .28 + .6 * talk); circ(c, 0, 0, 9, '#7c3a2d'); c.restore()
-    for e in (-14, 14): circ(c, e + face * 5, -5, 4.2, '#1b1410'); limb(c, [(e + face * 5 - 7, -17), (e + face * 5 + 7, -17)], 4, '#2a1c14')
+    for e in (-14, 14): circ(c, e + face * 5, -5, 4.2, '#1b1410'); limb(c, [(e + face * 5 - 7, -17), (e + face * 5 + 7, -17)], 4, '#e5e7eb' if hat == 'old' else '#2a1c14')
     if hat == 'cap':
         c.move_to(-42, -12); c.curve_to(-44, -62, 44, -62, 42, -12); c.close_path(); c.set_source_rgb(*rgb('#0b63b8')); c.fill(); box(c, -44, -18, 88, 11, 5, '#084a8c'); rr(c, (4 if face > 0 else -64), -17, 60, 11, 5); c.set_source_rgb(*rgb('#f97316')); c.fill(); lg(c, 0, -37, 34)
     elif hat == 'chef':
         box(c, -40, -52, 80, 40, 8, '#ffffff'); [circ(c, q, -62, 27, '#ffffff') for q in (-30, 0, 30)]; circ(c, 0, -74, 28, '#ffffff'); box(c, -40, -22, 80, 6, 2, '#d5dde6')
     elif hat == 'helmet':
         c.move_to(-46, -14); c.curve_to(-46, -72, 46, -72, 46, -14); c.close_path(); c.set_source_rgb(*rgb('#facc15')); c.fill(); box(c, -54, -20, 108, 11, 5, '#eab308'); box(c, -7, -58, 14, 42, 6, '#fde047')
-    elif hat in ('red', 'white'):
+    elif hat in ('doc', 'suit', 'teen', 'kid', 'sport', 'mech'):
+        c.move_to(-41, -4); c.curve_to(-50, -64, 50, -66, 41, -4); c.curve_to(36, -26, 14, -30, -4, -26); c.curve_to(-22, -24, -36, -22, -41, -4); c.set_source_rgb(*rgb('#1b120c')); c.fill()
+        if hat in ('doc', 'suit'): [(c.new_path(), c.arc(e_ + face * 5, -5, 12, 0, P2), c.set_line_width(3), c.set_source_rgb(*rgb('#1f2937')), c.stroke()) for e_ in (-14, 14)]
+        if hat == 'mech': box(c, -42, -44, 84, 24, 10, '#334155')
+        if hat == 'sport': box(c, -42, -34, 84, 11, 4, '#f43f5e')
+    elif hat == 'guard':
+        c.move_to(-44, -14); c.curve_to(-50, -62, 50, -62, 44, -14); c.close_path(); c.set_source_rgb(*rgb('#1e3a5f')); c.fill(); box(c, -48, -20, 96, 12, 5, '#0b1f38'); circ(c, 0, -38, 9, '#facc15')
+    elif hat in ('red', 'white', 'old'):
         q = '#c8323a' if hat == 'red' else '#f8fafc'; e = '#a3242c' if hat == 'red' else '#dbe3ec'
         c.move_to(-46, -10); c.curve_to(-50, -66, 50, -66, 46, -10); c.curve_to(58, 40, 62, 66, 66, 88); c.line_to(38, 76); c.curve_to(44, 40, 42, 10, 37, -18); c.line_to(-37, -18); c.curve_to(-42, 10, -44, 40, -38, 76); c.line_to(-66, 88); c.curve_to(-62, 66, -58, 40, -46, -10); c.set_source_rgb(*rgb(q)); c.fill_preserve(); c.set_source_rgb(*rgb(e)); c.set_line_width(2); c.stroke()
         for yy in (-37, -28): limb(c, [(-42, yy + 4), (0, yy), (42, yy + 4)], 7, '#111111')
@@ -52,18 +60,28 @@ def _phone(c, x, y, s, face):
     c.save(); c.translate(x, y); c.scale(s, s); c.rotate(.16 * face); box(c, -15, -44, 30, 78, 8, '#0f172a'); box(c, -11, -38, 22, 58, 4, '#38bdf8'); circ(c, 0, 14, 20, SK); c.restore()
 def saudi(c, x, y, s=1., hat='white', vest=None, face=1, t=0., arms='call', talk=0.):
     """زبون سعودي: ثوب وشماغ. y = الأرض"""
-    b = math.sin(t * 9) * 5 * s; c.save(); c.translate(x, y + (b if arms == 'run' else 0)); c.scale(s, s); wk = hat in ('chef', 'helmet'); slv = '#ece6da'
+    if hat == 'kid': s *= .64
+    b = math.sin(t * 9) * 5 * s; c.save(); c.translate(x, y + (b if arms == 'run' else 0)); c.scale(s, s); wk = hat in ('chef', 'helmet', 'doc', 'suit', 'guard', 'sport', 'mech'); slv = '#ece6da'
     c.save(); c.scale(1, .16); circ(c, 0, 0, 105, '#000000', .28); c.restore()
     for q in (-28, 28): box(c, q - 20, -14, 40, 16, 7, '#5b3a21' if not wk else '#1f2937')
     if wk:
-        a_, b2 = ('#f8fafc', '#334155') if hat == 'chef' else ('#64748b', '#475569'); slv = a_; [limb(c, [(q, -170), (q * 1.25, -22)], 48, b2) for q in (-26, 26)]; rr(c, -64, -322, 128, 176, 24); c.set_source_rgb(*rgb(a_)); c.fill()
+        a_, b2 = {'chef': ('#f8fafc', '#334155'), 'doc': ('#ffffff', '#3b5876'), 'suit': ('#1f2f4d', '#182338'), 'guard': ('#8fb1d8', '#1e3a5f'), 'sport': ('#f43f5e', '#1f2937'), 'mech': ('#3f6f8f', '#2f556f')}.get(hat, ('#64748b', '#475569')); slv = a_; [limb(c, [(q, -170), (q * 1.25, -22)], 48, b2) for q in (-26, 26)]; rr(c, -64, -322, 128, 176, 24); c.set_source_rgb(*rgb(a_)); c.fill()
         if hat == 'chef': poly(c, [(-44, -230), (44, -230), (56, -84), (-56, -84)], '#e2572b'); [circ(c, q, yy, 5, '#94a3b8') for q in (-16, 16) for yy in (-300, -276, -252)]
+        elif hat == 'doc':
+            box(c, -64, -200, 128, 116, 16, '#ffffff'); poly(c, [(-20, -322), (20, -322), (0, -250)], '#7dd3fc'); limb(c, [(0, -250), (0, -90)], 3, '#cbd5e1'); limb(c, [(-26, -318), (-30, -262), (-14, -238)], 6, '#334155'); limb(c, [(26, -318), (30, -262)], 6, '#334155'); circ(c, -14, -232, 10, '#94a3b8'); box(c, 18, -244, 34, 24, 4, '#e2e8f0'); box(c, 24, -258, 6, 22, 2, '#2563eb')
+        elif hat == 'suit':
+            poly(c, [(-24, -322), (24, -322), (0, -224)], '#ffffff'); poly(c, [(-7, -314), (7, -314), (11, -248), (0, -230), (-11, -248)], '#dc2626'); limb(c, [(0, -224), (0, -150)], 3, '#0f1a2e'); box(c, 30, -278, 22, 10, 2, '#ffffff')
+        elif hat == 'guard': box(c, -64, -172, 128, 16, 3, '#0b1f38'); circ(c, 0, -164, 8, '#facc15'); box(c, 18, -282, 32, 12, 3, '#facc15'); box(c, -64, -322, 34, 12, 4, '#0b1f38'); box(c, 30, -322, 34, 12, 4, '#0b1f38')
+        elif hat == 'sport': box(c, -64, -262, 128, 18, 2, '#ffffff'); tput(c, txt('7', 60, '#ffffff'), 0, -210)
+        elif hat == 'mech': box(c, -40, -270, 80, 100, 8, '#2f556f'); [limb(c, [(q, -318), (q, -260)], 13, '#2f556f') for q in (-34, 34)]; box(c, -18, -240, 36, 30, 4, '#94a3b8')
         else: rr(c, -58, -322, 116, 160, 20); c.set_source_rgb(*rgb('#f97316')); c.fill(); [box(c, q, -322, 15, 160, 2, '#fef08a') for q in (-40, 25)]; box(c, -58, -226, 116, 15, 2, '#fef08a')
     else: poly(c, [(-62, -318), (62, -318), (82, -10), (-82, -10)], '#f4efe6'); poly(c, [(20, -318), (62, -318), (82, -10), (40, -10)], '#ddd5c7', .75); limb(c, [(0, -314), (0, -150)], 3, '#cfc6b6')
     A = {'call': [(-66, -300, -128, -352, -112, -436), (66, -300, 128, -352, 112, -436)], 'run': [(-66, -300, -112, -240, -72, -196), (66, -300, 130, -290, 166, -340)], 'idle': [(-66, -300, -92, -220, -80, -146), (66, -300, 92, -220, 80, -146)], 'happy': [(-66, -300, -92, -220, -80, -146), (66, -300, 120, -290, 112, -376)], 'phone': [(-66 * face, -300, -92 * face, -220, -80 * face, -146), (66 * face, -300, 128 * face, -300, 66 * face, -392)], 'point': [(-66 * face, -300, -92 * face, -220, -80 * face, -146), (66 * face, -300, 136 * face, -318, 206 * face, -346)]}[arms]
     w = math.sin(t * 12) * 9 if arms == 'call' else 0
     if vest: poly(c, [(-66, -318), (-10, -318), (-22, -150), (-76, -150)], vest); poly(c, [(66, -318), (10, -318), (22, -150), (76, -150)], vest)
     for i, (a, b_, m, n, p, q) in enumerate(A): limb(c, [(a, b_ + 14), (m, n), (p + w * (1 if i else -1), q)], 40, vest or slv); circ(c, p + w * (1 if i else -1), q - 6, 19, SK)
+    if hat == 'old': limb(c, [(-92, -146), (-98, -6)], 9, '#7a4a22')
+    if hat == 'teen': poly(c, [(-50, -318), (-30, -318), (-24, -190), (-44, -190)], '#2563eb'); poly(c, [(50, -318), (30, -318), (24, -190), (44, -190)], '#2563eb')
     if arms == 'happy': limb(c, [(112, -384), (114, -416)], 13, SK)
     ph_ = arms == 'phone'
     c.restore(); head(c, x, y + (b if arms == 'run' else 0) - 392 * s, s * 1.12, hat, face, talk)
@@ -252,6 +270,7 @@ def sc_hot(c, t, T, o):
     who = o.get('w', 'c'); tk = abs(math.sin(t * 10)) if o.get('_talk', 1) else 0
     if who == 't': tech(c, 600, 1720, 1.24, -1, t, 'ok', 0, tk); saudi(c, 890, 1700, 1.1, o.get('hat', 'red'), o.get('vest'), -1, t, 'idle')
     else: saudi(c, 850, 1690, 1.16, o.get('hat', 'red'), o.get('vest'), -1, t, 'call' if math.sin(t * 1.4) > -.4 else 'point', tk)
+    if o.get('kid'): saudi(c, 640, 1740, 1.16, 'kid', None, 1, t + .6, 'call' if math.sin(t * 1.1) > 0 else 'idle')
     glow(c, 870, 880, 520, '#ff8a2a', .35 + .08 * math.sin(t * 3)); dust(c, t, 24, '#ffce8a')
 def sc_walk(c, t, T, o):
     def far(k): sky(k, W, ('#030816', '#081a3a', '#143864', '#1d4f7f'), 130, 8, GY + 40); circ(k, 820, 700, 62, '#f4f8ff'); circ(k, 846, 684, 56, '#0a2044')
@@ -312,6 +331,7 @@ def sc_cool(c, t, T, o):
     kd = o.get('kind', 'home'); f = ez(t / 1.5); put(c, cached('mid' + kd, W, H, lambda k: room(k, kd, .82)), 0, 0); put(c, cached('cold' + kd, W, H, lambda k: room(k, kd, 1)), 0, 0, f)
     unit(c, o.get('unit', 'split'), 120, 690, True, t, f'{30 - 10 * f:.0f}°'); therm(c, 675, 800, 36 - 16 * f, 1); cool_air(c, 120, 850, 480, t, f)
     saudi(c, 880, 1690, 1.12, o.get('hat', 'red'), o.get('vest'), -1, t, 'happy', abs(math.sin(t * 9)) * .8); tech(c, 520, 1720, 1.2, 1, t, 'ok', 0); glow(c, 360, 860, 560, '#8fdcff', .42 * f)
+    if o.get('kid'): saudi(c, 250, 1760, 1.16, 'kid', None, 1, t + .6, 'happy')
 def sc_store(c, t, T, o):
     """غرفة تجميد: mode bad / fix / ok"""
     md = o.get('mode', 'ok'); f = {'bad': 0, 'ok': 1}.get(md, ez((t - T * .35) / (T * .45)))
@@ -592,7 +612,34 @@ def bub_h(x):
     k = 'bh' + x
     if k not in _C: q = bub(x, True); _C[k] = (q.get_width(), q.get_height())
     return _C[k]
-SC = {'face': sc_face, 'chat': sc_chat, 'sign': sc_sign, 'judge': sc_judge, 'ba': sc_ba, 'call': sc_call, 'hot': sc_hot, 'walk': sc_walk, 'top': sc_top, 'fix': sc_fix, 'cool': sc_cool, 'store': sc_store, 'roof': sc_roof, 'types': sc_types, 'alert': sc_alert, 'phone': sc_phone, 'van': sc_van, 'filter': sc_filter, 'eq': sc_eq, 'end': sc_end}
+def sc_spot(c, t, T, o):
+    """رسالة موجهة: الشخصية تحت الكشاف وتحتها لافتة المهنة/العمر"""
+    q = o.get('pal', 0) % 5; cols = [('#0b1030', '#1e2a6b', '#3b4fc4', '#a5b4fc'), ('#04241f', '#0b4f45', '#0f9b83', '#a7f3d0'), ('#2a0f05', '#6b2a0b', '#d9651b', '#fed7aa'), ('#1d0a2e', '#4a1a70', '#8b3fd1', '#e9d5ff'), ('#05202e', '#0a4a66', '#0e86b8', '#bae6fd')][q]
+    put(c, cached('sp' + str(q), W, H, lambda k: (sky(k, W, cols, 40, q + 3), ground(k, W, 1600, '#111c33', '#05080f'))), 0, 0); c.save(); c.translate(540, 1050)
+    for i in range(14): c.rotate(P2 / 14); poly(c, [(0, 0), (-50, -1100), (50, -1100)], '#ffffff', .03 + .012 * math.sin(t * 2 + i))
+    c.restore(); g = ez(t / .5); sw = 60 * math.sin(t * .9)
+    for sd in (-1, 1):
+        c.save(); c.set_operator(cairo.OPERATOR_ADD); L = cairo.LinearGradient(0, 520, 0, 1700); L.add_color_stop_rgba(0, 1, 1, .9, .30); L.add_color_stop_rgba(1, 1, 1, .9, .03); c.move_to(540 + sd * 420, 480); c.line_to(540 - sd * 60 + sw - 250, 1700); c.line_to(540 - sd * 60 + sw + 250, 1700); c.close_path(); c.set_source(L); c.fill(); c.restore()
+    c.save(); c.translate(540, 1560); c.scale(1, .2); circ(c, 0, 0, 330, '#ffffff', .9); circ(c, 0, 0, 300, cols[2]); c.restore()
+    saudi(c, 540, 1560 + 60 * (1 - g), 1.95, o.get('hat', 'red'), o.get('vest'), 1, t, 'happy' if o.get('w') == 't' else 'idle' if math.sin(t * 1.5) > 0 else 'point', abs(math.sin(t * 10)) if o.get('w') == 'c' else 0)
+    if o.get('w') == 't': tech(c, 180, 1740, 1.05, 1, t, 'talk', 0, abs(math.sin(t * 10)))
+    if o.get('who'): lb = cached('spl' + o['who'], 900, 170, lambda k: put(k, surf(_who(o['who'])), 0, 0)); u = ez((t - .2) / .4); c.save(); c.translate(540, 1690); c.scale(u + .001, u + .001); put(c, lb, -450, -85); c.restore()
+    R = random.Random(4)
+    for k in range(22): u = (t * .35 + R.random()) % 1; c.save(); c.translate(R.random() * W, 600 + u * 1200); c.rotate(t * 2 + k); box(c, -8, -4, 16, 8, 2, ['#facc15', '#f97316', '#38bdf8', '#ffffff'][k % 4], .75 * (1 - u)); c.restore()
+def _who(x):
+    im = Image.new('RGBA', (900, 170), (0, 0, 0, 0)); d = ImageDraw.Draw(im); z = 74
+    while D.tw(x, D.F(9, z)) > 780: z -= 2
+    n = D.tw(x, D.F(9, z)) + 110; a = (900 - n) // 2; d.rounded_rectangle((a, 14, a + n, 150), 66, fill=(249, 115, 22, 255), outline=(255, 255, 255, 255), width=7); d.text((450, 80), x, font=D.F(9, z), fill=(255, 255, 255), anchor='mm', direction='rtl'); return im
+def sc_wise(c, t, T, o):
+    """حكمة: شايب في حوش بالليل وفانوس ودلة"""
+    def bg(k):
+        sky(k, W, ('#050817', '#10183f', '#3a2a6b', '#b8683f'), 160, 21, 1500); circ(k, 200, 760, 74, '#fff6d8'); circ(k, 230, 742, 66, '#141b45'); city(k, W, 1420, '#0b0d26', 17, 60, 230, .28); box(k, 0, 1400, W, 170, 0, '#3b2416'); [box(k, i * 108 + (r % 2) * 54 - 54, 1404 + r * 42, 100, 36, 4, '#57351f') for r in range(4) for i in range(12)]; ground(k, W, 1560, '#2a1a12', '#0c0705')
+        c_ = k; box(c_, 60, 1640, 960, 130, 30, '#7f1d2d'); [box(c_, 80 + i * 118, 1652, 100, 24, 10, '#f1d08a', .8) for i in range(8)]; box(c_, 700, 1500, 250, 150, 34, '#9f2436'); [poly(c_, [(760 + d_, 1530), (785 + d_, 1575), (760 + d_, 1620), (735 + d_, 1575)], '#f1d08a') for d_ in (0, 66, 130)]
+        poly(c_, [(180, 1660), (290, 1660), (262, 1560), (278, 1500), (192, 1500), (208, 1560)], '#d9a441'); poly(c_, [(192, 1500), (278, 1500), (235, 1440)], '#b9822b'); limb(c_, [(200, 1580), (150, 1550), (132, 1512)], 14, '#d9a441'); [box(c_, x_, 1630, 40, 34, 10, '#ffffff') for x_ in (330, 390)]
+    put(c, cached('wise', W, H, bg), 0, 0); sw = .1 * math.sin(t * 1.6); c.save(); c.translate(330, 640); c.rotate(sw); limb(c, [(0, -200), (0, 0)], 6, '#8a6a2a'); poly(c, [(-60, 40), (60, 40), (34, 0), (-34, 0)], '#c9973a'); box(c, -52, 40, 104, 150, 14, '#ffcf5c', .92); [box(c, x_, 40, 8, 150, 2, '#8a5f1f') for x_ in (-52, -4, 44)]; poly(c, [(-60, 190), (60, 190), (30, 226), (-30, 226)], '#c9973a'); c.restore(); glow(c, 330 - sw * 130, 760, 620 + 26 * math.sin(t * 7), '#ffb84d', .55)
+    saudi(c, 700, 1680, 1.45, o.get('hat', 'old'), None, -1, t, 'point' if math.sin(t * 1.2) > 0 else 'idle', abs(math.sin(t * 8)) if o.get('w') == 'c' else 0)
+    lb = cached('wlb' + o.get('lab', ''), 520, 150, lambda k: tput(k, txt(o.get('lab', 'حكمة اليوم'), 66, '#ffd166', 5), 260, 75)); put(c, lb, 30, 1010, ez(t / .5)); dust(c, t, 40, '#ffe2a0', 6)
+SC = {'spot': sc_spot, 'wise': sc_wise, 'face': sc_face, 'chat': sc_chat, 'sign': sc_sign, 'judge': sc_judge, 'ba': sc_ba, 'call': sc_call, 'hot': sc_hot, 'walk': sc_walk, 'top': sc_top, 'fix': sc_fix, 'cool': sc_cool, 'store': sc_store, 'roof': sc_roof, 'types': sc_types, 'alert': sc_alert, 'phone': sc_phone, 'van': sc_van, 'filter': sc_filter, 'eq': sc_eq, 'end': sc_end}
 # ---------- الكلام ----------
 class Cap:
     def __init__(s, ar, en, T, v=None):
@@ -737,6 +784,8 @@ def fx(s):
         if f == 'spark': return [("anoisesrc=d=0.18:c=white:a=0.7,highpass=f=2500,afade=t=out:d=0.18", i / 1.7, .5) for i in range(int(T * 1.7))]
         if f in ('drip',) or k == 'store': return [("sine=f=1650:d=0.07,afade=t=out:d=0.07", .2 + i * .5, .3) for i in range(int(T / .5))]
         return [(f"anoisesrc=d={T:.2f}:c=brown:a=0.5,lowpass=f=420", 0, .3)]
+    if k == 'spot': return [("anoisesrc=d=0.6:c=pink:a=0.7,bandpass=f=900:width_type=o:w=2,afade=t=in:d=0.3,afade=t=out:st=0.32:d=0.28", 0, .4), ("sine=f=1175:d=0.5,afade=t=out:st=0.03:d=0.47", .35, .28)]
+    if k == 'wise': return [(f"aevalsrc='0.25*sin(2*PI*4100*t)*gt(sin(2*PI*17*t),0.2)*gt(sin(2*PI*0.8*t),0.1)':s=44100:d={T:.2f}", 0, .16), (f"anoisesrc=d={T:.2f}:c=pink:a=0.3,lowpass=f=700,afade=t=in:d=0.6", 0, .22)]
     if k == 'chat': return [("aevalsrc='0.5*sin(2*PI*(1100+700*t)*t)*exp(-22*t)':s=44100:d=0.25", .02, .6)]
     if k == 'face': return [(f"anoisesrc=d={T:.2f}:c=pink:a=0.35,lowpass=f=1300,afade=t=in:d=0.5", 0, .25)] if s.get('mode') == 'ok' else [(f"anoisesrc=d={T:.2f}:c=brown:a=0.9,tremolo=f=13:d=0.8,lowpass=f=600", 0, .25)]
     if k == 'sign': return [("sine=f=880:d=0.25,afade=t=out:st=0.02:d=0.23", 0, .3), ("sine=f=1320:d=0.35,afade=t=out:st=0.02:d=0.33", .12, .28)]
