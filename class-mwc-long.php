@@ -57,6 +57,7 @@ class MWC_Long {
     }
     static function add($job) { $q = MWC_Design::o(MWC_Design::Q); $id = substr(sha1(json_encode($job) . microtime()), 0, 16); $q[$id] = $job + ['v' => ['lay' => 'simple', 'pal' => 'teal', 'h' => ''], 'st' => 'wait', 't' => 0, 'tries' => 0, 'at' => time()]; update_option(MWC_Design::Q, $q, false); return $id; }
     static function wave($n) {
+        if (class_exists('MWC_Story')) return 0;   // علي 2026-12-22: مش شرايح صور، الحكايات المتحركة بدالها
         $K = array_keys(self::T); $i = (int) get_option('mwc_long_i', 0);
         for ($j = 0; $j < $n; $j++, $i++) { $t = $K[$i % count($K)]; self::add(['k' => 'illus/cooling', 'top' => self::T[$t][0], 'vid' => 1, 'long' => self::build($t, mt_rand(9, 10)), 'cap' => self::T[$t][4]]); }
         update_option('mwc_long_i', $i, false); return $n;

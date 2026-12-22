@@ -421,7 +421,7 @@ https://oxygen11.com/wa-center/
             foreach (self::files($k) as $f) {
                 $m = self::meta_of($k, $f['name']); $st = $m['state'] ?? 'ready';
                 if (self::nopub($m)) continue;   // تحت المراجعة/مؤرشفة = ما تتنشرش
-                $out[$k][] = ['name' => $f['name'], 'url' => $f['url'], 'acc' => (string) ($inst[(int) ($m['acc'] ?? 0)] ?? ''), 'caption' => (string) ($m['caption'] ?? '')];
+                $out[$k][] = ['name' => $f['name'], 'url' => $f['url'], 'acc' => (string) ($inst[(int) ($m['acc'] ?? 0)] ?? ''), 'caption' => (string) ($m['caption'] ?? ''), 'first' => empty($m['story']) ? 0 : 1];
             }
         }
         $af = []; foreach (self::accf() as $id => $x) if (isset($inst[(int) $id]) && ($x['mode'] ?? '') === 'custom') $af[$inst[(int) $id]] = array_values((array) $x['folders']);
@@ -633,7 +633,7 @@ https://oxygen11.com/wa-center/
         foreach (self::videos() as $v) {
             $m = self::meta_of(self::VF, $v['name']); $wa = [];
             if (self::goes_to($m, 'wa:all')) $wa = ['*']; else foreach ($inst as $id => $in) if (self::goes_to($m, 'wa:' . $id)) $wa[] = $in;
-            if ($wa) $out[] = ['name' => $v['name'], 'url' => $v['url'], 'caption' => (string) ($m['caption'] ?? ''), 'topic' => (string) ($m['topic'] ?? 'brand'), 'wa' => $wa];
+            if ($wa) $out[] = ['name' => $v['name'], 'url' => $v['url'], 'caption' => (string) ($m['caption'] ?? ''), 'topic' => (string) ($m['topic'] ?? 'brand'), 'wa' => $wa, 'first' => empty($m['story']) ? 0 : 1];
         }
         return $out;
     }
