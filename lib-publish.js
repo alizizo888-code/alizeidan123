@@ -143,7 +143,7 @@
       const e = modal('📢 ترويج مكة الأسبوعي', '<div id="prb"></div>');
       const st = {running: 'شغالة', paused: 'موقوفة', done: 'خلصت', stopped: 'اتقفلت', draft: 'مسودة'};
       const draw5 = () => { $('#prb', e).innerHTML = `<label><input type="checkbox" id="pron" ${+r.cfg.on ? 'checked' : ''}> <b>الإرسال شغال</b></label>
-        <p class="muted">رسالة في الأسبوع لكل عميل في مكة، والفنادق والمطاعم رسالتين. من 1 الضهر لـ8 بالليل، والجمعة إجازة. رد 1 = مهتم ويوصل للعمليات، ورد 2 = يتمنع من المراسلة لوحده.</p>
+        <p class="muted">رسالة في الأسبوع لكل عميل في مكة، والفنادق والمطاعم رسالتين. كل يوم من 9 الصبح لـ8 بالليل. رد 1 = مهتم ويوصل للعمليات، ورد 2 = يتمنع من المراسلة لوحده.</p>
         <p>📱 ${r.lines.map(esc).join(' • ') || 'مفيش رقم متصل'}<br>حد النهاردة ${r.cap} رسالة لكل رقم • أقصى حد <input id="prmx" type="number" min="5" max="60" value="${+r.cfg.max}" style="width:64px"></p>
         <p>📨 اتبعت ${r.sum.sent} • 💬 ردود ${r.sum.replied} • ⚠️ فشل ${r.sum.failed}<br>🔥 مهتم (1): ${+r.cfg.yes || 0} • 🚫 طلب الإيقاف (2): ${+r.cfg.no || 0}<br><span class="muted">${esc(r.cfg.note || '')}</span></p>
         ${r.list.map(c => `<div style="border-bottom:1px solid #2a3942;padding:4px 0;font-size:13px">${esc(c.name)} — ${st[c.status] || c.status} • ${c.sent}/${c.total} • 💬 ${c.replied}</div>`).join('')}

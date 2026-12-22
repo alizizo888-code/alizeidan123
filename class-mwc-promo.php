@@ -2,7 +2,7 @@
 /**
  * 📢 ترويج مكة الأسبوعي (علي 2026-12-22، 1.19.0): كل عميل في مكة رسالة واحدة في الأسبوع (صورة + نص)،
  * والفنادق والمطاعم رسالتين (تكييف / غرف تبريد). من كل الأرقام المتصلة ما عدا 0536554731 و0549423050.
- * بيبني دفعة يومية فوق «الحملات» الموجودة (نافذة 1 الضهر – 8 بالليل) من غير ما يعدّل ملفات المركز.
+ * بيبني دفعة يومية فوق «الحملات» الموجودة (كل يوم 9 الصبح – 8 بالليل) من غير ما يعدّل ملفات المركز.
  */
 if (!defined('ABSPATH')) exit;
 class MWC_Promo {
@@ -87,7 +87,7 @@ class MWC_Promo {
         $GLOBALS['mwc_user_obj'] = MWC_Users::owner() + ['name' => 'النظام'];
         self::guard();
         $day = MWC_Store::riyadh('Y-m-d'); $h = (int) MWC_Store::riyadh('Gi');
-        if ($c['day'] === $day || $day < $c['start'] || $h < 1230 || $h >= 1900 || (int) MWC_Store::riyadh('w') === 5) return;   // الجمعة إجازة
+        if ($c['day'] === $day || $day < $c['start'] || $h < 830 || $h >= 1900) return;
         self::put(['day' => $day]); self::build($day);
     }
 
@@ -104,7 +104,7 @@ class MWC_Promo {
             $acc = array_merge(array_slice($ids, $n % count($ids)), array_slice($ids, 0, $n % count($ids)));   // عشان الحمل يتوزع بالتساوي
             $r = MWC_Campaigns::save(['name' => self::TAG . ' ' . ($st === 'cold' ? '🧊 تبريد' : '❄️ تكييف') . ' — ' . $names[$seg] . ' ' . $day, 'data' => [
                 'accounts' => $acc, 'texts' => [], 'attachments' => [['type' => 'image', 'url' => plugins_url('promo/' . $img . '.jpg', __FILE__), 'mime' => 'image/jpeg', 'name' => $img . '.jpg', 'caption' => $txt]],
-                'filter' => ['ids' => $lead_ids], 'avoid_days' => 0, 'daily_cap' => $cap, 'delay_min' => 240, 'delay_max' => 720, 'window_start' => 13, 'window_end' => 20]]);
+                'filter' => ['ids' => $lead_ids], 'avoid_days' => 0, 'daily_cap' => $cap, 'delay_min' => 480, 'delay_max' => 1200, 'window_start' => 9, 'window_end' => 20]]);
             if (!$r) continue; $s = MWC_Campaigns::start($r['id']); if (!is_wp_error($s)) $n += count($lead_ids);
         }
         self::put(['runs' => (int) $c['runs'] + 1, 'note' => "دفعة $day: $n رسالة على " . count($L) . ' أرقام']);
@@ -139,26 +139,60 @@ class MWC_Promo {
         if (in_array($t, ['2', 'اثنين', 'اتنين', 'لا', 'لا شكرا', 'ما يهمني', 'مايهمني', 'غير مهتم', 'مو مهتم', 'مش مهتم', 'رقم 2', 'ايقاف', 'الغاء', 'stop', 'Stop', 'STOP'], true)) return 2;
         return 0;
     }
+    const SVC = ['ac' => [1 => 'غسيل مكيفات', 2 => 'صيانة مكيفات', 3 => 'تركيب مكيفات'], 'cold' => [1 => 'صيانة غرف تبريد وتجميد', 2 => 'تركيب غرف تبريد وتجميد']];
+    /** القوايم: من غير سؤال عن المكان ولا التخصص، العميل يختار بس (علي 2026-12-22). البيوت والمحلات ما تشوفش غرف التبريد */
+    static function menu($k) {
+        if ($k === 'dept') return ["حياكم الله 🌷\nاختاروا الخدمة:\n\n1️⃣ تكييف ❄️\n2️⃣ غرف تبريد وتجميد 🧊\n\nأرسلوا الرقم بس 👍", 'ترويج: قسم'];
+        if ($k === 'ac') return ["❄️ *خدمات التكييف*\nاختاروا:\n\n1️⃣ غسيل\n2️⃣ صيانة\n3️⃣ تركيب\n\nأرسلوا الرقم بس 👍", 'ترويج: خدمة ac'];
+        return ["🧊 *غرف التبريد والتجميد*\nاختاروا:\n\n1️⃣ صيانة\n2️⃣ تركيب\n\nأرسلوا الرقم بس 👍", 'ترويج: خدمة cold'];
+    }
+    /** اختيار العميل داخل قايمة: رقم أو كلمة → [القسم، رقم الخدمة أو 0] أو null */
+    static function pick($t, $stage, $cold) {
+        $t = trim(strtr((string) preg_replace('/\x{FE0F}|\x{20E3}/u', '', (string) $t), ['١' => '1', '٢' => '2', '٣' => '3']));
+        $n = preg_match('/^\D{0,6}([1-3])\D{0,2}$/u', $t, $x) ? (int) $x[1] : 0;
+        if ($stage === 'dept' && $n) return $n === 1 ? ['ac', 0] : ($n === 2 && $cold ? ['cold', 0] : null);
+        if ($stage !== 'dept' && $n) return isset(self::SVC[$stage][$n]) ? [$stage, $n] : null;
+        $d = $cold && preg_match('/تبريد|تجميد|ثلاج|فريزر/u', $t) ? 'cold' : (preg_match('/تكييف|مكيف|سبليت|شباك/u', $t) ? 'ac' : ($stage === 'dept' ? '' : $stage));
+        $w = preg_match('/غسيل|غسل|تنظيف/u', $t) ? 'wash' : (preg_match('/تركيب|فك|نقل/u', $t) ? 'inst' : (preg_match('/صيان|صلاح|اصلاح|إصلاح|تصليح|عطل|خربان/u', $t) ? 'fix' : ''));
+        if ($w === 'wash') return ['ac', 1]; if ($d === '') return $w ? ($cold ? null : ['ac', $w === 'fix' ? 2 : 3]) : null;
+        if (!$w) return $stage === $d ? null : [$d, 0];
+        return $d === 'ac' ? ['ac', $w === 'fix' ? 2 : 3] : ['cold', $w === 'fix' ? 1 : 2];
+    }
+    static function say($chat, $msg, $who) { MWC_Rest::do_send((int) $chat['id'], ['type' => 'text', 'body' => $msg], $who); }
+    static function ops($acc, $chat, $l, $title, $line) {
+        $cid = MWC_Store::contact_upsert(self::OPS, ['_auto' => 1]); if (!$cid) return;
+        MWC_Rest::do_send(MWC_Store::chat_get_or_create($acc['id'], $cid), ['type' => 'text', 'body' => "$title\n🏢 " . ($l['name'] ?? $chat['name'] ?? '') . "\n🏷️ " . ($l['category'] ?? '') . "\n📱 +" . $chat['wa_id'] . "\n$line\n💬 المحادثة على رقم: " . ($acc['label'] ?? '')], 'ترويج: تنبيه');
+    }
+
     static function reply($m, $chat, $acc) {
-        global $wpdb; if (($m['type'] ?? '') !== 'text' || !($a = self::answer($m['body'] ?? ''))) return;
-        $mt = MWC_Store::t('messages');   // لازم آخر رسالة مننا في المحادثة تكون من الترويج نفسه، وإلا «1» تبقى رد على حاجة تانية
+        global $wpdb; $mt = MWC_Store::t('messages');   // المرحلة بتتعرف من آخر رسالة مننا في المحادثة، عشان «1» ما تتفهمش غلط
         $last = $wpdb->get_row($wpdb->prepare("SELECT sender, ts FROM $mt WHERE chat_id=%d AND direction='out' ORDER BY id DESC LIMIT 1", $chat['id']), ARRAY_A);
-        if (!$last || strpos((string) $last['sender'], 'حملة: ' . self::TAG) !== 0 || (int) $last['ts'] < time() - 30 * 86400) return;
-        remove_all_actions('mwc_bot_incoming');   // الرد هنا، فالبوت ما يردش على نفس الرسالة
-        $lt = MWC_Store::t('leads'); $l = MWC_Leads::by_phone($chat['wa_id']); $c = self::cfg();
-        if ($a === 2) {
+        $by = (string) ($last['sender'] ?? ''); $age = time() - (int) ($last['ts'] ?? 0); $body = ($m['type'] ?? '') === 'text' ? (string) ($m['body'] ?? '') : '';
+        $promo = strpos($by, 'حملة: ' . self::TAG) === 0; $stage = $by === 'ترويج: قسم' ? 'dept' : ($by === 'ترويج: خدمة ac' ? 'ac' : ($by === 'ترويج: خدمة cold' ? 'cold' : ''));
+        if ($by === 'ترويج: تم' && $age < 12 * 3600) { remove_all_actions('mwc_bot_incoming'); return; }   // الطلب اتسجل: الفريق بيكمّل، والبوت ما يسألش
+        if ((!$promo && !$stage) || $age > 30 * 86400) return;
+        $lt = MWC_Store::t('leads'); $l = MWC_Leads::by_phone($chat['wa_id']); $c = self::cfg(); $cold = in_array('cold', self::seg($l['category'] ?? '')[1], true);
+        $a = $body === '' ? 0 : self::answer($body); $word = trim($body) !== '' && !preg_match('/^\D{0,2}[1-3١-٣]\D{0,2}$/u', trim($body));
+        if ($a === 2 && ($promo || $word)) {
+            remove_all_actions('mwc_bot_incoming');
             if ($l) $wpdb->update($lt, ['status' => 'blocked', 'updated' => time()], ['id' => $l['id']]);
             $wpdb->query($wpdb->prepare('UPDATE ' . MWC_Store::t('items') . " SET status='skipped', error='طلب الإيقاف' WHERE phone=%s AND status='queued'", $chat['wa_id']));
             self::put(['no' => (int) ($c['no'] ?? 0) + 1]);
-            MWC_Rest::do_send((int) $chat['id'], ['type' => 'text', 'body' => "تم ✅\nأوقفنا الرسائل الدعائية عنكم بناءً على رغبتكم، ونعتذر عن الإزعاج 🌷\nوإذا احتجتم خدمتنا بأي وقت، حياكم الله."], 'ترويج: إيقاف');
+            self::say($chat, "تم ✅\nأوقفنا الرسائل الدعائية عنكم بناءً على رغبتكم، ونعتذر عن الإزعاج 🌷\nوإذا احتجتم خدمتنا بأي وقت، حياكم الله.", 'ترويج: إيقاف');
             MWC_Store::log('optout', 'العميل ' . $chat['wa_id'] . ' اختار 2 — اتمنع من الترويج', 'النظام'); return;
         }
-        if ($l) { $tags = array_unique(array_filter(array_merge(explode(',', (string) $l['tags']), ['مهتم']))); $wpdb->update($lt, ['tags' => implode(',', $tags), 'updated' => time()], ['id' => $l['id']]); }
-        self::put(['yes' => (int) ($c['yes'] ?? 0) + 1]);
-        MWC_Rest::do_send((int) $chat['id'], ['type' => 'text', 'body' => "حياكم الله 🌷 سعدنا باهتمامكم.\n\nعشان نجهز لكم العرض المناسب، أرسلوا لنا:\n🔹 الخدمة: غسيل / صيانة / إصلاح / غرف تبريد وتجميد\n🔹 عدد الأجهزة تقريبًا\n🔹 الحي أو موقعكم في مكة 📍\n\nوفريقنا يتواصل معكم."], 'ترويج: مهتم');
-        $cid = MWC_Store::contact_upsert(self::OPS, ['_auto' => 1]);
-        if ($cid) MWC_Rest::do_send(MWC_Store::chat_get_or_create($acc['id'], $cid), ['type' => 'text', 'body' => "🔥 *عميل مهتم من ترويج مكة*\n🏢 " . ($l['name'] ?? $chat['name'] ?? '') . "\n🏷️ " . ($l['category'] ?? '') . "\n📱 +" . $chat['wa_id'] . "\n💬 المحادثة على رقم: " . ($acc['label'] ?? '')], 'ترويج: تنبيه');
-        MWC_Store::log('campaign', '🔥 مهتم من ترويج مكة: ' . ($l['name'] ?? '') . ' ' . $chat['wa_id'], 'النظام');
+        $p = $promo && $a === 1 ? [$cold ? 'dept' : 'ac', 0] : ($body === '' ? null : self::pick($body, $stage ?: 'dept', $cold));
+        if ($promo && $a !== 1 && !$p) return;   // سؤال عادي على الإعلان → الرد الآلي المعتاد
+        remove_all_actions('mwc_bot_incoming');
+        if ($promo) {
+            if ($l) $wpdb->update($lt, ['tags' => implode(',', array_unique(array_filter(array_merge(explode(',', (string) $l['tags']), ['مهتم'])))), 'updated' => time()], ['id' => $l['id']]);
+            self::put(['yes' => (int) ($c['yes'] ?? 0) + 1]); MWC_Store::log('campaign', '🔥 مهتم من ترويج مكة: ' . ($l['name'] ?? '') . ' ' . $chat['wa_id'], 'النظام');
+            if ($p && !$p[1]) self::ops($acc, $chat, $l, '🔥 *عميل مهتم من ترويج مكة*', '⏳ بيختار الخدمة دلوقتي');
+        }
+        if ($p && !$p[1]) { [$t, $who] = self::menu($p[0]); self::say($chat, $t, $who); return; }
+        $svc = $p ? self::SVC[$p[0]][$p[1]] : '';
+        self::say($chat, $svc ? "تم ✅ سجلنا طلبكم: *$svc*\nفريقنا يتواصل معكم 🌷" : "وصلت رسالتكم ✅\nفريقنا يتواصل معكم 🌷", 'ترويج: تم');
+        self::ops($acc, $chat, $l, $svc ? '✅ *طلب جديد من ترويج مكة*' : '💬 *عميل ترويج محتاج رد*', $svc ? "🛠️ الخدمة: $svc" : '📝 كتب: ' . mb_substr($body ?: 'مرفق', 0, 200));
     }
 
     static function state() {
