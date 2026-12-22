@@ -55,6 +55,9 @@ class MWC_Story {
     /** فيديو تقسيم صوته طلع غلط: يتأرشف ويتسجل من جديد (مرة واحدة) */
     static function redo() {
         $o = self::o(); if (empty($o['redo2'])) { foreach (['tale-1', 'kitchen-1', 'regret-1', 'bakery-1'] as $x) unset($o['done'][$x]); self::put(['done' => $o['done'], 'redo2' => 1]); }   // التسجيل ده كان من غير سكتات وما اترسمش
+        $o = self::o(); if (empty($o['redo3'])) {   // فيديوهات اتعلّم عليها إنها نزلت وهي ما راحتش لأي منصة
+            $all = MWC_Status::metas(); $z = 0; foreach ($all as $k => $m) if (preg_match('/20261222-(165733-62477a|171617-dda55d|172132-f7b01c)-/', $k) && !empty($m['xp'])) { unset($all[$k]['xp']); $z++; } if ($z) update_option(MWC_Status::META, $all, false); self::put(['redo3' => 1]);
+        }
         $o = self::o(); if (!empty($o['redo1'])) return; $all = MWC_Status::metas(); foreach ($all as $k => $m) if (($m['story'] ?? '') === 'duct-1') { $all[$k]['state'] = 'archived'; $all[$k]['why'] = 'voice'; } update_option(MWC_Status::META, $all, false);
         unset($o['done']['duct-1']); self::put(['done' => $o['done'], 'redo1' => 1]);
     }
@@ -73,8 +76,12 @@ class MWC_Story {
         $c = (array) (Mutqan_AI::runtime()['providers']['gemini'] ?? []); if (empty($c['key']) || !is_file($file) || filesize($file) > 13000000) return null;
         $L = ''; foreach ($vl as $i => $x) $L .= ($i + 1) . ') ' . $x . "\n";
         $q = "The audio is a voice-over for Saudi ads. Expected lines in order:\n" . $L . "\nListen carefully and compare. Return JSON only: {\"score\": 1-10 (how natural the SAUDI / Hijazi dialect sounds; Egyptian, Levantine or classical reading lowers it), \"bad\": [numbers of lines that are missing, repeated, or have a wrongly pronounced or replaced word], \"note\": \"short reason in Arabic\"}";
-        $r = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode((string) $c['model']) . ':generateContent', ['timeout' => 70, 'headers' => ['x-goog-api-key' => $c['key'], 'Content-Type' => 'application/json'], 'body' => wp_json_encode(['contents' => [['role' => 'user', 'parts' => [['inlineData' => ['mimeType' => 'audio/wav', 'data' => base64_encode((string) file_get_contents($file))]], ['text' => $q]]]], 'generationConfig' => ['responseMimeType' => 'application/json', 'temperature' => 0]])]);
-        if (is_wp_error($r) || (int) wp_remote_retrieve_response_code($r) !== 200) { self::put(['qae' => gmdate('H:i ') . $c['model'] . ' ' . (is_wp_error($r) ? $r->get_error_message() : wp_remote_retrieve_response_code($r) . ' ' . mb_substr((string) wp_remote_retrieve_body($r), 0, 200))]); return null; }
+        @set_time_limit(300); $r = null; foreach (array_unique(['gemini-2.5-flash', 'gemini-2.5-flash-lite', (string) $c['model']]) as $md) {   // رصيد الفحص بعيد عن رصيد البوت قدر الإمكان
+        $r = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($md) . ':generateContent', ['timeout' => 70, 'headers' => ['x-goog-api-key' => $c['key'], 'Content-Type' => 'application/json'], 'body' => wp_json_encode(['contents' => [['role' => 'user', 'parts' => [['inlineData' => ['mimeType' => 'audio/wav', 'data' => base64_encode((string) file_get_contents($file))]], ['text' => $q]]]], 'generationConfig' => ['responseMimeType' => 'application/json', 'temperature' => 0]])]);
+        if (is_wp_error($r) || (int) wp_remote_retrieve_response_code($r) !== 200) { self::put(['qae' => gmdate('H:i ') . $md . ' ' . (is_wp_error($r) ? $r->get_error_message() : wp_remote_retrieve_response_code($r) . ' ' . mb_substr((string) wp_remote_retrieve_body($r), 0, 200))]); $r = null; continue; }
+            break;
+        }
+        if (!$r) return null;
         $j = json_decode(wp_remote_retrieve_body($r), true); $a = json_decode((string) ($j['candidates'][0]['content']['parts'][0]['text'] ?? ''), true); if (!is_array($a) || !isset($a['score'])) return null;
         return [(int) $a['score'], array_values(array_filter(array_map('intval', (array) ($a['bad'] ?? [])))), mb_substr((string) ($a['note'] ?? ''), 0, 160)];
     }
@@ -122,12 +129,14 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
         $n = ''; $ty = ''; $best = PHP_INT_MAX; $xt = (array) ($o['xt'] ?? []); foreach (MWC_Status::metas() as $k => $m) if (strpos($k, MWC_Status::VF . '/') === 0 && !empty($m['story']) && empty($m['xp']) && ($m['state'] ?? '') !== 'archived') { $y = self::type($m['story']); $w = (int) ($xt[$y] ?? 0); if ($w < $best) { $best = $w; $ty = $y; $n = substr($k, strlen(MWC_Status::VF) + 1); } }
         if ($n === '') return; $day = MWC_Store::riyadh('Y-m-d'); $x = ($o['xday'] ?? '') === $day ? (array) $o['xn'] : []; $c = MWC_Social::chans(); $q = get_option(MWC_Social::Q, []); $q = is_array($q) ? $q : []; $p = 0;
         foreach ($c as &$ch) {
-            $cap = self::XCAP[$ch['p']] ?? 0; if (empty($ch['on']) || MWC_Social::held($ch) || !MWC_Social::wants($ch, 'vid') || (int) ($x[$ch['id']] ?? 0) >= $cap) continue;
+            $cap = (int) ceil((self::XCAP[$ch['p']] ?? 0) * min(1, ($h - 7) / 14)); if (empty($ch['on']) || MWC_Social::held($ch) || !MWC_Social::wants($ch, 'vid') || (int) ($x[$ch['id']] ?? 0) >= $cap) continue;
             $u = (array) ($ch['used'][MWC_Status::VF] ?? []); if (in_array($n, $u, true)) continue;
             $u[] = $n; $ch['used'][MWC_Status::VF] = $u; $x[$ch['id']] = (int) ($x[$ch['id']] ?? 0) + 1; $p += (int) MWC_Social::push($q, $ch, MWC_Status::VF, $n, 'story');
         }
         unset($ch); if ($p) { MWC_Social::put_chans($c); update_option(MWC_Social::Q, $q, false); }
-        if ((int) ($x['wa'] ?? 0) < self::XWA) { $x['wa'] = (int) ($x['wa'] ?? 0) + 1; $v = array_values(array_filter((array) get_option('mwc_vid_now', []), function ($z) { return ($z['ts'] ?? 0) > time() - 86400; })); $v[] = ['n' => $n, 'ts' => time()]; update_option('mwc_vid_now', $v, false); }
+        $wa = (int) ($x['wa'] ?? 0) < (int) ceil(self::XWA * min(1, ($h - 7) / 14));
+        if (!$p && !$wa) { self::put(['xnext' => time() + 1200]); return; }   // كل المنصات واصلة حد الساعة: الفيديو يستنى دوره وما يتحسبش إنه نزل
+        if ($wa) { $x['wa'] = (int) ($x['wa'] ?? 0) + 1; $v = array_values(array_filter((array) get_option('mwc_vid_now', []), function ($z) { return ($z['ts'] ?? 0) > time() - 86400; })); $v[] = ['n' => $n, 'ts' => time()]; update_option('mwc_vid_now', $v, false); }
         MWC_Status::meta_put(MWC_Status::VF, $n, ['xp' => time()]); $xt[$ty] = time(); self::put(['xday' => $day, 'xn' => $x, 'xnext' => time() + 1800, 'xt' => $xt]); MWC_Design::logx('🚀 حكاية نزلت على طول: ' . $n . ' • ' . $p . ' نشرة');
     }
     /** علي: «مش صور متركبة» — الريلز المعمولة من صور ثابتة بتتأرشف (مش بتتمسح) أول ما يبقى عندنا 6 حكايات جاهزة */
