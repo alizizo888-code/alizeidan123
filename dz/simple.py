@@ -18,7 +18,17 @@ def brand(im, logo, y):
 def phone(im, y, acc):
     W = im.width; d = ImageDraw.Draw(im); d.rounded_rectangle((60, y, W - 60, y + 100), 50, fill=acc + (255,)); d.text((W // 2 - 30, y + 48), D.PHONES[1] + '   •   ' + D.PHONES[0], font=D.F(9, 50), fill=(255, 255, 255), anchor='mm')
     d.ellipse((W - 148, y + 12, W - 72, y + 88), fill=(255, 255, 255, 255)); im.alpha_composite(D.emo('phone', 48), (W - 134, y + 26))
+def types(h):
+    """كل أنواع المكيفات وغرف التبريد والتجميد، كل نوع باسمه (علي 2026-12-22)"""
+    import kinds
+    im = Image.new('RGBA', (960, h), (255, 255, 255, 255)); d = ImageDraw.Draw(im); n = 5 if h < 480 else 3; g = 10; r = -(-9 // n); cw = (960 - g * (n + 1)) // n; ch = (h - g * (r + 1)) // r; lb = 40 if n == 5 else 50
+    for i, k in enumerate(kinds.ALL):
+        row = i // n; cnt = min(n, 9 - row * n); x0 = (960 + cnt * cw + (cnt - 1) * g) // 2; x = x0 - (i % n + 1) * cw - (i % n) * g; y = g + row * (ch + g); cold = k in ('cool', 'freeze')
+        d.rounded_rectangle((x, y, x + cw, y + ch), 22, fill=(214, 238, 255, 255) if cold else (241, 246, 251, 255)); aw = min(cw - 12, int((ch - lb - 14) * 300 / 140)); a = kinds.art(k, aw)
+        im.alpha_composite(a, (x + (cw - aw) // 2, y + (ch - lb - a.height) // 2 + 4)); txt(d, (x + cw // 2, y + ch - lb // 2 - 5), kinds.K[k][0], 9, 27 if n == 5 else 34, INK, cw - 14)
+    return im.convert('RGB')
 def scene(name, seed, h):
+    if name == 'types': return D.shadowed(D.rounded(types(h), 44), 44, 24, 70)
     s = illus.render(name, seed).convert('RGB').resize((960, 960), Image.LANCZOS); y = min(int(960 * CY.get(name, .1)), 960 - h); return D.shadowed(D.rounded(s.crop((0, y, 960, y + h)), 44), 44, 24, 70)
 def tile(e, t, w, h, acc):
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle((1, 1, w - 2, h - 2), 28, fill=(255, 255, 255, 255), outline=acc + (255,), width=3)
