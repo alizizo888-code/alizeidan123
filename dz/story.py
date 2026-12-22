@@ -542,21 +542,27 @@ def align(wav, lines):
     tot = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', wav], capture_output=True).stdout.decode()); a = [float(x.split()[0]) for x in e.split('silence_start: ')[1:]]; b = [float(x.split()[0]) for x in e.split('silence_end: ')[1:]]
     if len(b) < len(a): b.append(tot)
     G = [(x, y) for x, y in zip(a, b)]; st = G[0][1] if G and G[0][0] < .06 else 0.; en = G[-1][0] if G and G[-1][1] > tot - .06 else tot; G = [g for g in G if g[0] > st + .2 and g[1] < en - .2]
-    n = len(lines); L = [len(x) + 5 for x in lines]; S = float(sum(L)); ex = []; q = 0
-    for x in L[:-1]: q += x; ex.append(st + (en - st) * q / S)
-    m = n - 1
-    if len(G) < m: cut = [(x - .05, x + .05) for x in ex]
-    else:   # أحسن اختيار بالترتيب: قريب من المكان المتوقع وسكتته أطول
-        cost = lambda i, k: abs((G[k][0] + G[k][1]) / 2 - ex[i]) / (en - st) * 9 - min(G[k][1] - G[k][0], 1.2) * 1.4
+    n = len(lines); m = n - 1; L = [len(x) + 5 for x in lines]; S = float(sum(L))
+    if len(G) < m:
+        if n > 12: raise RuntimeError(f'voice split {len(G)}<{m}')
+        ex = []; q = 0
+        for x in L[:-1]: q += x; ex.append(st + (en - st) * q / S)
+        cut = [(x - .05, x + .05) for x in ex]
+    else:   # أحسن تقسيم: مدة كل جملة قريبة من طولها، والسكتة الأطول أولى (بيشتغل لحوار واحد أو كذا حوار في تسجيل واحد)
+        voiced = (en - st) - sum(sorted((b_ - a_ for a_, b_ in G), reverse=True)[:m]); rt = voiced / S
+        seg = lambda i, a_, b_: min(4., abs((b_ - a_) - L[i] * rt) / (L[i] * rt)) * 1.6 + (6 if b_ - a_ < .3 else 0)
+        pb = lambda k: -min(G[k][1] - G[k][0], 1.4) * 1.3
         B = [[9e9] * len(G) for _ in range(m)]; P = [[-1] * len(G) for _ in range(m)]
-        for i in range(m):
-            for k in range(len(G)):
-                if i == 0: B[i][k] = cost(i, k); continue
-                p = min(range(k), key=lambda z: B[i - 1][z], default=-1)
-                if p >= 0 and B[i - 1][p] < 9e8: B[i][k] = B[i - 1][p] + cost(i, k); P[i][k] = p
+        for k in range(len(G)):
+            if m: B[0][k] = seg(0, st, G[k][0]) + pb(k)
+        for i in range(1, m):
+            for k in range(i, len(G)):
+                for z in range(max(i - 1, k - 14), k):
+                    v = B[i - 1][z] + seg(i, G[z][1], G[k][0]) + pb(k)
+                    if v < B[i][k]: B[i][k] = v; P[i][k] = z
         cut = []
         if m:
-            k = min(range(len(G)), key=lambda z: B[m - 1][z])
+            k = min(range(len(G)), key=lambda z: B[m - 1][z] + seg(m, G[z][1], en))
             for i in range(m - 1, -1, -1): cut.append(G[k]); k = P[i][k]
         cut = cut[::-1]
     e0 = [st] + [g[1] for g in cut]; e1 = [g[0] for g in cut] + [en]; return list(zip(e0, e1))
@@ -576,16 +582,16 @@ def fx(s):
     if k == 'fix': return [(f"anoisesrc=d={max(1, T - .6):.2f}:c=white:a=0.4,bandpass=f=3200:width_type=o:w=2,afade=t=in:d=0.4", .5, .2)] if s.get('mode') == 'wash' else [("anoisesrc=d=0.09:c=white:a=0.6,bandpass=f=2600:width_type=o:w=1", .6 + i * .32, .3) for i in range(int((T - 1) / .32))]
     if k in ('store', 'roof'): return [(f"anoisesrc=d={T:.2f}:c=brown:a=0.6,lowpass=f=300,afade=t=in:d=1", 0, .3)]
     v = SFX.get(k, []); return v if isinstance(v, list) else []
-def prep(st, wav=None):
+def prep(st, wav=None, vl=None, vo=0):
     """توقيت كل مشهد من الصوت. بيرجع أماكن قص الصوت"""
     if not wav: 
         for s in st: s.setdefault('T', max(3.6, .36 * len(s['ar'].split()) + 1.6) if s['s'] != 'end' else 5)
         return None
-    A = align(wav, [s['ar'] for s in st])
+    A = align(wav, vl)[vo:vo + len(st)] if vl else align(wav, [s['ar'] for s in st])
     for s, (a, b) in zip(st, A): s['v'] = b - a; s['T'] = max(5. if s['s'] == 'end' else 2.6, b - a + .62)
     return A
-def make(st, out, wav=None, nasheed=None):
-    A = prep(st, wav); tmp = out + '.v.mp4'; render(st, tmp, 22); T = total(st); cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp]; fc = []; lab = []; n = 1; at = 0
+def make(st, out, wav=None, nasheed=None, vl=None, vo=0):
+    A = prep(st, wav, vl, vo); tmp = out + '.v.mp4'; render(st, tmp, 22); T = total(st); cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp]; fc = []; lab = []; n = 1; at = 0
     if A: cmd += ['-i', wav]; n = 2
     elif nasheed: cmd += ['-stream_loop', '-1', '-i', nasheed]; n = 2; fc.append(f'[1:a]atrim=0:{T},volume=0.9,afade=t=out:st={T - 1.5}:d=1.5[n]'); lab.append('[n]')
     if A:

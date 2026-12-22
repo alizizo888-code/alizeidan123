@@ -408,7 +408,7 @@ def design():
                 if j.get("voice"): open("/tmp/st_v.wav", "wb").write(get(j["voice"], 90)); wav = "/tmp/st_v.wav"
                 t0 = time.time(); st = j["story"]
                 try:
-                    open("/tmp/dz.jpg", "wb").write(story.poster(st)); T = story.make(st, "/tmp/dz.mp4", wav)
+                    open("/tmp/dz.jpg", "wb").write(story.poster(st)); T = story.make(st, "/tmp/dz.mp4", wav, None, j.get("vl"), int(j.get("vo") or 0))
                     send_chunks(lambda b: dzpost(dict(b, kind="img")), j["id"], "/tmp/dz.jpg", "post.jpg"); send_chunks(lambda b: dzpost(dict(b, kind="vid")), j["id"], "/tmp/dz.mp4", "reel.mp4")
                     log("story", round(T, 1), "sec", os.path.getsize("/tmp/dz.mp4"), "took", round(time.time() - t0), "voice", [round(s.get("v", 0), 1) for s in st])
                 finally: story._C.clear()
