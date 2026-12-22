@@ -184,7 +184,7 @@ def call_box(size=210):
     d.text((size // 2, size + 22), 'للاتصال', font=F(7, 28), fill=WHITE, anchor='mm', direction='rtl'); return im
 def post_illus(src, logo, j, W, H):
     im = bg(W, H); _fx(im, j)
-    HH = 470; cy = {'gas': .36, 'tools': .28, 'outdoor': .34, 'cooling': .08, 'install': .1, 'cold': .22, 'saudi': .4, 'hotel': .36, 'eid': .22, 'ramadan': .16}.get(j.get('illus'), .2); sq = ImageOps.fit(src.convert('RGB'), (W, W), Image.LANCZOS).crop((0, int(W * cy), W, int(W * cy) + HH)).convert('RGBA')
+    HH = 470; cy = {'gas': .36, 'tools': .28, 'outdoor': .34, 'cooling': .08, 'install': .1, 'cold': .22, 'saudi': .4, 'vrf': .12, 'hotel': .36, 'eid': .22, 'ramadan': .16}.get(j.get('illus'), .2); sq = ImageOps.fit(src.convert('RGB'), (W, W), Image.LANCZOS).crop((0, int(W * cy), W, int(W * cy) + HH)).convert('RGBA')
     m = Image.new('L', (1, HH)); m.putdata([int(255 * min(1, y / 60, (HH - y) / 60)) for y in range(HH)]); sq.putalpha(m.resize((W, HH)))
     im.alpha_composite(sq, (0, 410)); _head(im, j, W - 70, 30, 84); _sticker(im, j, 40, 600)
     sr = serv_row(W - 140, TEAL); im.alpha_composite(sr, (70, 880))
@@ -255,7 +255,7 @@ def reel(src, logo, j, out, W=1080, H=1920, fps=30, T=15.0, stills=None):
     B_cards = [(chip_card(*o, W - 160, (TEAL, CORAL)[i % 2]), 800 + i * 190, 6.0 + i * 0.35) for i, o in enumerate(OFFERS)]
     # scene C: logo + CTA
     C_bg = bg(W, H, (0.5, 0.35)); C_logo = logo_disc(logo, 330)
-    C = [(text_layer('أكسجين للصيانة', F(9, 104), WHITE), 1010, 10.6), (text_layer('صيانة • إصلاح • تركيب غرف التبريد' if j.get('topic') == 'cold-maint' else 'غسيل • صيانة • إصلاح • تركيب', F(7, 44), TEAL), 1170, 10.9),
+    C = [(text_layer('أكسجين للصيانة', F(9, 104), WHITE), 1010, 10.6), (text_layer('غسيل • صيانة • تركيب • غرف تبريد', F(7, 44), TEAL), 1170, 10.9),
          (text_layer('مكة • جدة — تواصلوا معنا الآن', F(5, 44), MUTED), 1250, 11.2)]
     C_phone = phone_bar(W - 160); C_qr = call_box(230)
     P = particles(W, H, 55, j.get('id', 'x')); PS = PSTYLE.get(j.get('topic', ''), 'snow')

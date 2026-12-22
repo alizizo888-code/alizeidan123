@@ -160,7 +160,7 @@ def drill(c, x, y, s):
     c.set_source_rgb(*rgb('#94a3b8')); c.rectangle(x - s * .45, y + s * .15, s * .45, s * .06); c.fill()
 def thermo(c, x, y, h, txt, col='#38bdf8'):
     w = h * .5; c.set_source_rgb(*rgb('#0f172a')); rr(c, x, y, w * 2.2, h * .7, 16); c.fill()
-    c.set_source_rgb(*rgb(col)); c.select_font_face('DejaVu Sans', 0, 1); c.set_font_size(h * .38); e = c.text_extents(txt); c.move_to(x + w * 1.1 - e[2] / 2, y + h * .5); c.show_text(txt)
+    c.set_source_rgb(*rgb(col)); c.select_font_face('DejaVu Sans', 0, 1); c.set_font_size(h * .38); e = c.text_extents(txt); c.set_font_size(h * .38 * min(1, w * 1.8 / max(1, e[2]))); e = c.text_extents(txt); c.move_to(x + w * 1.1 - e[2] / 2, y + h * .5); c.show_text(txt)
 def box(c, x, y, w, h, col='#b45309'):
     lin(c, x, y, x + w, y + h, [(0, rgb(col)), (1, tuple(v * .65 for v in rgb(col)))]); c.rectangle(x, y, w, h); c.fill()
     c.set_source_rgba(1, 1, 1, .25); c.rectangle(x + w * .42, y, w * .16, h); c.fill()
@@ -293,7 +293,31 @@ def scene_hotel(c, S, R, pal):
         x += w + S * .012
     c.set_source_rgb(*rgb('#0f172a')); c.rectangle(0, S * .82, S, S * .18); c.fill(); ac_outdoor(c, S * .5, S * .38, S * .42, R)
     for _ in range(8): snowflake(c, R.uniform(.1, .9) * S, R.uniform(.3, .8) * S, R.uniform(10, 20), .8)
-SCENES = {'gauges': scene_gauges, 'cooling': scene_cooling, 'wash': scene_wash, 'install': scene_install, 'cold': scene_cold, 'gas': scene_gas, 'tools': scene_tools, 'outdoor': scene_outdoor, 'ramadan': scene_ramadan, 'eid': scene_eid, 'saudi': scene_saudi, 'hotel': scene_hotel}
+def scene_vrf(c, S, R, pal):
+    """تكييف مركزي: وحدات VRF على السطح + دكت"""
+    a, b = R.choice([('#0ea5e9', '#bae6fd'), ('#0f766e', '#99f6e4'), ('#1d4ed8', '#bfdbfe')]); lin(c, 0, 0, 0, S, [(0, rgb(a)), (.75, rgb(b)), (1, (1, 1, 1))]); c.paint()
+    x = 0
+    while x < S: w = R.uniform(.07, .13) * S; h = R.uniform(.12, .3) * S; c.set_source_rgba(1, 1, 1, .28); c.rectangle(x, S * .6 - h, w, h); c.fill(); x += w + 8
+    lin(c, 0, S * .58, 0, S, [(0, rgb('#cbd5e1')), (1, rgb('#94a3b8'))]); c.rectangle(0, S * .58, S, S * .42); c.fill()
+    for i in range(3):   # وحدات VRF
+        X, Y, W_, H_ = S * (.05 + i * .225), S * .16, S * .205, S * .44
+        c.set_source_rgba(0, 0, 0, .18); rr(c, X + 10, Y + 14, W_, H_, 14); c.fill(); lin(c, X, Y, X + W_, Y, [(0, (1, 1, 1)), (1, rgb('#dbe4ee'))]); rr(c, X, Y, W_, H_, 14); c.fill()
+        c.set_source_rgb(*rgb('#334155')); rr(c, X + W_ * .1, Y - S * .022, W_ * .8, S * .026, 6); c.fill()
+        for k in (0, 1):
+            cx, cy, r = X + W_ / 2, Y + H_ * (.24 + k * .4), W_ * .36; c.set_source_rgb(*rgb('#1e293b')); c.arc(cx, cy, r, 0, 2 * math.pi); c.fill(); t0 = R.random() * 6
+            for q in range(5):
+                t = t0 + q * 2 * math.pi / 5; c.move_to(cx, cy); c.arc(cx, cy, r * .86, t, t + .62); c.close_path(); c.set_source_rgb(*rgb('#64748b')); c.fill()
+            c.set_line_width(2.5); c.set_source_rgba(.8, .87, .95, .8)
+            for q in (.4, .65, .92): c.arc(cx, cy, r * q, 0, 2 * math.pi); c.stroke()
+            c.set_source_rgb(*rgb('#e2e8f0')); c.arc(cx, cy, r * .15, 0, 2 * math.pi); c.fill()
+        c.select_font_face('DejaVu Sans', 0, 1); c.set_font_size(S * .026); c.set_source_rgb(*rgb('#0369a1')); e = c.text_extents('VRF'); c.move_to(X + W_ / 2 - e[2] / 2, Y + H_ * .955); c.show_text('VRF')
+    for k, col in ((0, '#c2703d'), (1, '#e2e8f0')):   # مواسير
+        c.set_source_rgb(*rgb(col)); c.set_line_width(S * .014); y = S * (.625 + k * .025); c.move_to(S * .08, y); c.line_to(S * .79, y); c.stroke()
+    lin(c, S * .77, 0, S * .97, 0, [(0, rgb('#f1f5f9')), (.5, rgb('#cbd5e1')), (1, rgb('#94a3b8'))]); c.rectangle(S * .77, S * .28, S * .19, S * .34); c.fill()   # دكت
+    c.set_source_rgba(.28, .35, .45, .55); c.set_line_width(4)
+    for k in range(1, 5): c.move_to(S * .77, S * (.28 + k * .068)); c.line_to(S * .96, S * (.28 + k * .068)); c.stroke()
+    c.set_source_rgb(*rgb('#64748b')); rr(c, S * .75, S * .235, S * .23, S * .05, 8); c.fill()
+SCENES = {'gauges': scene_gauges, 'cooling': scene_cooling, 'wash': scene_wash, 'install': scene_install, 'cold': scene_cold, 'gas': scene_gas, 'tools': scene_tools, 'outdoor': scene_outdoor, 'ramadan': scene_ramadan, 'eid': scene_eid, 'saudi': scene_saudi, 'hotel': scene_hotel, 'vrf': scene_vrf}
 TOPIC = {'gauges': 'ac-maint', 'cooling': 'brand', 'wash': 'ac-wash', 'install': 'ac-install', 'cold': 'cold-maint', 'gas': 'ac-maint', 'tools': 'ac-maint', 'outdoor': 'tips-general'}
 
 def render(scene, seed, S=1080):
