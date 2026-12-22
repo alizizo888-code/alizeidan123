@@ -151,7 +151,7 @@ class MWC_Design {
         $out = []; $ch = false;
         // الأقسام بالتبادل: غسيل ← صيانة ← تركيب ← تبريد ← نصايح … عشان كل قسم يتملي بسرعة
         $lng = false; $seen = []; $rk = []; foreach ($q as $id => $x) { $tf = explode('/', $x['k'], 2)[0]; $seen[$tf] = ($seen[$tf] ?? 0) + 1; $rk[$id] = $seen[$tf]; }
-        uksort($q, function ($a, $b) use ($rk, $q) { return [empty($q[$a]['story']), empty($q[$a]['long']), empty($q[$a]['simple']), $rk[$a]] <=> [empty($q[$b]['story']), empty($q[$b]['long']), empty($q[$b]['simple']), $rk[$b]]; });   // الريلز الطويلة (واحد في المرة) والشكل البسيط الأول
+        uksort($q, function ($a, $b) use ($rk, $q) { return [empty($q[$a]['story']), !MWC_Story::hot($q[$a]['sk'] ?? ''), empty($q[$a]['long']), empty($q[$a]['simple']), $rk[$a]] <=> [empty($q[$b]['story']), !MWC_Story::hot($q[$b]['sk'] ?? ''), empty($q[$b]['long']), empty($q[$b]['simple']), $rk[$b]]; });   // الريلز الطويلة (واحد في المرة) والشكل البسيط الأول
         foreach ($q as $id => &$x) {
             $il = strpos($x['k'], 'illus/') === 0;
             if ((!$il && !isset($S[$x['k']])) || $x['at'] < time() - 10 * 86400 || ($x['st'] === 'run' && $x['tries'] >= 3 && $x['t'] < time() - 1800)) { unset($q[$id]); $ch = true; continue; }

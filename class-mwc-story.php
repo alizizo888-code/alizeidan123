@@ -48,6 +48,7 @@ class MWC_Story {
                 $t = $x['w'] === 't'; $txt .= ($t ? 'Technician' : 'Customer') . ': ' . $x['ar'] . "\n";
 $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad'; $ok = in_array($sc, ['cool', 'ba'], true) || $md === 'ok';
                 $st = $t ? ($i === $last ? 'warm, confident, inviting' : ($md === 'alert' ? 'serious, caring warning' : ($up ? 'storytelling, a bit concerned' : ($ok ? 'proud, happy storytelling' : 'confident, friendly, reassuring')))) : ($up ? 'upset, worried, complaining' : ($ok ? 'relieved, happy, grateful' : ($c ? 'natural conversational' : 'curious, conversational'))); $c++;
+                if ($sc === 'wise') $st = 'wise, slow, deep, reflective'; elseif ($sc === 'spot' && $t) $st = 'warm, respectful, addressing a dear customer'; if (!$t && !empty($x['age'])) $st = ($x['age'] === 'old' ? 'elderly man with an aged gentle voice, ' : 'energetic young man, ') . $st;
                 $parts[] = ['text' => $x['ar'] . ' <long pause>', 'speech_metadata' => ['speaker' => $t ? 'Technician' : 'Customer', 'style' => $st . ', Saudi Hijazi dialect, lively pace']];
             }
             $txt .= "\n";
@@ -66,6 +67,8 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
         $raw = base64_decode($a); if (strlen($raw) < 24000 * 2 * 8 * count($ks)) return $m . ' short audio ' . strlen($raw);
         wp_mkdir_p($dir); if (@file_put_contents($dir . '/' . $n, substr($raw, 0, 4) === 'RIFF' ? $raw : self::wav($raw)) === false) return 'fs'; return $url;
     }
+    /** الرسايل الموجهة والحِكم ليها الأولوية في الرسم والنشر (علي 2026-12-22) */
+    static function hot($sk) { return (bool) preg_match('/^(for|wise)-/', (string) $sk); }
     static function enqueue($k, $voice, $vl = null, $vo = 0) {
         $b = self::bank()[$k];
         return MWC_Long::add(['k' => 'illus/story', 'top' => $b['f'], 'vid' => 1, 'story' => $b['l'], 'voice' => $voice, 'vl' => $vl, 'vo' => $vo, 'sk' => $k, 'cap' => $b['cap']]);
@@ -74,7 +77,7 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
     const XCAP = ['facebook' => 8, 'instagram' => 4, 'youtube' => 3, 'threads' => 6, 'tiktok' => 1]; const XWA = 4;
     static function express() {
         $h = (int) MWC_Store::riyadh('G'); if ($h < 8 || $h >= 23 || !class_exists('MWC_Social')) return; $o = self::o(); if (time() < (int) ($o['xnext'] ?? 0)) return;
-        $n = ''; foreach (MWC_Status::metas() as $k => $m) if (strpos($k, MWC_Status::VF . '/') === 0 && !empty($m['story']) && empty($m['xp']) && ($m['state'] ?? '') !== 'archived') { $n = substr($k, strlen(MWC_Status::VF) + 1); break; }
+        $n = ''; foreach (MWC_Status::metas() as $k => $m) if (strpos($k, MWC_Status::VF . '/') === 0 && !empty($m['story']) && empty($m['xp']) && ($m['state'] ?? '') !== 'archived') { $c_ = substr($k, strlen(MWC_Status::VF) + 1); if ($n === '') $n = $c_; if (self::hot($m['story'])) { $n = $c_; break; } }
         if ($n === '') return; $day = MWC_Store::riyadh('Y-m-d'); $x = ($o['xday'] ?? '') === $day ? (array) $o['xn'] : []; $c = MWC_Social::chans(); $q = get_option(MWC_Social::Q, []); $q = is_array($q) ? $q : []; $p = 0;
         foreach ($c as &$ch) {
             $cap = self::XCAP[$ch['p']] ?? 0; if (empty($ch['on']) || MWC_Social::held($ch) || !MWC_Social::wants($ch, 'vid') || (int) ($x[$ch['id']] ?? 0) >= $cap) continue;
