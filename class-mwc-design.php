@@ -71,6 +71,53 @@ class MWC_Design {
         self::logx('🇸🇦 محتوى سعودي جديد: اتأرشف ' . $n . ' تصميم قديم وبيتعمل بدالهم');
     }
     static function mk($f, $p, $sub, $pill) { return ['id' => substr(md5($f . $p[0] . $p[1] . $sub . $pill), 0, 8), 'f' => $f, 'l1' => $p[0], 'l2' => $p[1], 'sub' => $sub, 'pill' => $pill, 'born' => time(), 'off' => 0]; }
+    /** المواسم (2026-12-22): بتدخل وتخرج لوحدها بالتاريخ. رمضان 8/2/2027 والعيد 9/3/2027 (أم القرى)، الحج منتصف مايو 2027.
+     *  [من، لحد، [[القسم، سطر أبيض، سطر ملون، سطر صغير، تيكت]…]] — لسنة جديدة ضيف مواسم بتواريخها */
+    const SEASONS = [
+        'winter27' => ['2026-12-22', '2027-01-20', [
+            ['ac-wash', 'الشتاء أنسب وقت', 'لغسيل المكيف', 'غسيل عميق قبل يرجع الحر', 'غسيل مكيفات الشتاء'],
+            ['ac-maint', 'قبل يرجع الحر', 'افحصي مكيفك الحين', 'فحص مجاني لحد مكيفين', 'صيانة الشتاء'],
+            ['tips-general', 'قفلتي المكيف', 'للشتاء؟ نظفيه أول', 'الغبار والرطوبة يسببون ريحة', 'نصيحة الشتاء'],
+            ['ac-install', 'ناوية تغيّرين', 'مكيفات البيت؟', 'نركّب بهدوء قبل زحمة الصيف', 'تركيب مكيفات الشتاء']]],
+        'preram27' => ['2027-01-09', '2027-02-07', [
+            ['ac-wash', 'قبل رمضان', 'اغسلي مكيفات البيت', 'هواء نظيف لبيتك في الشهر الكريم', 'تجهيز رمضان'],
+            ['ac-wash', 'عزايم رمضان', 'تبي هواء نظيف', 'نجهّز مكيفات المجلس والصالة', 'تجهيز رمضان'],
+            ['ac-maint', 'رمضان قريب', 'ومكيفك جاهز؟', 'فحص وصيانة قبل الشهر الكريم', 'صيانة قبل رمضان'],
+            ['ac-install', 'قبل رمضان', 'ركّبي مكيف المجلس', 'تركيب مرتب بضمان في مكة وجدة', 'تركيب قبل رمضان'],
+            ['cold-maint', 'موسم رمضان', 'وثلاجاتك جاهزة؟', 'للمطاعم والبقالات والمستودعات', 'غرف تبريد رمضان']]],
+        'ram27' => ['2027-02-08', '2027-03-08', [
+            ['brand', 'رمضان كريم', 'وبيتك مرتاح', 'أكسجين معكم طول الشهر الكريم', 'رمضان كريم'],
+            ['ac-maint', 'المكيف وقف', 'قبل الفطور؟', 'فني يوصلكم في مكة وجدة', 'صيانة في رمضان'],
+            ['ac-wash', 'قبل العيد', 'جهّزي مجلس الضيوف', 'غسيل مكيفات المجلس والصالة', 'تجهيز العيد']]],
+        'summer27' => ['2027-03-20', '2027-05-31', [
+            ['ac-wash', 'الحر على الأبواب', 'غسلتي مكيفك؟', 'احجزي قبل زحمة الصيف', 'تجهيز الصيف'],
+            ['ac-maint', 'قبل يشتد الحر', 'افحصي مكيفات البيت', 'فحص مجاني لحد مكيفين', 'صيانة قبل الصيف'],
+            ['ac-install', 'صيف جديد', 'مكيف جديد', 'نركّبه لك صح من أول مرة', 'تركيب قبل الصيف']]],
+        'hajj27' => ['2027-04-01', '2027-05-12', [
+            ['ac-maint', 'سكن الحجاج', 'مكيفاته جاهزة؟', 'فحص وصيانة العمائر والفنادق في مكة', 'تجهيز موسم الحج'],
+            ['cold-maint', 'موسم الحج', 'وغرف التبريد جاهزة؟', 'صيانة للمطاعم والمستودعات في مكة', 'غرف تبريد موسم الحج']]],
+    ];
+    /** مرة في اليوم: الموسم اللي بدأ يدخل بتصميماته في أول الطابور، واللي خلص تصميماته تتأرشف (مش بتتمسح) */
+    static function seasons() {
+        $day = gmdate('Y-m-d', time() + 3 * 3600); if (get_option('mwc_design_season') === $day) return; update_option('mwc_design_season', $day, false);
+        $H = self::heads(); $have = array_column($H, 'id'); $new = []; $gone = [];
+        foreach (self::SEASONS as $k => $s) foreach ($s[2] as $x) {
+            $h = self::mk($x[0], [$x[1], $x[2]], $x[3], $x[4]) + ['season' => $k]; $live = $day >= $s[0] && $day <= $s[1]; $i = array_search($h['id'], $have, true);
+            if ($live && $i === false) { $H[] = $h; $new[] = $h; } elseif (!$live && $i !== false && empty($H[$i]['off'])) { $H[$i]['off'] = time(); $gone[] = $h['id']; }
+        }
+        if (!$new && !$gone) return; update_option(self::HEADS_O, $H, false); $arch = 0; $q = self::o(self::Q);
+        if ($gone) {
+            $all = MWC_Status::metas(); foreach ($all as $k => &$m) if (($m['src'] ?? '') === 'design' && ($m['state'] ?? '') !== 'archived' && in_array($m['v']['h'] ?? '', $gone, true)) { $m['state'] = 'archived'; $m['why'] = 'season-end'; $arch++; }
+            unset($m); if ($arch) update_option(MWC_Status::META, $all, false);
+            foreach ($q as $id => $x) if (in_array($x['v']['h'] ?? '', $gone, true)) unset($q[$id]);
+        }
+        $front = []; $pal = array_keys(self::PALS);
+        foreach ($new as $i => $h) { $sc = array_keys(array_filter(self::SCENES, function ($t) use ($h) { return $t === $h['f']; })) ?: ['cooling'];
+            for ($j = 0; $j < 2; $j++) { $id = substr(sha1($h['id'] . $j . microtime()), 0, 16); $sn = $sc[($i + $j) % count($sc)];
+                $front[$id] = ['k' => 'illus/' . $sn, 'top' => $h['f'], 'v' => ['lay' => 'illus', 'pal' => $pal[($i + $j) % count($pal)], 'h' => $h['id']], 'vid' => 1, 'seed' => mt_rand(1, 999999), 'st' => 'wait', 't' => 0, 'tries' => 0, 'at' => time()]; } }
+        update_option(self::Q, $front + $q, false);
+        self::logx('📅 موسم: عناوين جديدة ' . count($new) . ' (' . count($front) . ' تصميم في أول الطابور) • خلصت ' . count($gone) . ' • اتأرشف ' . $arch);
+    }
     static function topic($f) { return isset(self::BANK[$f]) ? $f : 'brand'; }
     /** عنوان جديد مختلف عن الموجود: [سطرين] × سطر صغير × تيكت */
     static function spawn($f, &$H) {
@@ -156,7 +203,7 @@ class MWC_Design {
             $il = strpos($x['k'], 'illus/') === 0;
             if ((!$il && !isset($S[$x['k']])) || $x['at'] < time() - 10 * 86400 || ($x['st'] === 'run' && $x['tries'] >= 3 && $x['t'] < time() - 1800)) { unset($q[$id]); $ch = true; continue; }
             if (count($out) >= 2 || !($x['st'] === 'wait' || ($x['st'] === 'run' && $x['t'] < time() - 1800))) continue;
-            [$f, $sn] = explode('/', $x['k'], 2); if ($il) $f = self::SCENES[$sn] ?? 'brand'; $h = $H[$x['v']['h'] ?? ''] ?? null;
+            [$f, $sn] = explode('/', $x['k'], 2); if ($il) $f = $x['top'] ?? (self::SCENES[$sn] ?? 'brand'); $h = $H[$x['v']['h'] ?? ''] ?? null;
             if (!$h) { $x['v'] = self::variant($f); $h = $H[$x['v']['h']] ?? ['pill' => 'أكسجين للصيانة', 'l1' => 'مكيفات بيتك', 'l2' => 'علينا', 'sub' => 'غسيل • صيانة • تركيب • غرف تبريد']; }
             $out[] = ['id' => $id, 'url' => $il ? '' : $S[$x['k']], 'illus' => $il ? $sn : '', 'seed' => (int) ($x['seed'] ?? 0), 'img' => (int) $c['img'], 'vid' => (int) ($c['vid'] && $x['vid']), 'layout' => $x['v']['lay'], 'pal' => $x['v']['pal'],
                       'pill' => $h['pill'], 'l1' => $h['l1'], 'l2' => $h['l2'], 'sub' => $h['sub'], 'k' => crc32($x['k'] . $id) % 4, 'topic' => self::topic($f), 'audio' => class_exists('MWC_Audio') ? MWC_Audio::pick($id) : ''];
@@ -171,7 +218,7 @@ class MWC_Design {
         if (!MWC_Social::key_ok($req)) return new WP_Error('forbidden', 'مفتاح غلط', ['status' => 403]);
         $p = $req->get_json_params() ?: []; $id = preg_replace('~[^a-f0-9]~', '', (string) ($p['id'] ?? ''));
         $q = self::o(self::Q); if (!$id || empty($q[$id])) return new WP_Error('bad', 'job غير معروف', ['status' => 404]);
-        $x = $q[$id]; [$f, $n] = explode('/', $x['k'], 2); $il = $f === 'illus'; if ($il) $f = self::SCENES[$n] ?? 'brand';
+        $x = $q[$id]; [$f, $n] = explode('/', $x['k'], 2); $il = $f === 'illus'; if ($il) $f = $x['top'] ?? (self::SCENES[$n] ?? 'brand');
         if (!empty($p['error'])) { $q[$id]['st'] = 'wait'; $q[$id]['msg'] = mb_substr(sanitize_text_field((string) $p['error']), 0, 200); if ($q[$id]['tries'] >= 3) unset($q[$id]); update_option(self::Q, $q, false); return ['ok' => 1]; }
         $kind = ($p['kind'] ?? '') === 'vid' ? 'vid' : 'img'; $i = (int) ($p['i'] ?? 0); $cnt = max(1, (int) ($p['n'] ?? 1));
         $bin = base64_decode((string) ($p['data'] ?? ''), true); if ($bin === false || $bin === '') return new WP_Error('bad', 'الجزء فاضي', ['status' => 400]);
@@ -270,7 +317,7 @@ class MWC_Design {
         }
         update_option(self::STATS, $St, false);
     }
-    static function tick() { self::migrate(); self::heads(); if (empty(self::cfg()['on'])) return; if (!get_transient('mwc_dz_fill')) { set_transient('mwc_dz_fill', 1, 600); self::fill_base(); } $h = (int) gmdate('G', time() + 3 * 3600); if ($h >= 3) self::evolve(); }
+    static function tick() { self::seasons(); self::migrate(); self::heads(); if (empty(self::cfg()['on'])) return; if (!get_transient('mwc_dz_fill')) { set_transient('mwc_dz_fill', 1, 600); self::fill_base(); } $h = (int) gmdate('G', time() + 3 * 3600); if ($h >= 3) self::evolve(); }
 
     /** أول سطر في بوست التصميم = عنوانه */
     /** كلمات البحث لكل قسم (اسم الملف + عنوان ونص الصورة في جوجل) — مكة وجدة بالدور */
