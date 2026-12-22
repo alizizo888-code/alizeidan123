@@ -743,7 +743,7 @@ def render(st, out, crf=21, preset='veryfast'):
     if p.wait() == 0: os.rename(out + '.part.mp4', out)
 
 # ---------- الصوت ----------
-def align(wav, lines):
+def align(wav, lines, alt=False):
     """بيقسم التسجيل على الجمل: السكتات + طول كل جملة → [(بداية، نهاية)]"""
     e = subprocess.run(['ffmpeg', '-hide_banner', '-i', wav, '-af', 'silencedetect=n=-36dB:d=0.22', '-f', 'null', '-'], capture_output=True).stderr.decode()
     tot = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', wav], capture_output=True).stdout.decode()); a = [float(x.split()[0]) for x in e.split('silence_start: ')[1:]]; b = [float(x.split()[0]) for x in e.split('silence_end: ')[1:]]
@@ -757,7 +757,7 @@ def align(wav, lines):
         cut = [(x - .05, x + .05) for x in ex]
     else:   # أحسن تقسيم: مدة كل جملة قريبة من طولها، والسكتة الأطول أولى (بيشتغل لحوار واحد أو كذا حوار في تسجيل واحد)
         voiced = (en - st) - sum(sorted((b_ - a_ for a_, b_ in G), reverse=True)[:m]); rt = voiced / S
-        seg = lambda i, a_, b_: min(4., abs((b_ - a_) - L[i] * rt) / (L[i] * rt)) * 1.6 + (6 if b_ - a_ < .3 else 0)
+        seg = (lambda i, a_, b_: min(2.5, abs(math.log(max(.05, b_ - a_) / (L[i] * rt)))) ** 1.5 * 4 + (6 if b_ - a_ < .3 else 0)) if alt else (lambda i, a_, b_: min(4., abs((b_ - a_) - L[i] * rt) / (L[i] * rt)) * 1.6 + (6 if b_ - a_ < .3 else 0))
         pb = lambda k: -min(G[k][1] - G[k][0], 1.4) * 1.3
         B = [[9e9] * len(G) for _ in range(m)]; P = [[-1] * len(G) for _ in range(m)]
         for k in range(len(G)):
@@ -802,6 +802,10 @@ def prep(st, wav=None, vl=None, vo=0):
         for s in st: s.setdefault('T', max(3.6, .36 * len(s['ar'].split()) + 1.6) if s['s'] != 'end' else 5)
         return None
     A = align(wav, vl)[vo:vo + len(st)] if vl else align(wav, [s['ar'] for s in st])
+    if vl:   # تأكد إن مدة كل جملة منطقية لطولها، وإلا جرّب التقسيم التاني، وإلا الفيديو ما يطلعش
+        def bad(A): r = sorted((b - a) / (len(s['ar']) + 5) for s, (a, b) in zip(st, A)); m_ = r[len(r) // 2]; return r[0] < m_ * .4 or r[-1] > m_ * 2.4
+        if bad(A): A = align(wav, vl, True)[vo:vo + len(st)]
+        if bad(A): raise RuntimeError('voice split bad ' + str([round(b - a, 1) for a, b in A]))
     for s, (a, b) in zip(st, A): s['v'] = b - a; s['T'] = max(5. if s['s'] == 'end' else 2.6, b - a + .62)
     return A
 SR = 44100
