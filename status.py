@@ -159,7 +159,7 @@ def burst(s, fd, why):
     log("burst", why, "folders", {f: len(v[0]) for f, v in data.items()}, "accounts", len(accs))
     plan = {n: [] for n in accs}
     for f, (files, meta) in data.items():
-        order = sorted(files, key=lib_key)   # المكتبة من الأول للآخر: الأقدم رفعاً الأول، والجديد بيتضاف في الآخر
+        order = sorted(files, key=lambda x: (0 if meta.get(x, {}).get("first") else 1, lib_key(x)))   # المكتبة من الأول للآخر: الأقدم رفعاً الأول، والجديد بيتضاف في الآخر
         used = set(s.setdefault("used", {}).get(f, [])) & set(order)
         rnd = s.setdefault("round", {}).get(f, 1)
         taken = set()
@@ -174,7 +174,7 @@ def burst(s, fd, why):
         s["used"][f] = sorted(used); s["round"][f] = rnd
         log("library", f, "round", rnd, "done", len(used), "of", len(order))
     vplan = {}
-    allv = sorted({v["name"]: v for n in accs for v in vids_for(fd, n)}.values(), key=lambda v: lib_key(v["name"]))
+    allv = sorted({v["name"]: v for n in accs for v in vids_for(fd, n)}.values(), key=lambda v: (0 if v.get("first") else 1, lib_key(v["name"])))
     if allv:
         vused = set(s.setdefault("vused", [])) & {v["name"] for v in allv}; vtaken = set()
         for name in accs:
@@ -377,7 +377,7 @@ def dz_ready():
         try: import PIL  # noqa
         except Exception: subprocess.run(["pip", "install", "-q", "--no-cache-dir", "Pillow"], capture_output=True, timeout=600)
         os.makedirs(DZ + "/emoji", exist_ok=True)
-        for f in ["design.py", "illus.py", "simple.py", "kinds.py", "logo.png", "fonts/Cairo_500Medium.ttf", "fonts/Cairo_700Bold.ttf", "fonts/Cairo_900Black.ttf"] + ["emoji/" + e for e in ['1f321-fe0f.png', '1f381.png', '1f3c6.png', '1f3f7-fe0f.png', '1f44c.png', '1f4a1.png', '1f4a8.png', '1f4af.png', '1f4b0.png', '1f4cd.png', '1f4de.png', '1f4f2.png', '1f525.png', '1f527.png', '1f6e0-fe0f.png', '1f6e1-fe0f.png', '1f9ca.png', '1f9fc.png', '23f3.png', '26a0-fe0f.png', '26a1.png', '2705.png', '2728.png', '2744-fe0f.png', '2b50.png']]:
+        for f in ["design.py", "illus.py", "simple.py", "kinds.py", "story.py", "logo.png", "fonts/Cairo_500Medium.ttf", "fonts/Cairo_700Bold.ttf", "fonts/Cairo_900Black.ttf"] + ["emoji/" + e for e in ['1f321-fe0f.png', '1f381.png', '1f3c6.png', '1f3f7-fe0f.png', '1f44c.png', '1f4a1.png', '1f4a8.png', '1f4af.png', '1f4b0.png', '1f4cd.png', '1f4de.png', '1f4f2.png', '1f525.png', '1f527.png', '1f6e0-fe0f.png', '1f6e1-fe0f.png', '1f9ca.png', '1f9fc.png', '23f3.png', '26a0-fe0f.png', '26a1.png', '2705.png', '2728.png', '2744-fe0f.png', '2b50.png']]:
             open(DZ + "/" + f, "wb").write(get(DZRAW + f + "?t=" + str(int(time.time())), 120))
         import sys; sys.path.insert(0, DZ)
         from PIL import features
@@ -402,6 +402,17 @@ def design():
     for j in jobs[:2]:
         if mem_free() < 600: log("dz wait: low memory", mem_free()); return   # الواتساب أولى بالذاكرة
         try:
+            if j.get("story"):
+                import story
+                wav = None
+                if j.get("voice"): open("/tmp/st_v.wav", "wb").write(get(j["voice"], 90)); wav = "/tmp/st_v.wav"
+                t0 = time.time(); st = j["story"]
+                try:
+                    open("/tmp/dz.jpg", "wb").write(story.poster(st)); T = story.make(st, "/tmp/dz.mp4", wav)
+                    send_chunks(lambda b: dzpost(dict(b, kind="img")), j["id"], "/tmp/dz.jpg", "post.jpg"); send_chunks(lambda b: dzpost(dict(b, kind="vid")), j["id"], "/tmp/dz.mp4", "reel.mp4")
+                    log("story", round(T, 1), "sec", os.path.getsize("/tmp/dz.mp4"), "took", round(time.time() - t0), "voice", [round(s.get("v", 0), 1) for s in st])
+                finally: story._C.clear()
+                log("dz done", j["id"]); continue
             if j.get("long") or j.get("simple"):
                 import simple
                 if j.get("simple"):

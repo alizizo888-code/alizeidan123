@@ -1,0 +1,492 @@
+# حكايات أكسجين المرسومة (علي 2026-12-22): مشاهد متحركة بشخصيات من تصميمنا، والكلمة اللي عليها الدور بتنوّر، وتحتها إنجليزي
+import math, random, os, subprocess, sys
+import cairocffi as cairo
+from PIL import Image, ImageDraw
+import design as D, kinds as K
+from illus import rr, lin, rad, rgb, snowflake
+W, H, FPS = 1080, 1920, 30
+P2 = 2 * math.pi
+LOGO = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logo.png'))
+def ez(x): x = max(0., min(1., x)); return x * x * (3 - 2 * x)
+def surf(im):
+    im = im.convert('RGBa'); r, g, b, a = im.split(); buf = bytearray(Image.merge('RGBa', (b, g, r, a)).tobytes())
+    return cairo.ImageSurface(cairo.FORMAT_ARGB32, im.width, im.height, buf, im.width * 4)
+def put(c, s, x, y, a=1.): c.set_source_surface(s, x, y); c.paint_with_alpha(a)
+def poly(c, pts, col=None, a=1.):
+    c.move_to(*pts[0]); [c.line_to(*p) for p in pts[1:]]; c.close_path()
+    if col: c.set_source_rgba(*rgb(col), a); c.fill()
+def circ(c, x, y, r, col, a=1.): c.arc(x, y, r, 0, P2); c.set_source_rgba(*rgb(col), a); c.fill()
+def box(c, x, y, w, h, r, col, a=1.): rr(c, x, y, w, h, r); c.set_source_rgba(*rgb(col), a); c.fill()
+def limb(c, pts, w, col): c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND); c.set_line_width(w); c.set_source_rgb(*rgb(col)); c.move_to(*pts[0]); [c.line_to(*p) for p in pts[1:]]; c.stroke()
+def glow(c, x, y, r, col, a):
+    g = cairo.RadialGradient(x, y, 0, x, y, r); q = rgb(col); g.add_color_stop_rgba(0, *q, a); g.add_color_stop_rgba(.35, *q, a * .38); g.add_color_stop_rgba(1, *q, 0)
+    c.save(); c.set_operator(cairo.OPERATOR_ADD); c.set_source(g); c.arc(x, y, r, 0, P2); c.fill(); c.restore()
+_C = {}
+def cached(key, w, h, fn):
+    if key not in _C:
+        s = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h); fn(cairo.Context(s)); _C[key] = s
+    return _C[key]
+# ---------- الشخصيات ----------
+SK, SK2 = '#c98d5e', '#a9713f'
+def lg(c, x, y, d, a=1.):
+    s = cached('lgd', 360, 360, lambda k: put(k, surf(LOGO.convert('RGBA').resize((360, 360), Image.LANCZOS)), 0, 0)); c.save(); c.translate(x, y); c.arc(0, 0, d / 2 + d * .05, 0, P2); c.set_source_rgba(1, 1, 1, a); c.fill(); c.arc(0, 0, d / 2, 0, P2); c.clip(); c.scale(d / 360, d / 360); c.set_source_surface(s, -180, -180); c.paint_with_alpha(a); c.restore()
+def head(c, x, y, s, hat, face=1, talk=0.):
+    """رأس من قدام مع لحية. face: اتجاه النظر"""
+    box(c, x - 13 * s, y + 34 * s, 26 * s, 34 * s, 8 * s, SK2); c.save(); c.translate(x, y); c.scale(s, s)
+    c.save(); c.scale(1, 1.14); circ(c, 0, 0, 40, SK); c.restore()
+    c.move_to(-39, 2); c.curve_to(-40, 62, 40, 62, 39, 2); c.curve_to(30, 26, 18, 14, 0, 15); c.curve_to(-18, 14, -30, 26, -39, 2); c.set_source_rgb(*rgb('#2a1c14')); c.fill()
+    c.save(); c.translate(face * 3, 27); c.scale(1, .28 + .6 * talk); circ(c, 0, 0, 9, '#7c3a2d'); c.restore()
+    for e in (-14, 14): circ(c, e + face * 5, -5, 4.2, '#1b1410'); limb(c, [(e + face * 5 - 7, -17), (e + face * 5 + 7, -17)], 4, '#2a1c14')
+    if hat == 'cap':
+        c.move_to(-42, -12); c.curve_to(-44, -62, 44, -62, 42, -12); c.close_path(); c.set_source_rgb(*rgb('#0b63b8')); c.fill(); box(c, -44, -18, 88, 11, 5, '#084a8c'); rr(c, (4 if face > 0 else -64), -17, 60, 11, 5); c.set_source_rgb(*rgb('#f97316')); c.fill(); lg(c, 0, -37, 34)
+    elif hat == 'chef':
+        box(c, -40, -52, 80, 40, 8, '#ffffff'); [circ(c, q, -62, 27, '#ffffff') for q in (-30, 0, 30)]; circ(c, 0, -74, 28, '#ffffff'); box(c, -40, -22, 80, 6, 2, '#d5dde6')
+    elif hat == 'helmet':
+        c.move_to(-46, -14); c.curve_to(-46, -72, 46, -72, 46, -14); c.close_path(); c.set_source_rgb(*rgb('#facc15')); c.fill(); box(c, -54, -20, 108, 11, 5, '#eab308'); box(c, -7, -58, 14, 42, 6, '#fde047')
+    elif hat in ('red', 'white'):
+        q = '#c8323a' if hat == 'red' else '#f8fafc'; e = '#a3242c' if hat == 'red' else '#dbe3ec'
+        c.move_to(-46, -10); c.curve_to(-50, -66, 50, -66, 46, -10); c.curve_to(58, 40, 62, 66, 66, 88); c.line_to(38, 76); c.curve_to(44, 40, 42, 10, 37, -18); c.line_to(-37, -18); c.curve_to(-42, 10, -44, 40, -38, 76); c.line_to(-66, 88); c.curve_to(-62, 66, -58, 40, -46, -10); c.set_source_rgb(*rgb(q)); c.fill_preserve(); c.set_source_rgb(*rgb(e)); c.set_line_width(2); c.stroke()
+        for yy in (-37, -28): limb(c, [(-42, yy + 4), (0, yy), (42, yy + 4)], 7, '#111111')
+    c.restore()
+def saudi(c, x, y, s=1., hat='white', vest=None, face=1, t=0., arms='call', talk=0.):
+    """زبون سعودي: ثوب وشماغ. y = الأرض"""
+    b = math.sin(t * 9) * 5 * s; c.save(); c.translate(x, y + (b if arms == 'run' else 0)); c.scale(s, s); wk = hat in ('chef', 'helmet'); slv = '#ece6da'
+    c.save(); c.scale(1, .16); circ(c, 0, 0, 105, '#000000', .28); c.restore()
+    for q in (-28, 28): box(c, q - 20, -14, 40, 16, 7, '#5b3a21' if not wk else '#1f2937')
+    if wk:
+        a_, b2 = ('#f8fafc', '#334155') if hat == 'chef' else ('#64748b', '#475569'); slv = a_; [limb(c, [(q, -170), (q * 1.25, -22)], 48, b2) for q in (-26, 26)]; rr(c, -64, -322, 128, 176, 24); c.set_source_rgb(*rgb(a_)); c.fill()
+        if hat == 'chef': poly(c, [(-44, -230), (44, -230), (56, -84), (-56, -84)], '#e2572b'); [circ(c, q, yy, 5, '#94a3b8') for q in (-16, 16) for yy in (-300, -276, -252)]
+        else: rr(c, -58, -322, 116, 160, 20); c.set_source_rgb(*rgb('#f97316')); c.fill(); [box(c, q, -322, 15, 160, 2, '#fef08a') for q in (-40, 25)]; box(c, -58, -226, 116, 15, 2, '#fef08a')
+    else: poly(c, [(-62, -318), (62, -318), (82, -10), (-82, -10)], '#f4efe6'); poly(c, [(20, -318), (62, -318), (82, -10), (40, -10)], '#ddd5c7', .75); limb(c, [(0, -314), (0, -150)], 3, '#cfc6b6')
+    A = {'call': [(-66, -300, -128, -352, -112, -436), (66, -300, 128, -352, 112, -436)], 'run': [(-66, -300, -112, -240, -72, -196), (66, -300, 130, -290, 166, -340)], 'idle': [(-66, -300, -92, -220, -80, -146), (66, -300, 92, -220, 80, -146)], 'happy': [(-66, -300, -92, -220, -80, -146), (66, -300, 120, -290, 112, -376)], 'point': [(-66 * face, -300, -92 * face, -220, -80 * face, -146), (66 * face, -300, 136 * face, -318, 206 * face, -346)]}[arms]
+    w = math.sin(t * 12) * 9 if arms == 'call' else 0
+    if vest: poly(c, [(-66, -318), (-10, -318), (-22, -150), (-76, -150)], vest); poly(c, [(66, -318), (10, -318), (22, -150), (76, -150)], vest)
+    for i, (a, b_, m, n, p, q) in enumerate(A): limb(c, [(a, b_ + 14), (m, n), (p + w * (1 if i else -1), q)], 40, vest or slv); circ(c, p + w * (1 if i else -1), q - 6, 19, SK)
+    if arms == 'happy': limb(c, [(112, -384), (114, -416)], 13, SK)
+    c.restore(); head(c, x, y + (b if arms == 'run' else 0) - 392 * s, s * 1.12, hat, face, talk)
+def tech(c, x, y, s=1., face=1, t=0., pose='idle', lamp=1., talk=0.):
+    """فني أكسجين: أفرول أزرق وكاب وحزام عدة وكشاف"""
+    walk = pose == 'walk'; ph = t * 6.2; bob = abs(math.sin(ph)) * 9 * s if walk else math.sin(t * 2) * 2 * s; c.save(); c.translate(x, y); c.save(); c.scale(s, s * .16); circ(c, 0, 0, 108, '#000000', .32); c.restore(); c.translate(0, -bob); c.scale(s * face, s)
+    B1, B2, B3 = '#1767b3', '#0f4f8f', '#0b3c70'
+    for k, col in ((-1, B3), (1, B2)):
+        a = math.sin(ph) * .52 * k if walk else .07 * k; kx, ky = math.sin(a) * 84, -176 + math.cos(a) * 84; a2 = a - (max(0, math.sin(ph * 1 + (0 if k < 0 else math.pi))) * .75 if walk else 0); fx, fy = kx + math.sin(a2) * 82, ky + math.cos(a2) * 74
+        ox = 0 if walk else k * 20; limb(c, [(ox, -178), (ox + kx, ky), (ox + fx, fy - 6)], 46, col); box(c, ox + fx - 24, fy - 16, 62, 26, 10, '#2b2118')
+    sw = math.sin(ph) * .5 if walk else 0
+    ax, ay = -math.sin(sw) * 70, -306 + 66; limb(c, [(-30, -300), (-44 + ax * .5, ay), (-34 + ax, ay + 58)], 38, B3); circ(c, -34 + ax, ay + 66, 17, SK2)
+    if pose in ('walk', 'idle', 'talk'): box(c, -78 + ax, ay + 78, 88, 52, 8, '#ea580c'); limb(c, [(-54 + ax, ay + 80), (-54 + ax, ay + 66), (-14 + ax, ay + 66), (-14 + ax, ay + 80)], 6, '#7c2d12'); box(c, -78 + ax, ay + 96, 88, 7, 2, '#9a3412')
+    rr(c, -60, -334, 120, 178, 30); lin(c, -60, 0, 60, 0, [(0, rgb(B3)), (.6, rgb(B1)), (1, rgb('#2b83d6'))]); c.fill(); limb(c, [(6, -326), (6, -190)], 3, '#0a3767'); box(c, -62, -182, 124, 22, 6, '#5b3a21'); box(c, 26, -172, 16, 34, 4, '#94a3b8'); box(c, 46, -172, 10, 40, 4, '#f97316')
+    if pose == 'walk' or pose == 'talk': hx, hy = 112, -262 + math.sin(ph) * 5; limb(c, [(34, -300), (74, -244), (hx, hy)], 38, B1)
+    elif pose == 'work': hx, hy = 96 + math.sin(t * 7) * 12, -452 + math.cos(t * 7) * 10; limb(c, [(34, -304), (96, -350), (hx, hy)], 38, B1)
+    elif pose == 'ok': hx, hy = 100, -386; limb(c, [(34, -300), (104, -290), (hx, hy)], 38, B1); limb(c, [(hx, hy - 8), (hx + 2, hy - 42)], 13, SK)
+    else: hx, hy = 62, -166; limb(c, [(34, -300), (66, -232), (hx, hy)], 38, B1)
+    circ(c, hx, hy, 19, SK); c.restore()
+    lg(c, x + 14 * face * s, y - bob - 262 * s, 62 * s)
+    X = x + hx * s * face; Y = y - bob + hy * s
+    head(c, x + 4 * face * s, y - bob - 402 * s, s * 1.1, 'cap', face, talk)
+    if lamp and pose in ('walk', 'talk'):
+        f = 1 + .05 * math.sin(t * 17) + .04 * math.sin(t * 7.3); c.save(); c.translate(X, Y); c.scale(s, s); c.rotate(math.sin(ph) * .07 if walk else 0)
+        limb(c, [(0, 0), (0, 22)], 5, '#334155'); box(c, -20, 20, 40, 12, 4, '#334155'); box(c, -17, 32, 34, 52, 8, '#dff6ff'); box(c, -8, 38, 16, 40, 6, '#ffffff'); box(c, -21, 82, 42, 12, 4, '#334155'); c.restore()
+        glow(c, X, Y + 58 * s, (430 if walk else 280) * s * f, '#6fd3ff', (.55 if walk else .42) * lamp); glow(c, X, Y + 58 * s, 90 * s, '#ffffff', .6 * lamp)
+    return X, Y
+# ---------- الخلفيات ----------
+def sky(c, w, cols, stars=0, seed=1, h=H):
+    lin(c, 0, 0, 0, h, [(i / (len(cols) - 1), rgb(q)) for i, q in enumerate(cols)]); c.paint(); R = random.Random(seed)
+    for _ in range(stars): circ(c, R.random() * w, R.random() * h * .55, R.uniform(1, 3.2), '#ffffff', R.uniform(.25, .9))
+def city(c, w, base, col, seed, hmin, hmax, lit=.0, litc='#ffd58a'):
+    R = random.Random(seed); x = -20
+    while x < w:
+        bw, bh = R.uniform(80, 170), R.uniform(hmin, hmax); c.rectangle(x, base - bh, bw + 2, bh + 4); c.set_source_rgb(*rgb(col)); c.fill(); k = R.random()
+        if k < .16: c.arc(x + bw / 2, base - bh, bw * .3, math.pi, P2); c.set_source_rgb(*rgb(col)); c.fill()
+        elif k < .3: c.rectangle(x + bw * .4, base - bh - 90, 16, 96); c.fill(); poly(c, [(x + bw * .4 - 6, base - bh - 88), (x + bw * .4 + 22, base - bh - 88), (x + bw * .4 + 8, base - bh - 134)], col)
+        elif k < .6: c.rectangle(x + 12, base - bh - 18, 34, 20); c.fill()
+        for yy in range(int(base - bh + 26), int(base - 40), 50):
+            for xx in range(int(x + 16), int(x + bw - 26), 36):
+                if R.random() < lit: box(c, xx, yy, 17, 25, 3, litc, R.uniform(.55, 1))
+        x += bw
+def ground(c, w, y, a, b, line='#ffffff'):
+    lin(c, 0, y, 0, H, [(0, rgb(a)), (1, rgb(b))]); c.rectangle(0, y, w, H - y); c.fill(); c.set_line_width(2)
+    for i in range(1, 9): yy = y + (H - y) * (i / 9) ** 1.7; c.set_source_rgba(*rgb(line), .06); c.move_to(0, yy); c.line_to(w, yy); c.stroke()
+GY = 1400
+def dust(c, t, n, col, seed=3, up=1, amax=.5):
+    R = random.Random(seed)
+    for _ in range(n): x, y, v, r = R.random() * W, R.random() * H, R.uniform(14, 50), R.uniform(1.5, 4.5); circ(c, (x + math.sin(t * .7 + x) * 26) % W, (y - up * v * t) % H, r, col, R.uniform(.12, amax))
+def sc_call(c, t, T, o):
+    cols = ('#1b1638', '#472457', '#c4522f', '#ff9d3c') if o.get('sky', 'dusk') == 'dusk' else ('#061431', '#0d2a57', '#1f5a8f', '#6cb6dc')
+    def bg(k): sky(k, W, cols, 90, 5, GY + 60); city(k, W, GY, '#1b1330' if o.get('sky', 'dusk') == 'dusk' else '#0a1c3c', 4, 60, 210, .25); ground(k, W, GY, '#4a3528', '#1d1512')
+    put(c, cached('call' + o.get('sky', 'dusk'), W, H, bg), 0, 0); g = ez(t / 1.0); m = o.get('men', ['white', 'red']); run = t < 1.0
+    for i, h in enumerate(m[::-1]): i = len(m) - 1 - i; saudi(c, -260 - i * 170 + g * (590 if i == 0 else 560), GY + 80 - i * 16, 1.18, h, [None, '#7a5a3a', '#25584a'][i % 3], 1, t + i * .4, 'run' if run else ('call' if i == 0 else 'idle'), abs(math.sin(t * 11)) if i == 0 and not run else 0)
+    tech(c, 800, GY + 90, 1.2, -1, t, 'talk', 1.); dust(c, t, 36, '#ffd9a0')
+def furn(c, kind, q):
+    a = q
+    if kind == 'home':
+        box(c, 90, 1330, 540, 190, 40, a[0]); box(c, 70, 1410, 610, 150, 34, a[1]); box(c, 50, 1380, 90, 190, 36, a[0]); box(c, 610, 1380, 90, 190, 36, a[0]); box(c, 170, 1370, 120, 90, 20, '#f59e0b'); box(c, 440, 1370, 120, 90, 20, '#e2e8f0')
+    elif kind == 'hotel':
+        box(c, 60, 1230, 60, 330, 14, '#5b3a21'); box(c, 90, 1430, 640, 130, 20, '#6b4426'); box(c, 100, 1360, 620, 100, 34, '#f8fafc'); box(c, 330, 1372, 390, 96, 30, a[1]); box(c, 120, 1318, 180, 74, 30, '#ffffff'); box(c, 760, 1420, 110, 140, 10, '#6b4426'); box(c, 804, 1340, 20, 84, 4, '#94a3b8'); poly(c, [(768, 1346), (862, 1346), (844, 1270), (786, 1270)], '#fde68a')
+    elif kind == 'food':
+        for x in (70, 420):
+            box(c, x + 130, 1400, 22, 160, 4, '#5b3a21'); box(c, x, 1380, 290, 28, 12, '#8b5a2b'); box(c, x + 90, 1556, 104, 12, 6, '#5b3a21'); c.save(); c.translate(x + 145, 1374); c.scale(1, .3); circ(c, 0, 0, 78, '#ffffff'); circ(c, 0, 0, 54, '#e7b04a'); c.restore()
+            box(c, x - 18, 1440, 70, 16, 6, a[0]); box(c, x - 18, 1340, 14, 220, 5, a[0]); box(c, x + 246, 1440, 70, 16, 6, a[0]); box(c, x + 302, 1340, 14, 220, 5, a[0])
+    elif kind == 'kitchen':
+        box(c, 60, 1130, 620, 60, 10, '#cbd5e1'); poly(c, [(180, 1130), (560, 1130), (500, 1040), (240, 1040)], '#94a3b8'); box(c, 60, 1370, 620, 190, 10, '#9aa8b8'); box(c, 60, 1360, 620, 20, 4, '#e2e8f0')
+        for q in (90, 300, 510): box(c, q, 1410, 160, 120, 8, '#64748b'); box(c, q + 20, 1424, 120, 10, 4, '#cbd5e1')
+        for q, h_ in ((120, 90), (330, 130), (540, 80)): box(c, q, 1360 - h_, 120, h_, 12, '#475569'); box(c, q - 12, 1360 - h_, 144, 12, 6, '#94a3b8'); poly(c, [(q + 10, 1362), (q + 110, 1362), (q + 60, 1344)], '#fb923c')
+    elif kind == 'cater':
+        for q in (60, 280, 500): c.save(); c.translate(q + 95, 1330); box(c, -95, 0, 190, 150, 26, '#aab6c4'); c.scale(1, .26); circ(c, 0, 0, 95, '#e2e8f0'); circ(c, 0, 0, 78, '#e7a63c'); c.restore(); box(c, q + 20, 1480, 150, 20, 4, '#475569')
+        box(c, 40, 1500, 680, 60, 8, '#64748b')
+        for q in range(6): box(c, 70 + q * 104, 1250 - (q % 2) * 10, 88, 30, 6, '#f8fafc'); box(c, 78 + q * 104, 1240 - (q % 2) * 10, 72, 12, 5, a[1])
+    elif kind == 'factory':
+        for i, (q, R_) in enumerate(((170, 96), (330, 70), (500, 108))):
+            c.save(); c.translate(q, 1330); [(c.rotate(P2 / 10), box(c, -14, -R_ - 18, 28, 36, 5, '#64748b')) for _ in range(10)]; circ(c, 0, 0, R_, '#7b8794'); circ(c, 0, 0, R_ * .45, '#334155'); c.restore()
+        box(c, 50, 1430, 640, 130, 10, '#475569'); box(c, 50, 1430, 640, 20, 4, '#facc15'); [box(c, 60 + q * 64, 1430, 32, 20, 0, '#1f2937') for q in range(10)]; box(c, 600, 1180, 60, 260, 6, '#64748b')
+    else:
+        box(c, 80, 1380, 600, 28, 10, '#8b5a2b'); box(c, 100, 1400, 24, 160, 4, '#5b3a21'); box(c, 636, 1400, 24, 160, 4, '#5b3a21'); box(c, 270, 1236, 210, 126, 10, '#1e293b'); box(c, 282, 1248, 186, 102, 5, a[1]); box(c, 362, 1360, 26, 22, 3, '#475569'); box(c, 530, 1310, 90, 70, 6, '#f8fafc')
+def room(c, kind, f):
+    """f = 0 حر، 1 برد"""
+    mix = lambda a, b: '#%02x%02x%02x' % tuple(int((p + (q - p) * f) * 255) for p, q in zip(rgb(a), rgb(b)))
+    lin(c, 0, 0, 0, 1560, [(0, rgb(mix('#4a1410', '#062a4d'))), (.45, rgb(mix('#a33a17', '#0f5c92'))), (1, rgb(mix('#ea7a2a', '#4fb3df')))]); c.paint()
+    for i in range(1, 9): c.set_source_rgba(1, 1, 1, .035); c.rectangle(i * 135, 0, 3, 1560); c.fill()
+    lin(c, 0, 1560, 0, H, [(0, rgb(mix('#5a2412', '#123c5e'))), (1, rgb(mix('#1f0b06', '#061a2e')))]); c.rectangle(0, 1560, W, 400); c.fill(); box(c, 0, 1548, W, 14, 0, mix('#2f1009', '#0a2b46'))
+    box(c, 745, 760, 250, 330, 14, mix('#3a140a', '#0b3050')); lin(c, 0, 770, 0, 1080, [(0, rgb(mix('#ffcf5c', '#12264d'))), (1, rgb(mix('#ff7a2a', '#2f6ca3')))]); c.rectangle(760, 775, 220, 300); c.fill()
+    circ(c, 905, 860, 44, mix('#fff3c0', '#e8f3ff')); city(c, 0, 1, '#000000', 1, 1, 2)
+    c.save(); c.rectangle(760, 775, 220, 300); c.clip(); c.translate(740, 0); city(c, 260, 1076, mix('#7a2f12', '#0a1d38'), 6, 40, 120, .3 * f); c.restore()
+    box(c, 866, 775, 8, 300, 0, mix('#3a140a', '#0b3050')); furn(c, kind, (mix('#7c2d12', '#1d4e79'), mix('#b45309', '#38bdf8')))
+def split(c, x, y, w, on, t, deg):
+    h = w * .32; box(c, x + 8, y + 12, w, h, 26, '#000000', .25); lin(c, 0, y, 0, y + h, [(0, (1, 1, 1)), (1, rgb('#cbd5e1'))]); rr(c, x, y, w, h, 26); c.fill()
+    box(c, x + w * .07, y + h * .72, w * .86, h * .15, 8, '#1e293b'); box(c, x + w * .73, y + h * .2, w * .19, h * .32, 8, '#0f172a'); c.select_font_face('DejaVu Sans', 0, 1); c.set_font_size(h * .24); c.set_source_rgb(*rgb('#22d3ee' if on else '#f87171')); c.move_to(x + w * .75, y + h * .44); c.show_text(deg)
+    c.set_line_width(2); c.set_source_rgba(.4, .5, .6, .25)
+    for k in range(4): c.move_to(x + w * .06, y + h * (.18 + k * .12)); c.line_to(x + w * .68, y + h * (.18 + k * .12)); c.stroke()
+_air0 = K._air
+def unit(c, kind, x, y, on, t, deg='', fault=''):
+    """أي نوع مكيف في مكان السبليت (480 عرض). fault: noise يهز"""
+    if fault == 'noise': x += math.sin(t * 61) * 5; y += math.cos(t * 53) * 4
+    if kind == 'split': return split(c, x, y, 480, on, t, deg)
+    K._air = _air0 if on else (lambda *a: None); z = {'window': 1.9, 'cassette': 1.85, 'duct': 1.85, 'central': 1.85, 'standing': 3.3}[kind]; dx, dy = {'standing': (-250, 390), 'window': (-45, -50)}.get(kind, (-38, -30))
+    c.save(); c.translate(x + dx, y + dy); c.scale(z, z); K.K[kind][1](c, random.Random(kind)); c.restore(); K._air = _air0
+def faults(c, f, x, y, t, a=1.):
+    R = random.Random(4); w, h = 480, 155
+    if f == 'drip':
+        for k in range(5): u = (t * .8 + k * .2) % 1; circ(c, x + 60 + k * 92, y + h + 8 + u * u * 560, 10 * (1 - u * .3), '#8bd3ff', .95)
+        for k in range(3): c.save(); c.translate(x + 120 + k * 120, 1600); c.scale(1, .22); circ(c, 0, 0, 40 + 16 * math.sin(t * 5 + k * 2), '#8bd3ff', .5); c.restore()
+    elif f == 'noise':
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        for sd in (0, 1):
+            for k in range(4): u = (t * 1.6 + k * .25) % 1; c.set_line_width(11 * (1 - u) + 3); c.set_source_rgba(1, .85, .3, (1 - u) * .9); cx = x + (w + 14 if sd else -14); a0 = -.6 if sd else math.pi - .6; c.new_path(); c.arc(cx, y + h / 2, 24 + u * 120, a0, a0 + 1.2); c.stroke()
+    elif f == 'smell':
+        for k in range(7): u = (t * .45 + k * .143) % 1; X, Y = x + 40 + k * 66, y + h + u * 430; c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_width(15); c.set_source_rgba(*rgb('#a3c644'), .75 * math.sin(u * math.pi)); c.move_to(X, Y); c.curve_to(X + 40, Y + 40, X - 40, Y + 80, X, Y + 120); c.stroke()
+    elif f == 'ice':
+        g = ez(t / 1.6)
+        for k in range(26): circ(c, x + R.random() * w, y + R.random() * h, R.uniform(18, 46) * g, '#e8f7ff', .72)
+        for k in range(12): X = x + 20 + k * 40; L = R.uniform(50, 130) * g; poly(c, [(X - 14, y + h - 8), (X + 14, y + h - 8), (X, y + h + L)], '#d8f1ff', .95)
+        for k in range(8): snowflake(c, x + R.random() * w, y + R.random() * h, 18 * g + .1, .9, rgb('#38bdf8'))
+    elif f == 'spark':
+        on = (t * 1.7) % 1
+        if on < .28:
+            glow(c, x + w * .8, y + h * .6, 330, '#ffe27a', .9)
+            for k in range(9): a0 = k * .7 + int(t * 1.7) * 1.3; X, Y = x + w * .8, y + h * .6; limb(c, [(X, Y), (X + math.cos(a0) * 60, Y + math.sin(a0) * 46), (X + math.cos(a0 + .4) * 120, Y + math.sin(a0 + .4) * 104)], 6, '#fff3b0')
+        elif on < .75: c.set_source_rgba(0, 0, 0, .55); c.paint()
+    elif f == 'weak':
+        _c = .28; cool_air(c, x + 120, y + h, 240, t * .5, _c)
+        for k in range(18): u = (t * .3 + R.random()) % 1; circ(c, x + R.random() * w, y + h + u * 380, R.uniform(4, 10), '#a07a4e', .7 * (1 - u))
+def therm(c, x, y, v, a):
+    box(c, x - 26, y, 52, 300, 26, '#0b1220', .75); box(c, x - 11, y + 20, 22, 220, 11, '#e2e8f0'); f = (v - 10) / 35; q = '#ef4444' if v > 28 else '#38bdf8'; circ(c, x, y + 256, 25, q); box(c, x - 8, y + 240 - 205 * f, 16, 205 * f + 12, 8, q)
+    c.select_font_face('DejaVu Sans', 0, 1); c.set_font_size(48); c.set_source_rgb(1, 1, 1); s = f'{v:.0f}°'; e = c.text_extents(s); c.move_to(x - e[2] / 2 - 4, y - 22); c.show_text(s)
+def cool_air(c, x, y, w, t, a=1.):
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for k in range(8):
+        X = x + w * (.08 + k * .12); u = (t * .55 + k * .137) % 1; L = 420; c.set_line_width(9); c.set_source_rgba(.72, .93, 1, a * .6 * math.sin(u * math.pi)); y0 = y + u * 260; c.move_to(X - u * 90, y0); c.curve_to(X - u * 90 - 34, y0 + L * .12, X - u * 90 + 24, y0 + L * .22, X - u * 90 - 26, y0 + L * .34); c.stroke()
+    R = random.Random(9)
+    for k in range(20): u = (t * .22 + R.random()) % 1; snowflake(c, x + R.random() * w - u * 130 + math.sin(t + k) * 26, y + u * 760, R.uniform(10, 21), a * .85 * math.sin(u * math.pi), (1, 1, 1))
+def sc_hot(c, t, T, o):
+    kd, u_, f = o.get('kind', 'home'), o.get('unit', 'split'), o.get('fault', 'drip'); put(c, cached('hot' + kd, W, H, lambda k: room(k, kd, 0)), 0, 0); unit(c, u_, 120, 690, False, t, '--', f); fx = (0, 390) if u_ == 'standing' else (0, 0); faults(c, f, 120 + fx[0], (690 if u_ != 'standing' else 1100), t)
+    therm(c, 675, 800, 30 + 9 * ez(t / (T * .7)), 1); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for k in range(7): u = (t * .4 + k * .143) % 1; x = 110 + k * 145; y = 1500 - u * 620; c.set_line_width(10); c.set_source_rgba(1, .72, .3, .30 * math.sin(u * math.pi)); c.move_to(x, y); c.curve_to(x + 36, y - 50, x - 36, y - 100, x, y - 150); c.stroke()
+    who = o.get('w', 'c'); tk = abs(math.sin(t * 10)) if o.get('_talk', 1) else 0
+    if who == 't': tech(c, 600, 1720, 1.24, -1, t, 'ok', 0, tk); saudi(c, 890, 1700, 1.1, o.get('hat', 'red'), o.get('vest'), -1, t, 'idle')
+    else: saudi(c, 850, 1690, 1.16, o.get('hat', 'red'), o.get('vest'), -1, t, 'call' if math.sin(t * 1.4) > -.4 else 'point', tk)
+    glow(c, 870, 880, 520, '#ff8a2a', .35 + .08 * math.sin(t * 3)); dust(c, t, 24, '#ffce8a')
+def sc_walk(c, t, T, o):
+    def far(k): sky(k, W, ('#030816', '#081a3a', '#143864', '#1d4f7f'), 130, 8, GY + 40); circ(k, 820, 700, 62, '#f4f8ff'); circ(k, 846, 684, 56, '#0a2044')
+    put(c, cached('nfar', W, H, far), 0, 0); glow(c, 815, 705, 300, '#9cc7ff', .3)
+    for key, sp, col, a, b, lit, sd in (('n1', 26, '#0c2546', 150, 420, .22, 12), ('n2', 70, '#071831', 70, 250, .34, 21)):
+        s = cached(key, 2600, 560, lambda k: city(k, 2600, 558, col, sd, a, b, lit)); x = -(t * sp + o.get('off', 0)) % 2600 - 2600
+        put(c, s, x, GY - 556); put(c, s, x + 2600, GY - 556)
+    put(c, cached('ngr', W, H - GY, lambda k: (k.translate(0, -GY), ground(k, W, GY, '#13263f', '#040a14'))), 0, GY); c.set_source_rgba(1, 1, 1, .16)
+    for k in range(5): c.rectangle((k * 300 - t * 230) % 1500 - 200, GY + 190, 150, 9); c.fill()
+    X, Y = tech(c, 430 + 40 * math.sin(t * .5), GY + 110, 1.5, 1, t, 'walk', 1., abs(math.sin(t * 9)) * .8)
+    c.save(); c.translate(X, GY + 120); c.scale(1, .2); glow(c, 0, 0, 480, '#6fd3ff', .5); c.restore(); dust(c, t, 46, '#cfeaff', 5)
+def sc_top(c, t, T, o):
+    def bg(k):
+        lin(k, 0, 0, 0, H, [(0, rgb('#0b1526')), (1, rgb('#0a1322'))]); k.paint(); R = random.Random(4)
+        for r in range(9):
+            for q in range(5):
+                x, y = q * 236 - 60 + R.uniform(-12, 12), r * 226 - 60 + R.uniform(-12, 12)
+                if abs(x + 100 - 540) < 190 or abs(y + 95 - 1180) < 190: continue
+                box(k, x + 12, y + 14, 200, 190, 10, '#000000', .4); box(k, x, y, 200, 190, 10, R.choice(['#23344f', '#2a3b57', '#1d2c45'])); box(k, x + 12, y + 12, 176, 166, 6, '#31456a', .5)
+                for z in range(R.randint(1, 3)): xx, yy = x + 24 + z * 56, y + R.uniform(24, 100); box(k, xx, yy, 46, 46, 5, '#aebccd'); circ(k, xx + 23, yy + 23, 17, '#1e293b')
+        box(k, 440, 0, 200, H, 0, '#18243a'); box(k, 0, 1080, W, 200, 0, '#18243a'); circ(k, 540, 1180, 170, '#22314d'); k.set_source_rgba(1, 1, 1, .18); [k.rectangle(536, y, 8, 60) for y in range(0, H, 130) if abs(y - 1160) > 190]; [k.rectangle(x, 1176, 60, 8) for x in range(0, W, 130) if abs(x - 520) > 190]; k.fill()
+    z = 1.28 - .2 * ez(t / T); c.save(); c.translate(540, 1180); c.scale(z, z); c.translate(-540, -1180); put(c, cached('top', W, H, bg), 0, 0)
+    for i, (dx, dy, q) in enumerate(((0, -1, '#ff9d3c'), (1, 0, '#38bdf8'), (0, 1, '#34d399'), (-1, 0, '#a78bfa'))):
+        g = ez((t - i * T * .17) / .8)
+        for k in range(1, 9):
+            if k / 8 <= g: glow(c, 540 + dx * k * 74, 1180 + dy * k * 84, 96, q, .55)
+    for r, a in ((200, .10), (140, .16)): circ(c, 540, 1180, r + 8 * math.sin(t * 3), '#6fd3ff', a)
+    c.translate(540, 1180); c.rotate(.35 * math.sin(t * .9)); c.save(); c.scale(1.35, 1); circ(c, 0, 6, 74, '#1767b3'); c.restore(); circ(c, 0, 0, 50, '#0b63b8'); circ(c, 0, 0, 44, '#1478d4'); c.arc(0, 0, 52, -.9, .9); c.set_line_width(20); c.set_source_rgb(*rgb('#f97316')); c.stroke(); circ(c, 0, 0, 13, '#ffffff'); circ(c, 0, 0, 7, '#ef4444'); circ(c, 92, 62, 18, SK); c.restore(); glow(c, 540 + 150, 1270, 330, '#6fd3ff', .6); dust(c, t, 30, '#cfeaff', 6)
+def ladder(c, x, y, h):
+    for q in (0, 96): limb(c, [(x + q, y), (x + 20 + q * .6, y - h)], 13, '#cbd5e1')
+    for k in range(1, 7): u = k / 7; limb(c, [(x + 20 * u, y - h * u), (x + 96 - 18.4 * u, y - h * u)], 10, '#94a3b8')
+def sc_fix(c, t, T, o):
+    md = o.get('mode', 'wash'); kd = o.get('kind', 'home'); put(c, cached('mid' + kd, W, H, lambda k: room(k, kd, .82)), 0, 0); g = ez(t / .9)
+    if md == 'install':
+        x = 470 + 0; y = 740 - 130 * (1 - ez(t / 1.4)); box(c, 452, 716, 516, 8, 3, '#94a3b8', .8); split(c, x, y, 480, t > T * .7, t, '20°' if t > T * .7 else '--'); limb(c, [(960, 850), (1010, 850), (1010, 1560)], 16, '#c2703d'); limb(c, [(960, 868), (992, 868), (992, 1560)], 12, '#e2e8f0')
+        u = ez((t - 1.2) / .6); box(c, 560, 640, 300, 42, 12, '#facc15', u); box(c, 670, 648, 80, 26, 12, '#bbf7d0', u); circ(c, 710 + 22 * math.sin(t * 5) * (1 - ez((t - 1.6) / 1.2)), 661, 11, '#15803d', u)
+    else:
+        u_ = o.get('unit', 'split'); unit(c, u_ if u_ != 'standing' else 'split', 470, 740, False, t, '--')
+        if u_ in ('split', 'standing'):
+            box(c, 494, 740 - 96 * g, 432, 98, 18, '#e2e8f0', .96)
+            for k in range(24): box(c, 506 + k * 17.4, 752, 5, 78, 1, '#8fa3b8')
+        R = random.Random(2)
+        if md == 'wash':
+            dirt = 1 - ez((t - .8) / (T * .6))
+            for k in range(46): circ(c, 505 + R.random() * 410, 752 + R.random() * 78, R.uniform(4, 11), '#6b4a2a', .85 * dirt)
+            for k in range(26): u = (t * 1.7 + k * .0385) % 1; a = -.5 + (k % 7) * .05; circ(c, 520 + u * 210 + math.cos(a + k) * u * 90, 930 - u * 150 + math.sin(k) * 34 * u, 7, '#aee6ff', .85)
+            for k in range(18): u = (t * .5 + R.random()) % 1; x = 500 + R.random() * 420; y = 830 + u * 540; r = R.uniform(9, 24); circ(c, x, y, r, '#ffffff', .42 * (1 - u)); circ(c, x - r * .3, y - r * .3, r * .25, '#ffffff', .9 * (1 - u))
+            for k in range(6): u = (t + k * .17) % 1; box(c, 540 + k * 66, 846 + u * 560, 7, 34, 3, '#7ccbf5' if t > T * .5 else '#8a6a45', .8 * (1 - u))
+        else:
+            for k in range(9): u = (t * 2 + k * .111) % 1; q = k * 1.7; circ(c, 560 + math.cos(q) * u * 120, 800 + math.sin(q) * u * 90, 6 * (1 - u) + 1, '#ffe08a', 1 - u); 
+            glow(c, 560, 800, 160, '#ffd27a', .4 + .3 * math.sin(t * 30))
+            for i, q in enumerate(('#2563eb', '#dc2626')):
+                X = 720 + i * 170; circ(c, X, 1010, 78, q); circ(c, X, 1010, 62, '#ffffff'); an = -2.4 + 2.6 * ez((t - .6 - i * .3) / 2) + .04 * math.sin(t * 9); limb(c, [(X, 1010), (X + math.cos(an) * 48, 1010 + math.sin(an) * 48)], 7, '#111827'); limb(c, [(X, 930), (X - 40, 880), (680 + i * 60, 836)], 11, q)
+    ladder(c, 300, 1700, 420); tech(c, 372, 1480, 1.28, 1, t, 'work', 0)
+    if md == 'wash': limb(c, [(488, 910), (536, 886)], 24, '#f97316'); limb(c, [(488, 918), (430, 1190), (240, 1500), (180, 1700)], 11, '#334155')
+    glow(c, 640, 840, 420, '#8fdcff', .28); dust(c, t, 20, '#d8f1ff', 7)
+def sc_cool(c, t, T, o):
+    kd = o.get('kind', 'home'); f = ez(t / 1.5); put(c, cached('mid' + kd, W, H, lambda k: room(k, kd, .82)), 0, 0); put(c, cached('cold' + kd, W, H, lambda k: room(k, kd, 1)), 0, 0, f)
+    unit(c, o.get('unit', 'split'), 120, 690, True, t, f'{30 - 10 * f:.0f}°'); therm(c, 675, 800, 36 - 16 * f, 1); cool_air(c, 120, 850, 480, t, f)
+    saudi(c, 880, 1690, 1.12, o.get('hat', 'red'), o.get('vest'), -1, t, 'happy', abs(math.sin(t * 9)) * .8); tech(c, 520, 1720, 1.2, 1, t, 'ok', 0); glow(c, 360, 860, 560, '#8fdcff', .42 * f)
+def sc_store(c, t, T, o):
+    """غرفة تجميد: mode bad / fix / ok"""
+    md = o.get('mode', 'ok'); f = {'bad': 0, 'ok': 1}.get(md, ez((t - T * .35) / (T * .45)))
+    def bg(cold):
+        def fn(k):
+            lin(k, 0, 0, 0, H, [(0, rgb('#0a1c33' if cold else '#2a1a1c')), (1, rgb('#123c63' if cold else '#4b2a22'))]); k.paint(); lin(k, 60, 0, 1020, 0, [(0, rgb('#dfeefa' if cold else '#cdbfb2')), (1, rgb('#a9cbe6' if cold else '#a08d7e'))]); rr(k, 60, 640, 960, 960, 18); k.fill()
+            for i in range(1, 8): box(k, 60 + i * 120, 640, 3, 960, 0, '#5b7a96', .3)
+            lin(k, 120, 0, 660, 0, [(0, rgb('#7cc0ee' if cold else '#8a7466')), (1, rgb('#d5efff' if cold else '#b39e8e'))]); k.rectangle(120, 720, 560, 880); k.fill()
+            for y in (960, 1230, 1500): box(k, 130, y, 540, 14, 3, '#64748b')
+            R = random.Random(3)
+            for y in (960, 1230, 1500):
+                for i in range(5): q = R.choice(['#38bdf8', '#0ea5e9', '#7dd3fc'] if cold else ['#b45309', '#a16207', '#92400e']); hh = R.uniform(90, 150); box(k, 142 + i * 106, y - hh, 94, hh, 8, q); box(k, 142 + i * 106, y - hh * .6, 94, 12, 0, '#ffffff', .35)
+            lin(k, 0, 1600, 0, H, [(0, rgb('#12304d' if cold else '#3a221c')), (1, rgb('#050d18'))]); k.rectangle(0, 1600, W, 320); k.fill()
+        return fn
+    put(c, cached('stB', W, H, bg(False)), 0, 0)
+    if f > 0: put(c, cached('stC', W, H, bg(True)), 0, 0, f)
+    box(c, 200, 740, 400, 130, 16, '#e2e8f0'); 
+    for i in range(2):
+        X = 300 + i * 200; circ(c, X, 805, 54, '#1e293b'); a0 = t * (13 * f)
+        for q in range(5): c.move_to(X, 805); c.arc(X, 805, 48, a0 + q * P2 / 5, a0 + q * P2 / 5 + .62); c.close_path(); c.set_source_rgb(*rgb('#7b8ca3')); c.fill()
+    dw = 330; c.save(); c.translate(690, 0); lin(c, 0, 0, dw, 0, [(0, (1, 1, 1)), (1, rgb('#bccbd9'))]); rr(c, 0, 700, dw - 20, 900, 14); c.fill_preserve(); c.set_source_rgb(*rgb('#64748b')); c.set_line_width(6); c.stroke(); box(c, 26, 1100, 22, 150, 10, '#475569'); snowflake(c, 160, 1330, 70, .9 * f + .12, rgb('#0ea5e9')); box(c, 70, 780, 190, 96, 14, '#0b1220'); v = 9 - 27 * f; c.select_font_face('DejaVu Sans', 0, 1); c.set_font_size(56); c.set_source_rgb(*rgb('#38bdf8' if v < -2 else '#f87171')); s = f'{v:+.0f}°'; e = c.text_extents(s); c.move_to(165 - e[2] / 2 - 5, 850); c.show_text(s); c.restore()
+    if f < 1:
+        for k in range(9): u = (t * .7 + k * .111) % 1; circ(c, 150 + (k * 97) % 520, 890 + u * u * 700, 9, '#7dcff8', (1 - f) * .9)
+        glow(c, 855, 826, 260, '#ff3b30', (1 - f) * (.35 + .35 * math.sin(t * 7)))
+    if f > 0:
+        R = random.Random(8)
+        for k in range(34): u = (t * .2 + R.random()) % 1; snowflake(c, 110 + R.random() * 600 + math.sin(t + k) * 20, 880 + u * 720, R.uniform(9, 20), f * .9 * math.sin(u * math.pi), (1, 1, 1))
+        for k in range(8): u = (t * .25 + k * .125) % 1; glow(c, 120 + k * 80 + u * 60, 1590 - u * 40, 190, '#cfeeff', .26 * f * math.sin(u * math.pi))
+        glow(c, 400, 1100, 620, '#8fdcff', .30 * f)
+    if md == 'bad': saudi(c, 860, 1740, 1.12, o.get('hat', 'white'), o.get('vest', '#7a5a3a'), -1, t, 'call', abs(math.sin(t * 10)))
+    elif md == 'fix': tech(c, 470, 1740, 1.3, 1 if t < T * .5 else -1, t, 'work' if t < T * .7 else 'ok', 0)
+    else: tech(c, 400, 1740, 1.22, 1, t, 'ok', 0); saudi(c, 840, 1740, 1.12, o.get('hat', 'white'), o.get('vest', '#7a5a3a'), -1, t, 'happy', abs(math.sin(t * 9)) * .8)
+def sc_roof(c, t, T, o):
+    def bg(k): sky(k, W, ('#0a1a3c', '#24427a', '#e07a45', '#ffc774'), 50, 11, GY + 60); city(k, W, GY, '#16213f', 14, 70, 240, .3); ground(k, W, GY, '#4b5563', '#111827')
+    put(c, cached('roof', W, H, bg), 0, 0)
+    for i in range(3):
+        x = 330 + i * 235; y = 930; box(c, x + 12, y + 20, 212, 500, 16, '#000000', .28); lin(c, x, 0, x + 212, 0, [(0, (1, 1, 1)), (1, rgb('#bfccd9'))]); rr(c, x, y, 212, 500, 16); c.fill(); on = ez((t - .5 - i * T * .16) / .6)
+        for k in (0, 1):
+            X, Y = x + 106, y + 122 + k * 196; circ(c, X, Y, 82, '#1e293b'); a0 = t * 15 * on + i
+            for q in range(5): c.move_to(X, Y); c.arc(X, Y, 72, a0 + q * P2 / 5, a0 + q * P2 / 5 + .62); c.close_path(); c.set_source_rgb(*rgb('#7b8ca3')); c.fill()
+            circ(c, X, Y, 13, '#e2e8f0')
+        circ(c, x + 106, y + 452, 13, '#22c55e' if on > .5 else '#ef4444'); glow(c, x + 106, y + 452, 60, '#22c55e' if on > .5 else '#ef4444', .7); c.select_font_face('DejaVu Sans', 0, 1); c.set_font_size(26); c.set_source_rgb(*rgb('#0369a1')); c.move_to(x + 20, y + 462); c.show_text('VRF')
+    limb(c, [(330, 1476), (1080, 1476)], 14, '#c2703d'); limb(c, [(330, 1502), (1080, 1502)], 14, '#e2e8f0'); tech(c, 190, 1660, 1.42, 1, t, 'talk' if t < T * .6 else 'ok', 1., abs(math.sin(t * 9)) * .8); dust(c, t, 26, '#ffe3b0', 9)
+def sc_alert(c, t, T, o):
+    """تنبيه (مثلث أحمر/أصفر) أو نصيحة (لمبة) من الفني"""
+    al = o.get('mode', 'tip') == 'alert'; put(c, cached('al' + str(al), W, H, lambda k: (sky(k, W, ('#2a0710', '#5c0f1c', '#a3261f', '#e2622b') if al else ('#04142e', '#0a3a63', '#0e7490', '#2dd4bf'), 40, 3), ground(k, W, 1560, '#3a0d12' if al else '#0b3b52', '#120406' if al else '#04141f'))), 0, 0)
+    q = 1 + .05 * math.sin(t * 6); g = ez(t / .4); glow(c, 690, 1000, 560, '#ffb020' if al else '#fff1a8', .5 + .15 * math.sin(t * 6)); c.save(); c.translate(690, 1000); c.scale(q * g + .01, q * g + .01)
+    if al:
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        for w, col in ((70, '#ffffff'), (40, '#facc15')): c.move_to(0, -190); c.line_to(210, 170); c.line_to(-210, 170); c.close_path(); c.set_source_rgb(*rgb(col)); c.set_line_width(w); c.stroke_preserve(); c.fill()
+        box(c, -21, -100, 42, 160, 20, '#1f1206'); circ(c, 0, 116, 25, '#1f1206')
+    else:
+        for k in range(10): a = k * P2 / 10 + t * .5; limb(c, [(math.cos(a) * 215, -40 + math.sin(a) * 215), (math.cos(a) * 262, -40 + math.sin(a) * 262)], 15, '#fff1a8')
+        circ(c, 0, -40, 165, '#fde047'); circ(c, -45, -90, 40, '#fffbe0', .8); poly(c, [(-74, 88), (74, 88), (58, 150), (-58, 150)], '#fde047'); [box(c, -60, 152 + k * 30, 120, 22, 10, '#94a3b8') for k in range(3)]; limb(c, [(-36, 40), (-14, -40), (14, -40), (36, 40)], 9, '#c2860a')
+    c.restore(); s_ = cached('lab' + str(al), 460, 130, lambda k: put(k, surf(_lab('تنبيه مهم' if al else 'نصيحة الفني', al)), 0, 0)); put(c, s_, 460, 1290, g); tech(c, 270, 1740, 1.5, 1, t, 'ok' if math.sin(t * 1.3) > -.3 else 'talk', 0, abs(math.sin(t * 10)) if o.get('_talk', 1) else 0); dust(c, t, 30, '#ffe9b0', 5)
+def _lab(x, al):
+    im = Image.new('RGBA', (460, 130), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle((4, 4, 456, 126), 60, fill=(220, 38, 38, 255) if al else (13, 148, 136, 255), outline=(255, 255, 255, 255), width=5); d.text((230, 62), x, font=D.F(9, 60), fill=(255, 255, 255), anchor='mm', direction='rtl'); return im
+def sc_types(c, t, T, o):
+    put(c, cached('tybg', W, H, lambda k: sky(k, W, ('#030816', '#0a2348', '#155a8c', '#38a3d1'), 60, 3)), 0, 0); glow(c, 540, 1100, 700, '#6fd3ff', .25); cw, ch = 316, 268
+    for i, k in enumerate(K.ALL):
+        s = cached('k' + k, cw, ch, lambda q: put(q, surf(tycard(k, cw, ch)), 0, 0)); g = ez((t - .1 - i * T * .075) / .45); x = W - 36 - (i % 3 + 1) * cw - (i % 3) * 30; y = 700 + (i // 3) * (ch + 28)
+        if g > 0: c.save(); c.translate(x + cw / 2, y + ch / 2 + 40 * (1 - g)); q = .7 + .3 * g + .04 * math.sin(max(0, 1 - g) * 9); c.scale(q, q); put(c, s, -cw / 2, -ch / 2, g); c.restore()
+    dust(c, t, 26, '#d8f1ff', 4)
+def tycard(k, w, h):
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im); cold = k in ('cool', 'freeze'); d.rounded_rectangle((1, 1, w - 2, h - 2), 28, fill=(222, 241, 255, 255) if cold else (255, 255, 255, 255), outline=(14, 165, 233, 255) if cold else (148, 178, 205, 255), width=4)
+    a = K.art(k, 300); im.alpha_composite(a, ((w - a.width) // 2, 34)); d.text((w // 2, h - 46), K.K[k][0], font=D.F(9, 38), fill=(12, 35, 64), anchor='mm', direction='rtl'); return im
+def endcard(o):
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); l = D.logo_disc(LOGO, 300); im.alpha_composite(l, ((W - l.width) // 2, 250)); Y = 690
+    for s, z, q, w in o.get('lines', [('صيانة وإصلاح وغسيل', 104, (255, 255, 255), 9), ('جميع أنواع المكيفات', 104, (125, 220, 255), 9), ('وغرف التبريد والتجميد', 84, (255, 255, 255), 9), ('بمكة المكرمة وجدة', 60, (255, 214, 102), 9)]):
+        f = D.F(w, z)
+        while D.tw(s, f) > W - 110: z -= 2; f = D.F(w, z)
+        d.text((W // 2, Y), s, font=f, fill=q, anchor='mm', direction='rtl'); Y += int(z * 1.28)
+    d.rounded_rectangle((90, 1190, W - 90, 1370), 40, fill=(249, 115, 22, 255)); 
+    for i, p in enumerate(D.PHONES): d.text((W // 2 + 20, 1234 + i * 86), p, font=D.F(9, 72), fill=(255, 255, 255), anchor='mm')
+    im.alpha_composite(D.emo('phone', 84), (150, 1238)); d.text((W // 2, 1430), 'فحص مجاني لحد مكيفين  •  ضمان على الشغل', font=D.F(9, 42), fill=(255, 255, 255), anchor='mm', direction='rtl'); d.text((W // 2, 1500), o.get('tags', '#صيانة_مكيفات_مكة  #غرف_تبريد'), font=D.F(7, 38), fill=(150, 215, 245), anchor='mm', direction='rtl'); return im
+def sc_end(c, t, T, o):
+    put(c, cached('nfar2', W, H, lambda k: (sky(k, W, ('#030816', '#081f45', '#0f4a7a', '#1a78ad'), 120, 8), city(k, W, 1920, '#051630', 12, 120, 330, .35))), 0, 0); glow(c, 540, 420, 560 + 20 * math.sin(t * 2), '#6fd3ff', .4); R = random.Random(5)
+    for k in range(26): u = (t * .12 + R.random()) % 1; snowflake(c, R.random() * W + math.sin(t + k) * 24, u * H, R.uniform(8, 20), .5, (1, 1, 1))
+    s = cached('end' + str(o), W, H, lambda k: put(k, surf(endcard(o)), 0, 0)); g = ez(t / .6); c.save(); c.translate(540, 960); q = .92 + .08 * g; c.scale(q, q); put(c, s, -540, -960, g); c.restore()
+SC = {'call': sc_call, 'hot': sc_hot, 'walk': sc_walk, 'top': sc_top, 'fix': sc_fix, 'cool': sc_cool, 'store': sc_store, 'roof': sc_roof, 'types': sc_types, 'alert': sc_alert, 'end': sc_end}
+# ---------- الكلام ----------
+class Cap:
+    def __init__(s, ar, en, T, v=None):
+        words = ar.split(); z = 92
+        while True:
+            f = D.F(9, z); sp = D.tw(' ', f) + 8; Ls = [[]]; w = 0
+            for i, q in enumerate(words):
+                n = D.tw(q, f)
+                if Ls[-1] and w + sp + n > W - 130: Ls.append([]); w = 0
+                Ls[-1].append((i, q, n)); w += n + (sp if len(Ls[-1]) > 1 else 0)
+            if len(Ls) == 2:   # سطرين متوازنين، من غير كلمة لوحدها
+                A = [q for L in Ls for q in L]; wd = lambda L: sum(q[2] for q in L) + sp * (len(L) - 1)
+                k = min(range(1, len(A)), key=lambda k: abs(wd(A[:k]) - wd(A[k:])) if max(wd(A[:k]), wd(A[k:])) <= W - 130 else 9e9); Ls = [A[:k], A[k:]]
+            if len(Ls) <= 2 or z < 60: break
+            z -= 4
+        s.w = []; y = 330 if len(Ls) == 2 else 385
+        for L in Ls:
+            tot = sum(n for _, _, n in L) + sp * (len(L) - 1); x = (W + tot) / 2
+            for i, q, n in L: s.w.append((i, s.mk(q, f, (255, 255, 255)), s.mk(q, f, (255, 209, 72)), x - n - 24, y - 40)); x -= n + sp
+            y += int(z * 1.36)
+        s.w.sort(key=lambda q: q[0]); tot = sum(len(q) + 2 for q in words); s.t = []; a = .15; run = v or min(T * .72, .36 * len(words) + .5)
+        for q in words: s.t.append(a); a += run * (len(q) + 2) / tot
+        s.t.append(a); f = D.F(5, 38); im = Image.new('RGBA', (W, 70), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        g = 38
+        while d.textlength(en, font=D.F(5, g)) > W - 100: g -= 1
+        d.text((W // 2, 34), en, font=D.F(5, g), fill=(232, 240, 250), anchor='mm', stroke_width=3, stroke_fill=(5, 10, 20)); s.en = surf(im); s.ey = y - int(z * 1.36) + 112
+    @staticmethod
+    def mk(q, f, col):
+        n = D.tw(q, f); im = Image.new('RGBA', (n + 48, 190), (0, 0, 0, 0)); ImageDraw.Draw(im).text((n / 2 + 24, 90), q, font=f, fill=col, anchor='mm', direction='rtl', stroke_width=8, stroke_fill=(6, 10, 22)); return surf(im)
+    def draw(s, c, t):
+        for i, a, b, x, y in s.w:
+            on = s.t[i] <= t < s.t[i + 1]; put(c, b if on else a, x, y, 1. if t >= s.t[i] else .30)
+        put(c, s.en, 0, s.ey, .92 * ez(t / .4))
+def _wm():
+    """علامة مائية كبيرة شفافة (ضد سرقة المحتوى)"""
+    im = Image.new('RGBA', (1000, 1000), (0, 0, 0, 0)); l = LOGO.convert('RGBA').resize((620, 620), Image.LANCZOS); m = Image.new('L', (620, 620), 0); ImageDraw.Draw(m).ellipse((4, 4, 616, 616), fill=255); im.paste(l, (190, 90), m); d = ImageDraw.Draw(im); d.ellipse((184, 84, 816, 716), outline=(255, 255, 255, 255), width=12); d.text((500, 810), 'أكسجين للصيانة', font=D.F(9, 118), fill=(255, 255, 255, 255), anchor='mm', direction='rtl', stroke_width=3, stroke_fill=(0, 0, 0, 160)); d.text((500, 915), '0549423050', font=D.F(9, 78), fill=(255, 255, 255, 255), anchor='mm'); return im
+def brandbar(c):
+    s = cached('brand', W, 130, lambda k: put(k, surf(_brand()), 0, 0)); put(c, s, 0, 118, .96)
+def _brand():
+    im = Image.new('RGBA', (W, 130), (0, 0, 0, 0)); l = D.logo_disc(LOGO, 92); d = ImageDraw.Draw(im); t = 'أكسجين للصيانة'; f = D.F(9, 40); n = D.tw(t, f); x = (W + n + l.width + 16) // 2; im.alpha_composite(l, (x - l.width, 6)); d.text((x - l.width - 16, 6 + l.height // 2), t, font=f, fill=(255, 255, 255), anchor='rm', direction='rtl', stroke_width=3, stroke_fill=(6, 10, 22)); return im
+def frame(st, t, sf=None):
+    sf = sf or cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(sf); a = 0
+    for i, s in enumerate(st):
+        if t < a + s['T'] or i == len(st) - 1: break
+        a += s['T']
+    u = t - a; c.save(); z = 1 + .035 * u / s['T']; c.translate(540, 1050); c.scale(z, z); c.translate(-540, -1050); SC[s['s']](c, u, s['T'], s); c.restore()
+    if s['s'] != 'end':
+        lin(c, 0, 0, 0, 760, [(0, (0, 0, 0)), (1, (0, 0, 0))]); g = cairo.LinearGradient(0, 0, 0, 760); g.add_color_stop_rgba(0, 0, .01, .04, .72); g.add_color_stop_rgba(.7, 0, .01, .04, .42); g.add_color_stop_rgba(1, 0, .01, .04, 0); c.set_source(g); c.rectangle(0, 0, W, 760); c.fill(); brandbar(c)
+        if '_c' not in s: s['_c'] = Cap(s['ar'], s['en'], s['T'], s.get('v'))
+        s['_c'].draw(c, u)
+    wm = cached('wm', 1000, 1000, lambda k_: put(k_, surf(_wm()), 0, 0)); c.save(); c.translate(540 + 36 * math.sin(t * .5), 1090 + 50 * math.cos(t * .37)); c.rotate(-.12); put(c, wm, -500, -500, .17 if s['s'] != 'end' else .0); c.restore()
+    k = min(1, u / .16, (s['T'] - u) / .16 if i < len(st) - 1 else 1)
+    if k < 1: c.set_source_rgba(0, 0, 0, 1 - max(0, k)); c.paint()
+    return sf
+def total(st): return sum(s['T'] for s in st)
+def render(st, out, crf=21, preset='veryfast'):
+    n = int(total(st) * FPS); p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', preset, '-crf', str(crf), '-pix_fmt', 'yuv420p', '-threads', '1', '-movflags', '+faststart', out + '.part.mp4'], stdin=subprocess.PIPE)
+    sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    for i in range(n): frame(st, i / FPS, sf); sf.flush(); p.stdin.write(sf.get_data())
+    p.stdin.close()
+    if p.wait() == 0: os.rename(out + '.part.mp4', out)
+
+# ---------- الصوت ----------
+def align(wav, lines):
+    """بيقسم التسجيل على الجمل: السكتات + طول كل جملة → [(بداية، نهاية)]"""
+    e = subprocess.run(['ffmpeg', '-hide_banner', '-i', wav, '-af', 'silencedetect=n=-36dB:d=0.22', '-f', 'null', '-'], capture_output=True).stderr.decode()
+    tot = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', wav], capture_output=True).stdout.decode()); a = [float(x.split()[0]) for x in e.split('silence_start: ')[1:]]; b = [float(x.split()[0]) for x in e.split('silence_end: ')[1:]]
+    if len(b) < len(a): b.append(tot)
+    G = [(x, y) for x, y in zip(a, b)]; st = G[0][1] if G and G[0][0] < .06 else 0.; en = G[-1][0] if G and G[-1][1] > tot - .06 else tot; G = [g for g in G if g[0] > st + .2 and g[1] < en - .2]
+    n = len(lines); L = [len(x) + 5 for x in lines]; S = float(sum(L)); ex = []; q = 0
+    for x in L[:-1]: q += x; ex.append(st + (en - st) * q / S)
+    m = n - 1
+    if len(G) < m: cut = [(x - .05, x + .05) for x in ex]
+    else:   # أحسن اختيار بالترتيب: قريب من المكان المتوقع وسكتته أطول
+        cost = lambda i, k: abs((G[k][0] + G[k][1]) / 2 - ex[i]) / (en - st) * 9 - min(G[k][1] - G[k][0], 1.2) * 1.4
+        B = [[9e9] * len(G) for _ in range(m)]; P = [[-1] * len(G) for _ in range(m)]
+        for i in range(m):
+            for k in range(len(G)):
+                if i == 0: B[i][k] = cost(i, k); continue
+                p = min(range(k), key=lambda z: B[i - 1][z], default=-1)
+                if p >= 0 and B[i - 1][p] < 9e8: B[i][k] = B[i - 1][p] + cost(i, k); P[i][k] = p
+        cut = []
+        if m:
+            k = min(range(len(G)), key=lambda z: B[m - 1][z])
+            for i in range(m - 1, -1, -1): cut.append(G[k]); k = P[i][k]
+        cut = cut[::-1]
+    e0 = [st] + [g[1] for g in cut]; e1 = [g[0] for g in cut] + [en]; return list(zip(e0, e1))
+SFX = {'call': [("anoisesrc=d=0.7:c=pink:a=0.5,highpass=f=300,lowpass=f=4000,afade=t=in:d=0.25,afade=t=out:st=0.3:d=0.4", 0, .5)], 'walk': 'steps', 'top': [("anoisesrc=d=1.2:c=pink:a=0.4,lowpass=f=900,afade=t=in:d=0.5,afade=t=out:st=0.6:d=0.6", 0, .5)], 'alert': [("sine=f=1180:d=0.5,afade=t=out:st=0.02:d=0.48", 0, .35), ("sine=f=1570:d=0.7,afade=t=out:st=0.02:d=0.68", .22, .3)], 'end': [("sine=f=1320:d=1.1,afade=t=out:st=0.05:d=1", .1, .3), ("sine=f=1760:d=1.2,afade=t=out:st=0.05:d=1.1", .3, .22)], 'cool': [("anoisesrc=d=3:c=pink:a=0.35,lowpass=f=1100,afade=t=in:d=0.8,afade=t=out:st=1.8:d=1.2", 0, .4), ("sine=f=1480:d=0.8,afade=t=out:st=0.03:d=0.77", .1, .22)]}
+def fx(s):
+    k = s['s']; T = s['T']
+    if k == 'walk': return [("sine=f=88:d=0.1,afade=t=out:d=0.1", .15 + i * .505, .8) for i in range(int(T / .505))]
+    if k == 'hot' or (k == 'store' and s.get('mode') == 'bad'):
+        f = s.get('fault', 'drip')
+        if f == 'noise': return [(f"anoisesrc=d={T:.2f}:c=brown:a=0.9,tremolo=f=17:d=0.9,lowpass=f=700", 0, .28)]
+        if f == 'spark': return [("anoisesrc=d=0.18:c=white:a=0.7,highpass=f=2500,afade=t=out:d=0.18", i / 1.7, .5) for i in range(int(T * 1.7))]
+        if f in ('drip',) or k == 'store': return [("sine=f=1650:d=0.07,afade=t=out:d=0.07", .2 + i * .5, .3) for i in range(int(T / .5))]
+        return [(f"anoisesrc=d={T:.2f}:c=brown:a=0.5,lowpass=f=420", 0, .3)]
+    if k == 'fix': return [(f"anoisesrc=d={max(1, T - .6):.2f}:c=white:a=0.4,bandpass=f=3200:width_type=o:w=2,afade=t=in:d=0.4", .5, .2)] if s.get('mode') == 'wash' else [("anoisesrc=d=0.09:c=white:a=0.6,bandpass=f=2600:width_type=o:w=1", .6 + i * .32, .3) for i in range(int((T - 1) / .32))]
+    if k in ('store', 'roof'): return [(f"anoisesrc=d={T:.2f}:c=brown:a=0.6,lowpass=f=300,afade=t=in:d=1", 0, .3)]
+    v = SFX.get(k, []); return v if isinstance(v, list) else []
+def prep(st, wav=None):
+    """توقيت كل مشهد من الصوت. بيرجع أماكن قص الصوت"""
+    if not wav: 
+        for s in st: s.setdefault('T', max(3.6, .36 * len(s['ar'].split()) + 1.6) if s['s'] != 'end' else 5)
+        return None
+    A = align(wav, [s['ar'] for s in st])
+    for s, (a, b) in zip(st, A): s['v'] = b - a; s['T'] = max(5. if s['s'] == 'end' else 2.6, b - a + .62)
+    return A
+def make(st, out, wav=None, nasheed=None):
+    A = prep(st, wav); tmp = out + '.v.mp4'; render(st, tmp, 22); T = total(st); cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp]; fc = []; lab = []; n = 1; at = 0
+    if A: cmd += ['-i', wav]; n = 2
+    elif nasheed: cmd += ['-stream_loop', '-1', '-i', nasheed]; n = 2; fc.append(f'[1:a]atrim=0:{T},volume=0.9,afade=t=out:st={T - 1.5}:d=1.5[n]'); lab.append('[n]')
+    if A:
+        fc.append(f'[1:a]asplit={len(st)}' + ''.join(f'[q{i}]' for i in range(len(st))))
+    for i, s in enumerate(st):
+        if A: a, b = A[i]; ms = int((at + .15) * 1000); fc.append(f'[q{i}]atrim={max(0, a - .04):.3f}:{b + .1:.3f},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=stereo,volume=1.5,adelay={ms}|{ms}[v{i}]'); lab.append(f'[v{i}]')
+        for sp, d, vol in fx(s): cmd += ['-f', 'lavfi', '-i', sp]; ms = int((at + d) * 1000); fc.append(f'[{n}:a]aresample=44100,aformat=channel_layouts=stereo,volume={vol * (.55 if A else .5):.3f},adelay={ms}|{ms}[x{n}]'); lab.append(f'[x{n}]'); n += 1
+        at += s['T']
+    fc.append(''.join(lab) + f'amix=inputs={len(lab)}:normalize=0:duration=longest,alimiter=limit=0.95,apad,atrim=0:{T:.3f}[a]')
+    r = subprocess.run(cmd + ['-filter_complex', ';'.join(fc), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', '-t', f'{T:.3f}', out], capture_output=True)
+    if r.returncode: raise RuntimeError('mix ' + r.stderr.decode()[-300:])
+    os.remove(tmp); return T
+# ---------- صورة «المشكلة والحل» ----------
+def shot(s, u, box_):
+    sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(sf); SC[s['s']](c, u, s.get('T', 4), s); sf.flush(); return Image.frombuffer('RGBA', (W, H), bytes(sf.get_data()), 'raw', 'BGRA', 0, 1).convert('RGB').crop(box_)
+def poster(st):
+    bad = next((s for s in st if s['s'] == 'hot' or s.get('mode') == 'bad'), None) or st[0]; q0 = next((s for s in st if s.get('w') == 'c'), bad); ok = next(s for s in st[::-1] if s['s'] in ('cool', 'store')); fixs = next((s for s in st if s['s'] in ('fix', 'roof') or s.get('mode') == 'fix'), ok); tip = next((s for s in st if s['s'] == 'alert'), None)
+    PW, PH = W, 1350; im = Image.new('RGB', (PW, PH)); g = Image.new('L', (1, 256)); g.putdata(range(256)); im.paste((5, 22, 48), (0, 0, PW, PH)); im.paste((14, 92, 146), (0, 0), g.resize((PW, PH))); im = im.convert('RGBA'); im.alpha_composite(_brand(), (0, 6)); d = ImageDraw.Draw(im)
+    z = 78; q = '«' + (bad if bad['s'] == 'call' else (bad if bad.get('w') == 'c' else q0))['ar'] + '»'
+    while D.tw(q, D.F(9, z)) > PW - 80 and z > 46: z -= 2
+    ws = q.split(); ls = [q]
+    if z <= 54: k = min(range(1, len(ws)), key=lambda k: abs(D.tw(' '.join(ws[:k]), D.F(9, 60)) - D.tw(' '.join(ws[k:]), D.F(9, 60)))); ls = [' '.join(ws[:k]), ' '.join(ws[k:])]; z = 62
+    for i, x in enumerate(ls):
+        zz = z
+        while D.tw(x, D.F(9, zz)) > PW - 80: zz -= 2
+        d.text((PW // 2, (205 if len(ls) == 1 else 158) + i * 78), x, font=D.F(9, zz), fill=(255, 214, 72), anchor='mm', direction='rtl', stroke_width=5, stroke_fill=(4, 12, 28))
+    pw, ph, y = 500, 610, 330
+    for s, u, x, lb, col in ((bad, 1.9, PW - 30 - pw, 'المشكلة', (220, 38, 38)), (ok, 2.6, 30, 'الحل', (22, 163, 74))):
+        p = shot(s, u, (60, 600, 1040, 1796)).resize((pw, ph), Image.LANCZOS); m = Image.new('L', (pw * 2, ph * 2), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, pw * 2, ph * 2), 80, fill=255); im.paste(p, (x, y), m.resize((pw, ph))); d.rounded_rectangle((x, y, x + pw, y + ph), 40, outline=col, width=9); d.rounded_rectangle((x + pw // 2 - 125, y - 34, x + pw // 2 + 125, y + 40), 37, fill=col); d.text((x + pw // 2, y + 1), lb, font=D.F(9, 44), fill=(255, 255, 255), anchor='mm', direction='rtl')
+    if tip:
+        al = tip.get('mode') == 'alert'; d.rounded_rectangle((30, 966, PW - 30, 1150), 36, fill=(255, 255, 255)); d.rounded_rectangle((PW - 300, 940, PW - 60, 1000), 30, fill=(220, 38, 38) if al else (13, 148, 136)); d.text((PW - 180, 968), 'تنبيه' if al else 'نصيحة الفني', font=D.F(9, 36), fill=(255, 255, 255), anchor='mm', direction='rtl'); x = tip['ar']; zz = 50
+        while D.tw(x, D.F(9, zz)) > PW - 120 and zz > 40: zz -= 2
+        ws = x.split(); ls = [x]
+        if D.tw(x, D.F(9, zz)) > PW - 120: k = min(range(1, len(ws)), key=lambda k: abs(D.tw(' '.join(ws[:k]), D.F(9, 40)) - D.tw(' '.join(ws[k:]), D.F(9, 40)))); ls = [' '.join(ws[:k]), ' '.join(ws[k:])]; zz = 46
+        for i, x in enumerate(ls): d.text((PW // 2, (1076 if len(ls) == 1 else 1044) + i * 62), x, font=D.F(9, zz), fill=(12, 35, 64), anchor='mm', direction='rtl')
+    d.rounded_rectangle((30, 1182, PW - 30, 1300), 58, fill=(249, 115, 22)); d.text((PW // 2 + 40, 1238), '0549423050  •  0536554731', font=D.F(9, 58), fill=(255, 255, 255), anchor='mm'); im.alpha_composite(D.emo('phone', 70), (66, 1206))
+    w = _wm().resize((760, 760), Image.LANCZOS); w.putalpha(w.getchannel('A').point(lambda v: int(v * .13))); im.alpha_composite(w, (160, 300)); b = __import__('io').BytesIO(); im.convert('RGB').save(b, 'JPEG', quality=90); return b.getvalue()
