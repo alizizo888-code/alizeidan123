@@ -48,7 +48,7 @@
       $$('[data-f]', m).forEach(b => b.onclick = () => { cur = b.dataset.f; fTop = ''; draw(); }); $$('[data-top]', m).forEach(b => b.onclick = () => { fTop = b.dataset.top; draw(); });
       $$('[data-trash]', m).forEach(b => b.onclick = trashPanel);
       $$('[data-link]', m).forEach(b => b.onclick = linkPanel);
-      $$('[data-aud]', m).forEach(b => b.onclick = audPanel); $$('[data-dz]', m).forEach(b => b.onclick = dzPanel);
+      $$('[data-aud]', m).forEach(b => b.onclick = audPanel); $$('[data-promo]', m).forEach(b => b.onclick = promoPanel); $$('[data-dz]', m).forEach(b => b.onclick = dzPanel);
       $('#smcat', m).onchange = e => { fCat = e.target.value; draw(); }; $('#smst2', m).onchange = e => { fSt = e.target.value; draw(); }; $('#smacc', m).onchange = e => { fAcc = e.target.value; draw(); };
       $('#smcold', m) && ($('#smcold', m).onchange = async e => { try { const r = await API.req('POST', '/status-media/config', {cold: e.target.checked ? 1 : 0}); D.cfg = r.cfg; draw(); } catch (x) { toast(x.message); } });
       $('#smup', m).onclick = () => fin.click();
@@ -137,6 +137,21 @@
       };
       draw4();
     }
+    /* 📢 ترويج مكة الأسبوعي (علي 2026-12-22) */
+    async function promoPanel() {
+      let r; try { r = await API.req('GET', '/promo'); } catch (e) { return toast(e.message, 6000); }
+      const e = modal('📢 ترويج مكة الأسبوعي', '<div id="prb"></div>');
+      const st = {running: 'شغالة', paused: 'موقوفة', done: 'خلصت', stopped: 'اتقفلت', draft: 'مسودة'};
+      const draw5 = () => { $('#prb', e).innerHTML = `<label><input type="checkbox" id="pron" ${+r.cfg.on ? 'checked' : ''}> <b>الإرسال شغال</b></label>
+        <p class="muted">رسالة في الأسبوع لكل عميل في مكة، والفنادق والمطاعم رسالتين. من 1 الضهر لـ8 بالليل، والجمعة إجازة. اللي يرد أو يكتب «إيقاف» بيخرج لوحده.</p>
+        <p>📱 ${r.lines.map(esc).join(' • ') || 'مفيش رقم متصل'}<br>حد النهاردة ${r.cap} رسالة لكل رقم • أقصى حد <input id="prmx" type="number" min="5" max="60" value="${+r.cfg.max}" style="width:64px"></p>
+        <p>📨 اتبعت ${r.sum.sent} • 💬 ردود ${r.sum.replied} • ⚠️ فشل ${r.sum.failed}<br><span class="muted">${esc(r.cfg.note || '')}</span></p>
+        ${r.list.map(c => `<div style="border-bottom:1px solid #2a3942;padding:4px 0;font-size:13px">${esc(c.name)} — ${st[c.status] || c.status} • ${c.sent}/${c.total} • 💬 ${c.replied}</div>`).join('')}
+        <p style="margin:10px 0 4px"><b>شكل الرسايل</b></p>${r.samples.map(s => `<div style="border:1px solid #2a3942;border-radius:10px;padding:8px;margin-bottom:8px"><img src="${esc(s.img)}" loading="lazy" style="width:100%;max-width:260px;border-radius:8px;display:block"><div style="white-space:pre-wrap;font-size:13px;margin-top:6px">${esc(s.text)}</div></div>`).join('')}`;
+        const sv = async b => { try { r = await API.req('POST', '/promo', b); draw5(); } catch (x) { toast(x.message, 6000); } };
+        $('#pron', e).onchange = ev => sv({on: ev.target.checked ? 1 : 0}); $('#prmx', e).onchange = ev => sv({max: +ev.target.value}); };
+      draw5();
+    }
     /* 🎵 مكتبة الأناشيد (علي 2026-12-21) */
     async function audPanel() {
       let r; try { r = await API.req('GET', '/status-media/audio'); } catch (e) { return toast(e.message, 6000); }
@@ -162,12 +177,12 @@
       const L = F.files.filter(x => (!fSt || x.meta.state === fSt));
       $('#smb', m).innerHTML = `<div class="sm-tabs">${D.folders.map(f => `<button data-f="${f.key}" class="${f.key === cur ? 'on' : ''}">${f.custom ? '🗂️ ' : ''}${esc(f.name)} (${f.files.filter(x => x.meta.state !== 'archived').length})</button>`).join('')}</div>
         <p class="muted">🎬 كل فيديو هنا بيتنشر في نفس الوقت: <b>ريلز</b> (وبيظهر بوست في الصفحة) + <b>ستوري</b> على فيسبوك وانستجرام، <b>فيديو</b> على تيك توك ويوتيوب، و<b>حالة</b> على أرقام الواتساب. كل يوم الساعة ${D.burst_hour || 8}ص كل حساب بياخد الفيديو اللي عليه الدور (من الأول للآخر وبعدين من الأول)، أو دوس «📤 وزّع دلوقتي». من ✏️ تختار الفيديو يروح لمين. الحالة على الواتساب بتعرض أول 60–90 ثانية بس.</p>
-        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="vup">⬆️ رفع فيديوهات</button><button class="btn" data-link="1" style="background:#0ea5e9">🔗 من لينك</button><button class="btn" data-aud="1" style="background:#7c3aed">🎵 مكتبة الأناشيد</button><button class="btn" data-dz="1" style="background:#0d9488">🎨 تصميمات أكسجين</button><button class="btn ghost" data-trash="1">🗑️ المحذوفات</button><select id="smst2" style="width:auto"><option value="">كل الحالات</option>${Object.entries(D.states).map(([k, v]) => `<option value="${k}" ${fSt === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select><span class="muted" id="smst"></span></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="vup">⬆️ رفع فيديوهات</button><button class="btn" data-link="1" style="background:#0ea5e9">🔗 من لينك</button><button class="btn" data-promo="1" style="background:#16a34a">📢 ترويج مكة</button><button class="btn" data-aud="1" style="background:#7c3aed">🎵 مكتبة الأناشيد</button><button class="btn" data-dz="1" style="background:#0d9488">🎨 تصميمات أكسجين</button><button class="btn ghost" data-trash="1">🗑️ المحذوفات</button><select id="smst2" style="width:auto"><option value="">كل الحالات</option>${Object.entries(D.states).map(([k, v]) => `<option value="${k}" ${fSt === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select><span class="muted" id="smst"></span></div>
         <div class="sm-grid">${L.map(x => `<figure data-n="${esc(x.name)}"><video preload="metadata" muted playsinline src="${esc(x.url)}#t=0.5" data-vv="1" style="width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;display:block"></video><div style="padding:4px 6px;font-size:11.5px;line-height:1.5"><span style="background:${STC[x.meta.state] || '#888'};color:#fff;border-radius:8px;padding:1px 6px">${esc(D.states[x.meta.state] || x.meta.state)}</span> ${esc(fname(x.meta.topic || 'brand'))}<br><span class="muted">➡️ ${(x.meta.to || ['all']).map(tname).map(esc).join('، ')}</span></div><figcaption>${x.meta.state === 'archived' ? '<button data-re="1">↩️</button>' : '<button data-vd="1" title="وزّع دلوقتي">📤</button><button data-ved="1">✏️</button><a href="' + esc(x.url) + '" download target="_blank">⬇️</a><button data-del="1" title="أرشفة">🗄️</button>'}<button data-rmf="1" title="حذف الملف">🗑️ حذف</button></figcaption></figure>`).join('') || '<p class="muted">لسه مفيش فيديوهات — ارفع من الموبايل أو الكمبيوتر (MP4 أو MOV، لحد 250 ميجا).</p>'}</div>`;
       $$('[data-f]', m).forEach(b => b.onclick = () => { cur = b.dataset.f; draw(); });
       $$('[data-trash]', m).forEach(b => b.onclick = trashPanel);
       $$('[data-link]', m).forEach(b => b.onclick = linkPanel);
-      $$('[data-aud]', m).forEach(b => b.onclick = audPanel); $$('[data-dz]', m).forEach(b => b.onclick = dzPanel);
+      $$('[data-aud]', m).forEach(b => b.onclick = audPanel); $$('[data-promo]', m).forEach(b => b.onclick = promoPanel); $$('[data-dz]', m).forEach(b => b.onclick = dzPanel);
       $('#smst2', m).onchange = e => { fSt = e.target.value; draw(); };
       $('#vup', m).onclick = () => vin.click();
       const fx = el => F.files.find(x => x.name === el.closest('[data-n]').dataset.n);

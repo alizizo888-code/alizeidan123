@@ -1,0 +1,147 @@
+<?php
+/**
+ * 📢 ترويج مكة الأسبوعي (علي 2026-12-22، 1.19.0): كل عميل في مكة رسالة واحدة في الأسبوع (صورة + نص)،
+ * والفنادق والمطاعم رسالتين (تكييف / غرف تبريد). من كل الأرقام المتصلة ما عدا 0536554731 و0549423050.
+ * بيبني دفعة يومية فوق «الحملات» الموجودة (نافذة 1 الضهر – 8 بالليل) من غير ما يعدّل ملفات المركز.
+ */
+if (!defined('ABSPATH')) exit;
+class MWC_Promo {
+    const CFG = 'mwc_promo'; const TAG = 'ترويج مكة'; const CITY = 'مكة';
+    const SKIP = ['536554731', '549423050'];           // أرقام مستثناة من الإرسال (آخر 9)
+    const WEEK = 7; const GAP = 3; const ROUNDS = 4;   // أسبوع لنفس النوع، 3 أيام بين النوعين، وبعد 4 رسايل من غير رد بنقف عن العميل
+
+    static function cfg() { $c = get_option(self::CFG, []); return array_merge(['on' => 1, 'start' => '2026-12-22', 'day' => '', 'runs' => 0, 'max' => 40, 'note' => ''], is_array($c) ? $c : []); }
+    static function put($b) { $c = array_merge(self::cfg(), $b); update_option(self::CFG, $c, false); return $c; }
+    /** تدريج: 20 لكل رقم أول 3 أيام، 30 بعدها، وبعدين الحد */
+    static function cap($runs, $max) { return min($max, $runs < 3 ? 20 : ($runs < 6 ? 30 : 40)); }
+
+    /** نوع النشاط من تصنيف خرائط جوجل → [القطاع، الأنواع اللي تتبعتله] */
+    static function seg($cat) {
+        $c = (string) $cat;
+        if ($c === '' || preg_match('/تكييف|تبريد|تدفئة|إصلاح|تصليح|صيانة|قطع غيار الأجهزة|التخزين البارد|كهربائي|سباكة|عميل واتساب|مسجد|طبيب|متحف|تاريخي/u', $c)) return [null, []];   // منافسين أو ملهمش لازمة
+        if (preg_match('/فندق|فندقية|مخدومة|منتجع|هوستيل|شاليه|سكن/u', $c)) return ['hotel', ['ac', 'cold']];
+        if (preg_match('/مطعم|كافيه|مقهى|بوفيه|المأكولات/u', $c)) return ['food', ['ac', 'cold']];
+        if (preg_match('/مخبز|حلويات|الحلويات|فطائر|معجنات|المعجنات|ملحمة|لحوم|اللحوم|جزارة|سوبر|سوپر|بقالة|سوق ضخمة|أسماك|الدواجن|بوظة|شيكولاتة|مجمدة|المجمّدة|غذائية|الغذائية|فواكه|خضار|خضروات|الماشية/u', $c)) return ['shop', ['cold']];
+        if (preg_match('/مستشفى|طبي|عياد|عِياد|مستوصف|جراحة|مدرسة|المدرسة|المدارس|المرحلة|تعليم|رياض أطفال|حضانة|حكوم|بلدية|وزارة|مؤسسة|مصنع|مستودع|مَسبك|قاعة|مركز تسوق|مجمع|مكتب الشركات|مركز/u', $c)) return ['org', ['ac']];
+        return ['biz', ['ac']];
+    }
+
+    const IMG = ['hotel' => ['hotel-1', 'hotel-2'], 'food' => ['food-1', 'food-2'], 'org' => ['org-1', 'org-2'], 'biz' => ['biz-1', 'biz-2'], 'cold' => ['cold-1', 'cold-2']];
+    const HI = "{السلام عليكم ورحمة الله 🌷|حياكم الله 🌷|السلام عليكم، أسعد الله أوقاتكم 🌷}\n{إدارة|فريق} {name}\n\n";
+    const END = "\n\n🌐 احجزوا من متقن:\nhttps://mutqan.oxygen11.com\n💬 {أو ردّوا على هالرسالة ونرتب لكم الموعد|ردّوا بكلمة «عرض» ونجهز لكم السعر}\n\n%s\n\nلإيقاف الرسائل أرسلوا: إيقاف";
+    const BODY = [
+        'hotel' => ["❄️ نزيلكم أول ما يدخل الغرفة يحس بالمكيف!\n\n✨ غسيل وصيانة وإصلاح مكيفات الفنادق والشقق في مكة\n🏷️ أسعار خاصة للكميات وعدد الغرف\n🎁 فحص مجاني لحد مكيفين\n🛡️ ضمان على الشغل\n\n💡 نصيحة: غسيل فلاتر الغرف كل أسبوعين يقلل الشكاوى ويوفّر الكهرباء.",
+                    "🏨 غرف باردة = نزلاء مرتاحين 😍\n\n🧼 غسيل عميق  🔧 صيانة  🛠️ إصلاح\n🏷️ عرض خاص للفنادق حسب عدد المكيفات\n🎁 نبدأ بفحص مجاني لحد مكيفين\n\nℹ️ معلومة: المكيف المتسخ يسحب كهرباء أكثر ويبرّد أقل."],
+        'food' => ["😋 الأكل لذيذ… والجو لازم يكون أبرد! ❄️\n\n🧼 غسيل وصيانة وإصلاح مكيفات المطاعم والمقاهي في مكة\n🏷️ أسعار خاصة لو عندكم أكثر من مكيف أو فرع\n🎁 فحص مجاني لحد مكيفين\n🛡️ ضمان على الشغل\n\n💡 نصيحة: دهون المطبخ تسد فلتر المكيف بسرعة، نظفوه كل أسبوعين.",
+                   "☕ زباينكم يطولون القعدة لما الجو بارد ونظيف 😍\n\n🔧 صيانة  🧼 غسيل  🛠️ إصلاح\n🏷️ عرض خاص للمطاعم والمقاهي في مكة\n🎁 فحص مجاني لحد مكيفين\n\nℹ️ معلومة: لو المكيف ينقّط موية جوّا الصالة، غالبًا مجرى التصريف مسدود."],
+        'org' => ["🏢 مكيفات منشأتكم تحت المتابعة ✅\n\nنخدم المستشفيات والمدارس والقاعات والمصانع والجهات الخدمية في مكة:\n🔧 صيانة  🧼 غسيل  🛠️ إصلاح\n🏷️ أسعار خاصة للكميات\n🎁 فحص مجاني لحد مكيفين\n🛡️ ضمان على الشغل\n\n💡 نصيحة: جدول صيانة ثابت أوفر من إصلاح عطل مفاجئ.",
+                  "✨ بيئة نظيفة تبدأ من هواء نظيف ❄️\n\n🧼 غسيل وصيانة وإصلاح مكيفات المنشآت الكبيرة في مكة\n🏷️ عرض خاص حسب عدد الأجهزة\n🎁 نبدأ بفحص مجاني لحد مكيفين\n\nℹ️ معلومة: الفلتر المتسخ يوزّع الغبار في المكان كله."],
+        'biz' => ["🛍️ محل بارد ونظيف يخلي الزبون يرتاح ❄️\n\n🧼 غسيل  🔧 صيانة  🛠️ إصلاح مكيفات في مكة\n🎁 فحص مجاني لحد مكيفين\n📲 خصم 30% على أول طلب من التطبيق\n🛡️ ضمان على الشغل\n\n💡 نصيحة: نظفوا الفلتر كل أسبوعين، يبرّد أسرع ويوفّر.",
+                  "❄️ مكيف المحل ما يبرّد زي أول؟ 🤔\n\nنفحصه لكم ونوضح السبب قبل أي شغل:\n🔧 صيانة  🧼 غسيل  🛠️ إصلاح\n🎁 فحص مجاني لحد مكيفين\n📲 خصم 30% على أول طلب من التطبيق\n\nℹ️ معلومة: ضعف التبريد أحيانًا سببه بس اتساخ الوحدة الخارجية."],
+        'cold' => ["🧊 بضاعتكم أمانة… لا يوقف التجميد!\n\n❄️ غرف التبريد والتجميد في مكة:\n🔧 صيانة  🛠️ إصلاح  👌 تركيب\n🏷️ عروض خاصة للفنادق والمطاعم والمستودعات\n🛡️ ضمان على الشغل\n\n💡 نصيحة: لو تراكم الثلج على المبخر، اطلبوا فحص قبل يوقف التبريد.",
+                   "🥩🧊 غرفة التبريد هي قلب شغلكم ❤️\n\nنركّب ونصين ونصلّح غرف التبريد والتجميد في مكة\n⚡ متابعة سريعة للأعطال\n🏷️ أسعار خاصة للكميات والفروع\n\nℹ️ معلومة: كاوتش الباب التالف يهرّب البرودة ويرفع فاتورة الكهرباء."],
+    ];
+    const TAGS = [
+        'hotel' => '#فنادق_مكة #صيانة_مكيفات_مكة {#غسيل_مكيفات|#عروض_الفنادق} #متقن', 'food' => '#مطاعم_مكة #غسيل_مكيفات_مكة {#كافيهات_مكة|#صيانة_مكيفات} #متقن',
+        'org' => '#صيانة_مكيفات_مكة {#مستشفيات_مكة|#مصانع_مكة|#مدارس_مكة} #عروض_الكميات #متقن', 'biz' => '#مكة #غسيل_مكيفات_مكة {#صيانة_مكيفات|#محلات_مكة} #متقن',
+        'cold' => '#غرف_تبريد_مكة #غرف_تجميد {#صيانة_غرف_التبريد|#تركيب_غرف_تبريد} #متقن'];
+
+    static function msg($seg, $stream, $n) { $k = $stream === 'cold' ? 'cold' : $seg; $b = self::BODY[$k]; return [self::HI . $b[$n % count($b)] . sprintf(self::END, self::TAGS[$k]), self::IMG[$k][$n % 2]]; }
+
+    /** الاختيار لوحده عشان يتجرب. $leads: [id,category,last_sent] • $hist: [lead_id][stream] => [آخر إرسال، العدد] */
+    static function choose($leads, $hist, $n, $now) {
+        $q = [];
+        foreach ($leads as $l) {
+            [$seg, $st] = self::seg($l['category']); if (!$seg) continue;
+            if ((int) $l['last_sent'] > $now - self::GAP * 86400 + 7200) continue;
+            $best = null;
+            foreach ($st as $s) { [$at, $c] = $hist[$l['id']][$s] ?? [0, 0]; if ($c >= self::ROUNDS || $at > $now - self::WEEK * 86400 + 7200) continue; if ($best === null || $at < $best[1]) $best = [$s, $at]; }
+            if ($best) $q[$seg . ':' . $best[0]][] = [$best[1], (int) $l['last_sent'], (int) $l['id']];
+        }
+        foreach ($q as &$x) sort($x); unset($x);
+        $out = []; $left = $n;   // بالدور بين القطاعات بنسبة حجمها عشان الكل يخلص مع بعض
+        $tot = array_sum(array_map('count', $q)); if (!$tot) return [];
+        foreach ($q as $k => $x) { $t = min(count($x), (int) floor($n * count($x) / $tot)); $out[$k] = array_splice($q[$k], 0, $t); $left -= $t; }
+        while ($left > 0) { $moved = false; foreach ($q as $k => $x) if ($left > 0 && $q[$k]) { $out[$k][] = array_shift($q[$k]); $left--; $moved = true; } if (!$moved) break; }
+        return array_filter(array_map(function ($x) { return array_column($x, 2); }, $out));
+    }
+
+    static function lines() {
+        return array_values(array_filter((array) MWC_Store::accounts(true), function ($a) {
+            return !empty($a['active']) && ($a['provider'] ?? '') === 'evolution' && ($a['status'] ?? '') === 'open' && !in_array(substr(preg_replace('/\D/', '', (string) $a['phone']), -9), self::SKIP, true);
+        }));
+    }
+    static function live() { return array_values(array_filter(MWC_Campaigns::all(), function ($c) { return strpos($c['name'], self::TAG) === 0 && in_array($c['status'], ['running', 'paused'], true); })); }
+    static function hist() {
+        global $wpdb; $h = [];
+        foreach ((array) $wpdb->get_results($wpdb->prepare('SELECT i.lead_id, c.name, MAX(i.sent_at) at, COUNT(*) n FROM ' . MWC_Store::t('items') . ' i JOIN ' . MWC_Store::t('campaigns') . " c ON c.id=i.campaign_id WHERE i.status='sent' AND c.name LIKE %s GROUP BY i.lead_id, c.name", $wpdb->esc_like(self::TAG) . '%'), ARRAY_A) as $r) {
+            $s = strpos($r['name'], '🧊') !== false ? 'cold' : 'ac'; $o = $h[$r['lead_id']][$s] ?? [0, 0]; $h[$r['lead_id']][$s] = [max($o[0], (int) $r['at']), $o[1] + (int) $r['n']];
+        }
+        return $h;
+    }
+
+    static function tick() {
+        $c = self::cfg(); if (empty($c['on'])) return;
+        $GLOBALS['mwc_user_obj'] = MWC_Users::owner() + ['name' => 'النظام'];
+        self::guard();
+        $day = MWC_Store::riyadh('Y-m-d'); $h = (int) MWC_Store::riyadh('Gi');
+        if ($c['day'] === $day || $day < $c['start'] || $h < 1230 || $h >= 1900 || (int) MWC_Store::riyadh('w') === 5) return;   // الجمعة إجازة
+        self::put(['day' => $day]); self::build($day);
+    }
+
+    static function build($day) {
+        global $wpdb; $c = self::cfg();
+        foreach (self::live() as $o) MWC_Campaigns::set_status($o['id'], 'stopped');   // باقي امبارح يرجع الطابور
+        $L = self::lines(); if (!$L) { self::put(['note' => 'مفيش رقم متصل للإرسال', 'day' => '']); return; }
+        $cap = self::cap((int) $c['runs'], (int) $c['max']);
+        $leads = $wpdb->get_results($wpdb->prepare('SELECT id, category, last_sent FROM ' . MWC_Store::t('leads') . " WHERE city=%s AND kind='mobile' AND name<>'' AND status IN ('new','sent') ORDER BY id", self::CITY), ARRAY_A);
+        $pick = self::choose((array) $leads, self::hist(), $cap * count($L), time());
+        $ids = array_map('intval', array_column($L, 'id')); $n = 0; $names = ['hotel' => 'فنادق', 'food' => 'مطاعم', 'shop' => 'أغذية', 'org' => 'منشآت', 'biz' => 'محلات'];
+        foreach ($pick as $k => $lead_ids) {
+            [$seg, $st] = explode(':', $k); [$txt, $img] = self::msg($seg, $st, (int) $c['runs'] + strlen($seg));
+            $acc = array_merge(array_slice($ids, $n % count($ids)), array_slice($ids, 0, $n % count($ids)));   // عشان الحمل يتوزع بالتساوي
+            $r = MWC_Campaigns::save(['name' => self::TAG . ' ' . ($st === 'cold' ? '🧊 تبريد' : '❄️ تكييف') . ' — ' . $names[$seg] . ' ' . $day, 'data' => [
+                'accounts' => $acc, 'texts' => [], 'attachments' => [['type' => 'image', 'url' => plugins_url('promo/' . $img . '.jpg', __FILE__), 'mime' => 'image/jpeg', 'name' => $img . '.jpg', 'caption' => $txt]],
+                'filter' => ['ids' => $lead_ids], 'avoid_days' => 0, 'daily_cap' => $cap, 'delay_min' => 240, 'delay_max' => 720, 'window_start' => 13, 'window_end' => 20]]);
+            if (!$r) continue; $s = MWC_Campaigns::start($r['id']); if (!is_wp_error($s)) $n += count($lead_ids);
+        }
+        self::put(['runs' => (int) $c['runs'] + 1, 'note' => "دفعة $day: $n رسالة على " . count($L) . ' أرقام']);
+        MWC_Store::log('campaign', '📢 ' . self::TAG . ": $n رسالة على " . count($L) . " أرقام (حد $cap لكل رقم)", 'النظام');
+    }
+
+    /** رقم اتفصل → يخرج من الإرسال. فشل كتير → وقف وإشعار */
+    static function guard() {
+        global $wpdb; $L = self::live(); if (!$L) return;
+        $ok = array_map('intval', array_column(self::lines(), 'id')); $ids = [];
+        foreach ($L as $o) {
+            $ids[] = (int) $o['id']; if ($o['status'] !== 'running') continue;
+            $a = array_values(array_intersect(array_map('intval', $o['data']['accounts']), $ok));
+            if (!$a) { MWC_Campaigns::set_status($o['id'], 'paused'); continue; }
+            if (count($a) !== count($o['data']['accounts'])) $wpdb->update(MWC_Store::t('campaigns'), ['data' => wp_json_encode(array_merge($o['data'], ['accounts' => $a]), JSON_UNESCAPED_UNICODE)], ['id' => $o['id']]);
+        }
+        $last = $wpdb->get_results('SELECT status, error FROM ' . MWC_Store::t('items') . ' WHERE campaign_id IN (' . implode(',', $ids) . ") AND status IN ('sent','failed') ORDER BY sent_at DESC LIMIT 12", ARRAY_A);
+        if (!self::bad((array) $last)) return;
+        foreach ($L as $o) if ($o['status'] === 'running') MWC_Campaigns::set_status($o['id'], 'paused');
+        self::put(['on' => 0, 'note' => 'وقف لوحده: رسايل كتير فشلت ورا بعض']);
+        if (class_exists('MWC_Watch')) MWC_Watch::push(['tag' => 'promo', 'title' => '⚠️ ترويج مكة وقف', 'body' => 'رسايل كتير فشلت ورا بعض، فوقفت الإرسال حماية للأرقام.']);
+    }
+    static function bad($last) { $f = 0; foreach ($last as $i) if ($i['status'] === 'failed' && !preg_match('/exist|not.*whatsapp|not registered|غير مسجل|131026/i', (string) $i['error'])) $f++; return $f >= 6; }
+
+    static function state() {
+        $c = self::cfg(); $L = self::lines(); $T = ['total' => 0, 'sent' => 0, 'failed' => 0, 'replied' => 0]; $list = [];
+        foreach (MWC_Campaigns::all() as $o) if (strpos($o['name'], self::TAG) === 0) { foreach ($T as $k => $v) $T[$k] += $o[$k]; if (count($list) < 14) $list[] = ['name' => $o['name'], 'status' => $o['status'], 'total' => $o['total'], 'sent' => $o['sent'], 'failed' => $o['failed'], 'replied' => $o['replied']]; }
+        $s = []; foreach (['hotel:ac', 'food:ac', 'org:ac', 'biz:ac', 'food:cold'] as $k) { [$a, $b] = explode(':', $k); [$t, $i] = self::msg($a, $b, (int) $c['runs'] + strlen($a)); $s[] = ['img' => plugins_url('promo/' . $i . '.jpg', __FILE__), 'text' => MWC_Campaigns::spin($t, ['name' => 'اسم المنشأة'])]; }
+        return ['cfg' => $c, 'cap' => self::cap((int) $c['runs'], (int) $c['max']), 'lines' => array_map(function ($a) { return $a['label']; }, $L), 'sum' => $T, 'list' => $list, 'samples' => $s];
+    }
+    static function save(WP_REST_Request $q) {
+        if (!MWC_Users::can('campaigns')) return new WP_Error('mwc_perm', 'مش مسموح', ['status' => 403]);
+        $b = $q->get_json_params() ?: []; $u = [];
+        if (isset($b['on'])) { $u['on'] = $b['on'] ? 1 : 0; foreach (self::live() as $o) MWC_Campaigns::set_status($o['id'], $u['on'] ? 'running' : 'paused'); }
+        if (isset($b['max'])) $u['max'] = max(5, min(60, (int) $b['max']));
+        if ($u) self::put($u); return self::state();
+    }
+}
+add_action('mwc_tick', ['MWC_Promo', 'tick'], 9);
+add_action('rest_api_init', function () {
+    register_rest_route(MWC_NS, '/promo', [['methods' => 'GET', 'callback' => ['MWC_Promo', 'state'], 'permission_callback' => ['MWC_Rest', 'auth']], ['methods' => 'POST', 'callback' => ['MWC_Promo', 'save'], 'permission_callback' => ['MWC_Rest', 'auth']]]);
+});
