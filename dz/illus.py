@@ -219,7 +219,81 @@ def scene_outdoor(c, S, R, pal):
     ac_outdoor(c, S * .12, S * .4, S * .7, R)
     for _ in range(10): snowflake(c, R.uniform(.15, .8) * S, R.uniform(.4, .85) * S, R.uniform(12, 24), .8)
     wrench(c, S * .62, S * .93, S * .3, -.2)
-SCENES = {'gauges': scene_gauges, 'cooling': scene_cooling, 'wash': scene_wash, 'install': scene_install, 'cold': scene_cold, 'gas': scene_gas, 'tools': scene_tools, 'outdoor': scene_outdoor}
+# ---------------- مشاهد المناسبات (2026-12-22) ----------------
+def crescent(c, S, x, y, r, col='#fde68a'):
+    rad(c, x, y, r * 2.4, [(0, (*rgb(col), .35)), (1, (*rgb(col), 0))]); c.arc(x, y, r * 2.4, 0, 2 * math.pi); c.fill()
+    d = r * .5; h = math.sqrt(r * r - (d / 2) ** 2); a = math.atan2(h, d / 2)   # هلال = دايرة ناقص دايرة
+    c.save(); c.translate(x, y); c.rotate(-.45); c.new_path(); c.arc(0, 0, r, a, 2 * math.pi - a); c.arc_negative(d, 0, r, math.pi + a, math.pi - a); c.close_path()
+    lin(c, -r, -r, r, r, [(0, rgb('#fffbeb')), (1, rgb(col))]); c.fill(); c.restore()
+def stars(c, S, R, n=46, ymax=.6):
+    for _ in range(n): c.set_source_rgba(1, 1, 1, R.uniform(.35, .95)); c.arc(R.random() * S, R.random() * S * ymax, R.uniform(1.5, 4), 0, 2 * math.pi); c.fill()
+def lantern(c, x, y0, y, w, col):
+    """فانوس متعلق"""
+    c.set_source_rgba(*rgb('#fcd34d'), .8); c.set_line_width(4); c.move_to(x, y0); c.line_to(x, y - w * .62); c.stroke(); g = rgb('#f59e0b'); h = w * 1.25
+    rad(c, x, y + h * .5, w * 1.7, [(0, (1, .8, .3, .5)), (1, (1, .8, .3, 0))]); c.arc(x, y + h * .5, w * 1.7, 0, 2 * math.pi); c.fill()
+    c.set_source_rgb(*g); c.set_line_width(5); c.arc(x, y - w * .52, w * .1, 0, 2 * math.pi); c.stroke()
+    c.move_to(x - w * .42, y); c.curve_to(x - w * .36, y - w * .34, x - w * .1, y - w * .3, x, y - w * .45); c.curve_to(x + w * .1, y - w * .3, x + w * .36, y - w * .34, x + w * .42, y); c.close_path(); lin(c, x - w * .4, y, x + w * .4, y, [(0, rgb('#b45309')), (.5, rgb('#fde68a')), (1, rgb('#b45309'))]); c.fill()
+    c.move_to(x - w * .4, y); c.line_to(x - w * .5, y + h * .45); c.line_to(x - w * .34, y + h); c.line_to(x + w * .34, y + h); c.line_to(x + w * .5, y + h * .45); c.line_to(x + w * .4, y); c.close_path()
+    rad(c, x, y + h * .5, w * .7, [(0, (1, .97, .75, 1)), (.55, (*rgb(col), .95)), (1, (*rgb(col), .8))]); c.fill_preserve(); c.set_source_rgb(*g); c.set_line_width(6); c.stroke()
+    for k in (-.17, .17): c.move_to(x + w * k, y); c.line_to(x + w * k * 1.3, y + h * .45); c.line_to(x + w * k * .9, y + h); c.set_line_width(4); c.stroke()
+    c.move_to(x - w * .5, y + h * .45); c.line_to(x + w * .5, y + h * .45); c.stroke(); rr(c, x - w * .4, y + h, w * .8, w * .14, 6); c.set_source_rgb(*g); c.fill()
+def mosque(c, S, yb, col, R):
+    c.set_source_rgba(*rgb(col), 1); c.rectangle(0, yb, S, S - yb); c.fill()
+    for x, w, h in [(.02, .2, .07), (.3, .3, .1), (.68, .24, .08)]:
+        X, W_, H_ = x * S, w * S, h * S; c.rectangle(X, yb - H_, W_, H_ + 4); c.fill(); r = W_ * .3; cx = X + W_ / 2
+        c.move_to(cx - r, yb - H_); c.curve_to(cx - r * 1.25, yb - H_ - r * .9, cx - r * .3, yb - H_ - r * 1.15, cx, yb - H_ - r * 1.6); c.curve_to(cx + r * .3, yb - H_ - r * 1.15, cx + r * 1.25, yb - H_ - r * .9, cx + r, yb - H_); c.close_path(); c.fill()
+    for x in (.25, .63, .95):
+        X = x * S; w = S * .022; H_ = S * R.uniform(.24, .28); c.rectangle(X - w / 2, yb - H_, w, H_ + 4); c.fill(); c.rectangle(X - w, yb - H_ * .72, w * 2, S * .012); c.fill()
+        c.move_to(X - w * .8, yb - H_); c.line_to(X, yb - H_ - S * .05); c.line_to(X + w * .8, yb - H_); c.close_path(); c.fill()
+def scene_ramadan(c, S, R, pal):
+    a, b, m = R.choice([('#1e1b4b', '#5b21b6', '#0f0a2e'), ('#0c1f4a', '#1d4ed8', '#071230'), ('#052e2b', '#0f766e', '#031a19')])
+    lin(c, 0, 0, 0, S, [(0, rgb(a)), (.62, rgb(b)), (1, rgb(m))]); c.paint(); stars(c, S, R); mosque(c, S, S * .72, m, R)
+    crescent(c, S, S * .8, S * .32, S * .085); ac_indoor(c, S * .3, S * .3, S * .36, R)
+    cols = ['#f97316', '#22d3ee', '#f43f5e', '#a3e635']; R.shuffle(cols)
+    for i, (x, y, w) in enumerate([(.1, .3, .12), (.22, .17, .075), (.93, .5, .085)]): lantern(c, x * S, 0, y * S, w * S, cols[i])
+    for _ in range(8): snowflake(c, R.uniform(.34, .64) * S, R.uniform(.47, .6) * S, R.uniform(9, 17), .75)
+def balloon(c, x, y, r, col):
+    c.set_source_rgba(1, 1, 1, .6); c.set_line_width(3); c.move_to(x, y + r * 1.2); c.curve_to(x - r * .4, y + r * 2, x + r * .4, y + r * 2.6, x, y + r * 3.6); c.stroke()
+    c.save(); c.translate(x, y); c.scale(1, 1.18); c.arc(0, 0, r, 0, 2 * math.pi); c.restore(); rad(c, x - r * .3, y - r * .4, r * 1.6, [(0, (1, 1, 1, .95)), (.35, rgb(col)), (1, tuple(v * .6 for v in rgb(col)))]); c.fill()
+def scene_eid(c, S, R, pal):
+    a, b = R.choice([('#0f766e', '#042f2e'), ('#7c3aed', '#1e1b4b'), ('#be185d', '#3b0a24'), ('#0369a1', '#082f49')]); lin(c, 0, 0, 0, S, [(0, rgb(b)), (.5, rgb(a)), (1, rgb(b))]); c.paint(); stars(c, S, R, 24, .4)
+    P = ['#fde047', '#fb7185', '#38bdf8', '#a3e635', '#fff7ed']
+    for k, y0 in enumerate((.2, .24)):   # زينة مثلثات
+        for i in range(13):
+            t = i / 12; x = t * S; y = S * (y0 + .07 * math.sin(math.pi * ((t * 2) % 1))); w = S * .032; c.move_to(x - w, y); c.line_to(x + w, y); c.line_to(x, y + w * 1.7); c.close_path(); c.set_source_rgb(*rgb(P[(i + k * 2) % 5])); c.fill()
+    crescent(c, S, S * .84, S * .42, S * .07); ac_indoor(c, S * .3, S * .36, S * .4, R)
+    for x, y, r in [(.1, .4, .062), (.2, .5, .05), (.93, .62, .05), (.78, .68, .045)]: balloon(c, x * S, y * S, r * S, R.choice(P[:4]))
+    for _ in range(70):
+        c.save(); c.translate(R.random() * S, R.uniform(.18, .98) * S); c.rotate(R.random() * 6); c.set_source_rgba(*rgb(R.choice(P)), .9); c.rectangle(-7, -4, 14, 8); c.fill(); c.restore()
+def palm(c, x, yb, h, col='#052e16'):
+    c.set_source_rgb(*rgb(col)); c.move_to(x - h * .035, yb); c.curve_to(x - h * .02, yb - h * .5, x + h * .03, yb - h * .8, x + h * .03, yb - h); c.line_to(x + h * .06, yb - h); c.curve_to(x + h * .07, yb - h * .8, x + h * .03, yb - h * .5, x + h * .045, yb); c.close_path(); c.fill()
+    tx, ty = x + h * .045, yb - h
+    for ang in (-2.9, -2.5, -2.05, -1.57, -1.1, -.64, -.25, .1, 3.05):
+        L = h * .42; ex, ey = tx + math.cos(ang) * L, ty + math.sin(ang) * L + h * .12; mx, my = tx + math.cos(ang) * L * .55, ty + math.sin(ang) * L * .8 - h * .05
+        c.move_to(tx, ty); c.curve_to(mx, my - h * .03, mx, my - h * .03, ex, ey); c.curve_to(mx, my + h * .06, mx, my + h * .06, tx, ty); c.close_path(); c.fill()
+def scene_saudi(c, S, R, pal):
+    lin(c, 0, 0, 0, S, [(0, rgb('#064e3b')), (.45, rgb('#059669')), (.7, rgb('#a7f3d0')), (1, rgb('#065f46'))]); c.paint(); stars(c, S, R, 20, .25)
+    rad(c, S * .5, S * .56, S * .34, [(0, (1, 1, .9, .95)), (.35, (1, .95, .7, .5)), (1, (1, .95, .7, 0))]); c.paint()
+    c.set_source_rgb(*rgb('#0b6b4f'))   # بيوت طين نجدية
+    for x, w, h in [(.3, .16, .12), (.44, .12, .19), (.55, .18, .1)]:
+        X, W_, Y = x * S, w * S, S * (.68 - h); c.rectangle(X, Y, W_, h * S + 20); c.fill(); n = max(3, int(W_ / 34))
+        for i in range(n): xx = X + W_ * (i + .5) / n; c.move_to(xx - 13, Y); c.line_to(xx, Y - 24); c.line_to(xx + 13, Y); c.close_path(); c.fill()
+    c.set_source_rgba(1, .95, .7, .85)
+    for x, y in [(.35, .61), (.4, .61), (.49, .55), (.49, .62), (.6, .63), (.67, .63)]: c.move_to(x * S - 9, y * S); c.line_to(x * S, y * S - 14); c.line_to(x * S + 9, y * S); c.close_path(); c.fill()
+    for y, col, k in [(.7, '#047857', 0), (.78, '#065f46', 2), (.88, '#064e3b', 4)]:
+        c.move_to(0, S); c.line_to(0, S * y); c.curve_to(S * .3, S * (y - .07 + k * .01), S * .6, S * (y + .08), S, S * (y - .02)); c.line_to(S, S); c.close_path(); c.set_source_rgb(*rgb(col)); c.fill()
+    for x, yb, h in [(.12, .8, .42), (.24, .77, .28), (.86, .8, .46), (.76, .77, .26)]: palm(c, x * S, yb * S, h * S)
+def scene_hotel(c, S, R, pal):
+    lin(c, 0, 0, 0, S, [(0, rgb('#0b1b3a')), (.7, rgb('#1e4b8f')), (1, rgb('#0b1b3a'))]); c.paint(); stars(c, S, R, 30, .4); x = 0
+    while x < S:
+        w = R.uniform(.12, .19) * S; h = R.uniform(.36, .62) * S; Y = S * .84 - h; col = R.choice(['#12305c', '#173a6e', '#0f284d']); c.set_source_rgb(*rgb(col)); c.rectangle(x, Y, w, h); c.fill()
+        for i in range(4):
+            for k in range(int(h / 52)):
+                lit = R.random() < .55; c.set_source_rgba(*(rgb('#fde68a') if lit else rgb('#0b1b3a')), .95 if lit else .6); c.rectangle(x + w * (.1 + i * .22), Y + 18 + k * 52, w * .13, 28); c.fill()
+        x += w + S * .012
+    c.set_source_rgb(*rgb('#0f172a')); c.rectangle(0, S * .82, S, S * .18); c.fill(); ac_outdoor(c, S * .5, S * .38, S * .42, R)
+    for _ in range(8): snowflake(c, R.uniform(.1, .9) * S, R.uniform(.3, .8) * S, R.uniform(10, 20), .8)
+SCENES = {'gauges': scene_gauges, 'cooling': scene_cooling, 'wash': scene_wash, 'install': scene_install, 'cold': scene_cold, 'gas': scene_gas, 'tools': scene_tools, 'outdoor': scene_outdoor, 'ramadan': scene_ramadan, 'eid': scene_eid, 'saudi': scene_saudi, 'hotel': scene_hotel}
 TOPIC = {'gauges': 'ac-maint', 'cooling': 'brand', 'wash': 'ac-wash', 'install': 'ac-install', 'cold': 'cold-maint', 'gas': 'ac-maint', 'tools': 'ac-maint', 'outdoor': 'tips-general'}
 
 def render(scene, seed, S=1080):

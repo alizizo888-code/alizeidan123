@@ -184,7 +184,7 @@ def call_box(size=210):
     d.text((size // 2, size + 22), 'للاتصال', font=F(7, 28), fill=WHITE, anchor='mm', direction='rtl'); return im
 def post_illus(src, logo, j, W, H):
     im = bg(W, H); _fx(im, j)
-    HH = 470; cy = {'gas': .36, 'tools': .28, 'outdoor': .34, 'cooling': .08, 'install': .1, 'cold': .22}.get(j.get('illus'), .2); sq = ImageOps.fit(src.convert('RGB'), (W, W), Image.LANCZOS).crop((0, int(W * cy), W, int(W * cy) + HH)).convert('RGBA')
+    HH = 470; cy = {'gas': .36, 'tools': .28, 'outdoor': .34, 'cooling': .08, 'install': .1, 'cold': .22, 'saudi': .4, 'hotel': .36, 'eid': .22, 'ramadan': .16}.get(j.get('illus'), .2); sq = ImageOps.fit(src.convert('RGB'), (W, W), Image.LANCZOS).crop((0, int(W * cy), W, int(W * cy) + HH)).convert('RGBA')
     m = Image.new('L', (1, HH)); m.putdata([int(255 * min(1, y / 60, (HH - y) / 60)) for y in range(HH)]); sq.putalpha(m.resize((W, HH)))
     im.alpha_composite(sq, (0, 410)); _head(im, j, W - 70, 30, 84); _sticker(im, j, 40, 600)
     sr = serv_row(W - 140, TEAL); im.alpha_composite(sr, (70, 880))
