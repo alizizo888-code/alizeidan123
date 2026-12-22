@@ -526,19 +526,21 @@ class MWC_Social {
 
     /* ---------- المكتبة والدور ---------- */
     static function lib($f) {
-        return array_values(array_filter(MWC_Status::files($f), function ($x) use ($f) { $m = MWC_Status::meta_of($f, $x['name']); return !in_array($m['state'] ?? 'ready', ['pending', 'archived'], true) && empty($m['acc']); }));
+        return array_values(array_filter(MWC_Status::files($f), function ($x) use ($f) { $m = MWC_Status::meta_of($f, $x['name']); return !MWC_Status::nopub($m) && empty($m['acc']); }));
     }
     /** الصورة اللي عليها الدور للقناة دي في الفولدر ده: اللي لسه ما اتنشرتش في الدورة، ولما الدورة تخلص نبدأ من الأول */
     static function pick(&$c, $f, $k, $L = null) {
         if ($L === null) $L = array_column(self::lib($f), 'name');
+        $L = array_values(array_filter($L, function ($n) use ($f) { return empty(MWC_Status::meta_of($f, $n)['season']); }));   // المناسبات ليها جدولها، والدور العادي يفضل عادي
         if (!$L) return null;
+        $sea = array_values(array_filter((array) ($c['used'][$f] ?? []), function ($n) use ($f) { return !empty(MWC_Status::meta_of($f, $n)['season']); }));
         $used = array_values(array_intersect((array) ($c['used'][$f] ?? []), $L));
         $free = array_values(array_diff($L, $used));
         if (!$free && $f === MWC_Status::VF) return null;   // فيديو اتنشر على الحساب ده = ما يتكررش (علي 2026-12-22)
         if (!$free) { $used = []; $free = $L; $c['round'][$f] = (int) ($c['round'][$f] ?? 1) + 1; }
         if ($f === 'designs' && class_exists('MWC_Design')) $free = MWC_Design::balance($free, $used);   // التخصصات بالدور: غسيل ← صيانة ← تركيب ← تبريد ← نصايح ← عامة
         $n = $free[$k % count($free)];   // القنوات بتبدأ من أماكن مختلفة عشان ما تنشرش نفس الصورة في نفس اليوم
-        $used[] = $n; $c['used'][$f] = $used;
+        $used[] = $n; $c['used'][$f] = array_merge($sea, $used);
         return $n;
     }
     static $topic = 'brand';   // قسم آخر كابشن (يوتيوب بيبني منه العنوان والكلمات)
@@ -546,7 +548,8 @@ class MWC_Social {
         $m = MWC_Status::meta_of($f, $n); $own = (string) ($m['caption'] ?? '');
         if (($m['src'] ?? '') === 'design' && trim($own) === '' && class_exists('MWC_Design')) $own = MWC_Design::lead($m);   // التصميم: عنوانه هو أول سطر في البوست
         if ($f === MWC_Status::VF || $f === 'designs') $f = (string) ($m['topic'] ?? 'brand'); self::$topic = (string) $f; $fd = MWC_Status::feed(new WP_REST_Request()); $fb = $fd['captions'][$f] ?? 'أكسجين للصيانة — مكة وجدة';
-        return class_exists('MWC_PostLib') ? MWC_PostLib::compose($platform, $f, $n, $own, $fb) : (trim($own) ?: $fb);
+        if (!class_exists('MWC_PostLib')) return trim($own) ?: $fb;
+        MWC_PostLib::$sz = !empty($m['season']) ? MWC_Season::pack($m['season'], $n . $platform) : null; $r = MWC_PostLib::compose($platform, $f, $n, $own, $fb); MWC_PostLib::$sz = null; return $r;
     }
     /** «زي الكل» = فولدرات النشر العامة، «مخصص» = اللي متعلّم عليه للحساب ده (ممكن فيه فولدرات خاصة) */
     static function eff($c) { return ($c['mode'] ?? 'all') === 'custom' ? array_values(array_diff(array_intersect((array) ($c['folders'] ?? []), array_keys(MWC_Status::all_folders())), [MWC_Status::VF, 'inbox'])) : MWC_Status::enabled(); }
@@ -558,7 +561,7 @@ class MWC_Social {
     }
     /** الفيديوهات اللي متعلّم عليها إنها تروح للحساب ده */
     /** النشر الآلي: من غير الفيديوهات اللي جاية من لينكات صفحاتنا (منشورة أصلاً) — «وزّع دلوقتي» اليدوي لسه بيشتغل عليها */
-    static function auto_vids($c) { return array_values(array_filter(self::vids_for($c), function ($n) { return (MWC_Status::meta_of(MWC_Status::VF, $n)['src'] ?? '') !== 'link'; })); }
+    static function auto_vids($c) { return array_values(array_filter(self::vids_for($c), function ($n) { $m = MWC_Status::meta_of(MWC_Status::VF, $n); return ($m['src'] ?? '') !== 'link' && empty($m['season']); })); }
     static function vids_for($c) {
         return array_values(array_map(function ($x) { return $x['name']; }, array_filter(MWC_Status::videos(), function ($x) use ($c) { return MWC_Status::goes_to(MWC_Status::meta_of(MWC_Status::VF, $x['name']), $c['id']); })));
     }
@@ -650,6 +653,7 @@ class MWC_Social {
             $ch = $c[$idx]; $file = $b['dir'] . '/' . $it['f'] . '/' . $it['n']; $url = $b['url'] . '/' . $it['f'] . '/' . rawurlencode($it['n']);
             if ($ch['p'] === 'x' && ($it['fmt'] ?? 'post') === 'post' && !MWC_Status::is_video((string) $it['n'])) { $it['fmt'] = 'text'; $it['topic'] = $it['f']; }   // X: نص وهاشتاجات بس (علي 2026-12-21)
             $txt = in_array($it['fmt'] ?? '', ['text', 'headline', 'slogan', 'info', 'promo'], true);
+            if (MWC_Season::blocked($txt ? ['season' => $it['season'] ?? ''] : MWC_Status::meta_of($it['f'], $it['n']))) continue;   // المناسبة خلصت والمنشور لسه في الطابور: ما ينزلش
             if (!$txt && !is_file($file)) { self::log($ch['name'], $it['f'], $it['n'], false, 'الملف اتشال من المكتبة'); continue; }
             $done++;
             $vid = !$txt && MWC_Status::is_video($it['n']); $fmt = $it['fmt'] ?? 'post'; $tag = ($vid ? '🎬 ' : '') . (['post' => 'بوست', 'story' => 'ستوري', 'reel' => 'ريلز', 'text' => '📝 نص', 'headline' => '📰 مانشيت', 'slogan' => '📣 شعار', 'info' => '💡 معلومة', 'promo' => '🎁 عرض'][$fmt] ?? $fmt);

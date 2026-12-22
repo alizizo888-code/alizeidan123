@@ -254,6 +254,7 @@ class MWC_PostLib {
         $cur = get_option(self::CUR, []); $cur = is_array($cur) ? $cur : []; $i = (int) ($cur[$key] ?? 0); $cur[$key] = $i + 1; update_option(self::CUR, $cur, false);
         return $L[$i % count($L)]['text'];
     }
+    static $sz = null;   // مناسبة: سطر + هاشتاجات
     static function compose($platform, $folder, $name, $own, $fallback, $key = null) {
         $seed = $platform . '|' . $folder . '|' . $name . '|' . gmdate('Ymd');
         $text = trim((string) $own) !== '' ? trim($own) : self::text_for($folder, $fallback, $key ?? ($platform . '|' . $folder));
@@ -279,9 +280,10 @@ class MWC_PostLib {
         $cap_n = ['instagram' => 5, 'facebook' => 4, 'threads' => 1, 'tiktok' => 5, 'youtube' => 5][$platform] ?? 0;
         if ($cap_n) { $svc = self::seeded((array) (self::tags()[self::FMAP[$folder][0] ?? 'maint'] ?? []), $seed . 'svc'); $l3 = array_slice($lo['tags'], 0, 3);
             $home = $folder === 'cold-maint' ? (self::seeded_pick(self::tags()['deals'], $seed . 'dl', 1)[0] ?? '#عروض') : self::seeded_pick(self::HOME, $seed . 'hm', 1)[0];   // آخر هاشتاج لأهل البيت
-            $tags = array_slice(array_values(array_unique(array_filter([$l3[0] ?? '', $svc[0] ?? '', $l3[2] ?? '', $home, $l3[1] ?? '']))), 0, $cap_n); }
+            if (self::$sz) $tags = array_slice(array_values(array_unique(array_filter([self::$sz['tags'][0], $svc[0] ?? '', $l3[0] ?? '', self::$sz['tags'][1] ?? '', $l3[2] ?? '']))), 0, $cap_n);
+            else $tags = array_slice(array_values(array_unique(array_filter([$l3[0] ?? '', $svc[0] ?? '', $l3[2] ?? '', $home, $l3[1] ?? '']))), 0, $cap_n); }
         $pl = self::promo_line($seed, $folder);
-        $cap = $text . ' ' . self::vibe($folder, $seed) . "\n━━━━━━━━━━\n" . $d['info'] . "\n" . ($pl !== '' ? $pl . "\n" : '') . $d['offer'] . "\n" . $lo['line'] . "\n━━━━━━━━━━\n" . self::contact() . ($tags ? "\n\n" . implode(' ', $tags) : '');
+        $cap = $text . ' ' . self::vibe($folder, $seed) . (self::$sz ? "\n" . self::$sz['line'] : '') . "\n━━━━━━━━━━\n" . $d['info'] . "\n" . ($pl !== '' ? $pl . "\n" : '') . $d['offer'] . "\n" . $lo['line'] . "\n━━━━━━━━━━\n" . self::contact() . ($tags ? "\n\n" . implode(' ', $tags) : '');
         return $cap;
     }
     /** للواتساب على الـVPS: قايمة كابشنات جاهزة لكل فولدر (الـVPS بيختار منها بالدور) */

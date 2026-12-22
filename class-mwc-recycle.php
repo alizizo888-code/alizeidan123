@@ -217,7 +217,7 @@ class MWC_Recycle {
     /** بيرجّع رقم البوست، أو false لو المنصة مالهاش بوست نص */
     static function text_post(&$ch, $it) {
         if (!in_array($ch['p'], self::TXT, true)) return false;
-        $msg = self::compose($ch['p'], (string) ($it['topic'] ?? 'brand'), (string) $it['fmt']);
+        $msg = !empty($it['season']) ? MWC_Season::text($it['season'], $ch['p']) : self::compose($ch['p'], (string) ($it['topic'] ?? 'brand'), (string) $it['fmt']);
         if ($ch['p'] === 'facebook') { $r = MWC_Social::http('POST', MWC_Social::g($ch['ext'] . '/feed'), ['body' => ['message' => $msg, 'access_token' => $ch['auth']['token']]]); return $r['id'] ?? 'ok'; }
         if ($ch['p'] === 'x') {
             MWC_Social::x_fresh($ch);

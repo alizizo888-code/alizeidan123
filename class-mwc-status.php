@@ -420,7 +420,7 @@ https://oxygen11.com/wa-center/
             $out[$k] = [];
             foreach (self::files($k) as $f) {
                 $m = self::meta_of($k, $f['name']); $st = $m['state'] ?? 'ready';
-                if (in_array($st, ['pending', 'archived'], true)) continue;   // تحت المراجعة/مؤرشفة = ما تتنشرش
+                if (self::nopub($m)) continue;   // تحت المراجعة/مؤرشفة = ما تتنشرش
                 $out[$k][] = ['name' => $f['name'], 'url' => $f['url'], 'acc' => (string) ($inst[(int) ($m['acc'] ?? 0)] ?? ''), 'caption' => (string) ($m['caption'] ?? '')];
             }
         }
@@ -441,6 +441,8 @@ https://oxygen11.com/wa-center/
     const STATES = ['ready' => 'جاهزة', 'pending' => 'تحت المراجعة', 'scheduled' => 'مجدولة', 'published' => 'منشورة', 'archived' => 'مؤرشفة'];
     const META = 'mwc_status_meta';
     const KEY = 'mwc_status_key';
+    /** ما يتنشرش: تحت المراجعة، مؤرشف، أو تصميم مناسبة بره ميعادها */
+    static function nopub($m) { return in_array($m['state'] ?? 'ready', ['pending', 'archived'], true) || (class_exists('MWC_Season') && MWC_Season::blocked($m)); }
     static function metas() { $m = get_option(self::META, []); return is_array($m) ? $m : []; }
     static function meta_of($folder, $name) { $m = self::metas(); return $m[$folder . '/' . $name] ?? []; }
     static function meta_put($folder, $name, $f) {
@@ -568,7 +570,7 @@ https://oxygen11.com/wa-center/
         $items = [];
         if (!empty($p['folder']) && empty($p['name'])) {   // «انشر صورة من الفولدر ده دلوقتي» = الصورة الجاية في الدور
             $f = (string) $p['folder']; if (!isset(self::all_folders()[$f])) return new WP_Error('bad', 'فولدر غير معروف', ['status' => 400]);
-            $L = array_values(array_filter(self::files($f), function ($x) use ($f) { $m = self::meta_of($f, $x['name']); return !in_array($m['state'] ?? 'ready', ['pending', 'archived'], true); }));
+            $L = array_values(array_filter(self::files($f), function ($x) use ($f) { $m = self::meta_of($f, $x['name']); return !self::nopub($m); }));
             if (!$L) return new WP_Error('empty', 'مفيش صور جاهزة في الفولدر ده', ['status' => 400]);
             $cur = (array) get_option('mwc_status_manual_cur', []); $i = (int) ($cur[$f] ?? 0); $cur[$f] = $i + 1; update_option('mwc_status_manual_cur', $cur, false);
             $items[] = [$f, $L[$i % count($L)]['name']];
@@ -623,7 +625,7 @@ https://oxygen11.com/wa-center/
     static function goes_to($meta, $id) { $to = (array) ($meta['to'] ?? ['all']); return in_array('all', $to, true) || in_array($id, $to, true) || (strpos($id, 'wa:') === 0 && in_array('wa:all', $to, true)); }
     /** الفيديوهات الجاهزة (مش تحت المراجعة ولا مؤرشفة) */
     static function videos() {
-        return array_values(array_filter(self::files(self::VF), function ($x) { $m = self::meta_of(self::VF, $x['name']); return !in_array($m['state'] ?? 'ready', ['pending', 'archived'], true); }));
+        return array_values(array_filter(self::files(self::VF), function ($x) { $m = self::meta_of(self::VF, $x['name']); return !self::nopub($m); }));
     }
     /** للـVPS: كل فيديو + أرقام الواتساب اللي يروح لها (instance) */
     static function vfeed($inst) {
@@ -667,7 +669,7 @@ https://oxygen11.com/wa-center/
         if ($e = self::guard()) return $e;
         $n = basename((string) ($req->get_json_params()['name'] ?? '')); $file = self::base()['dir'] . '/' . self::VF . '/' . $n;
         if (!self::is_video($n) || !is_file($file)) return new WP_Error('bad', 'فيديو غير معروف', ['status' => 400]);
-        $m = self::meta_of(self::VF, $n); if (in_array($m['state'] ?? 'ready', ['pending', 'archived'], true)) return new WP_Error('bad', 'الفيديو ده مش جاهز للنشر (تحت المراجعة أو مؤرشف)', ['status' => 400]);
+        $m = self::meta_of(self::VF, $n); if (self::nopub($m)) return new WP_Error('bad', 'الفيديو ده مش جاهز للنشر (تحت المراجعة أو مؤرشف)', ['status' => 400]);
         $wa = 0; foreach (self::accounts_pub() as $a) if (self::goes_to($m, 'wa:' . $a['id'])) $wa++;
         if ($wa) { $vn = array_values(array_filter((array) get_option('mwc_vid_now', []), function ($x) { return ($x['ts'] ?? 0) > time() - 86400; })); $vn[] = ['n' => $n, 'ts' => time()]; update_option('mwc_vid_now', $vn, false); }
         $soc = class_exists('MWC_Social') ? MWC_Social::queue_video($n) : 0;

@@ -101,7 +101,7 @@ class MWC_Identity {
         $label = self::folders()[$folder] ?? '';
         foreach (MWC_Status::files($folder) as $f) {
             $m = MWC_Status::meta_of($folder, $f['name']);
-            if (in_array($m['state'] ?? 'ready', ['pending', 'archived'], true)) continue;
+            if (MWC_Status::nopub($m)) continue;
             $t = self::title_of($f['name']);
             $dz = ($m['src'] ?? '') === 'design' && class_exists('MWC_Design'); if ($dz) $t = MWC_Design::gtitle($m, $f['name']);
             $alt = $dz ? $t . ' — ' . $brand : trim(($t ? $t . ' — ' : '') . $label . ' — ' . $brand . ' مكة وجدة');
