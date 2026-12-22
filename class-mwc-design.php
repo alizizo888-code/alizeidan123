@@ -329,7 +329,7 @@ class MWC_Design {
         $q = self::o(self::Q); $St = self::o(self::STATS);
         return ['cfg' => self::cfg(), 'sources' => count(self::sources()), 'designed' => count(self::o(self::SRC)), 'queue' => count($q), 'imgs' => count(MWC_Status::files(self::FD)),
                 'vids' => count(array_filter(array_keys($St), function ($k) { return strpos($k, MWC_Status::VF . '/') === 0; })), 'pubs' => array_sum(array_map(function ($s) { return count($s['pubs']); }, $St)),
-                'heads' => $live, 'lay' => $rank('lay', self::LAYOUTS + ['illus' => 'رسومات']), 'rasm' => count(array_filter(MWC_Status::files(self::FD), function ($x) { return strpos($x['name'], 'rasm-') !== false; })), 'pal' => $rank('pal', self::PALS), 'top' => array_slice($rank('h', $hn), 0, 5), 'sections' => self::sections(), 'log' => array_slice(self::o(self::LOG), 0, 8)];
+                'heads' => $live, 'lay' => $rank('lay', self::LAYOUTS + ['illus' => 'رسومات']), 'rasm' => count(array_filter(MWC_Status::files(self::FD), function ($x) { return !empty(MWC_Status::meta_of(self::FD, $x['name'])['illus']); })), 'pal' => $rank('pal', self::PALS), 'top' => array_slice($rank('h', $hn), 0, 5), 'sections' => self::sections(), 'log' => array_slice(self::o(self::LOG), 0, 8)];
     }
     static function cfg_save(WP_REST_Request $req) {
         if (!MWC_Users::can('settings')) return new WP_Error('mwc_perm', 'للمالك بس', ['status' => 403]);
