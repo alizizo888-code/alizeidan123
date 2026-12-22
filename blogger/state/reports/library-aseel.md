@@ -1,8 +1,7 @@
 # مكتبة aseel
 
-المنشور: 71 · المعاد تدويره: 0
+المنشور: 72 · المعاد تدويره: 0
 
-- 58. [تركيب ونقل المكيفات: تأثير الغبار والرطوبة على أداء المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_809.html) — 1656 كلمة — claude-code — checklist — 2026-12-20
 - 59. [تركيب ونقل المكيفات: متى يكون الاستبدال أوفر من الإصلاح؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_527.html) — 1596 كلمة — claude-code — qa — 2026-12-20
 - 60. [تركيب ونقل المكيفات: ضعف التبريد في غرفة دون أخرى في الفلل والبيوت المستقلة | جدة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_407.html) — 1596 كلمة — claude-code — mistakes — 2026-12-20
 - 61. [تركيب ونقل المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_726.html) — 1702 كلمة — claude-code — guide — 2026-12-20
@@ -17,9 +16,9 @@
 - 70. [تركيب ونقل المكيفات: أخطاء شائعة في التشغيل تقصر عمر المكيف في الشقق والعمائر السكنية | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_944.html) — 1567 كلمة — claude-code — guide — 2026-12-22
 - 71. [تركيب ونقل المكيفات: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الشقق والعمائر السكنية | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_465.html) — 1712 كلمة — claude-code — mistakes — 2026-12-22
 - 72. [تركيب ونقل المكيفات: استهلاك الكهرباء المرتفع وكيف تخفضه في الشقق والعمائر السكنية | جدة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_22.html) — 1276 كلمة — claude-code — compare — 2026-12-23
+- 73. [تركيب ونقل المكيفات: جدول صيانة دورية على مدار السنة في الشقق والعمائر السكنية | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_589.html) — 1429 كلمة — claude-code — story — 2026-12-23
 
 ## آخر الأحداث
-- 2026-12-20 09:28 published 61: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_726.html
 - 2026-12-21 00:25 published 62: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_20.html
 - 2026-12-21 02:20 published 63: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_186.html
 - 2026-12-21 04:23 published 64: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_397.html
@@ -31,3 +30,4 @@
 - 2026-12-22 08:25 published 70: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_944.html
 - 2026-12-22 10:25 published 71: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_465.html
 - 2026-12-23 00:25 published 72: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_22.html
+- 2026-12-23 02:23 published 73: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_589.html
