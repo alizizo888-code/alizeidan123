@@ -162,6 +162,11 @@ class MWC_Promo {
         if ($k === 'ac') return ["❄️ *خدمات التكييف*\nاختاروا:\n\n1️⃣ غسيل\n2️⃣ صيانة\n3️⃣ تركيب" . ($big ? "\n4️⃣ تكييف مركزي وVRF" : '') . "\n\nأرسلوا الرقم بس 👍", 'ترويج: خدمة ac'];
         return ["🧊 *غرف التبريد والتجميد*\nاختاروا:\n\n1️⃣ صيانة\n2️⃣ تركيب\n\nأرسلوا الرقم بس 👍", 'ترويج: خدمة cold'];
     }
+    /** رد آلي؟ كلام طويل في أول دقيقة ونص، أو صيغة ترحيب معروفة في أول 10 دقايق */
+    static function auto($t, $age) {
+        $t = trim((string) $t); if (self::answer($t)) return false;
+        return ($age < 90 && mb_strlen($t) > 45) || ($age < 600 && preg_match('/شكر\S*\s*(لك|لكم)?\s*(على|ل)\s*\S*(تواصل|اتصال)|رد آلي|الرد الآلي|سنرد|سيتم الرد|نرد عليك|خارج أوقات|ساعات العمل|أوقات العمل|كيف (يمكننا|نقدر|أقدر) (خدمتك|نخدمك|مساعدتك)|thank you for (contacting|your message)|how can we help|away/iu', $t));
+    }
     /** اختيار العميل داخل قايمة: رقم أو كلمة → [القسم، رقم الخدمة أو 0] أو null */
     static function pick($t, $stage, $cold) {
         $t = trim(strtr((string) preg_replace('/\x{FE0F}|\x{20E3}/u', '', (string) $t), ['١' => '1', '٢' => '2', '٣' => '3', '٤' => '4']));
@@ -187,7 +192,17 @@ class MWC_Promo {
         $by = (string) ($last['sender'] ?? ''); $age = time() - (int) ($last['ts'] ?? 0); $body = ($m['type'] ?? '') === 'text' ? (string) ($m['body'] ?? '') : '';
         $promo = strpos($by, 'حملة: ' . self::TAG) === 0; $stage = $by === 'ترويج: قسم' ? 'dept' : ($by === 'ترويج: خدمة ac' ? 'ac' : ($by === 'ترويج: خدمة cold' ? 'cold' : ''));
         if ($by === 'ترويج: تم' && $age < 12 * 3600) { remove_all_actions('mwc_bot_incoming'); return; }   // الطلب اتسجل: الفريق بيكمّل، والبوت ما يسألش
+        if (!$promo && !$stage && $by === 'المساعد الذكي' && preg_match('/^\D{0,3}[12١٢]\D{0,3}$/u', trim($body))) {   // البوت رد على كلام قبلها، والعميل رجع جاوب على سؤال الإعلان
+            $p2 = $wpdb->get_row($wpdb->prepare("SELECT ts FROM $mt WHERE chat_id=%d AND direction='out' AND sender LIKE %s ORDER BY id DESC LIMIT 1", $chat['id'], $wpdb->esc_like('حملة: ' . self::TAG) . '%'), ARRAY_A);
+            if ($p2 && (int) $p2['ts'] > time() - 2 * 86400) $promo = true;
+        }
         if ((!$promo && !$stage) || $age > 30 * 86400) return;
+        if ($promo && self::auto($body, $age)) {   // رد آلي من المنشأة نفسها: ما نردش عليه، والعميل يفضل في الجدول
+            remove_all_actions('mwc_bot_incoming'); if (!empty($chat['wa_id'])) {
+                $wpdb->query($wpdb->prepare('UPDATE ' . MWC_Store::t('leads') . " SET status='sent' WHERE phone=%s AND status='replied'", $chat['wa_id']));
+                $wpdb->query($wpdb->prepare('UPDATE ' . MWC_Store::t('items') . " SET status='sent' WHERE phone=%s AND status='replied' AND sent_at>%d", $chat['wa_id'], time() - 7 * 86400)); }
+            return;
+        }
         $lt = MWC_Store::t('leads'); $l = MWC_Leads::by_phone($chat['wa_id']); $c = self::cfg(); $cold = in_array('cold', self::seg($l['category'] ?? '', $l['name'] ?? '')[1], true);
         $a = $body === '' ? 0 : self::answer($body); $word = trim($body) !== '' && !preg_match('/^\D{0,2}[1-4١-٤]\D{0,2}$/u', trim($body));
         if ($a === 2 && ($promo || $word)) {
