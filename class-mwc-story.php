@@ -14,7 +14,7 @@ class MWC_Story {
 
     static function tick() {
         if (!class_exists('MWC_Design') || empty(MWC_Design::cfg()['on'])) return;
-        self::retire(); self::express();
+        self::redo(); self::retire(); self::express();
         $o = self::o(); $day = self::pday(); if (($o['mday'] ?? '') !== $day) $o = self::put(['mday' => $day, 'mu' => [], 'mb' => [], 'sn' => 0]);
         if ((int) $o['sn'] >= self::MAXS || time() < (int) $o['next'] || self::backlog() >= 12) return;
         $m = ''; foreach (self::MODELS as $x => $c) if ((int) ($o['mu'][$x] ?? 0) < $c['max'] && time() >= (int) ($o['mb'][$x] ?? 0)) { $m = $x; break; }
@@ -33,6 +33,11 @@ class MWC_Story {
             if ($q || $bad) $o['mb'][$m] = time() + ($q ? 3 * 3600 : 12 * 3600);
             self::put(['mb' => $o['mb'], 'next' => time() + ($q || $bad ? 60 : 900), 'sz' => $q || $bad ? $sz : max(1, intdiv($sz, 2)), 'err' => gmdate('H:i') . ' ' . $ks[0] . ' ' . mb_substr($r, 0, 260)]);
         }
+    }
+    /** فيديو تقسيم صوته طلع غلط: يتأرشف ويتسجل من جديد (مرة واحدة) */
+    static function redo() {
+        $o = self::o(); if (!empty($o['redo1'])) return; $all = MWC_Status::metas(); foreach ($all as $k => $m) if (($m['story'] ?? '') === 'duct-1') { $all[$k]['state'] = 'archived'; $all[$k]['why'] = 'voice'; } update_option(MWC_Status::META, $all, false);
+        unset($o['done']['duct-1']); self::put(['done' => $o['done'], 'redo1' => 1]);
     }
     /** يوم رصيد جوجل بيتجدد نص الليل بتوقيت المحيط الهادي */
     static function pday() { return (new DateTime('now', new DateTimeZone('America/Los_Angeles')))->format('Y-m-d'); }
