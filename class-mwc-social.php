@@ -398,7 +398,7 @@ class MWC_Social {
         }
         $len = filesize($file);
         // العنوان = أول سطرين كلام بس (من غير فواصل ━ ولا إيموجي زيادة) + المدينة، عشان بحث يوتيوب
-        $hl = trim(preg_replace('~\s+~u', ' ', preg_replace('~https?://\S+|[\x{2190}-\x{2BFF}\x{FE0F}\x{1F000}-\x{1FAFF}]~u', '', explode('━', $cap)[0])));
+        $hl = trim(preg_replace('~\s+~u', ' ', preg_replace('~https?://\S+|#[^\s#]+|[\x{2190}-\x{2BFF}\x{FE0F}\x{1F000}-\x{1FAFF}]~u', '', explode('━', $cap)[0])));
         $Y = self::yt_meta($hl, self::$topic, $c['id'] . '|' . $file . '|' . $cap);
         $meta = ['snippet' => ['title' => $Y['title'], 'description' => $Y['kw'] . "\n\n" . $cap . "\n\n🖼️ أعمالنا: " . home_url('/oxygen-gallery/'), 'tags' => $Y['tags'], 'categoryId' => '26', 'defaultLanguage' => 'ar', 'defaultAudioLanguage' => 'ar'], 'status' => ['privacyStatus' => 'public', 'selfDeclaredMadeForKids' => false]];
         $r = wp_remote_post('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', ['timeout' => 60, 'headers' => ['Authorization' => 'Bearer ' . $c['auth']['token'],

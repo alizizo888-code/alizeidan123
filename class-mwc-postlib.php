@@ -277,13 +277,20 @@ class MWC_PostLib {
         $d = self::details($folder, $seed); $lo = self::locale($seed);
         $tags = array_values(array_unique(array_merge($tags, array_slice($lo['tags'], 0, $platform === 'instagram' ? 7 : 4), [self::seeded_pick(self::tags()['deals'], $seed . 'dl', 1)[0] ?? '#عروض'])));
         // (2026-12-22) انستجرام حده الرسمي 5 هاشتاجات وثريدز 1، والحشو بيقلل الوصول: قليل ومحلي — مكة + حي + جدة + الخدمة + عرض
-        $cap_n = ['instagram' => 5, 'facebook' => 4, 'threads' => 1, 'tiktok' => 5, 'youtube' => 5][$platform] ?? 0;
+        $cap_n = ['instagram' => 5, 'facebook' => 7, 'threads' => 1, 'tiktok' => 5, 'youtube' => 5][$platform] ?? 0;
         if ($cap_n) { $svc = self::seeded((array) (self::tags()[self::FMAP[$folder][0] ?? 'maint'] ?? []), $seed . 'svc'); $l3 = array_slice($lo['tags'], 0, 3);
             $home = $folder === 'cold-maint' ? (self::seeded_pick(self::tags()['deals'], $seed . 'dl', 1)[0] ?? '#عروض') : self::seeded_pick(self::HOME, $seed . 'hm', 1)[0];   // آخر هاشتاج لأهل البيت
             if (self::$sz) $tags = array_slice(array_values(array_unique(array_filter([self::$sz['tags'][0], $svc[0] ?? '', $l3[0] ?? '', self::$sz['tags'][1] ?? '', $l3[2] ?? '']))), 0, $cap_n);
-            else $tags = array_slice(array_values(array_unique(array_filter([$l3[0] ?? '', $svc[0] ?? '', $l3[2] ?? '', $home, $l3[1] ?? '']))), 0, $cap_n); }
+            else {   // أول اتنين ثابتين ومعروفين (الخدمة + مكة / جدة)، والباقي بيتغير
+                $core = ['ac-wash' => ['#غسيل_مكيفات_مكة', '#غسيل_مكيفات_جدة'], 'ac-install' => ['#تركيب_مكيفات_مكة', '#تركيب_مكيفات_جدة'], 'cold-maint' => ['#غرف_تبريد_مكة', '#غرف_تبريد_جدة']][$folder] ?? ['#صيانة_مكيفات_مكة', '#صيانة_مكيفات_جدة'];
+                if (crc32($seed) % 2) $core = array_reverse($core);
+                if (self::biz($text) || mb_strpos($text, 'غرف التبريد') !== false) $home = $folder === 'cold-maint' ? '#صيانة_مكيفات' : '#غرف_تبريد';   // كلام للمنشآت: من غير هاشتاج البيوت
+                $tags = array_slice(array_values(array_unique(array_filter([$core[0], $svc[0] ?? '', $core[1], $home, $l3[1] ?? '', $svc[1] ?? '', '#أكسجين_للصيانة']))), 0, $cap_n);
+            } }
         $pl = self::promo_line($seed, $folder);
-        $cap = $text . ' ' . self::vibe($folder, $seed) . (self::$sz ? "\n" . self::$sz['line'] : '') . "\n━━━━━━━━━━\n" . $d['info'] . "\n" . ($pl !== '' ? $pl . "\n" : '') . $d['offer'] . "\n" . $lo['line'] . "\n━━━━━━━━━━\n" . self::contact() . ($tags ? "\n\n" . implode(' ', $tags) : '');
+        // الهاشتاجات في أول البوست بعد الجملة الأولى (علي 2026-12-22: «متظهرش»): آخر النص كان بيستخبى ورا «عرض المزيد»
+        $L = preg_split('~\n+~u', trim($text), 2); $hook = $L[0]; $rest = trim($L[1] ?? '');
+        $cap = $hook . ' ' . self::vibe($folder, $seed) . ($tags ? "\n" . implode(' ', $tags) : '') . ($rest !== '' ? "\n\n" . $rest : '') . (self::$sz ? "\n" . self::$sz['line'] : '') . "\n━━━━━━━━━━\n" . $d['info'] . "\n" . ($pl !== '' ? $pl . "\n" : '') . $d['offer'] . "\n" . $lo['line'] . "\n━━━━━━━━━━\n" . self::contact();
         return $cap;
     }
     /** للواتساب على الـVPS: قايمة كابشنات جاهزة لكل فولدر (الـVPS بيختار منها بالدور) */
