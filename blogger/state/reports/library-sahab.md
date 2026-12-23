@@ -1,8 +1,7 @@
 # مكتبة sahab
 
-المنشور: 40 · المعاد تدويره: 0
+المنشور: 41 · المعاد تدويره: 0
 
-- 26. [تنظيف دكت المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في العيادات والمراكز الطبية | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_58.html) — 1848 كلمة — claude-code — guide — 2026-12-20
 - 27. [تنظيف دكت المكيفات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_190.html) — 1753 كلمة — claude-code — mistakes — 2026-12-21
 - 28. [تنظيف دكت المكيفات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_814.html) — 1554 كلمة — claude-code — compare — 2026-12-21
 - 29. [تنظيف دكت المكيفات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المساجد والقاعات | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_993.html) — 1430 كلمة — claude-code — story — 2026-12-21
@@ -17,9 +16,9 @@
 - 38. [تنظيف دكت المكيفات: جدول صيانة دورية على مدار السنة في المساجد والقاعات | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_172.html) — 1535 كلمة — claude-code — qa — 2026-12-23
 - 39. [تنظيف دكت المكيفات: المكيف يعمل ولا يبرد كما ينبغي في المساجد والقاعات | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_224.html) — 1682 كلمة — claude-code — checklist — 2026-12-23
 - 40. [تنظيف دكت المكيفات: تجمد ملف التبريد وخروج الثلج في المساجد والقاعات | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_848.html) — 1705 كلمة — claude-code — compare — 2026-12-23
+- 41. [تنظيف دكت المكيفات: المكيف يفصل ويشتغل كل بضع دقائق في المساجد والقاعات | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_430.html) — 1628 كلمة — claude-code — story — 2026-12-23
 
 ## آخر الأحداث
-- 2026-12-21 11:17 published 30: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_21.html
 - 2026-12-21 12:17 published 31: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_589.html
 - 2026-12-22 01:17 published 32: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_126.html
 - 2026-12-22 03:20 plan 33 rejected: short: 1165 words
@@ -31,3 +30,4 @@
 - 2026-12-23 04:20 published 38: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_172.html
 - 2026-12-23 06:17 published 39: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_224.html
 - 2026-12-23 09:17 published 40: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_848.html
+- 2026-12-23 10:27 published 41: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_430.html
