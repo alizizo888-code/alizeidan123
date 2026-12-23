@@ -1,8 +1,7 @@
 # مكتبة ruqi
 
-المنشور: 75 · المعاد تدويره: 0
+المنشور: 76 · المعاد تدويره: 0
 
-- 61. [مكيفات المكاتب والشركات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_252.html) — 1851 كلمة — claude-code — mistakes — 2026-12-20
 - 62. [مكيفات المكاتب والشركات: صيانة ما قبل الصيف في الفنادق والشقق المفروشة | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_784.html) — 1844 كلمة — claude-code — compare — 2026-12-20
 - 63. [مكيفات المكاتب والشركات: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_361.html) — 1654 كلمة — claude-code — story — 2026-12-20
 - 64. [مكيفات المكاتب والشركات: رائحة كريهة أو صوت غريب من المكيف في الفنادق والشقق المفروشة | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_20.html) — 1591 كلمة — claude-code — checklist — 2026-12-21
@@ -17,9 +16,9 @@
 - 73. [مكيفات المكاتب والشركات: الريموت والحساسات ومشاكل التحكم في الفنادق والشقق المفروشة | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_22.html) — 1713 كلمة — claude-code — checklist — 2026-12-22
 - 74. [مكيفات المكاتب والشركات: اختيار قدرة المكيف المناسبة للمساحة في الفنادق والشقق المفروشة | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_36.html) — 1699 كلمة — claude-code — qa — 2026-12-23
 - 75. [مكيفات المكاتب والشركات: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الفنادق والشقق المفروشة | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_979.html) — 1678 كلمة — claude-code — checklist — 2026-12-23
+- 76. [مكيفات المكاتب والشركات: صوت اهتزاز من الوحدة الخارجية في الفنادق والشقق المفروشة | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_124.html) — 1433 كلمة — claude-code — story — 2026-12-23
 
 ## آخر الأحداث
-- 2026-12-21 02:31 published 65: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_879.html
 - 2026-12-21 04:32 published 66: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_260.html
 - 2026-12-21 06:29 published 67: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_469.html
 - 2026-12-21 09:22 plan 68 rejected: short: 1156 words
@@ -31,3 +30,4 @@
 - 2026-12-22 12:24 published 73: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_22.html
 - 2026-12-23 00:18 published 74: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_36.html
 - 2026-12-23 02:32 published 75: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_979.html
+- 2026-12-23 04:31 published 76: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_124.html
