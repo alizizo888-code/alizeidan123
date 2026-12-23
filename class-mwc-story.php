@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) exit;
 class MWC_Story {
     const OPT = 'mwc_story', MAXS = 120, BATCH = 4;   // 120 حكاية في اليوم بالكتير (عشان الرسم على السيرفر)
     /** كل موديل صوت له رصيد مجاني يومي لوحده (حوالي 10 طلبات). 2.5-flash آخر واحد وبحد أقل لأنه بيخدم ردود الواتساب الصوتية. new = صيغة 3.8 (speech_metadata) */
-    const MODELS = ['gemini-3.8-flash-tts' => ['max' => 9, 'new' => 1], 'gemini-3.8-flash-lite-tts' => ['max' => 9, 'new' => 1], 'gemini-3.1-flash-tts-preview' => ['max' => 9, 'new' => 0], 'gemini-2.5-flash-preview-tts' => ['max' => 6, 'new' => 0]];
+    const MODELS = ['gemini-3.8-flash-tts' => ['max' => 9, 'new' => 1], 'gemini-3.8-flash-lite-tts' => ['max' => 9, 'new' => 1], 'gemini-3.1-flash-tts-preview' => ['max' => 9, 'new' => 0]];
     static function o() { $o = get_option(self::OPT, []); return array_merge(['done' => [], 'day' => '', 'n' => 0, 'next' => 0, 'err' => ''], is_array($o) ? $o : []); }
     static function put($b) { $o = array_merge(self::o(), $b); update_option(self::OPT, $o, false); return $o; }
     static function bank() { static $b = null; if ($b === null) $b = json_decode((string) file_get_contents(__DIR__ . '/story-bank.json'), true) ?: []; return $b; }
@@ -102,7 +102,7 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
         $u = wp_upload_dir(); $n = 'story-' . md5($m . $b['v'] . $txt . (int) (((array) (self::o()['try'] ?? []))[$ks[0]] ?? 0)) . '.wav'; $dir = rtrim($u['basedir'], '/') . '/mutqan-tts'; $url = rtrim($u['baseurl'], '/') . '/mutqan-tts/' . $n;
         if (is_file($dir . '/' . $n)) return $url;
         $key = (string) (Mutqan_AI::runtime()['providers']['gemini']['key'] ?? ''); if ($key === '') return 'no_gemini'; @set_time_limit(300);
-        $say = "Read the following " . count($ks) . " short separate Saudi Arabic (Hijazi accent) dialogue(s) aloud, one after another, EXACTLY as written, word for word, in natural acting voices. " . (preg_match('/^(skit|mix|news|court|show|match|life|quiz|hero|cop|dr|class|cook|time|who|hara)-/m', implode("\n", $ks)) ? "Customer: a deadpan, dry comedic Saudi narrator giving silly advice with total seriousness; he raises his voice only on the word غلط." : "Customer: an adult Saudi man, worried and upset at the start of each dialogue, then happy and relieved at its end.") . " Technician: an adult Saudi man, confident, warm and calm. Natural lively pace. Leave a clear pause of about one second between lines and between dialogues, and no long pause inside a line. Do not read the speaker names.\n\n" . $txt;
+        $say = "Read the following " . count($ks) . " short separate Saudi Arabic (Hijazi accent) dialogue(s) aloud, one after another, EXACTLY as written, word for word, in natural acting voices. " . (preg_match('/^(skit|mix|news|court|show|match|life|quiz|hero|cop|dr|class|cook|time|who|hara|info)-/m', implode("\n", $ks)) ? "Customer: a deadpan, dry comedic Saudi narrator giving silly advice with total seriousness; he raises his voice only on the word غلط." : "Customer: an adult Saudi man, worried and upset at the start of each dialogue, then happy and relieved at its end.") . " Technician: an adult Saudi man, confident, warm and calm. Natural lively pace. Leave a clear pause of about one second between lines and between dialogues, and no long pause inside a line. Do not read the speaker names.\n\n" . $txt;
         $v = function ($s, $n) { return ['speaker' => $s, 'voiceConfig' => ['prebuiltVoiceConfig' => ['voiceName' => $n]]]; };
         $r = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . $m . ':generateContent', ['timeout' => 200, 'headers' => ['x-goog-api-key' => $key, 'Content-Type' => 'application/json'], 'body' => wp_json_encode([
             'contents' => [['role' => 'user', 'parts' => $new ? $parts : [['text' => $say]]]],
@@ -114,15 +114,15 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
         wp_mkdir_p($dir); if (@file_put_contents($dir . '/' . $n, substr($raw, 0, 4) === 'RIFF' ? $raw : self::wav($raw)) === false) return 'fs'; return $url;
     }
     /** الرسايل الموجهة والحِكم ليها الأولوية في الرسم والنشر (علي 2026-12-22) */
-    static function hot($sk) { return (bool) preg_match('/^(skit|mix|news|court|show|match|life|quiz|hero|cop|dr|class|cook|time|who|hara|toy|for|wise)-/', (string) $sk); }
-    /** نوعيات الفيديو: skit نصايح غبية، news نشرة أخبار، court محكمة المكيفات، show لقاء مع المكيف، match المكيف ضد الحر، life يوميات، quiz مسابقة، hero كابتن أكسجين، cop المحقق، dr عيادة، class مدرسة، cook وصفة غلط، time آلة الزمن، who شخصيات الحارة، hara حارة أكسجين، mix توليفة من الفصائل، toy كوميديا مجسّمة، wise حكمة، for رسالة لكل، talk المكيف يتكلم، chat محادثة، tale/regret/race روايات، myth صح ولا غلط، signs ٣ علامات، std شكوى وحل */
-    static function type($sk) { $p = explode('-', (string) $sk)[0]; return in_array($p, ['skit', 'mix', 'news', 'court', 'show', 'match', 'life', 'quiz', 'hero', 'cop', 'dr', 'class', 'cook', 'time', 'who', 'hara', 'toy', 'wise', 'for', 'talk', 'chat', 'tale', 'regret', 'race', 'myth', 'signs'], true) ? $p : 'std'; }
+    static function hot($sk) { return (bool) preg_match('/^(skit|mix|news|court|show|match|life|quiz|hero|cop|dr|class|cook|time|who|hara|info|toy|for|wise)-/', (string) $sk); }
+    /** نوعيات الفيديو: skit نصايح غبية، news نشرة أخبار، court محكمة المكيفات، show لقاء مع المكيف، match المكيف ضد الحر، life يوميات، quiz مسابقة، hero كابتن أكسجين، cop المحقق، dr عيادة، class مدرسة، cook وصفة غلط، time آلة الزمن، who شخصيات الحارة، hara حارة أكسجين، info معلومة مع سعود، mix توليفة من الفصائل، toy كوميديا مجسّمة، wise حكمة، for رسالة لكل، talk المكيف يتكلم، chat محادثة، tale/regret/race روايات، myth صح ولا غلط، signs ٣ علامات، std شكوى وحل */
+    static function type($sk) { $p = explode('-', (string) $sk)[0]; return in_array($p, ['skit', 'mix', 'news', 'court', 'show', 'match', 'life', 'quiz', 'hero', 'cop', 'dr', 'class', 'cook', 'time', 'who', 'hara', 'info', 'toy', 'wise', 'for', 'talk', 'chat', 'tale', 'regret', 'race', 'myth', 'signs'], true) ? $p : 'std'; }
     static function enqueue($k, $voice, $vl = null, $vo = 0) {
         $b = self::bank()[$k];
         return MWC_Long::add(['k' => 'illus/story', 'top' => $b['f'], 'vid' => 1, 'story' => $b['l'], 'voice' => $voice, 'vl' => $vl, 'vo' => $vo, 'sk' => $k, 'cap' => $b['cap']]);
     }
     /** أول ما الحكاية تجهز تتنشر على طول (علي 2026-12-22)، زيادة على المعدل اليومي: واحدة كل نص ساعة، وبحد لكل منصة عشان ما تتحظرش */
-    const XCAP = ['facebook' => 8, 'instagram' => 4, 'youtube' => 3, 'threads' => 6, 'tiktok' => 1]; const XWA = 4;
+    const XCAP = ['facebook' => 12, 'instagram' => 6, 'youtube' => 3, 'threads' => 10, 'tiktok' => 1]; const XWA = 4;
     static function express() {
         $h = (int) MWC_Store::riyadh('G'); if ($h < 8 || $h >= 23 || !class_exists('MWC_Social')) return; $o = self::o(); if (time() < (int) ($o['xnext'] ?? 0)) return;
         // النوعيات بالدور: الأقدم نشرًا الأول، وجوه كل نوعية الأقدم في المكتبة
