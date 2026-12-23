@@ -1,8 +1,7 @@
 # مكتبة aziz
 
-المنشور: 76 · المعاد تدويره: 0
+المنشور: 77 · المعاد تدويره: 0
 
-- 62. [مكيفات المنازل والفلل: الريموت والحساسات ومشاكل التحكم في المستودعات والورش | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_459.html) — 1403 كلمة — claude-code — story — 2026-12-20
 - 63. [مكيفات المنازل والفلل: اختيار قدرة المكيف المناسبة للمساحة في المستودعات والورش | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_20.html) — 1503 كلمة — claude-code — compare — 2026-12-21
 - 64. [مكيفات المنازل والفلل: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في المستودعات والورش | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_310.html) — 1371 كلمة — claude-code — story — 2026-12-21
 - 65. [مكيفات المنازل والفلل: صوت اهتزاز من الوحدة الخارجية في المستودعات والورش | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_864.html) — 1635 كلمة — claude-code — compare — 2026-12-21
@@ -17,9 +16,9 @@
 - 74. [مكيفات المنازل والفلل: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في الاستراحات والمخيمات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_399.html) — 1535 كلمة — claude-code — compare — 2026-12-23
 - 75. [مكيفات المنازل والفلل: صيانة ما قبل الصيف في الاستراحات والمخيمات | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_663.html) — 1692 كلمة — claude-code — story — 2026-12-23
 - 76. [مكيفات المنازل والفلل: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الاستراحات والمخيمات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_648.html) — 1861 كلمة — claude-code — checklist — 2026-12-23
+- 77. [مكيفات المنازل والفلل: رائحة كريهة أو صوت غريب من المكيف في الاستراحات والمخيمات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_820.html) — 1524 كلمة — claude-code — qa — 2026-12-23
 
 ## آخر الأحداث
-- 2026-12-21 04:35 published 66: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_394.html
 - 2026-12-21 07:30 published 67: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_231.html
 - 2026-12-22 01:33 plan 68: no article (ai-rewrite gemini: fetch failed | ai-rewrite gemini: fetch failed)
 - 2026-12-22 02:18 published 68: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_21.html
@@ -31,3 +30,4 @@
 - 2026-12-23 01:32 published 74: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_399.html
 - 2026-12-23 03:28 published 75: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_663.html
 - 2026-12-23 04:34 published 76: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_648.html
+- 2026-12-23 07:27 published 77: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_820.html
