@@ -700,6 +700,14 @@ def card(c, t, o):
         a = ez((t - .35 - i * .22) / .25)
         if a <= 0: continue
         y = 442 + i * 98; lb = cached('br' + l, 980, 92, lambda k, l=l: put(k, surf(_bar(l)), 0, 0)); x = 50 + (1 - a) * 900 * (1 if i % 2 else -1); put(c, lb, x, y, a); w = 560 * v / 10 * ez((t - .5 - i * .22) / .7); w > 24 and box(c, x + 610 - w, y + 26, w, 40, 20, '#ef4444' if v < 4 else '#22c55e' if v > 7 else '#facc15')
+def _num(v, l):
+    im = Image.new('RGBA', (900, 330), (0, 0, 0, 0)); d = ImageDraw.Draw(im); z = 62
+    while D.tw(l, D.F(9, z)) > 780: z -= 2
+    d.rounded_rectangle((20, 10, 880, 320), 70, fill=(255, 255, 255), outline=(37, 99, 235), width=12); [d.polygon([(450 + (j - 2) * 140 + (60 if q % 2 == 0 else 25) * math.sin(q * math.pi / 5), 122 - (60 if q % 2 == 0 else 25) * math.cos(q * math.pi / 5)) for q in range(10)], fill=(249, 115, 22)) for j in range(5)] if v == '★' else d.text((450, 118), v[:-1] if v.endswith('-') else v, font=D.F(9, 190), fill=(249, 115, 22), anchor='mm')
+    if v.endswith('-'): d.rounded_rectangle((250, 108, 320, 128), 8, fill=(249, 115, 22))
+    d.text((450, 262), l, font=D.F(9, z), fill=(15, 30, 52), anchor='mm', direction='rtl'); return im
+def number(c, t, o):
+    v, l = o['num']; g = ez(t / .22); z = g * (1 + .16 * math.sin(min(1, t / .45) * math.pi)); lb = cached('nm' + v + l, 900, 330, lambda k: put(k, surf(_num(v, l)), 0, 0)); c.save(); c.translate(540, 440); c.scale(z + .001, z + .001); put(c, lb, -450, -165); c.restore()
 def options(c, t, T, o):
     if 'ans' in o:
         x = o['opt'][o['ans']]; g = ez(t / .18); q = g * (1 + .16 * math.sin(min(1, t / .4) * math.pi)); lb = cached('op1' + x, 960, 150, lambda k: put(k, surf(_opt(x, o['ans'], 1)), 0, 0)); c.save(); c.translate(540, 410); c.scale(q + .001, q + .001); put(c, lb, -480, -75); c.restore(); return
@@ -713,6 +721,7 @@ def sc_skit(c, t, T, o):
     if k in ('x', 'n') and t < .75:   # أبيض وأسود لحظة «غلط»
         c.save(); c.set_operator(cairo.OPERATOR_HSL_SATURATION); c.set_source_rgba(.5, .5, .5, 1 if t < .55 else (.75 - t) / .2); c.paint(); c.restore()
     if o.get('card'): card(c, t, o)
+    elif o.get('num'): number(c, t, o)
     elif o.get('opt'): options(c, t, T, o)
     elif k:
         g = ez(t / .16); q = g * (1 + .22 * math.sin(min(1, t / .32) * math.pi)); lb = cached('stk' + k + o['stk'], 900, 210, lambda key: put(key, surf(_stk(o['stk'], k)), 0, 0)); c.save(); c.translate(540, 420); c.rotate((-.07 if k in ('1', 'x', 'w') else .05) + .02 * math.sin(t * 6)); c.scale(q + .001, q + .001); put(c, lb, -450, -105); c.restore()
@@ -916,7 +925,7 @@ def prep(st, wav=None, vl=None, vo=0):
         def bad(A): r = sorted((b - a) / (len(s['ar']) + 5) for s, (a, b) in zip(st, A)); m_ = r[len(r) // 2]; return r[0] < m_ * .4 or r[-1] > m_ * 2.4
         if bad(A): A = align(wav, vl, True)[vo:vo + len(st)]
         if bad(A): raise RuntimeError('voice split bad ' + str([round(b - a, 1) for a, b in A]))
-    for s, (a, b) in zip(st, A): s['v'] = b - a; s['T'] = max(5. if s['s'] == 'end' else 2.9 if s['s'] == 'clip' and s['i'] in (3, 5) else 2.3 if s['s'] == 'clip' else 3.4 if s.get('card') else 1.7 if s['s'] == 'skit' else 2.6, b - a + (.34 if s['s'] == 'skit' else .62))
+    for s, (a, b) in zip(st, A): s['v'] = b - a; s['T'] = max(5. if s['s'] == 'end' else 2.9 if s['s'] == 'clip' and s['i'] in (3, 5) else 2.3 if s['s'] == 'clip' else 3.4 if s.get('card') or s.get('num') else 1.7 if s['s'] == 'skit' else 2.6, b - a + (.34 if s['s'] == 'skit' else .62))
     for s in st:
         if s.get('opt') and 'ans' not in s: s['T'] = max(4.6, s['v'] + 3.3)   # وقت للتفكير
     return A
