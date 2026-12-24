@@ -1,8 +1,7 @@
 # مكتبة nadeem
 
-المنشور: 44 · المعاد تدويره: 0
+المنشور: 45 · المعاد تدويره: 0
 
-- 30. [تركيب وفك المكيفات: تأثير الغبار والرطوبة على أداء المكيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_114.html) — 1738 كلمة — claude-code — compare — 2026-12-21
 - 31. [تركيب وفك المكيفات: متى يكون الاستبدال أوفر من الإصلاح؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_21.html) — 1408 كلمة — claude-code — story — 2026-12-21
 - 32. [تركيب وفك المكيفات: ضعف التبريد في غرفة دون أخرى مع الأجواء الرطبة قرب البحر | جدة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_241.html) — 1738 كلمة — claude-code — checklist — 2026-12-22
 - 33. [تركيب وفك المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_216.html) — 1679 كلمة — claude-code — qa — 2026-12-22
@@ -17,9 +16,9 @@
 - 42. [تركيب وفك المكيفات: أخطاء شائعة في التشغيل تقصر عمر المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_421.html) — 1515 كلمة — claude-code — qa — 2026-12-24
 - 43. [تركيب وفك المكيفات: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الفلل والبيوت المستقلة | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_441.html) — 1577 كلمة — claude-code — checklist — 2026-12-24
 - 44. [تركيب وفك المكيفات: استهلاك الكهرباء المرتفع وكيف تخفضه في الفلل والبيوت المستقلة | جدة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_267.html) — 1619 كلمة — claude-code — qa — 2026-12-24
+- 45. [تركيب وفك المكيفات: جدول صيانة دورية على مدار السنة في الفلل والبيوت المستقلة | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_337.html) — 1534 كلمة — claude-code — checklist — 2026-12-24
 
 ## آخر الأحداث
-- 2026-12-22 06:17 published 33: https://alnadeem-ac.blogspot.com/2026/12/blog-post_216.html
 - 2026-12-22 09:17 published 34: https://alnadeem-ac.blogspot.com/2026/12/blog-post_913.html
 - 2026-12-22 12:17 published 35: https://alnadeem-ac.blogspot.com/2026/12/blog-post_22.html
 - 2026-12-22 13:22 published 36: https://alnadeem-ac.blogspot.com/2026/12/blog-post_639.html
@@ -31,3 +30,4 @@
 - 2026-12-24 00:25 published 42: https://alnadeem-ac.blogspot.com/2026/12/blog-post_421.html
 - 2026-12-24 04:17 published 43: https://alnadeem-ac.blogspot.com/2026/12/blog-post_441.html
 - 2026-12-24 07:17 published 44: https://alnadeem-ac.blogspot.com/2026/12/blog-post_267.html
+- 2026-12-24 10:18 published 45: https://alnadeem-ac.blogspot.com/2026/12/blog-post_337.html
