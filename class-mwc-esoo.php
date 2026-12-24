@@ -63,8 +63,8 @@ class MWC_Esoo {
     static function reseed() { if (self::$w === 'esoo' && (int) get_option('esoo_seed_v') < self::SEED_V && !get_transient('esoo_seeding')) { set_transient('esoo_seeding', 1, 300); self::seed(); } }
 
     /* ---------- الحسابات ---------- */
-    /** الجدول اليومي (علي 2026-12-24): 10 صور + 10 ريلز + 10 تعليقات والحالات. تيك توك 5 فيديوهات: ده حد المسودات في اليوم للتطبيق اللي لسه ما اتوافقش عليه. سناب بيتشارك باليد */
-    const PLAN = ['facebook' => ['per_day' => 10, 'vid_day' => 10, 'com_day' => 10, 'story' => 1], 'instagram' => ['per_day' => 10, 'vid_day' => 10, 'com_day' => 10, 'story' => 1], 'tiktok' => ['per_day' => 0, 'vid_day' => 5], 'snapchat' => ['per_day' => 5, 'vid_day' => 5]];
+    /** الجدول اليومي (علي 2026-12-24): 10 صور + 10 ريلز + 10 تعليقات والحالات. تيك توك 4 فيديوهات وصورة: 5 ده حد المسودات في اليوم للتطبيق اللي لسه ما اتوافقش عليه. سناب بيتشارك باليد */
+    const PLAN = ['facebook' => ['per_day' => 10, 'vid_day' => 10, 'com_day' => 10, 'story' => 1], 'instagram' => ['per_day' => 10, 'vid_day' => 10, 'com_day' => 10, 'story' => 1], 'tiktok' => ['per_day' => 1, 'vid_day' => 4], 'snapchat' => ['per_day' => 5, 'vid_day' => 5]];
     /** يوم الافتتاح: صورة وريل بالتبادل كل 12 دقيقة لحد نص الليل. بترجع true لو الحساب ده ماشي بنظام الافتتاح دلوقتي */
     static function launch($ch) {
         if (self::$w !== 'esoo' || !in_array($ch['p'], ['facebook', 'instagram'], true)) return false;
@@ -76,8 +76,11 @@ class MWC_Esoo {
     static function chans() { return array_map(function ($c) { return $c + ['vid_day' => 0, 'com_day' => 0]; }, self::get(self::CH)); }
     static function plan_up() {   // الحسابات المربوطة قبل الجدول الجديد بتاخده مرة واحدة
         if (self::$w !== 'esoo') return;
+        if ((int) get_option('esoo_plan10') === 1) {   // تيك توك فيديو أكتر من الصور
+            update_option('esoo_plan10', 2, false); self::put(self::CH, array_map(function ($c) { return $c['p'] === 'tiktok' ? array_merge($c, self::PLAN['tiktok']) : $c; }, self::get(self::CH)));
+        }
         if (!get_option('esoo_plan10')) {   // علي 2026-12-24: 10 صور + 10 ريلز + الحالات على مدار اليوم، وأول يوم دفعة كبيرة
-            update_option('esoo_plan10', 1, false); update_option('esoo_plan5', 1, false);
+            update_option('esoo_plan10', 2, false); update_option('esoo_plan5', 1, false);
             self::put(self::CH, array_map(function ($c) { return array_merge($c, self::PLAN[$c['p']] ?? []); }, self::get(self::CH)));
             self::put(self::CFG, ['from' => 9, 'to' => 24] + self::get(self::CFG));
             $end = (new DateTime('tomorrow', new DateTimeZone(self::TZ)))->getTimestamp(); update_option('esoo_launch', ['until' => $end, 'gap' => 720, 'cap' => 20, 'n' => [], 'at' => []], false);
@@ -138,6 +141,7 @@ class MWC_Esoo {
         'skin' => ['#العناية_بالبشرة', '#تنظيف_بشرة', '#نضارة', '#بشرة_صحية', '#ماسكات', '#سكين_كير'], 'tips' => ['#نصائح_للشعر', '#روتين_العناية', '#نصائح_جمال', '#عناية_بالشعر', '#شعر_صحي', '#هير_كير'],
         'bride' => ['#عروسة', '#تجهيز_عروسة', '#عرايس_2027', '#عرايس_البحيرة', '#فرح', '#ميكب_وشعر'], 'offers' => ['#عروض', '#خصومات', '#احجزي_دلوقتي', '#مركز_تجميل', '#بيوتي_سنتر', '#دلعي_نفسك']];
     const LOCAL = ['#درشابة', '#سمخراط', '#كفر_غنيم', '#الرحمانية', '#كفر_الشيخ_حسن'];   // مناطق ESOO بس (علي 2026-12-24)
+    const TAGMAX = 5;
     const WIDE = ['#البحيرة', '#بنات_البحيرة', '#مصر', '#بنات_مصر'];
     static function nth($L, $h, $n = 1) { $L = array_values($L); $c = count($L); $o = []; for ($i = 0; $i < min($n, $c); $i++) $o[] = $L[($h + $i) % $c]; return $o; }
     /** $turn = كام مرة الصورة دي اتنشرت: كل إعادة بتاخد نص مختلف */
@@ -147,7 +151,7 @@ class MWC_Esoo {
         if (self::$w !== 'esoo') {   // حساب جديد: كلامه وهاشتاجاته من إعداداته بس، من غير أي كلام جاهز من حساب تاني
             $L = array_values(array_filter(array_map('trim', explode("\n", (string) ($g['lines'] ?? ''))))); $o = [$own !== '' ? $own : ($L ? self::nth($L, $h)[0] : $g['name'])];
             if (!empty($g['offer_on']) && trim($g['offer']) !== '') $o[] = '🎁 ' . $g['offer']; $c = trim(($g['place'] ? '📍 ' . $g['place'] : '') . ($g['phone'] ? "\n📞 " . $g['phone'] : '')); if ($c !== '') $o[] = $c;
-            if ($T) $o[] = implode(' ', self::nth($T, $h, $p === 'instagram' ? 10 : 5)); return implode("\n\n", $o);
+            if ($T) $o[] = implode(' ', self::nth($T, $h, self::TAGMAX)); return implode("\n\n", $o);
         }
         $o = [$own !== '' ? $own : self::nth(self::LEAD[$f], $h)[0] . "\n\n" . self::nth(self::BODY[$f], $h + intdiv($h, 7))[0]];
         if (!empty($g['offer_on']) && trim($g['offer']) !== '' && $own === '' && ($f === 'offers' || $h % 3 === 0)) $o[] = '🎁 ' . $g['offer'];
@@ -160,7 +164,10 @@ class MWC_Esoo {
         }
         $o[] = "📍 " . $g['place'] . ($ar !== '' ? "\n🚗 قريبين من: " . $ar : '') . "\n📞 للحجز: " . $g['phone'];
         $n = ['facebook' => [3, 2], 'instagram' => [6, 5], 'tiktok' => [3, 2], 'snapchat' => [2, 1], 'wagroup' => [0, 0], 'wastatus' => [0, 0]][$p] ?? [3, 2];
-        if ($n[0]) $o[] = implode(' ', array_merge(['#ESOO'], array_slice($T, 0, 3), self::nth(self::TAGS[$f], $h, $n[0]), self::nth(self::LOCAL, $h, $n[1]), self::nth(self::WIDE, $h, 1)));
+        if ($n[0]) {   // 5 هاشتاجات بالكتير على أي منصة (علي 2026-12-24، وده حد تيك توك وانستجرام): خدمتين + بلدين + واحد من إعدادات الحساب أو المحافظة
+            $tg = array_merge(self::nth(self::TAGS[$f], $h, 2), self::nth(self::LOCAL, $h, 2), $T ? self::nth($T, $h) : self::nth(self::WIDE, $h));
+            $o[] = implode(' ', array_slice(array_values(array_unique($tg)), 0, self::TAGMAX));
+        }
         return implode("\n\n", $o);
     }
 
@@ -264,6 +271,7 @@ class MWC_Esoo {
         $b = self::base(); $file = $b['dir'] . '/' . $it['file']; if (!is_file($file)) throw new Exception('الملف مش موجود في المكتبة');
         $url = $b['url'] . '/' . rawurlencode($it['file']); $cap = self::caption($it, $ch['p'], (int) ($j['turn'] ?? 0)); $v = self::is_video($it['file']);
         if (self::$w === 'esoo' && preg_match(self::FOREIGN, $cap)) throw new Exception('اتمنع: النص فيه كلام خاص بأكسجين');
+        $k = 0; $cap = trim((string) preg_replace_callback('~[ \t]*#[^\s#]+~u', function ($m) use (&$k) { return ++$k > self::TAGMAX ? '' : $m[0]; }, $cap));   // حتى لو كاتب هاشتاجات بإيدك
         if ($ch['p'] === 'wagroup' || $ch['p'] === 'wastatus') return self::wa_send($ch, $it, $url, $cap, $v);
         if ($ch['p'] === 'tiktok') { MWC_Social::tt_fresh($ch); return $v ? MWC_Social::tt_video($ch, $url, $cap) : MWC_Social::tt_post($ch, $url, $cap); }
         $id = MWC_Social::media($ch, $j, $file, $url, $cap, $v, $j['fmt']); if ($id === false) throw new Exception('المنصة دي مالهاش النوع ده'); return $id;
