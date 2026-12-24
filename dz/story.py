@@ -845,7 +845,7 @@ def steps(c, st, i, u, T):
 SC['hq'] = sc_hq
 def mood(st):
     m = st[0].get('m'); return MOOD.get(m) or MOOD[sorted(MOOD)[sum(map(ord, st[0]['ar'])) % len(MOOD)]]
-def calm(s): return (s['s'] == 'hq' and _hk(s) in ('cool', 'build')) or s.get('i') == 5 or s.get('n', '').startswith(('tech', 'cold-ok', 'laundry', 'champ', 'beam', 'fly', 'crowd', 'van')) or s['s'] in ('cool', 'ba', 'end') or s.get('mode') in ('ok', 'yes', 'fix', 'tip')
+def calm(s): return (s['s'] == 'hq' and _hk(s) in ('cool', 'build')) or s.get('i') == 5 or str(s.get('n', '')).startswith(('tech', 'cold-ok', 'laundry', 'champ', 'beam', 'fly', 'crowd', 'van')) or s['s'] in ('cool', 'ba', 'end') or s.get('mode') in ('ok', 'yes', 'fix', 'tip')
 TR = .24
 def trans(c, kind, u, col):
     """قبل رسم المشهد. u: -1..0 خروج، 0..1 دخول (0 = لحظة القطع)"""
