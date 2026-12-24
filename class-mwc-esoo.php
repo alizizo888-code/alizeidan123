@@ -228,7 +228,7 @@ class MWC_Esoo {
     static function due($n, $mins, $from, $to, $off = 0) { if ($n < 1) return 0; $step = max(1, ($to - $from) * 60 / $n); $m = $mins - $from * 60 - $off * $step; return $m < 0 ? 0 : min($n, (int) floor($m / $step) + 1); }
     static function tick() { foreach (self::wss() as $w) self::on($w, function () { try { self::tick1(); } catch (Throwable $e) { self::log('', 'النظام', false, $e->getMessage()); } }); }
     static function tick1() {
-        self::plan_up(); self::reseed(); self::fresh(); self::calm(); self::upgrade(); $g = self::cfg(); $now = new DateTime('now', new DateTimeZone(self::TZ)); $day = $now->format('Y-m-d'); $mins = (int) $now->format('G') * 60 + (int) $now->format('i');
+        self::plan_up(); self::reseed(); self::fresh(); self::calm(); self::upgrade(); self::refill(); $g = self::cfg(); $now = new DateTime('now', new DateTimeZone(self::TZ)); $day = $now->format('Y-m-d'); $mins = (int) $now->format('G') * 60 + (int) $now->format('i');
         foreach (self::chans() as $ch) {
             if (empty($ch['on'])) continue;
             if (self::launch($ch)) continue;
@@ -246,7 +246,7 @@ class MWC_Esoo {
     static function drain() {
         $q = self::get(self::Q); if (!$q || get_transient('esoo_lock')) return; set_transient('esoo_lock', 1, 170); @set_time_limit(170); @ignore_user_abort(true);
         $hd = []; foreach (self::chans() as $c) $hd[$c['id']] = (int) ($c['hold'] ?? 0); $sa = (array) get_option(self::k('esoo_st_at'), []);   // المنصة واصلة حدها: الدور يستنى ما يضيعش، والحالات بينها 4 دقايق مهما اتداس على الزرار
-        $i = null; foreach ($q as $k => $x) if (($x['due'] ?? 0) <= time() && ($hd[$x['ch']] ?? 0) <= time() && time() - (int) ($sa[($x['fmt'] === 'story' ? '' : ($x['fmt'] === 'comment' ? 'c:' : 'p:')) . $x['ch']] ?? 0) >= (['story' => 235, 'comment' => 0][$x['fmt']] ?? (count($q) > 6 && strpos($x['ch'], 'facebook') === 0 ? 480 : 0))) { $i = $k; break; }
+        $i = null; foreach ($q as $k => $x) if (($x['due'] ?? 0) <= time() && ($hd[$x['ch']] ?? 0) <= time() && time() - (int) ($sa[($x['fmt'] === 'story' ? '' : ($x['fmt'] === 'comment' ? 'c:' : 'p:')) . $x['ch']] ?? 0) >= (['story' => 145, 'comment' => 0][$x['fmt']] ?? (count($q) > 6 && strpos($x['ch'], 'facebook') === 0 ? 290 : 0))) { $i = $k; break; }
         if ($i === null) { delete_transient('esoo_lock'); return; }
         $j = $q[$i]; if ($j['fmt'] !== 'comment') { $sa[($j['fmt'] === 'story' ? '' : 'p:') . $j['ch']] = time(); update_option(self::k('esoo_st_at'), $sa, false); } unset($q[$i]); self::put(self::Q, array_values($q));
         $ch = null; foreach (self::chans() as $c) if ($c['id'] === $j['ch']) $ch = $c; $it = self::item($j['it']);
@@ -286,6 +286,14 @@ class MWC_Esoo {
     static function comment($ch, $it, $j) {
         $L = self::COM[$it['f']] ?? null; if (!$L || self::$w !== 'esoo') return '-';
         $r = MWC_Social::http('POST', MWC_Social::g($j['pid'] . '/comments'), ['body' => ['message' => $L[((int) $j['turn']) % count($L)], 'access_token' => $ch['auth']['token'] ?? '']]); return $r['id'] ?? 'ok';
+    }
+    /** علي 2026-12-25: «حرّك الطابور وانشر الجديد». المكرر بيتبدل بالجديد اللي لسه ما نزلش، والمواعيد المتأخرة بتتقرب، و10 صور جديدة بوستات */
+    static function refill() {
+        if (self::$w !== 'esoo' || get_option('esoo_refill1')) return; update_option('esoo_refill1', time(), false); $L = self::get(self::LIB); $q = self::get(self::Q); $seen = []; $has = []; foreach ($q as $j) $has[$j['it']] = 1;
+        $N = array_values(array_filter($L, function ($x) use (&$has) { return !self::is_video($x['file']) && empty($x['off']) && empty($has[$x['id']]) && !array_sum((array) $x['used']); })); usort($N, function ($a, $b) { return $b['at'] <=> $a['at']; }); $o = [];
+        foreach ($q as $j) { $k = $j['ch'] . $j['it'] . $j['fmt']; if ($j['fmt'] !== 'comment' && isset($seen[$k])) { if (!$N) continue; $j['it'] = array_shift($N)['id']; $j['turn'] = 0; $k = $j['ch'] . $j['it'] . $j['fmt']; } $seen[$k] = 1; if ($j['fmt'] === 'story') unset($j['due']); $o[] = $j; }
+        foreach (self::chans() as $c) if ($c['p'] === 'facebook' && !empty($c['on'])) foreach (array_splice($N, 0, 10) as $x) { $o[] = ['ch' => $c['id'], 'it' => $x['id'], 'fmt' => 'post', 'turn' => 0]; self::mark($x['id'], $c['id']); }
+        self::put(self::Q, $o);
     }
     /** صور الأيقونة القديمة بتقف أول ما صور المشكلة والعلاج تبقى 18 أو أكتر */
     static function upgrade() {
@@ -390,7 +398,7 @@ class MWC_Esoo {
         $C = array_map(function ($c) { return ['id' => $c['id'], 'p' => $c['p'], 'name' => $c['name'], 'on' => (int) !empty($c['on']), 'per_day' => (int) $c['per_day'], 'vid_day' => (int) $c['vid_day'], 'com_day' => (int) $c['com_day'], 'story' => (int) !empty($c['story']), 'note' => (string) ($c['note'] ?? ''), 'last' => $c['last'] ?? null, 'hold' => max(0, (int) ($c['hold'] ?? 0) - time()) > 0 ? (int) $c['hold'] : 0, 'view' => in_array($c['p'], ['wagroup', 'wastatus'], true) ? '' : ($c['p'] === 'snapchat' ? 'https://www.snapchat.com/add/' . rawurlencode($c['ext']) : MWC_Social::view_url($c))]; }, self::chans());
         $S = []; foreach (self::get(self::SNAP) as $s) if (empty($s['done']) && ($x = self::item($s['it']))) $S[] = ['id' => $s['id'], 'cap' => $s['cap'], 'url' => $b['url'] . '/' . rawurlencode($x['file']), 'vid' => self::is_video($x['file']) ? 1 : 0];
         $W = []; foreach (MWC_Store::accounts() as $x) if (!empty($x['active']) && MWC_WS::of($x['id']) === self::$w) $W[] = ['id' => (int) $x['id'], 'label' => (string) $x['label'], 'phone' => (string) $x['phone'], 'status' => (string) $x['status']];
-        return ['ws' => self::$w, 'title' => MWC_WS::extra()[self::$w]['name'] ?? '', 'wa' => $W, 'channels' => $C, 'folders' => self::folders(), 'items' => $L, 'snap' => $S, 'cfg' => self::cfg(), 'queue' => count(self::get(self::Q)), 'log' => array_slice(self::get(self::LOG), 0, 40), 'apps' => ['meta' => !empty($a['meta']['secret']), 'tiktok' => !empty($a['tiktok']['secret'])]];
+        return ['ws' => self::$w, 'title' => MWC_WS::extra()[self::$w]['name'] ?? '', 'wa' => $W, 'channels' => $C, 'folders' => self::folders(), 'items' => $L, 'snap' => $S, 'cfg' => self::cfg(), 'queue' => count(self::get(self::Q)), 'qd' => array_count_values(array_map(function ($j) { return explode('-', $j['ch'])[0] . ':' . $j['fmt'] . (self::is_video(self::item($j['it'])['file'] ?? '') ? ':v' : ''); }, self::get(self::Q))), 'log' => array_slice(self::get(self::LOG), 0, 40), 'apps' => ['meta' => !empty($a['meta']['secret']), 'tiktok' => !empty($a['tiktok']['secret'])]];
     }
     /** فحص حي للربط، ولو انستجرام اتوصل بالصفحة من إعدادات فيسبوك بيتضاف لوحده من غير تسجيل دخول تاني */
     static function check() {
