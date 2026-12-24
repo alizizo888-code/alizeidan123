@@ -20,6 +20,8 @@ class MWC_Social {
     const HOUR = 8;
     const P = ['facebook' => 'فيسبوك', 'instagram' => 'انستجرام', 'x' => 'X (تويتر)', 'tiktok' => 'تيك توك', 'youtube' => 'يوتيوب', 'threads' => 'ثريدز', 'haraj' => 'حراج'];
     const VID = 'mwc_render_jobs';
+    static $ws = '';   // «esoo» = الربط اتفتح من سيستم ESOO المعزول (class-mwc-esoo.php)
+    static $pg = '';   // صفحة الفيسبوك اللي بيتحفظ انستجرامها دلوقتي
 
     static function routes() {
         $auth = ['MWC_Rest', 'auth'];
@@ -37,7 +39,8 @@ class MWC_Social {
     static function guard() { return MWC_Users::can('settings') ? null : new WP_Error('mwc_perm', 'ربط المنصات للمالك بس', ['status' => 403]); }
     static function redirect($p) { return rest_url(MWC_NS . '/social/cb/' . $p); }
     static function apps() { $a = get_option(self::APPS, []); return is_array($a) ? $a : []; }
-    static function chans() { $c = get_option(self::CH, []); return is_array($c) ? $c : []; }
+    /** حسابات أكسجين بس: صفحة ESOO ليها سيستم لوحدها ومحجوبة عن كل المحركات هنا */
+    static function chans() { $c = get_option(self::CH, []); $c = is_array($c) ? $c : []; return class_exists('MWC_Esoo') ? array_values(array_filter($c, function ($x) { return ($x['p'] ?? '') !== 'facebook' || (string) ($x['ext'] ?? '') !== MWC_Esoo::PAGE; })) : $c; }
     static function put_chans($c) { update_option(self::CH, array_values($c), false); }
     static function log($ch, $f, $n, $ok, $msg = '') {
         $l = get_option(self::LOG, []); $l = is_array($l) ? $l : [];
@@ -124,7 +127,7 @@ class MWC_Social {
         }
         if (empty($a['id']) || empty($a['secret'])) return new WP_Error('noapp', 'حط بيانات التطبيق (App ID و Secret) للمنصة دي الأول', ['status' => 400]);
         $state = wp_generate_password(24, false); $ver = wp_generate_password(64, false);
-        $S = array_filter((array) get_option('mwc_soc_states', []), function ($x) { return ($x['at'] ?? 0) > time() - 3600; }); $S[$state] = ['app' => $k, 'ver' => $ver, 'at' => time()]; update_option('mwc_soc_states', $S, false);   // option مش transient: أضمن لو كاش الاستضافة مسح الـtransient قبل ما الموافقة ترجع
+        $S = array_filter((array) get_option('mwc_soc_states', []), function ($x) { return ($x['at'] ?? 0) > time() - 3600; }); $S[$state] = ['app' => $k, 'ver' => $ver, 'at' => time(), 'ws' => self::$ws]; update_option('mwc_soc_states', $S, false);   // option مش transient: أضمن لو كاش الاستضافة مسح الـtransient قبل ما الموافقة ترجع
         $cb = self::redirect($k);
         if ($k === 'meta') $url = 'https://www.facebook.com/' . self::GV . '/dialog/oauth?' . http_build_query(['client_id' => $a['id'], 'redirect_uri' => $cb, 'state' => $state, 'response_type' => 'code']
             + ['auth_type' => 'rerequest']
@@ -150,6 +153,7 @@ class MWC_Social {
         if (!$t || $t['app'] !== $k) return self::page('❌ الربط ما كملش', 'رابط الموافقة قديم (أكتر من ساعة) أو اتفتح من صفحة ربط قديمة. ارجع لصفحة النشر ← 🌐 المنصات ودوس زرار الإضافة تاني، وكمّل الموافقة من نفس المتصفح.');
         if ($req->get_param('error')) return self::page('❌ المنصة رفضت', esc_html((string) ($req->get_param('error_description') ?: $req->get_param('error')))
             . ($k === 'tiktok' ? '<br><br>تطبيق تيك توك لسه في وضع التجربة (Sandbox): أي حساب تيك توك جديد لازم يتضاف الأول في «Target users» في صفحة المطورين (لحد 10 حسابات)، أو التطبيق ياخد موافقة تيك توك.' : ''));
+        self::$ws = (string) ($t['ws'] ?? '');
         $code = (string) $req->get_param('code'); $a = self::apps()[$k] ?? []; $cb = self::redirect($k);
         try {
             if ($k === 'meta') $n = self::meta_link($a, $code, $cb);
@@ -159,14 +163,16 @@ class MWC_Social {
             else $n = self::tt_link($a, $code, $cb, $t['ver']);
         } catch (Exception $e) { return self::page('❌ الربط ما كملش', esc_html($e->getMessage())); }
         unset($S[$st]); update_option('mwc_soc_states', $S, false); $done[$st] = time(); $done = array_filter($done, function ($x) { return $x > time() - 3600; }); update_option('mwc_soc_done', $done, false);
+        if (self::$ws === 'esoo') return self::page('✅ اتربط بسيستم ESOO', 'ارجع لصفحة ESOO ودوس «فحص الربط».');
         return self::page('✅ اتربط', 'اتضاف ' . (int) $n . ' حساب. ارجع لمركز الواتساب ← 🖼️ ← 🌐 المنصات.');
     }
     static function page($h, $msg) {
         header('Content-Type: text/html; charset=utf-8');
-        echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font-family:system-ui;direction:rtl;text-align:center;padding:40px"><h2>' . esc_html($h) . '</h2><p>' . $msg . '</p><p><a href="' . esc_url(home_url('/wa-center/')) . '">رجوع لمركز الواتساب</a></p><script>try{window.opener&&window.opener.postMessage("mwc-social","*")}catch(e){}</script>';
+        echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font-family:system-ui;direction:rtl;text-align:center;padding:40px"><h2>' . esc_html($h) . '</h2><p>' . $msg . '</p><p><a href="' . esc_url(home_url(self::$ws === 'esoo' ? '/esoo/' : '/wa-center/')) . '">' . (self::$ws === 'esoo' ? 'رجوع لصفحة ESOO' : 'رجوع لمركز الواتساب') . '</a></p><script>try{window.opener&&window.opener.postMessage("mwc-social","*")}catch(e){}</script>';
         exit;
     }
     static function upsert($p, $ext, $name, $auth) {
+        if (class_exists('MWC_Esoo') && !MWC_Esoo::route($p, $ext, $name, $auth, self::$ws, self::$pg)) return;   // حساب ESOO عمره ما يدخل قايمة أكسجين
         $c = self::chans(); $found = false;
         foreach ($c as &$x) if ($x['p'] === $p && ($x['ext'] ?? '') === (string) $ext) { $x['name'] = $name; $x['auth'] = $auth; $x['note'] = ''; $found = true; }
         unset($x);
@@ -204,7 +210,7 @@ class MWC_Social {
         $pg = self::http('GET', $g . '/me/accounts?' . http_build_query(['fields' => 'id,name,access_token,instagram_business_account{id,username}', 'limit' => 50, 'access_token' => $l['access_token']]));
         $n = 0;
         foreach ((array) ($pg['data'] ?? []) as $p) {
-            self::upsert('facebook', $p['id'], $p['name'], ['token' => $p['access_token']]); $n++;
+            self::$pg = (string) $p['id']; self::upsert('facebook', $p['id'], $p['name'], ['token' => $p['access_token']]); $n++;
             if (!empty($p['instagram_business_account']['id'])) { $ig = $p['instagram_business_account']; self::upsert('instagram', $ig['id'], '@' . ($ig['username'] ?? $ig['id']), ['token' => $p['access_token']]); $n++; }
         }
         if (!$n) throw new Exception('مفيش صفحات فيسبوك اتسمح بيها. وانت بتوافق، اختار الصفحة (والحساب الانستجرام المربوط بيها).');
@@ -225,7 +231,8 @@ class MWC_Social {
     }
     /** رابط ملف في مكتبة الحالات ← مساره على السيرفر (لو موجود) */
     static function url_file($url) {
-        $b = MWC_Status::base(); if (strpos($url, $b['url'] . '/') !== 0) return '';
+        $b = MWC_Status::base(); if (class_exists('MWC_Esoo') && strpos($url, MWC_Esoo::base()['url'] . '/') === 0) $b = MWC_Esoo::base();
+        if (strpos($url, $b['url'] . '/') !== 0) return '';
         $rel = rawurldecode(substr($url, strlen($b['url']) + 1)); if (strpos($rel, '..') !== false) return '';
         $f = $b['dir'] . '/' . $rel; return is_file($f) ? $f : '';
     }
