@@ -5,6 +5,8 @@ if (!defined('ABSPATH')) exit;
  * الحكايات في story-bank.json، الصوت من Gemini (صوتين رجال، لهجة حجازية)، والرسم على الـVPS (dz/story.py).
  */
 class MWC_Story {
+    /** أنواع ليها أولوية: النوع يرجع ينزل بعد عدد الساعات ده بدل ما يستنى لفة كل الأنواع. حدود النشر اليومية زي ما هي */
+    const PRIO = ['cut' => 4, 'hq' => 6];
     const OPT = 'mwc_story', MAXS = 120, BATCH = 4;   // 120 حكاية في اليوم بالكتير (عشان الرسم على السيرفر)
     /** كل موديل صوت له رصيد مجاني يومي لوحده (حوالي 10 طلبات). 2.5-flash آخر واحد وبحد أقل لأنه بيخدم ردود الواتساب الصوتية. new = صيغة 3.8 (speech_metadata) */
     const MODELS = ['gemini-3.8-flash-tts' => ['max' => 9, 'new' => 1], 'gemini-3.8-flash-lite-tts' => ['max' => 9, 'new' => 1], 'gemini-3.1-flash-tts-preview' => ['max' => 9, 'new' => 0]];
@@ -126,7 +128,7 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
     static function express() {
         $h = (int) MWC_Store::riyadh('G'); if ($h < 8 || $h >= 23 || !class_exists('MWC_Social')) return; $o = self::o(); if (time() < (int) ($o['xnext'] ?? 0)) return;
         // النوعيات بالدور: الأقدم نشرًا الأول، وجوه كل نوعية الأقدم في المكتبة
-        $n = ''; $ty = ''; $best = PHP_INT_MAX; $xt = (array) ($o['xt'] ?? []); foreach (MWC_Status::metas() as $k => $m) if (strpos($k, MWC_Status::VF . '/') === 0 && !empty($m['story']) && empty($m['xp']) && ($m['state'] ?? '') !== 'archived') { $y = self::type($m['story']); $w = (int) ($xt[$y] ?? 0); if ($w < $best) { $best = $w; $ty = $y; $n = substr($k, strlen(MWC_Status::VF) + 1); } }
+        $n = ''; $ty = ''; $best = PHP_INT_MAX; $xt = (array) ($o['xt'] ?? []); foreach (MWC_Status::metas() as $k => $m) if (strpos($k, MWC_Status::VF . '/') === 0 && !empty($m['story']) && empty($m['xp']) && ($m['state'] ?? '') !== 'archived') { $y = self::type($m['story']); $w = (int) ($xt[$y] ?? 0); if ($w && isset(self::PRIO[$y]) && time() - $w >= self::PRIO[$y] * 3600) $w = 1; if ($w < $best) { $best = $w; $ty = $y; $n = substr($k, strlen(MWC_Status::VF) + 1); } }
         if ($n === '') return; $day = MWC_Store::riyadh('Y-m-d'); $x = ($o['xday'] ?? '') === $day ? (array) $o['xn'] : []; $c = MWC_Social::chans(); $q = get_option(MWC_Social::Q, []); $q = is_array($q) ? $q : []; $p = 0;
         foreach ($c as &$ch) {
             $cap = (int) ceil((self::XCAP[$ch['p']] ?? 0) * min(1, ($h - 7) / 14)); if (empty($ch['on']) || MWC_Social::held($ch) || !MWC_Social::wants($ch, 'vid') || (int) ($x[$ch['id']] ?? 0) >= $cap) continue;
