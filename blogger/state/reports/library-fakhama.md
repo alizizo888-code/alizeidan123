@@ -1,8 +1,7 @@
 # مكتبة fakhama
 
-المنشور: 79 · المعاد تدويره: 0
+المنشور: 80 · المعاد تدويره: 0
 
-- 65. [عقود صيانة المكيفات السنوية: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في الشقق والعمائر السكنية | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_87.html) — 1594 كلمة — claude-code — mistakes — 2026-12-21
 - 66. [عقود صيانة المكيفات السنوية: أسباب تسرب الماء من الوحدة الداخلية في الشقق والعمائر السكنية | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_172.html) — 1252 كلمة — groq — checklist — 2026-12-21
 - 67. [عقود صيانة المكيفات السنوية: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في الشقق والعمائر السكنية | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_21.html) — 1665 كلمة — claude-code — qa — 2026-12-22
 - 68. [عقود صيانة المكيفات السنوية: صيانة ما قبل الصيف في الشقق والعمائر السكنية | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_624.html) — 1601 كلمة — claude-code — guide — 2026-12-22
@@ -17,9 +16,9 @@
 - 77. [عقود صيانة المكيفات السنوية: المكيف يفصل ويشتغل كل بضع دقائق في الشقق والعمائر السكنية | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_23.html) — 2023 كلمة — claude-code — checklist — 2026-12-24
 - 78. [عقود صيانة المكيفات السنوية: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في الشقق والعمائر السكنية | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_803.html) — 1449 كلمة — claude-code — story — 2026-12-24
 - 79. [عقود صيانة المكيفات السنوية: الريموت والحساسات ومشاكل التحكم في الشقق والعمائر السكنية | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_780.html) — 1484 كلمة — claude-code — compare — 2026-12-24
+- 80. [عقود صيانة المكيفات السنوية: اختيار قدرة المكيف المناسبة للمساحة في الشقق والعمائر السكنية | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_42.html) — 1582 كلمة — claude-code — guide — 2026-12-24
 
 ## آخر الأحداث
-- 2026-12-22 06:27 published 69: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_541.html
 - 2026-12-22 08:29 published 70: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_991.html
 - 2026-12-22 11:20 plan 71 rejected: short: 860 words
 - 2026-12-22 12:27 published 71: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_22.html
@@ -31,3 +30,4 @@
 - 2026-12-24 01:24 published 77: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_23.html
 - 2026-12-24 03:20 published 78: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_803.html
 - 2026-12-24 04:33 published 79: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_780.html
+- 2026-12-24 06:28 published 80: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_42.html
