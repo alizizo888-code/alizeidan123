@@ -208,7 +208,7 @@ class MWC_Esoo {
     static function due($n, $mins, $from, $to, $off = 0) { if ($n < 1) return 0; $step = max(1, ($to - $from) * 60 / $n); $m = $mins - $from * 60 - $off * $step; return $m < 0 ? 0 : min($n, (int) floor($m / $step) + 1); }
     static function tick() { foreach (self::wss() as $w) self::on($w, function () { try { self::tick1(); } catch (Throwable $e) { self::log('', 'النظام', false, $e->getMessage()); } }); }
     static function tick1() {
-        self::plan_up(); self::reseed(); self::fresh(); $g = self::cfg(); $now = new DateTime('now', new DateTimeZone(self::TZ)); $day = $now->format('Y-m-d'); $mins = (int) $now->format('G') * 60 + (int) $now->format('i');
+        self::plan_up(); self::reseed(); self::fresh(); self::calm(); $g = self::cfg(); $now = new DateTime('now', new DateTimeZone(self::TZ)); $day = $now->format('Y-m-d'); $mins = (int) $now->format('G') * 60 + (int) $now->format('i');
         foreach (self::chans() as $ch) {
             if (empty($ch['on'])) continue;
             if (self::launch($ch)) continue;
@@ -240,7 +240,8 @@ class MWC_Esoo {
                 if ($j['fmt'] === 'comment') {   // التعليق ما يوقفش النشر: لو الصلاحية ناقصة بيقف لوحده ويقول السبب
                     $ch['com_off'] = time() + DAY_IN_SECONDS; if (preg_match('~permission|صلاحي|#200|#10~iu', $e->getMessage())) $ch['note'] = 'التعليقات محتاجة صلاحية «إدارة تفاعل الصفحة» من فيسبوك'; self::save_ch($ch); self::log($ch['name'] . ' (' . self::P[$ch['p']] . ')', $t, false, $e->getMessage()); delete_transient('esoo_lock'); return;
                 }
-                $hr = MWC_Social::limit_hours($e->getMessage()); if ($hr) $ch['hold'] = time() + $hr * 3600;
+                $hr = strpos($e->getMessage(), '(#4)') !== false ? 1.25 : MWC_Social::limit_hours($e->getMessage());   // حد فيسبوك للتطبيق بيتحسب على آخر ساعة
+                if ($hr) $ch['hold'] = time() + (int) ($hr * 3600);
                 $ch['last'] = ['at' => time(), 'ok' => 0, 'msg' => mb_substr($e->getMessage(), 0, 200)]; self::log($ch['name'] . ' (' . self::P[$ch['p']] . ')', $t, false, $e->getMessage());
             }
             self::save_ch($ch);
@@ -264,6 +265,11 @@ class MWC_Esoo {
     static function comment($ch, $it, $j) {
         $L = self::COM[$it['f']] ?? null; if (!$L || self::$w !== 'esoo') return '-';
         $r = MWC_Social::http('POST', MWC_Social::g($j['pid'] . '/comments'), ['body' => ['message' => $L[((int) $j['turn']) % count($L)], 'access_token' => $ch['auth']['token'] ?? '']]); return $r['id'] ?? 'ok';
+    }
+    /** دفعة الافتتاح خلّصت حد طلبات فيسبوك في الساعة: بتقف، والنشر يرجع لجدول اليوم */
+    static function calm() {
+        if (self::$w !== 'esoo' || get_option('esoo_calm')) return; update_option('esoo_calm', time(), false); update_option('esoo_launch', [], false);
+        $c = self::chans(); foreach ($c as &$x) if ($x['p'] === 'facebook' && (int) ($x['hold'] ?? 0) > time()) $x['hold'] = min((int) $x['hold'], max(time() + 600, (int) ($x['last']['at'] ?? time()) + 4500)); unset($x); self::put(self::CH, $c);
     }
     /** علي 2026-12-24 (بالليل): لا أناشيد ولا صور متحولة لفيديو ولا فوازير وحكايات ورسايل. مرة واحدة: كل الفيديوهات القديمة بتقف وطوابير الأناشيد بتتفضى */
     static function fresh() {
