@@ -267,6 +267,13 @@ class MWC_PostLib {
         // كل المنصات غير الواتساب (علي 2026-12-21): شرح + عرض + الرقمين ثابتين + هاشتاجات متنوعة
         $tags = array_values(array_unique(array_merge([self::BRAND[crc32($seed) % count(self::BRAND)]], $tags)));
         $text = preg_replace('~(?:\+?966|0)5\d(?:[\s-]?\d){7}~u', self::PHONES[0], $text);   // أي رقم تاني جوه النص بيتبدل بالرقم الثابت
+        if ($platform === 'snapchat') {   // سناب (2026-12-24): الوصف 160 حرف بالكتير — جملة + رقم + هاشتاجين للخدمة والمدينة
+            $core = ['ac-wash' => ['#غسيل_مكيفات_مكة', '#غسيل_مكيفات_جدة'], 'ac-install' => ['#تركيب_مكيفات_مكة', '#تركيب_مكيفات_جدة'], 'cold-maint' => ['#غرف_تبريد_مكة', '#غرف_تبريد_جدة']][$folder] ?? ['#صيانة_مكيفات_مكة', '#صيانة_مكيفات_جدة'];
+            $tail = "\n" . self::PHONES[crc32($seed) % count(self::PHONES)] . "\n" . implode(' ', $core); $room = 160 - mb_strlen($tail);
+            $t = trim((string) preg_replace(['~https?://\S+~u', '~#\S+~u', '~\s+~u'], ['', '', ' '], $text));
+            if (mb_strlen($t) > $room) { $q = mb_substr($t, 0, $room); $e = max((int) mb_strrpos($q, '؟'), (int) mb_strrpos($q, '.'), (int) mb_strrpos($q, '!')); if ($e > 15) $t = mb_substr($q, 0, $e + 1); else { $sp = (int) mb_strrpos($q, ' '); $t = rtrim($sp > 15 ? mb_substr($q, 0, $sp) : $q, " ،:-"); } }
+            return $t . $tail;
+        }
         if ($platform === 'x') {
             $lo = self::locale($seed); $tags = array_values(array_unique(array_merge(array_slice($tags, 0, 2), [$lo['tags'][0]])));
             $contact = '📞 ' . implode(' - ', self::PHONES);
