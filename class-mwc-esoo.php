@@ -63,11 +63,26 @@ class MWC_Esoo {
     static function reseed() { if (self::$w === 'esoo' && (int) get_option('esoo_seed_v') < self::SEED_V && !get_transient('esoo_seeding')) { set_transient('esoo_seeding', 1, 300); self::seed(); } }
 
     /* ---------- الحسابات ---------- */
-    /** الجدول اليومي (علي 2026-12-24): 5 بوستات + 5 ريلز + 5 تعليقات. سناب 5 باقات في اليوم لأنها بتتشارك باليد */
-    const PLAN = ['facebook' => ['per_day' => 5, 'vid_day' => 5, 'com_day' => 5], 'instagram' => ['per_day' => 5, 'vid_day' => 5, 'com_day' => 5], 'tiktok' => ['per_day' => 5, 'vid_day' => 5], 'snapchat' => ['per_day' => 3, 'vid_day' => 2]];
+    /** الجدول اليومي (علي 2026-12-24): 10 صور + 10 ريلز + 10 تعليقات والحالات. تيك توك 5 فيديوهات: ده حد المسودات في اليوم للتطبيق اللي لسه ما اتوافقش عليه. سناب بيتشارك باليد */
+    const PLAN = ['facebook' => ['per_day' => 10, 'vid_day' => 10, 'com_day' => 10, 'story' => 1], 'instagram' => ['per_day' => 10, 'vid_day' => 10, 'com_day' => 10, 'story' => 1], 'tiktok' => ['per_day' => 0, 'vid_day' => 5], 'snapchat' => ['per_day' => 5, 'vid_day' => 5]];
+    /** يوم الافتتاح: صورة وريل بالتبادل كل 12 دقيقة لحد نص الليل. بترجع true لو الحساب ده ماشي بنظام الافتتاح دلوقتي */
+    static function launch($ch) {
+        if (self::$w !== 'esoo' || !in_array($ch['p'], ['facebook', 'instagram'], true)) return false;
+        $o = get_option('esoo_launch', []); if (!is_array($o) || ($o['until'] ?? 0) <= time()) return false; $id = $ch['id']; $n = (int) ($o['n'][$id] ?? 0);
+        if ($n >= $o['cap'] || time() - (int) ($o['at'][$id] ?? 0) < $o['gap'] || (int) ($ch['hold'] ?? 0) > time()) return true;
+        $it = self::pick($ch, [], $n % 2 === 0) ?: self::pick($ch, [], false); if (!$it) return true;
+        $o['n'][$id] = $n + 1; $o['at'][$id] = time(); update_option('esoo_launch', $o, false); self::enqueue($ch, $it); return true;
+    }
     static function chans() { return array_map(function ($c) { return $c + ['vid_day' => 0, 'com_day' => 0]; }, self::get(self::CH)); }
     static function plan_up() {   // الحسابات المربوطة قبل الجدول الجديد بتاخده مرة واحدة
-        if (self::$w !== 'esoo' || get_option('esoo_plan5')) return; update_option('esoo_plan5', 1, false);
+        if (self::$w !== 'esoo') return;
+        if (!get_option('esoo_plan10')) {   // علي 2026-12-24: 10 صور + 10 ريلز + الحالات على مدار اليوم، وأول يوم دفعة كبيرة
+            update_option('esoo_plan10', 1, false); update_option('esoo_plan5', 1, false);
+            self::put(self::CH, array_map(function ($c) { return array_merge($c, self::PLAN[$c['p']] ?? []); }, self::get(self::CH)));
+            self::put(self::CFG, ['from' => 9, 'to' => 24] + self::get(self::CFG));
+            $end = (new DateTime('tomorrow', new DateTimeZone(self::TZ)))->getTimestamp(); update_option('esoo_launch', ['until' => $end, 'gap' => 720, 'cap' => 20, 'n' => [], 'at' => []], false);
+        }
+        if (get_option('esoo_plan5')) return; update_option('esoo_plan5', 1, false);
         self::put(self::CH, array_map(function ($c) { return array_merge($c, self::PLAN[$c['p']] ?? []); }, self::get(self::CH)));
     }
     static function has($p, $ext) { foreach (self::chans() as $c) if ($c['p'] === $p && (string) $c['ext'] === (string) $ext) return true; return false; }
@@ -189,6 +204,7 @@ class MWC_Esoo {
         self::plan_up(); self::reseed(); $g = self::cfg(); $now = new DateTime('now', new DateTimeZone(self::TZ)); $day = $now->format('Y-m-d'); $mins = (int) $now->format('G') * 60 + (int) $now->format('i');
         foreach (self::chans() as $ch) {
             if (empty($ch['on'])) continue;
+            if (self::launch($ch)) continue;
             // البوستات والريلز كل واحد بعدّاده، والريلز في نص المسافة بين البوستات عشان ما ينزلوش مع بعض
             foreach ([['per_day', 'n', 0, false], ['vid_day', 'nv', .5, true]] as [$k, $cnt, $off, $vid]) {
                 $due = $mins >= (int) $g['to'] * 60 ? 0 : self::due((int) $ch[$k], $mins, (int) $g['from'], (int) $g['to'], $off);
@@ -318,7 +334,7 @@ class MWC_Esoo {
     static function channel(WP_REST_Request $q) {
         $p = $q->get_json_params() ?: []; $c = self::chans();
         foreach ($c as $i => &$x) { if ($x['id'] !== ($p['id'] ?? '')) continue; if (!empty($p['remove'])) { unset($c[$i]); break; }
-            foreach (['on', 'story'] as $k) if (isset($p[$k])) $x[$k] = (int) !empty($p[$k]); foreach (['per_day', 'vid_day', 'com_day'] as $k) if (isset($p[$k])) $x[$k] = max(0, min(10, (int) $p[$k])); }
+            foreach (['on', 'story'] as $k) if (isset($p[$k])) $x[$k] = (int) !empty($p[$k]); foreach (['per_day', 'vid_day', 'com_day'] as $k) if (isset($p[$k])) $x[$k] = max(0, min(15, (int) $p[$k])); }
         unset($x); self::put(self::CH, array_values($c)); return self::state();
     }
     static function cfg_save(WP_REST_Request $q) {
