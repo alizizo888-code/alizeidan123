@@ -225,9 +225,10 @@ class MWC_Esoo {
     }
     static function drain() {
         $q = self::get(self::Q); if (!$q || get_transient('esoo_lock')) return; set_transient('esoo_lock', 1, 170); @set_time_limit(170); @ignore_user_abort(true);
-        $i = null; foreach ($q as $k => $x) if (($x['due'] ?? 0) <= time()) { $i = $k; break; }
+        $hd = []; foreach (self::chans() as $c) $hd[$c['id']] = (int) ($c['hold'] ?? 0); $sa = (array) get_option(self::k('esoo_st_at'), []);   // المنصة واصلة حدها: الدور يستنى ما يضيعش، والحالات بينها 4 دقايق مهما اتداس على الزرار
+        $i = null; foreach ($q as $k => $x) if (($x['due'] ?? 0) <= time() && ($hd[$x['ch']] ?? 0) <= time() && ($x['fmt'] !== 'story' || time() - (int) ($sa[$x['ch']] ?? 0) >= 235)) { $i = $k; break; }
         if ($i === null) { delete_transient('esoo_lock'); return; }
-        $j = $q[$i]; unset($q[$i]); self::put(self::Q, array_values($q));
+        $j = $q[$i]; if ($j['fmt'] === 'story') { $sa[$j['ch']] = time(); update_option(self::k('esoo_st_at'), $sa, false); } unset($q[$i]); self::put(self::Q, array_values($q));
         $ch = null; foreach (self::chans() as $c) if ($c['id'] === $j['ch']) $ch = $c; $it = self::item($j['it']);
         if ($ch && $it) {
             $t = (self::is_video($it['file']) ? '🎬 ' : '') . ['post' => 'بوست', 'reel' => 'ريلز', 'story' => 'ستوري', 'comment' => 'تعليق'][$j['fmt']] . ' • ' . (self::folders()[$it['f']] ?? '');
@@ -241,7 +242,7 @@ class MWC_Esoo {
                     $ch['com_off'] = time() + DAY_IN_SECONDS; if (preg_match('~permission|صلاحي|#200|#10~iu', $e->getMessage())) $ch['note'] = 'التعليقات محتاجة صلاحية «إدارة تفاعل الصفحة» من فيسبوك'; self::save_ch($ch); self::log($ch['name'] . ' (' . self::P[$ch['p']] . ')', $t, false, $e->getMessage()); delete_transient('esoo_lock'); return;
                 }
                 $hr = strpos($e->getMessage(), '(#4)') !== false ? 1.25 : MWC_Social::limit_hours($e->getMessage());   // حد فيسبوك للتطبيق بيتحسب على آخر ساعة
-                if ($hr) $ch['hold'] = time() + (int) ($hr * 3600);
+                if ($hr) { $ch['hold'] = time() + (int) ($hr * 3600); if ((int) ($j['lt'] ?? 0) < 4) { $j['lt'] = (int) ($j['lt'] ?? 0) + 1; $q = self::get(self::Q); array_unshift($q, $j); self::put(self::Q, $q); } }
                 $ch['last'] = ['at' => time(), 'ok' => 0, 'msg' => mb_substr($e->getMessage(), 0, 200)]; self::log($ch['name'] . ' (' . self::P[$ch['p']] . ')', $t, false, $e->getMessage());
             }
             self::save_ch($ch);
@@ -418,7 +419,7 @@ class MWC_Esoo {
             $ed = wp_get_image_editor($tmp); $ok = !is_wp_error($ed); if ($ok) { if (method_exists($ed, 'maybe_exif_rotate')) $ed->maybe_exif_rotate(); $ed->resize(1440, 1920, false); $ed->set_quality(90); $ok = !is_wp_error($ed->save($b['dir'] . '/' . $n, 'image/jpeg')); } @unlink($tmp);
         }
         if (!$ok) return new WP_Error('io', 'الحفظ فشل', ['status' => 500]);
-        $L[] = ['id' => $id, 'file' => $n, 'f' => $k, 'cap' => '', 'src' => 'up:' . $sha, 'at' => time(), 'used' => []]; self::put(self::LIB, $L); return self::state();
+        $L[] = ['id' => $id, 'file' => $n, 'f' => $k, 'cap' => '', 'src' => 'up:' . $sha, 'at' => time(), 'used' => []] + ($q->get_param('off') ? ['off' => 1] : []); self::put(self::LIB, $L); return self::state();
     }
     static function item_save(WP_REST_Request $q) {
         $p = $q->get_json_params() ?: []; $L = self::get(self::LIB);
