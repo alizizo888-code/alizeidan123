@@ -10,41 +10,57 @@ class MWC_EsooVoice {
         foreach (['/esoo/voice' => 'make', '/esoo/voice-mix' => 'mix', '/esoo/voice-plan' => 'plan'] as $p => $cb) register_rest_route(MWC_NS, $p, ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => [self::class, $cb]]);
     }
     static function key($p) { return preg_replace('~[^a-z0-9-]~', '', (string) ($p['k'] ?? '')); }
-    /** {k, va, vb, l:[{w:a|b, t, st}], redo} ← مدة كل جملة بالثانية */
-    static function make(WP_REST_Request $q) { return self::rec($q->get_json_params() ?: []); }
-    static function rec($p) {
-        $k = self::key($p); $L = array_slice(array_values((array) ($p['l'] ?? [])), 0, 24); if ($k === '' || !$L) return new WP_Error('bad', 'النص ناقص', ['status' => 400]);
-        $h = md5(wp_json_encode([$L, $p['va'] ?? '', $p['vb'] ?? '', (int) ($p['redo'] ?? 0)])); $o = self::o(); $d = self::dir(); $f = $d['dir'] . '/' . $k . '.pcm';
-        if (($o['k'][$k]['h'] ?? '') === $h && is_file($f)) return self::out($o['k'][$k], 1);
+    static function make(WP_REST_Request $q) { $p = $q->get_json_params() ?: []; if (!empty($p['go'])) return self::batch((int) ($p['n'] ?? 4), !empty($p['spare'])); return self::rec([$p]); }
+    static function hash($p) { return md5(wp_json_encode([array_map(function ($x) { return [$x['w'] ?? 'a', $x['t'] ?? '', $x['st'] ?? '']; }, (array) $p['l']), $p['va'] ?? '', $p['vb'] ?? ''])); }
+    static function info() { $s = MWC_Story::o(); $r = []; foreach (MWC_Story::MODELS as $m => $c) $r[$m] = (int) ($s['mu'][$m] ?? 0) . '/' . $c['max'] . ((int) ($s['mb'][$m] ?? 0) > time() ? ' وقف لحد ' . gmdate('H:i', $s['mb'][$m] + 10800) : ''); return $r; }
+    /** تسجيل كذا فيديو في نداء واحد (نفس الصوتين) ← مدد الجمل. spare = يستخدم آخر نداء احتياطي في اليوم */
+    static function rec($P, $spare = false) {
+        $L = []; foreach ($P as $p) { if (self::key($p) === '' || empty($p['l'])) return new WP_Error('bad', 'النص ناقص', ['status' => 400]); foreach ($p['l'] as $x) $L[] = $x; } if (count($L) > 60) return new WP_Error('bad', 'النص طويل', ['status' => 400]);
         if (!class_exists('Mutqan_AI') || !class_exists('MWC_Story')) return new WP_Error('ai', 'محرك الصوت مش متاح', ['status' => 503]);
         $key = (string) (Mutqan_AI::runtime()['providers']['gemini']['key'] ?? ''); if ($key === '') return new WP_Error('ai', 'مفتاح Gemini مش محفوظ', ['status' => 503]);
-        $day = MWC_Story::pday(); if (($o['day'] ?? '') !== $day) { $o['day'] = $day; $o['n'] = 0; } if ((int) $o['n'] >= self::MAX) return new WP_Error('quota', 'حصة صوت ESOO النهارده خلصت', ['status' => 429]);
+        $o = self::o(); $d = self::dir(); $day = MWC_Story::pday(); if (($o['day'] ?? '') !== $day) { $o['day'] = $day; $o['n'] = 0; } if ((int) $o['n'] >= self::MAX) return new WP_Error('quota', 'حصة صوت ESOO النهارده خلصت', ['status' => 429]);
         $s = MWC_Story::o(); if (($s['mday'] ?? '') !== $day) $s = MWC_Story::put(['mday' => $day, 'mu' => [], 'mb' => [], 'sn' => 0]);
-        @set_time_limit(280); @ignore_user_abort(true); $two = in_array('b', array_column($L, 'w'), true); $va = preg_replace('~\W~', '', (string) ($p['va'] ?? 'Sulafat')); $vb = preg_replace('~\W~', '', (string) ($p['vb'] ?? 'Leda')); $err = 'حصة الصوت النهارده خلصت';
+        @set_time_limit(290); @ignore_user_abort(true); $va = preg_replace('~\W~', '', (string) ($P[0]['va'] ?? 'Sulafat')); $vb = preg_replace('~\W~', '', (string) ($P[0]['vb'] ?? 'Leda')); $err = 'حصة الصوت النهارده خلصت ' . wp_json_encode(self::info(), JSON_UNESCAPED_UNICODE);
         foreach (MWC_Story::MODELS as $m => $c) {
-            if ((int) ($s['mu'][$m] ?? 0) >= $c['max'] || time() < (int) ($s['mb'][$m] ?? 0)) continue; $parts = []; $txt = '';
+            if ((int) ($s['mu'][$m] ?? 0) >= $c['max'] + ($spare ? 3 : 0) || (!$spare && time() < (int) ($s['mb'][$m] ?? 0))) continue; $parts = []; $txt = '';
             foreach ($L as $x) { $w = ($x['w'] ?? 'a') === 'b' ? 'Client' : 'Expert'; $t = sanitize_text_field((string) $x['t']); $st = sanitize_text_field((string) ($x['st'] ?? 'warm')); $txt .= $w . ': ' . $t . "\n"; $parts[] = ['text' => $t . ' <long pause>', 'speech_metadata' => ['speaker' => $w, 'style' => $st . ', native Egyptian woman speaking everyday Egyptian colloquial Arabic (Cairo and Delta accent, not Gulf, not classical), natural human rhythm']]; }
-            $say = "Read these Egyptian Arabic lines aloud EXACTLY as written, one after another, in everyday Egyptian colloquial accent (not Gulf, not classical). Expert: an adult Egyptian woman, " . sanitize_text_field((string) ($L[0]['st'] ?? 'warm')) . ". Client: a young Egyptian woman. Leave a clear pause of about one second between lines and no long pause inside a line. Do not read speaker names.\n\n" . $txt;
+            $say = "Read these Egyptian Arabic lines aloud EXACTLY as written, one after another, in everyday Egyptian colloquial accent (not Gulf, not classical). Expert: an adult Egyptian woman, warm and confident. Client: a young Egyptian woman, expressive. Leave a clear pause of about one second between lines and no long pause inside a line. Do not read speaker names.\n\n" . $txt;
             $v = function ($n) { return ['prebuiltVoiceConfig' => ['voiceName' => $n]]; };
-            $sc = $two || !empty($c['new']) ? ['multiSpeakerVoiceConfig' => ['speakerVoiceConfigs' => [['speaker' => 'Expert', 'voiceConfig' => $v($va)], ['speaker' => 'Client', 'voiceConfig' => $v($vb)]]]] : ['voiceConfig' => $v($va)];
-            $r = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . $m . ':generateContent', ['timeout' => 200, 'headers' => ['x-goog-api-key' => $key, 'Content-Type' => 'application/json'], 'body' => wp_json_encode(['contents' => [['role' => 'user', 'parts' => !empty($c['new']) ? $parts : [['text' => $say]]]], 'generationConfig' => ['responseModalities' => ['AUDIO'], 'speechConfig' => $sc]])]);
-            $s = MWC_Story::o(); $mu = (array) ($s['mu'] ?? []); $mu[$m] = (int) ($mu[$m] ?? 0) + 1; $mb = (array) ($s['mb'] ?? []); $code = is_wp_error($r) ? 0 : (int) wp_remote_retrieve_response_code($r); if ($code === 429) $mb[$m] = time() + 3600; $s = MWC_Story::put(['mu' => $mu, 'mb' => $mb]);
-            $o['n'] = (int) $o['n'] + 1; $j = is_wp_error($r) ? [] : json_decode(wp_remote_retrieve_body($r), true); $a = ''; foreach ((array) ($j['candidates'][0]['content']['parts'] ?? []) as $y) if (!empty($y['inlineData']['data'])) $a .= base64_decode($y['inlineData']['data']);
-            if ($a === '') { $err = $m . ' ' . $code . ' ' . (is_wp_error($r) ? $r->get_error_message() : mb_substr((string) ($j['error']['message'] ?? ($j['candidates'][0]['finishReason'] ?? '')), 0, 120)); continue; }
+            $sc = ['multiSpeakerVoiceConfig' => ['speakerVoiceConfigs' => [['speaker' => 'Expert', 'voiceConfig' => $v($va)], ['speaker' => 'Client', 'voiceConfig' => $v($vb === $va ? 'Leda' : $vb)]]]];
+            $r = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . $m . ':generateContent', ['timeout' => 240, 'headers' => ['x-goog-api-key' => $key, 'Content-Type' => 'application/json'], 'body' => wp_json_encode(['contents' => [['role' => 'user', 'parts' => !empty($c['new']) ? $parts : [['text' => $say]]]], 'generationConfig' => ['responseModalities' => ['AUDIO'], 'speechConfig' => $sc]])]);
+            $s = MWC_Story::o(); $mu = (array) ($s['mu'] ?? []); $mb = (array) ($s['mb'] ?? []); $code = is_wp_error($r) ? 0 : (int) wp_remote_retrieve_response_code($r); if ($code === 200) $mu[$m] = (int) ($mu[$m] ?? 0) + 1; if ($code === 429) $mb[$m] = time() + 3600; $s = MWC_Story::put(['mu' => $mu, 'mb' => $mb]);
+            if ($code === 200) $o['n'] = (int) $o['n'] + 1; $j = is_wp_error($r) ? [] : json_decode(wp_remote_retrieve_body($r), true); $a = ''; foreach ((array) ($j['candidates'][0]['content']['parts'] ?? []) as $y) if (!empty($y['inlineData']['data'])) $a .= base64_decode($y['inlineData']['data']);
+            if ($a === '') { $err = $m . ' ' . $code . ' ' . (is_wp_error($r) ? $r->get_error_message() : mb_substr((string) ($j['error']['message'] ?? ($j['candidates'][0]['finishReason'] ?? '')), 0, 160)); continue; }
             if (substr($a, 0, 4) === 'RIFF') { $i = strpos($a, 'data'); $a = substr($a, $i + 8); }
-            $g = self::cut($a, count($L)); if (!$g) { $err = $m . ' الجمل ما اتفصلتش'; continue; }
-            file_put_contents($f, $a); $o['k'][$k] = ['h' => $h, 'g' => $g, 'm' => $m]; update_option(self::OPT, $o, false); return self::out($o['k'][$k], 0);
+            file_put_contents($d['dir'] . '/last.wav', MWC_Story::wav($a)); $g = self::cut($a, array_map(function ($x) { return self::est($x['t']); }, $L)); if (!$g) { $err = $m . ' الجمل ما اتفصلتش (' . round(strlen($a) / 48000) . ' ث، ' . count($L) . ' جملة)'; update_option(self::OPT, $o, false); return new WP_Error('split', $err, ['status' => 503]); }
+            $i = 0; $res = []; foreach ($P as $p) { $k = self::key($p); $n = count($p['l']); $G = array_slice($g, $i, $n); $i += $n; $z = max(0, $G[0][0] - .05); $f = 2 * (int) ($z * self::SR); $t = 2 * (int) (($G[$n - 1][1] + .05) * self::SR); file_put_contents($d['dir'] . '/' . $k . '.pcm', substr($a, $f, $t - $f)); $o['k'][$k] = ['h' => self::hash($p), 'm' => $m, 'g' => array_map(function ($y) use ($z) { return [round($y[0] - $z, 3), round($y[1] - $z, 3)]; }, $G)]; $res[$k] = self::out($o['k'][$k], 0); }
+            update_option(self::OPT, $o, false); return $res;
         }
         update_option(self::OPT, $o, false); return new WP_Error('tts', $err, ['status' => 503]);
     }
+    static function est($t) { return max(.9, mb_strlen(preg_replace('~[^\p{L}\p{N} ]~u', '', (string) $t)) / 13.5); }
+    /** يسجل أول n خطط بنفس الصوتين في نداء واحد ويركّبهم */
+    static function batch($n = 4, $spare = false) {
+        $P = get_option('esoo_voice_plan', []); if (!is_array($P) || !$P) return ['left' => 0]; $B = []; $v = null; $c = 0; $o = self::o(); $done = [];
+        foreach ($P as $k => $p) { if (is_file(self::dir()['dir'] . '/' . $k . '.pcm') && ($o['k'][$k]['h'] ?? '') === self::hash($p)) { $r = self::put_on($p); if (!is_wp_error($r)) { unset($P[$k]); $done[] = $k; } continue; } $y = $p['va'] . $p['vb']; if ($v === null) $v = $y; if ($y === $v && count($B) < max(1, $n) && $c + count($p['l']) <= 48) { $B[$k] = $p; $c += count($p['l']); } }
+        if ($done) update_option('esoo_voice_plan', $P, false); if (!$B) return ['left' => count($P), 'done' => $done]; $r = self::rec(array_values($B), $spare); if (is_wp_error($r)) return $r;
+        $P = get_option('esoo_voice_plan', []); foreach ($B as $k => $p) { $x = self::put_on($p); if (!is_wp_error($x)) { unset($P[$k]); $done[] = $k; } } update_option('esoo_voice_plan', $P, false); return ['left' => count($P), 'done' => $done, 'd' => $r];
+    }
     static function out($x, $c) { return ['d' => array_map(function ($g) { return round($g[1] - $g[0], 2); }, $x['g']), 'm' => $x['m'], 'cached' => $c]; }
-    /** يفصل التسجيل لـ n جملة على أطول n-1 سكتة */
-    static function cut($a, $n) {
-        $w = 480; $B = $w * 2; $T = intdiv(strlen($a), $B); $e = []; for ($i = 0; $i < $T; $i++) { $s = 0; foreach (unpack('v*', substr($a, $i * $B, $B)) as $k => $v) if ($k % 4 === 0) { if ($v > 32767) $v -= 65536; $s += $v * $v; } $e[$i] = sqrt($s / ($w / 4)); }
+    /** يفصل التسجيل لجمل: بيختار السكتات اللي تخلّي مدة كل جملة أقرب لطول نصها (برمجة ديناميكية) */
+    static function cut($a, $E) {
+        $n = count($E); $w = 480; $B = $w * 2; $T = intdiv(strlen($a), $B); $e = []; for ($i = 0; $i < $T; $i++) { $s = 0; $c = 0; foreach (unpack('v*', substr($a, $i * $B, $B)) as $k => $v) if ($k % 6 === 0) { if ($v > 32767) $v -= 65536; $s += $v * $v; $c++; } $e[$i] = sqrt($s / max(1, $c)); }
         if (!$e) return null; $q = $e; sort($q); $th = max(90, $q[(int) (count($q) * .92)] * .045); $i0 = 0; while ($i0 < $T && $e[$i0] < $th) $i0++; $i1 = $T - 1; while ($i1 > $i0 && $e[$i1] < $th) $i1--; $G = []; $st = -1;
-        for ($i = $i0; $i <= $i1; $i++) { if ($e[$i] < $th) { if ($st < 0) $st = $i; } elseif ($st >= 0) { if ($i - $st >= 12) $G[] = [$i - $st, $st, $i]; $st = -1; } }
-        if (count($G) < $n - 1) return null; usort($G, function ($x, $y) { return $y[0] <=> $x[0]; }); $G = array_slice($G, 0, $n - 1); usort($G, function ($x, $y) { return $x[1] <=> $y[1]; });
-        $o = []; $s = $i0; foreach ($G as $g) { $o[] = [$s, $g[1]]; $s = $g[2]; } $o[] = [$s, $i1 + 1]; $f = $w / self::SR;
+        for ($i = $i0; $i <= $i1; $i++) { if ($e[$i] < $th) { if ($st < 0) $st = $i; } elseif ($st >= 0) { if ($i - $st >= 10) $G[] = [$st, $i, $i - $st]; $st = -1; } }
+        $M = count($G); if ($M < $n - 1) return null; $f = $w / self::SR; $sp = ($i1 - $i0) * $f; foreach ($G as $g) if ($g[2] >= 25) $sp -= $g[2] * $f; $r = max(.6, min(1.7, $sp / array_sum($E)));
+        // نقطة j = بداية بعد السكتة j (0 = أول التسجيل)، وآخر نقطة = النهاية
+        $S = [$i0]; $F = [null]; foreach ($G as $g) { $S[] = $g[1]; $F[] = $g[0]; } $D = [0 => [0, null]]; $tr = [];
+        for ($k = 1; $k <= $n; $k++) {
+            $N = []; foreach ($D as $j => $x) for ($h = $j + 1; $h <= $M + 1; $h++) { if ($k === $n) $h = $M + 1; elseif ($h > $M) break; $en = $h > $M ? $i1 + 1 : $F[$h]; $du = ($en - $S[$j]) * $f; $q = log(max(.05, $du) / ($E[$k - 1] * $r)); if ($q > 1.5) break; $c = $x[0] + $q * $q * 3 - ($h <= $M ? min(1.2, $G[$h - 1][2] * $f) * 1.2 : 0); if (!isset($N[$h]) || $c < $N[$h][0]) $N[$h] = [$c, $j]; }
+            $tr[$k] = $N; $D = $N; if (!$D) return null;
+        }
+        if (!isset($D[$M + 1])) return null; $o = []; $h = $M + 1; for ($k = $n; $k >= 1; $k--) { $j = $tr[$k][$h][1]; $en = $h > $M ? $i1 + 1 : $F[$h]; $o[] = [$S[$j], $en]; $h = $j; } $o = array_reverse($o); $bad = 0;
+        foreach ($o as $k => $x) { $q = ($x[1] - $x[0]) * $f / ($E[$k] * $r); if ($q < .42 || $q > 2.4) $bad++; } if ($bad) return null;
         return array_map(function ($x) use ($f, $T) { return [round(max(0, $x[0] - 3) * $f, 3), round(min($T, $x[1] + 6) * $f, 3)]; }, $o);
     }
     /** {k, id, at:[ثانية بداية كل جملة], sw:[بداية كل مشهد], T} ← الصوت بيتركب على الفيديو، والـVPS بيلزقه */
@@ -81,12 +97,10 @@ class MWC_EsooVoice {
         $P = get_option('esoo_voice_plan', []); $P = is_array($P) ? $P : []; $P[$k] = $p + ['tries' => 0]; update_option('esoo_voice_plan', $P, false); return ['ok' => 1, 'n' => count($P)];
     }
     static function tick() {
-        $P = get_option('esoo_voice_plan', []); if (!is_array($P) || !$P || get_transient('esoo_voice_lock')) return; set_transient('esoo_voice_lock', 1, 290); $k = array_key_first($P); $p = $P[$k];
-        try { $r = self::rec($p); if (!is_wp_error($r)) $r = self::put_on($p); } catch (\Throwable $e) { $r = new WP_Error('x', $e->getMessage()); }
-        $ok = !is_wp_error($r); $wait = !$ok && in_array($r->get_error_code(), ['quota', 'tts', 'ai'], true); $P = get_option('esoo_voice_plan', []); unset($P[$k]);
-        $bad = !$ok && preg_match('~ما اتفصلتش~u', $r->get_error_message()); if (!$ok && ($p['tries'] ?? 0) < ($wait && !$bad ? 200 : 3)) { $p['tries'] = (int) ($p['tries'] ?? 0) + 1; if ($bad) $p['redo'] = $p['tries']; $P[$k] = $p; }
-        update_option('esoo_voice_plan', $P, false); $o = self::o(); $o['last'] = ['at' => time(), 'k' => $k, 'ok' => $ok ? 1 : 0, 'msg' => $ok ? '' : $r->get_error_message()]; update_option(self::OPT, $o, false);
-        if ($ok) { MWC_Esoo::on('esoo', function () use ($k) { MWC_Esoo::log('', '🎙️ صوت الشرح اتسجل: ' . $k, true); }); delete_transient('esoo_voice_lock'); } elseif ($wait && !$bad) set_transient('esoo_voice_lock', 1, 900);
+        $P = get_option('esoo_voice_plan', []); if (!is_array($P) || !$P || get_transient('esoo_voice_lock')) return; set_transient('esoo_voice_lock', 1, 290); $o = self::o(); $n = max(1, (int) ($o['bn'] ?? 4));
+        try { $r = self::batch($n); } catch (\Throwable $e) { $r = new WP_Error('x', $e->getMessage()); } $ok = !is_wp_error($r); $o = self::o(); $o['last'] = ['at' => time(), 'ok' => $ok ? 1 : 0, 'msg' => $ok ? implode('، ', $r['done'] ?? []) : $r->get_error_message()];
+        $o['bn'] = !$ok && $r->get_error_code() === 'split' ? max(1, $n - 1) : ($ok ? 4 : $n); update_option(self::OPT, $o, false); if ($ok) delete_transient('esoo_voice_lock'); elseif ($r->get_error_code() !== 'split') set_transient('esoo_voice_lock', 1, 900);
+        MWC_Esoo::on('esoo', function () use ($ok, $o) { static $x; if ($ok) MWC_Esoo::log('', '🎙️ صوت الشرح اتسجل', true, $o['last']['msg']); });
     }
 }
 add_action('rest_api_init', ['MWC_EsooVoice', 'routes']);
