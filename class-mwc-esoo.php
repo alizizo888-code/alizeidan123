@@ -208,7 +208,7 @@ class MWC_Esoo {
     static function due($n, $mins, $from, $to, $off = 0) { if ($n < 1) return 0; $step = max(1, ($to - $from) * 60 / $n); $m = $mins - $from * 60 - $off * $step; return $m < 0 ? 0 : min($n, (int) floor($m / $step) + 1); }
     static function tick() { foreach (self::wss() as $w) self::on($w, function () { try { self::tick1(); } catch (Throwable $e) { self::log('', 'النظام', false, $e->getMessage()); } }); }
     static function tick1() {
-        self::plan_up(); self::reseed(); self::nomusic(); self::nash_warm(); $g = self::cfg(); $now = new DateTime('now', new DateTimeZone(self::TZ)); $day = $now->format('Y-m-d'); $mins = (int) $now->format('G') * 60 + (int) $now->format('i');
+        self::plan_up(); self::reseed(); self::fresh(); $g = self::cfg(); $now = new DateTime('now', new DateTimeZone(self::TZ)); $day = $now->format('Y-m-d'); $mins = (int) $now->format('G') * 60 + (int) $now->format('i');
         foreach (self::chans() as $ch) {
             if (empty($ch['on'])) continue;
             if (self::launch($ch)) continue;
@@ -265,6 +265,15 @@ class MWC_Esoo {
         $L = self::COM[$it['f']] ?? null; if (!$L || self::$w !== 'esoo') return '-';
         $r = MWC_Social::http('POST', MWC_Social::g($j['pid'] . '/comments'), ['body' => ['message' => $L[((int) $j['turn']) % count($L)], 'access_token' => $ch['auth']['token'] ?? '']]); return $r['id'] ?? 'ok';
     }
+    /** علي 2026-12-24 (بالليل): لا أناشيد ولا صور متحولة لفيديو ولا فوازير وحكايات ورسايل. مرة واحدة: كل الفيديوهات القديمة بتقف وطوابير الأناشيد بتتفضى */
+    static function fresh() {
+        if (self::$w !== 'esoo' || get_option('esoo_fresh')) return; update_option('esoo_fresh', time(), false); $L = self::get(self::LIB); $V = [];
+        $no = ['skin-15', 'tips-15', 'tips-14', 'hair-14', 'repair-14', 'repair-15', 'hair-11', 'tips-11', 'tips-12', 'tips-13', 'skin-11', 'hair-12'];   // فوازير وأمثال وحكايات
+        foreach ($L as &$x) if (self::is_video($x['file']) || in_array(pathinfo($x['file'], PATHINFO_FILENAME), $no, true)) { $x['off'] = 1; $V[] = $x['id']; } unset($x); self::put(self::LIB, $L);
+        self::put(self::Q, array_values(array_filter(self::get(self::Q), function ($j) use ($V) { return $j['fmt'] === 'comment' || !in_array($j['it'], $V, true); })));
+        if (class_exists('MWC_Audio')) { $J = get_option(MWC_Audio::JOBS, []); if (is_array($J)) update_option(MWC_Audio::JOBS, array_filter($J, function ($x) { return empty($x['path']); }), false); }
+        if (class_exists('MWC_Social')) { $J = get_option(MWC_Social::VID, []); if (is_array($J)) update_option(MWC_Social::VID, array_filter($J, function ($x) { return ($x['f'] ?? '') !== 'esoo'; }), false); }
+    }
     /** علي 2026-12-24: من غير موسيقى خالص. أي فيديو عليه علامة mus ما يتنشرش لحد ما صوته يتبدل بنشيد على الـVPS */
     static function nomusic() {
         if (self::$w !== 'esoo' || !class_exists('MWC_Audio')) return; $L = self::get(self::LIB);
@@ -294,7 +303,7 @@ class MWC_Esoo {
         foreach (self::chans() as $ch) {
             if (empty($ch['on']) || !in_array($ch['p'], ['facebook', 'instagram'], true)) continue; $key = 'st:' . $ch['id'];
             usort($L, function ($a, $b) use ($key) { return [(int) ($a['used'][$key] ?? 0), -$a['at'], $a['id']] <=> [(int) ($b['used'][$key] ?? 0), -$b['at'], $b['id']]; });
-            foreach (array_slice($L, 0, $n) as $i => $it) { $Q = self::get(self::Q); $Q[] = ['ch' => $ch['id'], 'it' => $it['id'], 'fmt' => 'story', 'turn' => 0, 'due' => time() + $i * 240]; self::put(self::Q, $Q); $all = self::get(self::LIB); foreach ($all as &$x) if ($x['id'] === $it['id']) $x['used'][$key] = (int) ($x['used'][$key] ?? 0) + 1; unset($x); self::put(self::LIB, $all); self::nash($it); $k++; }
+            foreach (array_slice($L, 0, $n) as $i => $it) { $Q = self::get(self::Q); $Q[] = ['ch' => $ch['id'], 'it' => $it['id'], 'fmt' => 'story', 'turn' => 0, 'due' => time() + $i * 240]; self::put(self::Q, $Q); $all = self::get(self::LIB); foreach ($all as &$x) if ($x['id'] === $it['id']) $x['used'][$key] = (int) ($x['used'][$key] ?? 0) + 1; unset($x); self::put(self::LIB, $all); $k++; }
         }
         return $k ? self::state() + ['stories' => $k] : new WP_Error('bad', 'مفيش حساب فيسبوك أو انستجرام شغال', ['status' => 400]);
     }
@@ -305,10 +314,7 @@ class MWC_Esoo {
         $url = $b['url'] . '/' . rawurlencode($it['file']); $cap = self::caption($it, $ch['p'], (int) ($j['turn'] ?? 0)); $v = self::is_video($it['file']);
         if (!empty($it['mus'])) throw new Exception('اتوقف: الفيديو لسه فيه موسيقى');
         if (self::$w === 'esoo' && preg_match(self::FOREIGN, $cap)) throw new Exception('اتمنع: النص فيه كلام خاص بأكسجين');
-        if (!$v && ($j['fmt'] === 'story' || $ch['p'] === 'tiktok') && class_exists('MWC_Audio')) {
-            $nv = self::nash($it); if ($nv) { $file = $b['dir'] . '/' . $nv; $url = $b['url'] . '/' . $nv; $v = true; }
-            elseif ((int) ($j['tries'] ?? 0) < 24) throw new MWC_Later([], 90);   // بعد 36 دقيقة من غير رسم تنزل صورة عادية
-        }
+        if ($v && !empty($it['off'])) throw new Exception('اتوقف: الفيديو ده متشال من النشر');
         $k = 0; $cap = trim((string) preg_replace_callback('~[ \t]*#[^\s#]+~u', function ($m) use (&$k) { return ++$k > self::TAGMAX ? '' : $m[0]; }, $cap));   // حتى لو كاتب هاشتاجات بإيدك
         if ($ch['p'] === 'wagroup' || $ch['p'] === 'wastatus') return self::wa_send($ch, $it, $url, $cap, $v);
         if ($ch['p'] === 'tiktok') { MWC_Social::tt_fresh($ch); return $v ? MWC_Social::tt_video($ch, $url, $cap) : MWC_Social::tt_post($ch, $url, $cap); }
