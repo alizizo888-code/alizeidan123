@@ -1,5 +1,5 @@
 {
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "property": "sc-domain:oxygen11.com",
  "sitemaps": 118,
  "readOk": 78,
@@ -46,8 +46,16 @@
   "https://blog-barq.oxygen11.com/sitemap.xml"
  ],
  "submittedNow": [
-  "https://blog-khabeer.oxygen11.com/sitemap.xml",
-  "https://blog-nasim.oxygen11.com/sitemap.xml",
+  "https://blog.oxygen11.com/sitemap.xml",
+  "https://blog-mutqan.oxygen11.com/sitemap.xml",
+  "https://blog-motakhases.oxygen11.com/sitemap.xml",
+  "https://blog-muhandis.oxygen11.com/sitemap.xml",
+  "https://blog-mutamakkin.oxygen11.com/sitemap.xml",
+  "https://blog-homeservice.oxygen11.com/sitemap.xml",
+  "https://blog-mutamad.oxygen11.com/sitemap.xml",
+  "https://blog-misriya.oxygen11.com/sitemap.xml",
+  "https://blog-jawda.oxygen11.com/sitemap.xml",
+  "https://blog-baroda.oxygen11.com/sitemap.xml",
   "https://blog-barq.oxygen11.com/sitemap.xml",
   "https://blog-barq.oxygen11.com/sitemap-pages.xml",
   "https://blog-hawaa.oxygen11.com/sitemap.xml",
@@ -90,7 +98,7 @@
   "https://blog-nadaac.oxygen11.com/sitemap-pages.xml"
  ],
  "submitErrors": [],
- "urls": 75810,
+ "urls": 79323,
  "rows": [
   {
    "path": "https://blog-nadaac.oxygen11.com/sitemap-pages.xml",
@@ -411,6 +419,22 @@
    "warnings": 0,
    "pending": true,
    "urls": 0
+  },
+  {
+   "path": "https://blog-nasim.oxygen11.com/sitemap.xml",
+   "read": "2026-12-23T04:30:10.256Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 18
+  },
+  {
+   "path": "https://blog-khabeer.oxygen11.com/sitemap.xml",
+   "read": "2026-12-23T04:30:06.340Z",
+   "errors": 0,
+   "warnings": 0,
+   "pending": false,
+   "urls": 37
   },
   {
    "path": "https://jawda-maintenance-general-contracting.oxygen11.com/wp-sitemap.xml",
@@ -966,31 +990,15 @@
   },
   {
    "path": "https://blog-qimma.oxygen11.com/sitemap.xml",
-   "read": "2026-12-20T20:09:16.440Z",
+   "read": "2026-12-23T22:52:20.279Z",
    "errors": 0,
    "warnings": 0,
    "pending": false,
-   "urls": 77
-  },
-  {
-   "path": "https://blog-khabeer.oxygen11.com/sitemap.xml",
-   "read": "2026-12-19T20:54:24.889Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 37
-  },
-  {
-   "path": "https://blog-nasim.oxygen11.com/sitemap.xml",
-   "read": "2026-12-20T02:57:14.748Z",
-   "errors": 0,
-   "warnings": 0,
-   "pending": false,
-   "urls": 18
+   "urls": 93
   },
   {
    "path": "https://mutqan.oxygen11.com/sitemap_index.xml",
-   "read": "2026-12-22T21:38:33.077Z",
+   "read": "2026-12-23T22:09:43.036Z",
    "errors": 0,
    "warnings": 0,
    "pending": false,
@@ -998,11 +1006,11 @@
   },
   {
    "path": "https://oxygen11.com/sitemap_index.xml",
-   "read": "2026-12-22T06:04:45.575Z",
+   "read": "2026-12-23T07:05:04.208Z",
    "errors": 0,
    "warnings": 0,
    "pending": false,
-   "urls": 7470
+   "urls": 8548
   },
   {
    "path": "https://oxygen11.com/category-sitemap.xml",
@@ -1014,23 +1022,23 @@
   },
   {
    "path": "https://oxygen11.com/post-sitemap.xml",
-   "read": "2026-12-22T02:30:17.023Z",
+   "read": "2026-12-23T08:42:58.216Z",
    "errors": 0,
    "warnings": 0,
    "pending": false,
-   "urls": 876
+   "urls": 1757
   },
   {
    "path": "https://oxygen11.com/sitemap.xml",
-   "read": "2026-12-14T12:16:49.994Z",
+   "read": "2026-12-23T22:18:25.743Z",
    "errors": 0,
    "warnings": 0,
    "pending": false,
-   "urls": 7010
+   "urls": 8548
   },
   {
    "path": "https://oxygen11.com/post_tag-sitemap.xml",
-   "read": "2026-12-22T12:11:14.474Z",
+   "read": "2026-12-23T10:52:57.947Z",
    "errors": 0,
    "warnings": 0,
    "pending": false,
