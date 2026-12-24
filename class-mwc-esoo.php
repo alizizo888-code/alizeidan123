@@ -174,7 +174,7 @@ class MWC_Esoo {
     /* ---------- الدور والجدول ---------- */
     /** الأقل نشرًا على الحساب ده، والفيديو الجديد الأول، ومن قسم غير آخر قسم اتنشر */
     static function pick($ch, $skip = [], $vid = null) {
-        $L = array_values(array_filter(self::get(self::LIB), function ($x) use ($skip) { return !in_array($x['id'], $skip, true) && empty($x['off']); })); if (!$L) return null;
+        $L = array_values(array_filter(self::get(self::LIB), function ($x) use ($skip) { return !in_array($x['id'], $skip, true) && empty($x['off']) && empty($x['mus']); })); if (!$L) return null;
         $u = function ($x) use ($ch) { return (int) ($x['used'][$ch['id']] ?? 0); };
         if ($vid !== false) {
             $V = array_values(array_filter($L, function ($x) { return self::is_video($x['file']); }));
@@ -208,7 +208,7 @@ class MWC_Esoo {
     static function due($n, $mins, $from, $to, $off = 0) { if ($n < 1) return 0; $step = max(1, ($to - $from) * 60 / $n); $m = $mins - $from * 60 - $off * $step; return $m < 0 ? 0 : min($n, (int) floor($m / $step) + 1); }
     static function tick() { foreach (self::wss() as $w) self::on($w, function () { try { self::tick1(); } catch (Throwable $e) { self::log('', 'النظام', false, $e->getMessage()); } }); }
     static function tick1() {
-        self::plan_up(); self::reseed(); self::nash_warm(); $g = self::cfg(); $now = new DateTime('now', new DateTimeZone(self::TZ)); $day = $now->format('Y-m-d'); $mins = (int) $now->format('G') * 60 + (int) $now->format('i');
+        self::plan_up(); self::reseed(); self::nomusic(); self::nash_warm(); $g = self::cfg(); $now = new DateTime('now', new DateTimeZone(self::TZ)); $day = $now->format('Y-m-d'); $mins = (int) $now->format('G') * 60 + (int) $now->format('i');
         foreach (self::chans() as $ch) {
             if (empty($ch['on'])) continue;
             if (self::launch($ch)) continue;
@@ -265,6 +265,17 @@ class MWC_Esoo {
         $L = self::COM[$it['f']] ?? null; if (!$L || self::$w !== 'esoo') return '-';
         $r = MWC_Social::http('POST', MWC_Social::g($j['pid'] . '/comments'), ['body' => ['message' => $L[((int) $j['turn']) % count($L)], 'access_token' => $ch['auth']['token'] ?? '']]); return $r['id'] ?? 'ok';
     }
+    /** علي 2026-12-24: من غير موسيقى خالص. أي فيديو عليه علامة mus ما يتنشرش لحد ما صوته يتبدل بنشيد على الـVPS */
+    static function nomusic() {
+        if (self::$w !== 'esoo' || !class_exists('MWC_Audio')) return; $L = self::get(self::LIB);
+        if (!get_option('esoo_nomusic')) { update_option('esoo_nomusic', time(), false); foreach ($L as &$x) if (self::is_video($x['file'])) $x['mus'] = 1; unset($x); self::put(self::LIB, $L); }
+        $W = array_filter($L, function ($x) { return !empty($x['mus']); }); if (!$W) return; $J = get_option(MWC_Audio::JOBS, []); $J = is_array($J) ? $J : []; $b = self::base(); $ch = false;
+        foreach ($W as $x) { $id = 'e' . substr(sha1($x['id']), 0, 16); if (isset($J[$id]) || !is_file($b['dir'] . '/' . $x['file'])) continue; $J[$id] = ['type' => 'dub', 'n' => '', 'path' => $b['dir'] . '/' . $x['file'], 'url' => $b['url'] . '/' . rawurlencode($x['file']), 'it' => $x['id'], 'force' => 1, 'at' => time()]; $ch = true; }
+        if ($ch) update_option(MWC_Audio::JOBS, $J, false);
+    }
+    static function cleaned($id) {   // مسودات تيك توك اللي كانت بموسيقى بيتبعت بدالها النسخة النضيفة
+        $L = self::get(self::LIB); foreach ($L as &$x) if ($x['id'] === $id) { unset($x['mus']); foreach (array_keys((array) $x['used']) as $k) if (strpos($k, 'tiktok-') === 0) $x['used'][$k] = 0; } unset($x); self::put(self::LIB, $L);
+    }
     /** الصورة بتتحول لفيديو قصير بنشيد (علي 2026-12-24): حالات فيسبوك وانستجرام وصور تيك توك. الرسم على الـVPS بنفس خط فيديوهات الصور، والأناشيد مفتوحة الترخيص. بيرجع اسم الملف أو null لو لسه بيتعمل */
     static function nash($it) {
         $b = self::base(); $id = md5('nash|' . self::$w . '|' . $it['id']); $n = 'nash-' . $id . '.mp4'; if (is_file($b['dir'] . '/' . $n)) return $n;
@@ -292,6 +303,7 @@ class MWC_Esoo {
     static function send(&$ch, $it, $j) {
         $b = self::base(); $file = $b['dir'] . '/' . $it['file']; if (!is_file($file)) throw new Exception('الملف مش موجود في المكتبة');
         $url = $b['url'] . '/' . rawurlencode($it['file']); $cap = self::caption($it, $ch['p'], (int) ($j['turn'] ?? 0)); $v = self::is_video($it['file']);
+        if (!empty($it['mus'])) throw new Exception('اتوقف: الفيديو لسه فيه موسيقى');
         if (self::$w === 'esoo' && preg_match(self::FOREIGN, $cap)) throw new Exception('اتمنع: النص فيه كلام خاص بأكسجين');
         if (!$v && ($j['fmt'] === 'story' || $ch['p'] === 'tiktok') && class_exists('MWC_Audio')) {
             $nv = self::nash($it); if ($nv) { $file = $b['dir'] . '/' . $nv; $url = $b['url'] . '/' . $nv; $v = true; }

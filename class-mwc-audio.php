@@ -93,10 +93,10 @@ class MWC_Audio {
                 if (count($out) >= 6 || (($x['t'] ?? 0) > time() - 900)) continue;
                 $out[] = ['id' => $id, 'type' => 'open', 'url' => $x['url']]; $x['t'] = time(); $x['tries'] = ($x['tries'] ?? 0) + 1; $ch = true; continue;
             }
-            if (!is_file($b['dir'] . '/' . $vf . '/' . $x['n']) || $x['at'] < time() - 3 * 86400) { unset($j[$id]); $ch = true; continue; }
+            if (!is_file(!empty($x['path']) ? $x['path'] : $b['dir'] . '/' . $vf . '/' . $x['n']) || $x['at'] < time() - 3 * 86400) { unset($j[$id]); $ch = true; continue; }
             if (count($out) >= 2 || (($x['t'] ?? 0) > time() - 900)) continue;
-            $o = ['id' => $id, 'type' => $x['type'], 'video' => $b['url'] . '/' . $vf . '/' . rawurlencode($x['n'])];
-            if ($x['type'] === 'dub') { $o['audio'] = self::pick($x['n']); if (!$o['audio']) { unset($j[$id]); $ch = true; continue; } $o['force'] = (int) !empty($x['force']); }
+            $o = ['id' => $id, 'type' => $x['type'], 'video' => !empty($x['url']) ? $x['url'] : $b['url'] . '/' . $vf . '/' . rawurlencode($x['n'])];
+            if ($x['type'] === 'dub') { $o['audio'] = self::pick($x['n'] !== '' ? $x['n'] : $id); if (!$o['audio']) { unset($j[$id]); $ch = true; continue; } $o['force'] = (int) !empty($x['force']); }
             $out[] = $o; $x['t'] = time(); $ch = true;
         }
         unset($x);
@@ -131,6 +131,7 @@ class MWC_Audio {
             $l = self::lib(); $l[$name] = ($x['type'] === 'open' ? ['open' => (string) $x['no'], 'from' => 'Background Nasheed ' . $x['no'] . ' — I_read_quran (Pixabay)', 'low' => (float) ($p['low'] ?? 0)] : []) + ['from' => $x['n'], 'at' => time(), 'sha' => $sha]; update_option(self::LIB, $l, false);
             return $end('done');
         }
+        if (!empty($x['path'])) { $ok = @rename($part, $x['path']); if (!$ok) @unlink($part); elseif (class_exists('MWC_Esoo')) MWC_Esoo::on('esoo', function () use ($x) { MWC_Esoo::cleaned((string) $x['it']); }); return $end($ok ? 'dubbed' : 'fail'); }   // فيديو ESOO: الموسيقى اتشالت
         $dst = MWC_Status::base()['dir'] . '/' . $vf . '/' . $x['n'];   // نفس الاسم: الواتساب والمنصات ياخدوا النسخة اللي فيها صوت
         if (!@rename($part, $dst)) { @unlink($part); return $end('fail'); }
         MWC_Status::meta_put($vf, $x['n'], ['sha' => sha1_file($dst), 'size' => (int) filesize($dst)]);
