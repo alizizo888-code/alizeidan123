@@ -243,9 +243,9 @@ class MWC_Esoo {
     static function drain() {
         $q = self::get(self::Q); if (!$q || get_transient('esoo_lock')) return; set_transient('esoo_lock', 1, 170); @set_time_limit(170); @ignore_user_abort(true);
         $hd = []; foreach (self::chans() as $c) $hd[$c['id']] = (int) ($c['hold'] ?? 0); $sa = (array) get_option(self::k('esoo_st_at'), []);   // المنصة واصلة حدها: الدور يستنى ما يضيعش، والحالات بينها 4 دقايق مهما اتداس على الزرار
-        $i = null; foreach ($q as $k => $x) if (($x['due'] ?? 0) <= time() && ($hd[$x['ch']] ?? 0) <= time() && ($x['fmt'] !== 'story' || time() - (int) ($sa[$x['ch']] ?? 0) >= 235)) { $i = $k; break; }
+        $i = null; foreach ($q as $k => $x) if (($x['due'] ?? 0) <= time() && ($hd[$x['ch']] ?? 0) <= time() && time() - (int) ($sa[($x['fmt'] === 'story' ? '' : ($x['fmt'] === 'comment' ? 'c:' : 'p:')) . $x['ch']] ?? 0) >= (['story' => 235, 'comment' => 0][$x['fmt']] ?? (count($q) > 6 && strpos($x['ch'], 'facebook') === 0 ? 480 : 0))) { $i = $k; break; }
         if ($i === null) { delete_transient('esoo_lock'); return; }
-        $j = $q[$i]; if ($j['fmt'] === 'story') { $sa[$j['ch']] = time(); update_option(self::k('esoo_st_at'), $sa, false); } unset($q[$i]); self::put(self::Q, array_values($q));
+        $j = $q[$i]; if ($j['fmt'] !== 'comment') { $sa[($j['fmt'] === 'story' ? '' : 'p:') . $j['ch']] = time(); update_option(self::k('esoo_st_at'), $sa, false); } unset($q[$i]); self::put(self::Q, array_values($q));
         $ch = null; foreach (self::chans() as $c) if ($c['id'] === $j['ch']) $ch = $c; $it = self::item($j['it']);
         if ($ch && $it) {
             $t = (self::is_video($it['file']) ? '🎬 ' : '') . ['post' => 'بوست', 'reel' => 'ريلز', 'story' => 'ستوري', 'comment' => 'تعليق'][$j['fmt']] . ' • ' . (self::folders()[$it['f']] ?? '');
