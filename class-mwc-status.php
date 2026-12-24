@@ -444,7 +444,12 @@ https://oxygen11.com/wa-center/
     const KEY = 'mwc_status_key';
     /** ما يتنشرش: تحت المراجعة، مؤرشف، أو تصميم مناسبة بره ميعادها */
     static function nopub($m) { return in_array($m['state'] ?? 'ready', ['pending', 'archived'], true) || (class_exists('MWC_Season') && MWC_Season::blocked($m)); }
-    static function metas() { $m = get_option(self::META, []); return is_array($m) ? $m : []; }
+    static $MC = null;   // المكتبة بقت آلاف الملفات: قراية القايمة مرة واحدة في الطلب بدل مرة لكل ملف (2026-12-24)
+    static function metas() {
+        if (self::$MC === null) { $m = get_option(self::META, []); self::$MC = is_array($m) ? $m : []; }
+        return self::$MC;
+    }
+    static function metas_flush() { self::$MC = null; }
     static function meta_of($folder, $name) { $m = self::metas(); return $m[$folder . '/' . $name] ?? []; }
     static function meta_put($folder, $name, $f) {
         $m = self::metas(); $k = $folder . '/' . $name;
@@ -776,3 +781,5 @@ https://oxygen11.com/wa-center/
 }
 add_action('rest_api_init', ['MWC_Status', 'routes']);
 add_action('mwc_tick', function () { MWC_Status::drain_pub(2); if (!get_transient('mwc_trash_purge')) { set_transient('mwc_trash_purge', 1, DAY_IN_SECONDS); MWC_Status::trash_purge(); } });
+
+foreach (['update_option_', 'add_option_', 'delete_option_'] as $h) add_action($h . MWC_Status::META, ['MWC_Status', 'metas_flush']);
