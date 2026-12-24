@@ -81,7 +81,7 @@ class MWC_Promo {
 
     static function lines() {
         return array_values(array_filter((array) MWC_Store::accounts(true), function ($a) {
-            return !empty($a['active']) && ($a['provider'] ?? '') === 'evolution' && ($a['status'] ?? '') === 'open' && !in_array(substr(preg_replace('/\D/', '', (string) $a['phone']), -9), self::SKIP, true);
+            return MWC_WS::mine($a['id']) && !empty($a['active']) && ($a['provider'] ?? '') === 'evolution' && ($a['status'] ?? '') === 'open' && !in_array(substr(preg_replace('/\D/', '', (string) $a['phone']), -9), self::SKIP, true);
         }));
     }
     static function live() { return array_values(array_filter(MWC_Campaigns::all(), function ($c) { return strpos($c['name'], self::TAG) === 0 && in_array($c['status'], ['running', 'paused'], true); })); }

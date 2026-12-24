@@ -425,6 +425,7 @@ https://oxygen11.com/wa-center/
             }
         }
         $af = []; foreach (self::accf() as $id => $x) if (isset($inst[(int) $id]) && ($x['mode'] ?? '') === 'custom') $af[$inst[(int) $id]] = array_values((array) $x['folders']);
+        foreach (MWC_Store::accounts() as $a) if (!MWC_WS::mine($a['id'])) $af[(string) ($a['config']['instance'] ?? ('mwc' . $a['id']))] = ['-'];   // أرقام الحسابات التانية: السيرفر ما ينشرش عليها أي حالة لأكسجين
         $cp = []; $caps = ['brand' => 'أكسجين للصيانة والمقاولات العامة — مكة وجدة — راسلنا على الواتساب'];
         if (class_exists('MWC_PostLib')) foreach (array_keys($out) as $k) $cp[$k] = MWC_PostLib::pool($k, 'أكسجين للصيانة — مكة وجدة — راسلنا على الواتساب');
         foreach (self::all_folders() as $k => $n0) if (!isset($cp[$k]) && !in_array($k, ['inbox', self::VF], true) && class_exists('MWC_PostLib')) $cp[$k] = MWC_PostLib::pool($k, 'أكسجين للصيانة — مكة وجدة — راسلنا على الواتساب');
@@ -499,7 +500,7 @@ https://oxygen11.com/wa-center/
     }
     static function accounts_pub() {
         $out = [];
-        foreach (MWC_Store::accounts() as $a) if (!empty($a['active'])) $out[] = ['id' => (int) $a['id'], 'label' => (string) $a['label'], 'phone' => '0' . substr(preg_replace('/\D/', '', (string) $a['phone']), -9), 'instance' => (string) ($a['config']['instance'] ?? ''), 'status' => (string) $a['status'], 'provider' => (string) $a['provider']];
+        foreach (MWC_Store::accounts() as $a) if (!empty($a['active']) && MWC_WS::mine($a['id'])) $out[] = ['id' => (int) $a['id'], 'label' => (string) $a['label'], 'phone' => '0' . substr(preg_replace('/\D/', '', (string) $a['phone']), -9), 'instance' => (string) ($a['config']['instance'] ?? ''), 'status' => (string) $a['status'], 'provider' => (string) $a['provider']];
         return $out;
     }
 
@@ -515,7 +516,7 @@ https://oxygen11.com/wa-center/
     static function pub_accounts($only = []) {
         $out = []; $seen = [];
         foreach (MWC_Store::accounts(true) as $a) {
-            if (empty($a['active']) || ($a['provider'] ?? '') !== 'evolution' || ($a['status'] ?? '') !== 'open') continue;
+            if (empty($a['active']) || ($a['provider'] ?? '') !== 'evolution' || ($a['status'] ?? '') !== 'open' || !MWC_WS::mine($a['id'])) continue;
             if ($only && !in_array((int) $a['id'], array_map('intval', $only), true)) continue;
             $t = substr(preg_replace('/\D/', '', (string) $a['phone']), -9); if (isset($seen[$t])) continue; $seen[$t] = 1;
             $out[] = $a;
@@ -526,7 +527,7 @@ https://oxygen11.com/wa-center/
         $e = self::evo_cfg($acc); if ($e['base'] === '' || $e['key'] === '') return 'إعدادات سيرفر الواتساب ناقصة';
         // واتساب بيسقّط الحالة لو اتبعتت لقايمة جهات اتصال كبيرة (بتفضل PENDING ومحدش يشوفها): خطوطنا الأول + آخر جهات اتصال نشطة، 250 بالكتير
         $aud = [];
-        foreach (MWC_Store::accounts() as $o) { $d = preg_replace('/\D/', '', (string) $o['phone']); if ($d) $aud[] = $d . '@s.whatsapp.net'; }
+        foreach (MWC_Store::accounts() as $o) if (MWC_WS::of($o['id']) === MWC_WS::of($acc['id'])) { $d = preg_replace('/\D/', '', (string) $o['phone']); if ($d) $aud[] = $d . '@s.whatsapp.net'; }
         $c = wp_remote_post($e['base'] . '/chat/findContacts/' . rawurlencode($e['inst']), ['timeout' => 30, 'headers' => ['apikey' => $e['key'], 'Content-Type' => 'application/json'], 'body' => '{}']);
         $L = is_wp_error($c) ? [] : json_decode((string) wp_remote_retrieve_body($c), true);
         $L = array_values(array_filter(is_array($L) ? $L : [], function ($x) { return substr((string) ($x['remoteJid'] ?? ''), -15) === '@s.whatsapp.net'; }));
@@ -534,7 +535,7 @@ https://oxygen11.com/wa-center/
         foreach ($L as $x) { if (count($aud) >= 250) break; if (!in_array($x['remoteJid'], $aud, true)) $aud[] = $x['remoteJid']; }
         $aud = array_values(array_unique($aud));
         $r = wp_remote_post($e['base'] . '/message/sendStatus/' . rawurlencode($e['inst']), ['timeout' => 90, 'headers' => ['apikey' => $e['key'], 'Content-Type' => 'application/json'],
-            'body' => wp_json_encode(['type' => 'image', 'content' => $url, 'caption' => $caption, 'statusJidList' => $aud])]);
+            'body' => wp_json_encode(['type' => self::is_video($url) ? 'video' : 'image', 'content' => $url, 'caption' => $caption, 'statusJidList' => $aud])]);
         if (is_wp_error($r)) return $r->get_error_message();
         $code = (int) wp_remote_retrieve_response_code($r);
         return $code >= 200 && $code < 300 ? true : ('HTTP ' . $code . ' ' . mb_substr(wp_strip_all_tags((string) wp_remote_retrieve_body($r)), 0, 120));
@@ -632,7 +633,7 @@ https://oxygen11.com/wa-center/
         $out = [];
         foreach (self::videos() as $v) {
             $m = self::meta_of(self::VF, $v['name']); $wa = [];
-            if (self::goes_to($m, 'wa:all')) $wa = ['*']; else foreach ($inst as $id => $in) if (self::goes_to($m, 'wa:' . $id)) $wa[] = $in;
+            if (self::goes_to($m, 'wa:all')) $wa = MWC_WS::map() ? array_values($inst) : ['*']; else foreach ($inst as $id => $in) if (self::goes_to($m, 'wa:' . $id)) $wa[] = $in;
             if ($wa) $out[] = ['name' => $v['name'], 'url' => $v['url'], 'caption' => (string) ($m['caption'] ?? ''), 'topic' => (string) ($m['topic'] ?? 'brand'), 'wa' => $wa, 'first' => empty($m['story']) ? 0 : 1];
         }
         return $out;

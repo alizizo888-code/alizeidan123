@@ -78,6 +78,7 @@ $('#out').onclick = () => { localStorage.removeItem('mwc_token'); API.tok = ''; 
 </script>
 <script src="<?php echo esc_url($lib); ?>"></script>
 <script>API.tok ? home() : login();</script>
+<script>window.MWC_WS = 'oxygen';</script><script src="<?php echo esc_url(plugins_url('ws.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/ws.js')); ?>"></script>
 </body></html><?php
     exit;
 }

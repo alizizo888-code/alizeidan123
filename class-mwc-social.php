@@ -18,7 +18,7 @@ class MWC_Social {
     const PACK = 'mwc_social_packs';
     const GV = 'v24.0';
     const HOUR = 8;
-    const P = ['facebook' => 'فيسبوك', 'instagram' => 'انستجرام', 'x' => 'X (تويتر)', 'tiktok' => 'تيك توك', 'youtube' => 'يوتيوب', 'threads' => 'ثريدز', 'haraj' => 'حراج'];
+    const P = ['facebook' => 'فيسبوك', 'instagram' => 'انستجرام', 'x' => 'X (تويتر)', 'tiktok' => 'تيك توك', 'youtube' => 'يوتيوب', 'threads' => 'ثريدز', 'haraj' => 'حراج', 'snapchat' => 'سناب شات'];
     const VID = 'mwc_render_jobs';
     static $ws = '';   // «esoo» = الربط اتفتح من سيستم ESOO المعزول (class-mwc-esoo.php)
     static $pg = '';   // صفحة الفيسبوك اللي بيتحفظ انستجرامها دلوقتي
@@ -73,6 +73,7 @@ class MWC_Social {
             case 'youtube': return 'https://www.youtube.com/channel/' . rawurlencode($x);
             case 'tiktok': return 'https://www.tiktok.com/search/user?q=' . rawurlencode((string) $c['name']);   // تيك توك ما بيدّيش اسم المستخدم بصلاحية user.info.basic
             case 'haraj': return 'https://haraj.com.sa/';
+            case 'snapchat': return 'https://www.snapchat.com/add/' . rawurlencode($x);
         }
         return '';
     }
@@ -121,6 +122,12 @@ class MWC_Social {
     static function connect(WP_REST_Request $req) {
         if ($e = self::guard()) return $e;
         $p = $req->get_json_params() ?: []; $k = (string) ($p['app'] ?? ''); $a = self::apps()[$k] ?? [];
+        if ($k === 'snapchat') {   // Snap بتفتح النشر الأوتوماتيك بموافقة خاصة على التطبيق: لحد ساعتها باقة جاهزة بتتشارك بضغطة من الموبايل
+            $u = strtolower(preg_replace('~[^A-Za-z0-9._-]~', '', (string) ($p['name'] ?? ''))); if (strlen($u) < 3) return new WP_Error('bad', 'اكتب يوزر سناب شات صح', ['status' => 400]);
+            $c = self::chans(); foreach ($c as $x) if ($x['p'] === 'snapchat' && $x['ext'] === $u) return self::state();
+            $c[] = ['id' => 'snapchat-' . $u, 'p' => 'snapchat', 'ext' => $u, 'name' => '@' . $u, 'on' => 1, 'mode' => 'custom', 'per_day' => 2, 'folders' => isset(MWC_Status::all_folders()['designs']) ? ['designs'] : MWC_Status::enabled(), 'used' => [], 'round' => []];
+            self::put_chans($c); return self::state();
+        }
         if ($k === 'haraj') {   // حراج مالوش ربط رسمي: قناة يدوية بباقة يومية جاهزة
             $c = self::chans(); $c[] = ['id' => 'haraj-' . wp_generate_password(6, false), 'p' => 'haraj', 'name' => sanitize_text_field((string) ($p['name'] ?? 'حراج')) ?: 'حراج', 'on' => 1, 'folders' => MWC_Status::enabled(), 'used' => [], 'round' => []];
             self::put_chans($c); return self::state();
@@ -163,12 +170,12 @@ class MWC_Social {
             else $n = self::tt_link($a, $code, $cb, $t['ver']);
         } catch (Exception $e) { return self::page('❌ الربط ما كملش', esc_html($e->getMessage())); }
         unset($S[$st]); update_option('mwc_soc_states', $S, false); $done[$st] = time(); $done = array_filter($done, function ($x) { return $x > time() - 3600; }); update_option('mwc_soc_done', $done, false);
-        if (self::$ws === 'esoo') return self::page('✅ اتربط بسيستم ESOO', 'ارجع لصفحة ESOO ودوس «فحص الربط».');
+        if (self::$ws !== '') return self::page('✅ اتربط', 'ارجع لصفحة إدارة الحساب ودوس «فحص الربط».');
         return self::page('✅ اتربط', 'اتضاف ' . (int) $n . ' حساب. ارجع لمركز الواتساب ← 🖼️ ← 🌐 المنصات.');
     }
     static function page($h, $msg) {
         header('Content-Type: text/html; charset=utf-8');
-        echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font-family:system-ui;direction:rtl;text-align:center;padding:40px"><h2>' . esc_html($h) . '</h2><p>' . $msg . '</p><p><a href="' . esc_url(home_url(self::$ws === 'esoo' ? '/esoo/' : '/wa-center/')) . '">' . (self::$ws === 'esoo' ? 'رجوع لصفحة ESOO' : 'رجوع لمركز الواتساب') . '</a></p><script>try{window.opener&&window.opener.postMessage("mwc-social","*")}catch(e){}</script>';
+        echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font-family:system-ui;direction:rtl;text-align:center;padding:40px"><h2>' . esc_html($h) . '</h2><p>' . $msg . '</p><p><a href="' . esc_url(home_url(self::$ws !== '' ? '/esoo/?ws=' . self::$ws : '/wa-center/')) . '">' . (self::$ws !== '' ? 'رجوع لإدارة الحساب' : 'رجوع لمركز الواتساب') . '</a></p><script>try{window.opener&&window.opener.postMessage("mwc-social","*")}catch(e){}</script>';
         exit;
     }
     static function upsert($p, $ext, $name, $auth) {
@@ -231,7 +238,7 @@ class MWC_Social {
     }
     /** رابط ملف في مكتبة الحالات ← مساره على السيرفر (لو موجود) */
     static function url_file($url) {
-        $b = MWC_Status::base(); if (class_exists('MWC_Esoo') && strpos($url, MWC_Esoo::base()['url'] . '/') === 0) $b = MWC_Esoo::base();
+        $b = MWC_Status::base(); if (class_exists('MWC_Esoo')) foreach (MWC_Esoo::wss() as $w) { $x = MWC_Esoo::on($w, function () { return MWC_Esoo::base(); }); if (strpos($url, $x['url'] . '/') === 0) $b = $x; }
         if (strpos($url, $b['url'] . '/') !== 0) return '';
         $rel = rawurldecode(substr($url, strlen($b['url']) + 1)); if (strpos($rel, '..') !== false) return '';
         $f = $b['dir'] . '/' . $rel; return is_file($f) ? $f : '';
@@ -439,7 +446,7 @@ class MWC_Social {
         if (!$vid || $fmt === 'story') return false;   // تيك توك ويوتيوب وحراج مالهمش ستوري من بره
         if ($p === 'tiktok') return self::tt_video($c, $url, $cap);
         if ($p === 'youtube') return self::yt_upload($c, $file, $cap, strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'mov' ? 'video/quicktime' : 'video/mp4');
-        if ($p === 'haraj') { self::pack($c, $it['f'], $it['n'], $url, $cap); return 'باقة جاهزة'; }
+        if ($p === 'haraj' || $p === 'snapchat') { self::pack($c, $it['f'], $it['n'], $url, $cap); return 'باقة جاهزة'; }
         return false;   // X: الفيديو لسه مش مفعّل
     }
     static function g($path) { return 'https://graph.facebook.com/' . self::GV . '/' . $path; }
@@ -565,7 +572,7 @@ class MWC_Social {
     /** الحساب ده عايز إيه: story = كل صورة/فيديو يتنشر ستوري كمان (فيسبوك وانستجرام)، vid = ياخد من فولدر الفيديوهات */
     static function wants($c, $k) {
         if ($k === 'story') return in_array($c['p'], ['facebook', 'instagram'], true) && (!isset($c['story']) || !empty($c['story']));
-        if ($k === 'vid') return in_array($c['p'], ['facebook', 'instagram', 'tiktok', 'youtube', 'threads', 'haraj'], true) && (!isset($c['vid']) || !empty($c['vid']));
+        if ($k === 'vid') return in_array($c['p'], ['facebook', 'instagram', 'tiktok', 'youtube', 'threads', 'haraj', 'snapchat'], true) && (!isset($c['vid']) || !empty($c['vid']));
         return false;
     }
     /** الفيديوهات اللي متعلّم عليها إنها تروح للحساب ده */
@@ -711,7 +718,7 @@ class MWC_Social {
     /** حراج: مالوش نشر أوتوماتيك رسمي، فالسيستم بيجهز الإعلان (صورة + نص) وانت تنسخه وتنزله */
     static function pack($ch, $f, $n, $url, $cap) {
         $p = get_option(self::PACK, []); $p = is_array($p) ? $p : [];
-        array_unshift($p, ['id' => wp_generate_password(8, false), 'at' => time(), 'ch' => $ch['name'], 'f' => $f, 'n' => $n, 'url' => $url, 'cap' => $cap, 'done' => 0]);
+        array_unshift($p, ['id' => wp_generate_password(8, false), 'at' => time(), 'p' => $ch['p'], 'ch' => $ch['name'], 'f' => $f, 'n' => $n, 'url' => $url, 'cap' => $cap, 'done' => 0]);
         update_option(self::PACK, array_slice($p, 0, 150), false);
     }
     static function pack_done(WP_REST_Request $req) {

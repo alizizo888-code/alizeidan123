@@ -1,0 +1,30 @@
+/* محوّل الحسابات (علي 2026-12-24): أكسجين / ESOO / حساب جديد — في مركز الواتساب وصفحة النشر. الاختيار بيتحفظ على الجهاز وبيروح مع كل طلب. */
+(function () {
+  'use strict';
+  if (typeof API === 'undefined' || !API.req || document.getElementById('wsbar')) return;
+  const wa = !!document.getElementById('side'), cur = window.MWC_WS || 'oxygen';
+  const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const st = document.createElement('style');
+  st.textContent = '#wsbar{display:flex;gap:6px;align-items:center;padding:8px 12px;overflow-x:auto;flex:none;background:var(--panel,#111b21);border-bottom:1px solid var(--line,#222d34)}#wsbar button{flex:none;min-height:38px;padding:5px 13px;border-radius:10px;border:1px solid var(--line,#2a3942);background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer;display:flex;gap:7px;align-items:center}#wsbar button i{width:10px;height:10px;border-radius:50%}#wsbar button.on{background:var(--panel3,#2a3942);font-weight:700}#wsbar small{opacity:.7}'
+    + (cur !== 'oxygen' ? '#btnRR,#fabRR,#btnSM,#hRR,a[href*="staff/assistant"]{display:none!important}' : '');
+  document.head.append(st);
+  const go = id => { try { localStorage.setItem('mwc_ws', id); } catch (e) {} if (!wa && id !== 'oxygen') location.href = '/esoo/?ws=' + encodeURIComponent(id); else { history.replaceState(null, '', location.pathname); location.reload(); } };
+  const say = (t, ms) => typeof toast === 'function' ? toast(t, ms) : alert(t);
+  async function add() {
+    const n = prompt('اسم الحساب الجديد (مثلاً: اسم المحل أو العميل):'); if (!n || !n.trim()) return;
+    try { const r = await API.req('POST', '/ws', {name: n.trim()}); try { localStorage.setItem('mwc_ws', r.id); } catch (e) {} location.href = '/esoo/?ws=' + r.id; } catch (e) { say(e.message, 6000); }
+  }
+  async function draw() {
+    let r; try { r = await API.req('GET', '/ws'); } catch (e) { return; }
+    if (!r.list.some(x => x.id === cur)) { if (cur !== 'oxygen' && r.list.length) go(r.list[0].id); return; }
+    if (r.list.length < 2 && !r.owner) return;
+    const b = document.createElement('div'); b.id = 'wsbar'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'الحساب اللي شغال عليه');
+    b.innerHTML = r.list.map(x => `<button data-ws="${E(x.id)}" class="${x.id === cur ? 'on' : ''}" aria-pressed="${x.id === cur}"><i style="background:${E(x.color)}"></i>${E(x.name)}<small>${x.wa || ''}</small></button>`).join('') + (r.owner ? '<button data-add="1">+ حساب جديد</button>' : '') + (cur !== 'oxygen' ? '<button data-adm="1">النشر والإدارة</button>' : '');
+    const at = wa ? document.querySelector('#side .search') : document.querySelector('header'); if (!at) return; wa ? at.before(b) : at.after(b);
+    b.onclick = e => { const t = e.target.closest('button'); if (!t) return; if (t.dataset.add) return add(); if (t.dataset.adm) { location.href = '/esoo/?ws=' + encodeURIComponent(cur); return; } if (t.dataset.ws !== cur) go(t.dataset.ws); };
+  }
+  // إشعار فتح محادثة تبع حساب تاني: نحوّل للحساب الصح الأول
+  const cid = wa && new URLSearchParams(location.search).get('chat');
+  if (cid) API.req('GET', '/ws/chat?id=' + encodeURIComponent(cid)).then(r => { if (r.ws && r.ws !== cur) { try { localStorage.setItem('mwc_ws', r.ws); } catch (e) {} location.reload(); } }).catch(() => {});
+  let tries = 0; const wait = setInterval(() => { if (API.tok || (typeof S !== 'undefined' && S.accounts && S.accounts.length) || ++tries > 60) { clearInterval(wait); draw(); } }, 500);
+})();
