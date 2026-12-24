@@ -96,7 +96,7 @@ class MWC_Audio {
             if (!is_file(!empty($x['path']) ? $x['path'] : $b['dir'] . '/' . $vf . '/' . $x['n']) || $x['at'] < time() - 3 * 86400) { unset($j[$id]); $ch = true; continue; }
             if (count($out) >= 2 || (($x['t'] ?? 0) > time() - 900)) continue;
             $o = ['id' => $id, 'type' => $x['type'], 'video' => !empty($x['url']) ? $x['url'] : $b['url'] . '/' . $vf . '/' . rawurlencode($x['n'])];
-            if ($x['type'] === 'dub') { $o['audio'] = self::pick($x['n'] !== '' ? $x['n'] : $id); if (!$o['audio']) { unset($j[$id]); $ch = true; continue; } $o['force'] = (int) !empty($x['force']); }
+            if ($x['type'] === 'dub') { $o['audio'] = !empty($x['audio']) ? $x['audio'] : self::pick($x['n'] !== '' ? $x['n'] : $id); if (!$o['audio']) { unset($j[$id]); $ch = true; continue; } $o['force'] = (int) !empty($x['force']); }
             $out[] = $o; $x['t'] = time(); $ch = true;
         }
         unset($x);
