@@ -208,7 +208,7 @@ class MWC_Esoo {
     static function due($n, $mins, $from, $to, $off = 0) { if ($n < 1) return 0; $step = max(1, ($to - $from) * 60 / $n); $m = $mins - $from * 60 - $off * $step; return $m < 0 ? 0 : min($n, (int) floor($m / $step) + 1); }
     static function tick() { foreach (self::wss() as $w) self::on($w, function () { try { self::tick1(); } catch (Throwable $e) { self::log('', 'النظام', false, $e->getMessage()); } }); }
     static function tick1() {
-        self::plan_up(); self::reseed(); $g = self::cfg(); $now = new DateTime('now', new DateTimeZone(self::TZ)); $day = $now->format('Y-m-d'); $mins = (int) $now->format('G') * 60 + (int) $now->format('i');
+        self::plan_up(); self::reseed(); self::nash_warm(); $g = self::cfg(); $now = new DateTime('now', new DateTimeZone(self::TZ)); $day = $now->format('Y-m-d'); $mins = (int) $now->format('G') * 60 + (int) $now->format('i');
         foreach (self::chans() as $ch) {
             if (empty($ch['on'])) continue;
             if (self::launch($ch)) continue;
@@ -265,12 +265,38 @@ class MWC_Esoo {
         $L = self::COM[$it['f']] ?? null; if (!$L || self::$w !== 'esoo') return '-';
         $r = MWC_Social::http('POST', MWC_Social::g($j['pid'] . '/comments'), ['body' => ['message' => $L[((int) $j['turn']) % count($L)], 'access_token' => $ch['auth']['token'] ?? '']]); return $r['id'] ?? 'ok';
     }
+    /** الصورة بتتحول لفيديو قصير بنشيد (علي 2026-12-24): حالات فيسبوك وانستجرام وصور تيك توك. الرسم على الـVPS بنفس خط فيديوهات الصور، والأناشيد مفتوحة الترخيص. بيرجع اسم الملف أو null لو لسه بيتعمل */
+    static function nash($it) {
+        $b = self::base(); $id = md5('nash|' . self::$w . '|' . $it['id']); $n = 'nash-' . $id . '.mp4'; if (is_file($b['dir'] . '/' . $n)) return $n;
+        $out = MWC_Social::vid_path($id); if (is_file($out)) { if (@rename($out, $b['dir'] . '/' . $n) || (@copy($out, $b['dir'] . '/' . $n) && @unlink($out))) return $n; return null; }
+        $j = get_option(MWC_Social::VID, []); $j = is_array($j) ? $j : []; if (empty($j[$id])) { $u = $b['url'] . '/' . rawurlencode($it['file']); $j[$id] = ['f' => 'esoo', 'n' => 'nash-' . $it['id'], 'path' => $b['dir'] . '/' . $it['file'], 'url' => $u, 'urls' => [$u, $u, $u, $u], 'at' => time()]; update_option(MWC_Social::VID, $j, false); }
+        return null;
+    }
+    /** تجهيز بدري: 4 صور في المرة عشان طابور أكسجين ما يتأخرش */
+    static function nash_warm() {
+        if (self::$w !== 'esoo' || !class_exists('MWC_Audio')) return; $k = 0; foreach ((array) get_option(MWC_Social::VID, []) as $x) if (($x['f'] ?? '') === 'esoo') $k++;
+        foreach (self::get(self::LIB) as $it) { if ($k >= 4) return; if (self::is_video($it['file']) || !empty($it['off'])) continue; $id = md5('nash|' . self::$w . '|' . $it['id']); if (is_file(self::base()['dir'] . '/nash-' . $id . '.mp4')) continue; $done = is_file(MWC_Social::vid_path($id)); self::nash($it); if (!$done) $k++; }
+    }
+    /** حالات بس، دلوقتي: n صورة بنشيد كل كام دقيقة، من غير ما تتحسب على البوستات */
+    static function stories(WP_REST_Request $q) {
+        $p = $q->get_json_params() ?: []; $n = max(1, min(20, (int) ($p['n'] ?? 10))); $k = 0; $L = array_values(array_filter(self::get(self::LIB), function ($x) { return !self::is_video($x['file']) && empty($x['off']); }));
+        foreach (self::chans() as $ch) {
+            if (empty($ch['on']) || !in_array($ch['p'], ['facebook', 'instagram'], true)) continue; $key = 'st:' . $ch['id'];
+            usort($L, function ($a, $b) use ($key) { return [(int) ($a['used'][$key] ?? 0), -$a['at'], $a['id']] <=> [(int) ($b['used'][$key] ?? 0), -$b['at'], $b['id']]; });
+            foreach (array_slice($L, 0, $n) as $i => $it) { $Q = self::get(self::Q); $Q[] = ['ch' => $ch['id'], 'it' => $it['id'], 'fmt' => 'story', 'turn' => 0, 'due' => time() + $i * 240]; self::put(self::Q, $Q); $all = self::get(self::LIB); foreach ($all as &$x) if ($x['id'] === $it['id']) $x['used'][$key] = (int) ($x['used'][$key] ?? 0) + 1; unset($x); self::put(self::LIB, $all); self::nash($it); $k++; }
+        }
+        return $k ? self::state() + ['stories' => $k] : new WP_Error('bad', 'مفيش حساب فيسبوك أو انستجرام شغال', ['status' => 400]);
+    }
     /** حارس العزل: كلام مكيفات أو مدن السعودية ما ينزلش على ESOO مهما حصل */
     const FOREIGN = '~أكسجين|اكسجين|مكيف|تكييف|غرف.?تبريد|(?<!\p{L})(?:ال|ب|ل|و)?(?:مكة|جدة)(?!\p{L})|oxygen|0549423050|0536554731~iu';
     static function send(&$ch, $it, $j) {
         $b = self::base(); $file = $b['dir'] . '/' . $it['file']; if (!is_file($file)) throw new Exception('الملف مش موجود في المكتبة');
         $url = $b['url'] . '/' . rawurlencode($it['file']); $cap = self::caption($it, $ch['p'], (int) ($j['turn'] ?? 0)); $v = self::is_video($it['file']);
         if (self::$w === 'esoo' && preg_match(self::FOREIGN, $cap)) throw new Exception('اتمنع: النص فيه كلام خاص بأكسجين');
+        if (!$v && ($j['fmt'] === 'story' || $ch['p'] === 'tiktok') && class_exists('MWC_Audio')) {
+            $nv = self::nash($it); if ($nv) { $file = $b['dir'] . '/' . $nv; $url = $b['url'] . '/' . $nv; $v = true; }
+            elseif ((int) ($j['tries'] ?? 0) < 24) throw new MWC_Later([], 90);   // بعد 36 دقيقة من غير رسم تنزل صورة عادية
+        }
         $k = 0; $cap = trim((string) preg_replace_callback('~[ \t]*#[^\s#]+~u', function ($m) use (&$k) { return ++$k > self::TAGMAX ? '' : $m[0]; }, $cap));   // حتى لو كاتب هاشتاجات بإيدك
         if ($ch['p'] === 'wagroup' || $ch['p'] === 'wastatus') return self::wa_send($ch, $it, $url, $cap, $v);
         if ($ch['p'] === 'tiktok') { MWC_Social::tt_fresh($ch); return $v ? MWC_Social::tt_video($ch, $url, $cap) : MWC_Social::tt_post($ch, $url, $cap); }
@@ -303,7 +329,7 @@ class MWC_Esoo {
 
     /* ---------- REST ---------- */
     static function routes() {
-        foreach (['' => 'state', '/check' => 'check', '/connect' => 'connect', '/channel' => 'channel', '/cfg' => 'cfg_save', '/upload' => 'upload', '/item' => 'item_save', '/now' => 'now', '/snap' => 'snap_done'] as $p => $cb)
+        foreach (['' => 'state', '/check' => 'check', '/connect' => 'connect', '/channel' => 'channel', '/cfg' => 'cfg_save', '/upload' => 'upload', '/item' => 'item_save', '/now' => 'now', '/stories' => 'stories', '/snap' => 'snap_done'] as $p => $cb)
             register_rest_route(MWC_NS, '/esoo' . $p, ['methods' => $p === '' ? 'GET' : 'POST', 'permission_callback' => ['MWC_Rest', 'auth'],
                 'callback' => function (WP_REST_Request $r) use ($cb) { if ($e = MWC_Esoo::guard()) return $e; $w = (string) $r->get_param('mwc_ws'); if (!isset(MWC_WS::extra()[$w])) $w = 'esoo'; return MWC_Esoo::on($w, function () use ($cb, $r) { return MWC_Esoo::$cb($r); }); }]);
     }
