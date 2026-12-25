@@ -154,7 +154,7 @@ class MWC_Design {
         uksort($q, function ($a, $b) use ($rk, $q) { return [empty($q[$a]['story']), !MWC_Story::hot($q[$a]['sk'] ?? ''), empty($q[$a]['long']), empty($q[$a]['simple']), $rk[$a]] <=> [empty($q[$b]['story']), !MWC_Story::hot($q[$b]['sk'] ?? ''), empty($q[$b]['long']), empty($q[$b]['simple']), $rk[$b]]; });   // الريلز الطويلة (واحد في المرة) والشكل البسيط الأول
         foreach ($q as $id => &$x) {
             $il = strpos($x['k'], 'illus/') === 0;
-            if ((!$il && !isset($S[$x['k']])) || $x['at'] < time() - 10 * 86400 || ($x['st'] === 'run' && $x['tries'] >= 3 && $x['t'] < time() - 1800)) { unset($q[$id]); $ch = true; continue; }
+            if ((!$il && !isset($S[$x['k']])) || $x['at'] < time() - 10 * 86400 || ($x['st'] === 'run' && $x['tries'] >= 6 && $x['t'] < time() - 1800)) { unset($q[$id]); $ch = true; continue; }
             if (count($out) >= 2 || ((!empty($x['long']) || !empty($x['story'])) && $lng) || !($x['st'] === 'wait' || ($x['st'] === 'run' && $x['t'] < time() - 1800))) continue;
             if (!empty($x['story'])) {   // MWC_Story: ريل بصوت + صورة المشكلة والحل
                 $out[] = ['id' => $id, 'topic' => self::topic($x['top'] ?? 'brand'), 'img' => 1, 'vid' => 1, 'story' => $x['story'], 'voice' => $x['voice'] ?? '', 'vl' => $x['vl'] ?? null, 'vo' => (int) ($x['vo'] ?? 0), 'audio' => '']; $lng = true; $x['st'] = 'run'; $x['t'] = time(); $x['tries']++; $ch = true; continue;
@@ -174,19 +174,28 @@ class MWC_Design {
         if ($ch) update_option(self::Q, $q, false);
         return ['jobs' => $out];
     }
+    /** جزء من ملف: يتأكد إن الأجزاء جاية بالترتيب، وفي الآخر إن الحجم والبصمة زي اللي على السيرفر. ناقص/تالف = 409 والسيرفر يعيد من الأول */
+    static function torn($part, $bin, $i, $n, $p) {
+        clearstatcache(true, $part); $sz = (int) ($p['size'] ?? 0); $bad = false;
+        if ($sz && $i > 0 && (!is_file($part) || (int) filesize($part) !== $i * 4194304)) $bad = true;
+        if (!$bad) { $w = file_put_contents($part, $bin, FILE_APPEND | LOCK_EX); if ($w !== strlen($bin)) $bad = true; clearstatcache(true, $part); }
+        if (!$bad && $sz && $i === $n - 1 && ((int) filesize($part) !== $sz || (!empty($p['sum']) && !hash_equals((string) $p['sum'], (string) sha1_file($part))))) $bad = true;
+        if (!$bad) return null;
+        @unlink($part); return new WP_Error('torn', 'الملف وصل ناقص، ابعته تاني', ['status' => 409]);
+    }
     /** السيرفر بيبعت {id, kind: img|vid, i, n, data} على أجزاء 4 ميجا، أو {id, error} */
     static function done(WP_REST_Request $req) {
         if (!MWC_Social::key_ok($req)) return new WP_Error('forbidden', 'مفتاح غلط', ['status' => 403]);
         $p = $req->get_json_params() ?: []; $id = preg_replace('~[^a-f0-9]~', '', (string) ($p['id'] ?? ''));
         $q = self::o(self::Q); if (!$id || empty($q[$id])) return new WP_Error('bad', 'job غير معروف', ['status' => 404]);
         $x = $q[$id]; [$f, $n] = explode('/', $x['k'], 2); $il = $f === 'illus'; if ($il) $f = $x['top'] ?? (self::SCENES[$n] ?? 'brand');
-        if (!empty($p['error'])) { $q[$id]['st'] = 'wait'; $q[$id]['msg'] = mb_substr(sanitize_text_field((string) $p['error']), 0, 200); if ($q[$id]['tries'] >= 3) unset($q[$id]); update_option(self::Q, $q, false); return ['ok' => 1]; }
+        if (!empty($p['error'])) { $q[$id]['st'] = 'wait'; $q[$id]['msg'] = mb_substr(sanitize_text_field((string) $p['error']), 0, 200); if ($q[$id]['tries'] >= 6) unset($q[$id]); update_option(self::Q, $q, false); return ['ok' => 1]; }
         $kind = ($p['kind'] ?? '') === 'vid' ? 'vid' : 'img'; $i = (int) ($p['i'] ?? 0); $cnt = max(1, (int) ($p['n'] ?? 1));
         $bin = base64_decode((string) ($p['data'] ?? ''), true); if ($bin === false || $bin === '') return new WP_Error('bad', 'الجزء فاضي', ['status' => 400]);
         $tmp = MWC_Status::base()['dir'] . '/.tmp'; wp_mkdir_p($tmp);
         if (!file_exists($tmp . '/.htaccess')) { @file_put_contents($tmp . '/index.php', '<?php // silence'); @file_put_contents($tmp . '/.htaccess', "Require all denied\nDeny from all\n"); }
         $part = $tmp . '/dz-' . $id . '-' . $kind . '.part'; if ($i === 0) @unlink($part);
-        file_put_contents($part, $bin, FILE_APPEND);
+        if ($bad = self::torn($part, $bin, $i, $cnt, $p)) return $bad;
         if ($i < $cnt - 1) return ['ok' => 1];
         $stem = mb_substr(preg_replace('~^\d{8}-\d{6}-[a-f0-9]{6}-~', '', pathinfo($n, PATHINFO_FILENAME)), 0, 24) . '-' . $x['v']['lay'];
         $stem = str_replace(' ', '-', self::kw(self::topic($f), $id)) . '-' . substr($id, 0, 4);   // اسم الملف كلمة بحث: صور جوجل بتقراه

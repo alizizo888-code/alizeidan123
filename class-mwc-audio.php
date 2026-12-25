@@ -120,7 +120,7 @@ class MWC_Audio {
         $bin = base64_decode((string) ($p['data'] ?? ''), true); if ($bin === false || $bin === '') return new WP_Error('bad', 'الجزء فاضي', ['status' => 400]);
         $tmp = MWC_Status::base()['dir'] . '/.tmp'; wp_mkdir_p($tmp);
         $part = $tmp . '/av-' . $id . '.part'; if ($i === 0) @unlink($part);
-        file_put_contents($part, $bin, FILE_APPEND);
+        if (class_exists('MWC_Design')) { if ($bad = MWC_Design::torn($part, $bin, $i, $n, $p)) return $bad; } else file_put_contents($part, $bin, FILE_APPEND);
         if ($i < $n - 1) return ['ok' => 1];
         $fh = fopen($part, 'rb'); $head = (string) fread($fh, 12); fclose($fh);
         if (substr($head, 4, 4) !== 'ftyp') { @unlink($part); return $end('fail'); }

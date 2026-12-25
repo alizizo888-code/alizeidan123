@@ -57,6 +57,7 @@ class MWC_Story {
     /** فيديو تقسيم صوته طلع غلط: يتأرشف ويتسجل من جديد (مرة واحدة) */
     static function redo() {
         $o = self::o(); if (empty($o['redo2'])) { foreach (['tale-1', 'kitchen-1', 'regret-1', 'bakery-1'] as $x) unset($o['done'][$x]); self::put(['done' => $o['done'], 'redo2' => 1]); }   // التسجيل ده كان من غير سكتات وما اترسمش
+        $o = self::o(); if (empty($o['redo4'])) { $d = (array) ($o['done'] ?? []); unset($d['signs-1']); self::put(['done' => $d, 'redo4' => 1]); }   // اتسجلت والفيديو وقع (عطل calm القديم): تتسجل من جديد
         $o = self::o(); if (empty($o['redo3'])) {   // فيديوهات اتعلّم عليها إنها نزلت وهي ما راحتش لأي منصة
             $all = MWC_Status::metas(); $z = 0; foreach ($all as $k => $m) if (preg_match('/20261222-(165733-62477a|171617-dda55d|172132-f7b01c)-/', $k) && !empty($m['xp'])) { unset($all[$k]['xp']); $z++; } if ($z) update_option(MWC_Status::META, $all, false); self::put(['redo3' => 1]);
         }
