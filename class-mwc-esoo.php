@@ -163,6 +163,11 @@ class MWC_Esoo {
     const LOCAL = ['#درشابة', '#سمخراط', '#كفر_غنيم', '#الرحمانية', '#كفر_الشيخ_حسن'];   // مناطق ESOO بس (علي 2026-12-24)
     const TAGMAX = 5;
     const WIDE = ['#البحيرة', '#بنات_البحيرة', '#مصر', '#بنات_مصر'];
+    /** كلام الدعوة لكل منصة (علي 2026-12-26): فيسبوك شرح ودعوة للحجز، تيك توك سطر سريع */
+    const PROMO = [
+        'facebook' => ["💚 في إيسو بنشوف حالتك الأول، وبعدين نقولك اللي يناسبك.\nاتصلي، احكيلنا مشكلتك، واحجزي معادك.", "🌿 النصيحة دي بداية، والباقي بيتحدد لما نشوفك.\nكلمينا واحجزي معادك في إيسو.", "✨ محتارة تبدأي منين؟ احكيلنا في التليفون ونرتبلك أول زيارة.", "📌 احفظي البوست وابعتيه لصاحبتك اللي محتاجاه.\nوللحجز في إيسو كلمينا على الرقم اللي تحت.", "🤍 كل شعر وكل بشرة ليهم طريقة. تعالي نعرف طريقتك إنتي، واحجزي معادك."],
+        'tiktok' => ['👇 احكيلنا مشكلتك في الكومنتات، أو كلمينا واحجزي', '💚 احفظي الفيديو وابعتيه لصاحبتك، وللحجز كلمينا', '✨ عايزة تعرفي اللي يناسبك إنتي؟ كلمينا', '🌿 تابعينا، كل يوم نصيحة جديدة، وللحجز كلمينا']];
+    const REACH = ['#اكسبلور', '#نصائح_جمال', '#تيك_توك_مصر'];   // تيك توك: واحد بس للوصول
     static function nth($L, $h, $n = 1) { $L = array_values($L); $c = count($L); $o = []; for ($i = 0; $i < min($n, $c); $i++) $o[] = $L[($h + $i) % $c]; return $o; }
     /** $turn = كام مرة الصورة دي اتنشرت: كل إعادة بتاخد نص مختلف */
     static function caption($it, $p, $turn = 0) {
@@ -175,17 +180,18 @@ class MWC_Esoo {
         }
         $o = [$own !== '' ? $own : self::nth(self::LEAD[$f], $h)[0] . "\n\n" . self::nth(self::BODY[$f], $h + intdiv($h, 7))[0]];
         if (!empty($g['offer_on']) && trim($g['offer']) !== '' && $own === '' && ($f === 'offers' || $h % 3 === 0)) $o[] = '🎁 ' . $g['offer'];
-        if ($own === '') $o[] = self::nth(self::ASK, $h + 2)[0];
+        if ($own !== '' && !empty($g['offer_on']) && trim($g['offer']) !== '' && $p === 'facebook' && $h % 3 === 0 && !preg_match('~خصم|خصومات|عرض|عروض~u', $own)) $o[] = '🎁 ' . $g['offer'];
+        if ($own === '') $o[] = self::nth(self::ASK, $h + 2)[0]; elseif (isset(self::PROMO[$p]) && !preg_match('~احجزي|كلمينا~u', $own)) $o[] = self::nth(self::PROMO[$p], $h)[0];
         $ar = trim((string) ($g['areas'] ?? '')); $snap = $p === 'snapchat';
         if ($snap) {   // سناب: جملة ومكان ورقم وهاشتاجين، 160 حرف بالكتير
             $t = $own !== '' ? trim((string) preg_replace(['~#\S+~u', '~\s+~u'], ['', ' '], $own)) : self::nth(self::LEAD[$f], $h)[0];
             $tail = "\n📍 درشابة، البحيرة\n📞 " . $g['phone'] . "\n" . self::nth(self::TAGS[$f], $h)[0] . ' ' . self::nth(self::LOCAL, $h)[0]; $room = 160 - mb_strlen($tail);
             if (mb_strlen($t) > $room) { $q = mb_substr($t, 0, $room); $sp = (int) mb_strrpos($q, ' '); $t = $sp > 15 ? mb_substr($q, 0, $sp) : $q; } return $t . $tail;
         }
-        $o[] = "📍 " . $g['place'] . ($ar !== '' ? "\n🚗 قريبين من: " . $ar : '') . "\n📞 للحجز: " . $g['phone'];
+        $o[] = $p === 'tiktok' ? "📞 للحجز: " . $g['phone'] . "\n📍 " . $g['place'] : "📍 " . $g['place'] . ($ar !== '' ? "\n🚗 قريبين من: " . $ar : '') . "\n📞 للحجز: " . $g['phone'];
         $n = ['facebook' => [3, 2], 'instagram' => [6, 5], 'tiktok' => [3, 2], 'snapchat' => [2, 1], 'wagroup' => [0, 0], 'wastatus' => [0, 0]][$p] ?? [3, 2];
         if ($n[0]) {   // 5 هاشتاجات بالكتير على أي منصة (علي 2026-12-24، وده حد تيك توك وانستجرام): خدمتين + بلدين + واحد من إعدادات الحساب أو المحافظة
-            $tp = self::topic($o[0]); $tg = array_merge($tp ?: self::nth(self::TAGS[$f], $h, 2), self::nth(self::LOCAL, $h, count($tp) > 2 ? 1 : 2), $T ? self::nth($T, $h) : self::nth(self::WIDE, $h));
+            $tp = self::topic($o[0]); $tg = array_merge($tp ?: self::nth(self::TAGS[$f], $h, 2), self::nth(self::LOCAL, $h, count($tp) > 2 ? 1 : 2), $T ? self::nth($T, $h) : self::nth(self::WIDE, $h)); if ($p === 'tiktok') { $tg = array_values(array_unique($tg)); array_splice($tg, self::TAGMAX - 1, 0, self::nth(self::REACH, $h)); }
             $o[] = implode(' ', array_slice(array_values(array_unique($tg)), 0, self::TAGMAX));
         }
         return implode("\n\n", $o);
