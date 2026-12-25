@@ -10,7 +10,13 @@ class MWC_EsooVoice {
         foreach (['/esoo/voice' => 'make', '/esoo/voice-mix' => 'mix', '/esoo/voice-plan' => 'plan'] as $p => $cb) register_rest_route(MWC_NS, $p, ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => [self::class, $cb]]);
     }
     static function key($p) { return preg_replace('~[^a-z0-9-]~', '', (string) ($p['k'] ?? '')); }
-    static function make(WP_REST_Request $q) { $p = $q->get_json_params() ?: []; if (!empty($p['check'])) return self::check(['k' => $p['check'], 'l' => $p['l'] ?? []]); if (!empty($p['go'])) return self::batch((int) ($p['n'] ?? 4), !empty($p['spare'])); return self::rec([$p]); }
+    static function make(WP_REST_Request $q) { $p = $q->get_json_params() ?: []; if (!empty($p['check'])) return self::check(['k' => $p['check'], 'l' => $p['l'] ?? []]); if (!empty($p['env'])) return self::env((string) $p['env'], (int) ($p['fps'] ?? 12)); if (!empty($p['go'])) return self::batch((int) ($p['n'] ?? 4), !empty($p['spare'])); return self::rec([$p], !empty($p['spare'])); }
+    /** حركة البق: قوة الصوت لكل كادر (0-9) لكل جملة */
+    static function env($k, $fps) {
+        $k = self::key(['k' => $k]); $x = self::o()['k'][$k] ?? null; $f = self::dir()['dir'] . '/' . $k . '.pcm'; if (!$x || !is_file($f)) return new WP_Error('bad', 'مفيش تسجيل', ['status' => 404]);
+        $a = file_get_contents($f); $st = intdiv(self::SR, max(6, min(30, $fps))); $o = []; $mx = 1; foreach ($x['g'] as $g) { $r = []; for ($i = (int) ($g[0] * self::SR); $i < $g[1] * self::SR; $i += $st) { $s = 0; $c = 0; foreach (unpack('v*', (string) substr($a, 2 * $i, 2 * $st)) ?: [0] as $n => $v) if ($n % 5 === 0) { if ($v > 32767) $v -= 65536; $s += $v * $v; $c++; } $r[] = $e = sqrt($s / max(1, $c)); $mx = max($mx, $e); } $o[] = $r; }
+        return ['e' => array_map(function ($r) use ($mx) { return implode('', array_map(function ($v) use ($mx) { return min(9, (int) (sqrt($v / $mx) * 9.6)); }, $r)); }, $o)];
+    }
     static function hash($p) { return md5(wp_json_encode([array_map(function ($x) { return [$x['w'] ?? 'a', $x['t'] ?? '', $x['st'] ?? '']; }, (array) $p['l']), $p['va'] ?? '', $p['vb'] ?? ''])); }
     static function info() { $s = MWC_Story::o(); $r = []; foreach (MWC_Story::MODELS as $m => $c) $r[$m] = (int) ($s['mu'][$m] ?? 0) . '/' . $c['max'] . ((int) ($s['mb'][$m] ?? 0) > time() ? ' وقف لحد ' . gmdate('H:i', $s['mb'][$m] + 10800) : ''); return $r; }
     /** تسجيل كذا فيديو في نداء واحد (نفس الصوتين) ← مدد الجمل. spare = يستخدم آخر نداء احتياطي في اليوم */
@@ -78,7 +84,8 @@ class MWC_EsooVoice {
     /** {k, id, at:[ثانية بداية كل جملة], sw:[بداية كل مشهد], T} ← الصوت بيتركب على الفيديو، والـVPS بيلزقه */
     static function mix(WP_REST_Request $q) { return self::put_on($q->get_json_params() ?: []); }
     static function put_on($p) {
-        $k = self::key($p); $x = self::o()['k'][$k] ?? null; $d = self::dir(); $f = $d['dir'] . '/' . $k . '.pcm'; $T = min(90, (float) ($p['T'] ?? 0)); $at = array_values((array) ($p['at'] ?? []));
+        $k = self::key($p); $x = self::o()['k'][$k] ?? null; $d = self::dir(); $f = $d['dir'] . '/' . $k . '.pcm'; if (!empty($p['src'])) { $x = ['g' => []]; $f = $d['dir'] . '/' . $k . '.pcm'; $buf = ''; foreach ((array) $p['src'] as $y) { $sk = self::key(['k' => $y[0]]); $g = self::o()['k'][$sk]['g'][(int) $y[1]] ?? null; if (!$g) return new WP_Error('bad', 'جملة ناقصة ' . $sk, ['status' => 400]); if (isset($y[2])) $g[0] += (float) $y[2]; if (!empty($y[3])) $g[1] = min($g[1], $g[0] + (float) $y[3]);   // قص جزء من الجملة
+            $z = strlen($buf) / 2 / self::SR; $buf .= substr((string) file_get_contents($d['dir'] . '/' . $sk . '.pcm'), 2 * (int) ($g[0] * self::SR), 2 * (int) (($g[1] - $g[0]) * self::SR)); $x['g'][] = [$z, strlen($buf) / 2 / self::SR]; } file_put_contents($f, $buf); } $T = min(90, (float) ($p['T'] ?? 0)); $at = array_values((array) ($p['at'] ?? []));
         if (!$x || !is_file($f) || $T < 5 || count($at) !== count($x['g'])) return new WP_Error('bad', 'الصوت أو التوقيت ناقص', ['status' => 400]);
         $it = MWC_Esoo::on('esoo', function () use ($p) { return MWC_Esoo::item((string) ($p['id'] ?? '')); }); if (!$it || !MWC_Esoo::is_video($it['file'])) return new WP_Error('bad', 'الفيديو مش موجود', ['status' => 404]);
         @set_time_limit(120); $a = file_get_contents($f); $o = str_repeat("\0\0", (int) ($T * self::SR));
