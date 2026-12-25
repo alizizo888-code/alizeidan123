@@ -805,7 +805,57 @@ def _title(a, b):
     while D.tw(a, D.F(9, z)) > 900: z -= 4
     d.text((540, 92), a, font=D.F(9, z), fill=(255, 214, 72), anchor='mm', direction='rtl', stroke_width=9, stroke_fill=(4, 14, 34)); f = D.F(9, 78); n = D.tw(b, f) + 90; d.rounded_rectangle((540 - n / 2, 196, 540 + n / 2, 312), 58, fill=(255, 255, 255)); d.text((540, 251), b, font=f, fill=(8, 60, 120), anchor='mm', direction='rtl'); return im
 def sc_hq(c, t, T, o):
+    if o.get('vg'): return sc_veg(c, t, T, o)
     _hq(c, o['n'], t / T)
+# ---------- حارة الخضار: شخصيات 3D بطبقات (جسم + راس)، والفم بيتحرك من طاقة الصوت نفسه ----------
+VEG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'veg'); _VG = {}
+VK = {'o': 'orange', 'e': 'eggplant', 'u': 'cucumber', 'n': 'onion', 'p': 'pepper', 'm': 'melon', 'g': 'mango', 'c': 'carrot'}; VP = {'r': 'rest', 't': 'talk', 'p': 'point', 's': 'shock'}; VX = {'h': 'hap', 'w': 'wor', 'a': 'ang'}
+VN = {'o': ('برتقال', 'فني أكسجين', '#0b5fb5'), 'e': ('باذنجان', 'التاجر', '#5b2a86'), 'u': ('خيار', 'الموظف', '#2f7d32'), 'n': ('أبو بصل', 'رب البيت', '#a85a1c'), 'p': ('فلفل', 'العصبي', '#b91c1c'), 'm': ('بطيخ', 'الشيف', '#17612f'), 'g': ('العم مانجو', 'حكيم الحارة', '#b7791f'), 'c': ('جزر', 'الفني الرخيص', '#c2570c')}
+def _vs(n):
+    if n not in _VG:
+        f = os.path.join(VEG, n + '.webp')
+        if not os.path.exists(f):
+            import urllib.request; os.makedirs(VEG, exist_ok=True); b = urllib.request.urlopen(CLIP_URL.replace('clips/', 'veg/') + n + '.webp', timeout=60).read(); open(f + '.part', 'wb').write(b); os.rename(f + '.part', f)
+        if len(_VG) > 26: _VG.pop(next(iter(_VG)))
+        _VG[n] = surf(Image.open(f).convert('RGBA'))
+    else: _VG[n] = _VG.pop(n)
+    return _VG[n]
+def env(pcm, a, b):
+    """قوة الصوت لكل فريم (0..1)"""
+    import array
+    h = SR // FPS; x = array.array('h', pcm[int(max(0, a) * SR) * 2:int(b * SR) * 2]); n = len(x) // h
+    e = [math.sqrt(sum(v * v for v in x[i * h:(i + 1) * h:5]) / (h / 5)) for i in range(n)]; m = sorted(e)[int(n * .93)] if n else 1; return [round(min(1, v / (m or 1)), 2) for v in e]
+def _mouth(o, t):
+    """شكل الفم: بيتغير كل فريمين، ومقفول في السكتات"""
+    e = o.get('env'); i = int(t * FPS); i -= i % 2
+    if e is None: v = max(0, math.sin(t * 17) * .6 + .45 * math.sin(t * 7.3) + .25) if .15 < t < .15 + o.get('v', 2) else 0
+    else: j = int(i - .19 * FPS); v = max(e[max(0, j):j + 2] or [0]) if 0 <= j < len(e) else 0
+    return 'm' if v < .13 else 's' if v < .38 else ('o' if (i // 2) % 3 == 1 else 's') if v < .62 else ('o' if (i // 2) % 5 == 3 else 'a'), v
+def _actor(c, k, p, x, talk, X, Y, Z, t, flip, T, o, new, sd):
+    """X نص الجسم، Y آخر الراس من تحت، Z بكسل لكل وحدة"""
+    m, v = _mouth(o, t) if talk else ('m', 0); bl = (t + sd * 1.3) % 3.1; sh = x == 'w' and p == 's'; vb = _vs(f'b-{VK[k]}-{VP[p]}'); hd = _vs(f'h-{VK[k]}-{VX[x]}-' + ('b' if bl > 2.97 and m == 'm' else m)); e = ez((t - .02) / .28) if new else 1
+    sw = math.sin(t * 1.9 + sd * 2); bob = (v * .035 if talk else .008 * math.sin(t * 2.4 + sd)); jx = 5 * math.sin(t * 46) * max(0, 1 - t / .5) if sh else 0; f = -1 if flip else 1; c.save(); c.translate(X + jx + (1 - e) * (-700 if X < 540 else 700), Y); c.scale(f, 1); c.rotate(.010 * sw)
+    q = Z / 339.; c.save(); br = 1 + .008 * math.sin(t * 2.1 + sd); c.translate(0, -.20 * Z); c.scale(q, q * br); c.set_source_surface(vb, -500, 0); c.paint(); c.restore()
+    q = Z / 263.7; c.save(); c.translate(0, -.02 * Z + bob * Z * -.6); c.rotate(.022 * math.sin(t * 2.7 + sd) + (.03 * (v - .4) * math.sin(t * 5) if talk else 0)); c.scale(q, q * (1 + bob * .5)); c.set_source_surface(hd, -430, -989 + 180); c.paint(); c.restore(); c.restore()
+def _desk(k, bad):
+    """كاونتر قدام الشخصيات"""
+    a, b, e = ('#5a2a17', '#260f09', '#d98a4a') if bad else ('#123f6e', '#071c36', '#7cc6ff'); g = cairo.LinearGradient(0, 40, 0, 330); g.add_color_stop_rgba(0, *rgb(a), 1); g.add_color_stop_rgba(1, *rgb(b), 1); rr(k, -40, 34, W + 80, 420, 30); k.set_source(g); k.fill(); g = cairo.LinearGradient(0, 0, 0, 52); g.add_color_stop_rgba(0, *rgb(e), 1); g.add_color_stop_rgba(1, *rgb(a), 1); rr(k, -40, 6, W + 80, 50, 22); k.set_source(g); k.fill(); k.set_source_rgba(1, 1, 1, .55); rr(k, -40, 8, W + 80, 6, 3); k.fill()
+    for x in range(90, W, 180): k.set_source_rgba(0, 0, 0, .16); k.rectangle(x, 60, 5, 270); k.fill()
+def _tag(k):
+    a, b, col = VN[k]; im = Image.new('RGBA', (560, 150), (0, 0, 0, 0)); d = ImageDraw.Draw(im); w = max(D.tw(a, D.F(9, 62)), D.tw(b, D.F(7, 40))) + 90; x0 = 280 - w / 2; h = tuple(int(col[i:i + 2], 16) for i in (1, 3, 5)); d.rounded_rectangle((x0, 4, x0 + w, 146), 34, fill=h + (245,), outline=(255, 255, 255), width=5); d.text((280, 48), a, font=D.F(9, 62), fill=(255, 255, 255), anchor='mm', direction='rtl'); d.text((280, 108), b, font=D.F(7, 40), fill=(255, 226, 140), anchor='mm', direction='rtl'); return im
+def hud_veg(c, t, o):
+    if o.get('ti'): hud(c, t, o)
+    else: put(c, cached('vgep', 460, 110, lambda k: put(k, surf(_pill('حارة الخضار', '#ef7a1a')), 0, 0)), 640, 214)
+def sc_veg(c, t, T, o):
+    A = o['vg'].split('+'); n = len(A); u = t / T; q = cached('vgbg', 270, 480, lambda k: None); g = cairo.Context(q); g.save(); g.scale(.25, .25); _hq(g, o['n'], u); g.restore(); q.flush(); pz = 1.10 + .05 * u; c.save(); c.translate(540, 800); c.scale(4 * pz, 4 * pz); c.translate(-135, -200); c.set_source_surface(q, 0, 0); c.get_source().set_filter(cairo.FILTER_BILINEAR); c.paint(); c.restore()
+    g = cairo.LinearGradient(0, 900, 0, 1920); g.add_color_stop_rgba(0, .01, .03, .09, 0); g.add_color_stop_rgba(1, .01, .03, .09, .72); c.set_source(g); c.paint(); nw = o.get('nw', ''); ti = 90 if o.get('ti') else 0
+    P = [(540, 1130 + ti * .6, 345 + 22 * u)] if n == 1 else [(284, 1150 + ti * .5, 258), (806, 1150 + ti * .5, 258)]
+    I = sorted(range(n), key=lambda i: A[i].endswith('*'))   # المتكلم قدام
+    for i in I:
+        a = A[i]; X, Y, Z = P[i]; tk = a.endswith('*'); z = Z * (1.05 if tk and n > 1 else 1) * {'u': .84, 'n': .88, 'm': .90, 'c': .94}.get(a[0], 1); _actor(c, a[0], a[1], a[2], tk, X, Y + (0 if tk or n == 1 else 14), z, t, n == 2 and i == 1 and a[0] != 'o', T, o, a[0] in nw, i + 1)
+    put(c, cached('vgdesk' + ('w' if _hk(o) in ('hot', 'dirty', 'drip', 'noise', 'smell', 'power', 'dust') else 'b'), W, 330, lambda k: _desk(k, _hk(o) in ('hot', 'dirty', 'drip', 'noise', 'smell', 'power', 'dust'))), 0, 1590)
+    for i, a in enumerate(A):
+        if a[0] in o.get('tg', '') and t > .25: e = ez((t - .25) / .25) * (1 - ez((t - 2.3) / .25)); e > 0 and put(c, cached('vgt' + a[0], 560, 150, lambda k, a=a: put(k, surf(_tag(a[0])), 0, 0)), P[i][0] - 280, 1716 + (1 - e) * 60, e)
 def hud(c, t, o):
     if o.get('ti'):
         a, b = o['ti']; g = ez((t + .12) / .3); z = g * (1 + .07 * math.sin(min(1, (t + .1) / .5) * math.pi)); lb = cached('ti' + a + b, 1080, 330, lambda k: put(k, surf(_title(a, b)), 0, 0)); c.save(); c.translate(540, 425); c.scale(z + .001, z + .001); put(c, lb, -540, -165); c.restore()
@@ -888,7 +938,7 @@ def frame(st, t, sf=None):
     elif i < len(st) - 1 and s['T'] - u < TR and not cut(i + 1): tv = -(s['T'] - u) / TR
     c.set_source_rgb(.02, .05, .1); c.paint(); c.save(); c.save(); tv is not None and trans(c, M[3], tv, M[1]); z = 1 + .035 * u / s['T']; c.translate(540, 1050); c.scale(z, z); c.translate(-540, -1050); SC[s['s']](c, u, s['T'], s); c.restore(); s['s'] != 'hq' and lights(c, M, s, t, u); c.restore(); c.save()
     if s['s'] != 'end':
-        g = cairo.LinearGradient(0, 0, 0, 760 if s['s'] not in ('chat', 'clip', 'skit', 'hq') else 330); g.add_color_stop_rgba(0, 0, .01, .04, .72); g.add_color_stop_rgba(.7, 0, .01, .04, .42); g.add_color_stop_rgba(1, 0, .01, .04, 0); c.set_source(g); c.rectangle(0, 0, W, 760 if s['s'] not in ('chat', 'clip', 'skit', 'hq') else 330); c.fill(); brandbar(c); s['s'] == 'hq' and (steps(c, st, i, u, s['T']), hud(c, u, s), s.get('ep') and hud_cut(c, u, s['T'], s))
+        g = cairo.LinearGradient(0, 0, 0, 760 if s['s'] not in ('chat', 'clip', 'skit', 'hq') else 330); g.add_color_stop_rgba(0, 0, .01, .04, .72); g.add_color_stop_rgba(.7, 0, .01, .04, .42); g.add_color_stop_rgba(1, 0, .01, .04, 0); c.set_source(g); c.rectangle(0, 0, W, 760 if s['s'] not in ('chat', 'clip', 'skit', 'hq') else 330); c.fill(); brandbar(c); s['s'] == 'hq' and (steps(c, st, i, u, s['T']), (hud_veg if s.get('vg') else hud)(c, u, s), s.get('ep') and not s.get('vg') and hud_cut(c, u, s['T'], s))
         if '_c' not in s: s['_c'] = Cap(s['ar'], s.get('en', ''), s['T'], s.get('v')); s['_c'].t = s.get('vt') or s['_c'].t
         if s['s'] == 'hq': popline(c, s, u)
         elif s['s'] in ('clip', 'skit'): pop(c, s, u)
@@ -1032,6 +1082,7 @@ def prep(st, wav=None, vl=None, vo=0):
     pcm = _pcm(['-i', wav], None, 1.5)
     for s, (a, b) in zip(st, A):
         s['T'] = math.ceil(s['T'] * FPS - 1e-6) / FPS   # القطع على فريم كامل
+        if s.get('vg'): s['env'] = env(pcm, a, b)
         try: s['vt'] = words(pcm, a, b, s['ar'])
         except Exception as e: print('words', repr(e)[:80], flush=True)
     return A
@@ -1077,7 +1128,8 @@ def shot(s, u, box_):
     sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(sf); SC[s['s']](c, u, s.get('T', 4), s); sf.flush(); return Image.frombuffer('RGBA', (W, H), bytes(sf.get_data()), 'raw', 'BGRA', 0, 1).convert('RGB').crop(box_)
 def _still(o, u):
     sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(sf)
-    if o['s'] == 'hq': _hq(c, o['n'], u)
+    if o.get('vg'): sc_veg(c, .3, 9, {k: v for k, v in o.items() if k not in ('ti', 'tg', 'nw')})
+    elif o['s'] == 'hq': _hq(c, o['n'], u)
     else: put(c, Clip.at('sk-' + o['n'], int(u * (CN - 1))), 0, 0)
     sf.flush(); return Image.frombuffer('RGBA', (W, H), bytes(sf.get_data()), 'raw', 'BGRA', 0, 1).convert('RGB')
 def _fit(d, x, z, w, lines=2):
@@ -1090,7 +1142,7 @@ def _fit(d, x, z, w, lines=2):
 def cover(st):
     """غلاف سينمائي: لقطة كاملة + عنوان كبير + دايرة النتيجة + الأرقام"""
     hq = st[0]['s'] == 'hq'; Z = [s for s in st if s['s'] in ('hq', 'skit')]; PW, PH = W, 1350
-    if hq: pr = {'غسيل': ('wash',), 'تركيب': ('build', 'asm', 'pipe'), 'تأسيس': ('pipe', 'asm', 'build')}; sv, un = st[0]['ti']; w_ = next((v for k, v in pr.items() if sv.startswith(k)), ('hot', 'drip', 'noise', 'power', 'dust', 'smell', 'open')); ct = st[0].get('ep'); m = next((s for s in Z if _hk(s) == 'cx'), Z[0]) if ct else next((s for x in w_ for s in Z if _hk(s) == x), Z[0]); ok = Z[0] if ct else Z[-1]; sv = 'من جوّا' if ct else sv; im = _still(m, .985 if ct else .34 if _hk(m) == 'build' else .62); hook = st[0]['ar']
+    if hq: pr = {'غسيل': ('wash',), 'تركيب': ('build', 'asm', 'pipe'), 'تأسيس': ('pipe', 'asm', 'build')}; sv, un = st[0]['ti']; w_ = next((v for k, v in pr.items() if sv.startswith(k)), ('hot', 'drip', 'noise', 'power', 'dust', 'smell', 'open')); ct = None if st[0].get('vg') else st[0].get('ep'); m = max(Z[:-2], key=lambda s: (s['vg'].count('+'), 's' in s['vg'].replace('*', '')[1:2], 'w' in s['vg'])) if st[0].get('vg') else next((s for s in Z if _hk(s) == 'cx'), Z[0]) if ct else next((s for x in w_ for s in Z if _hk(s) == x), Z[0]); ok = Z[0] if ct else Z[-1]; sv = 'من جوّا' if ct else sv; im = _still(m, .985 if ct else .34 if _hk(m) == 'build' else .62); hook = st[0]['ar']
     else: m = next((s for s in Z if s.get('k') in ('1', 'v', 'w', 'x')), Z[1]); ok = next((s for s in Z[::-1] if s.get('k') == 'ok'), Z[-1]); im = _still(m, .5); sv, un = Z[0]['ar'], st[0].get('pl', 'نصيحة غبية'); hook = ok['ar']
     in_ = _still(ok, .5); of = (170 if st[0].get('ep') else 210) if hq else -190; bg = im.crop((0, 0, W, 2)).resize((W, PH)); bg.paste(im.crop((0, max(0, of), W, PH + of)), (0, max(0, -of))); im = bg.convert('RGBA'); g = Image.new('L', (1, PH)); g.putdata([int(255 * max(.80 * (1 - y / 520) if y < 520 else 0, .94 * min(1, (y - 760) / 260) if y > 760 else 0)) for y in range(PH)]); dk = Image.new('RGBA', (PW, PH), (3, 16, 38, 255)); dk.putalpha(g.resize((PW, PH))); im.alpha_composite(dk); im.alpha_composite(_brand(), (0, 14)); d = ImageDraw.Draw(im)
     L, z = _fit(d, sv, 150 if hq else 92, PW - 90, 1 if hq else 2); y = 205 if len(L) == 1 else 180
