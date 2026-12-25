@@ -1,8 +1,7 @@
 # مكتبة nadaac
 
-المنشور: 85 · المعاد تدويره: 0
+المنشور: 86 · المعاد تدويره: 0
 
-- 72. [مكيفات الشقق والعمائر: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المحلات التجارية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_487.html) — 1783 كلمة — claude-code — checklist — 2026-12-23
 - 73. [مكيفات الشقق والعمائر: صيانة ما قبل الصيف في المحلات التجارية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_66.html) — 1390 كلمة — claude-code — qa — 2026-12-23
 - 74. [مكيفات الشقق والعمائر: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المحلات التجارية | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_329.html) — 1817 كلمة — claude-code — compare — 2026-12-23
 - 75. [مكيفات الشقق والعمائر: رائحة كريهة أو صوت غريب من المكيف في المحلات التجارية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_498.html) — 1405 كلمة — claude-code — story — 2026-12-23
@@ -17,9 +16,9 @@
 - 84. [مكيفات الشقق والعمائر: الريموت والحساسات ومشاكل التحكم في المحلات التجارية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_647.html) — 1880 كلمة — claude-code — qa — 2026-12-25
 - 85. [مكيفات الشقق والعمائر: اختيار قدرة المكيف المناسبة للمساحة في المحلات التجارية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_623.html) — 1617 كلمة — claude-code — checklist — 2026-12-25
 - 86. [مكيفات الشقق والعمائر: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في المحلات التجارية | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_411.html) — 1488 كلمة — claude-code — story — 2026-12-25
+- 87. [مكيفات الشقق والعمائر: صوت اهتزاز من الوحدة الخارجية في المحلات التجارية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_25.html) — 1800 كلمة — claude-code — compare — 2026-12-26
 
 ## آخر الأحداث
-- 2026-12-23 06:26 published 75: https://alnada-ac-care.blogspot.com/2026/12/blog-post_498.html
 - 2026-12-23 09:22 published 76: https://alnada-ac-care.blogspot.com/2026/12/blog-post_369.html
 - 2026-12-24 00:22 published 77: https://alnada-ac-care.blogspot.com/2026/12/blog-post_23.html
 - 2026-12-24 03:26 published 78: https://alnada-ac-care.blogspot.com/2026/12/blog-post_839.html
@@ -31,3 +30,4 @@
 - 2026-12-25 04:26 published 84: https://alnada-ac-care.blogspot.com/2026/12/blog-post_647.html
 - 2026-12-25 06:25 published 85: https://alnada-ac-care.blogspot.com/2026/12/blog-post_623.html
 - 2026-12-25 08:24 published 86: https://alnada-ac-care.blogspot.com/2026/12/blog-post_411.html
+- 2026-12-26 00:21 published 87: https://alnada-ac-care.blogspot.com/2026/12/blog-post_25.html
