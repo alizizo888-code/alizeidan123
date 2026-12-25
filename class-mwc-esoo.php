@@ -210,6 +210,9 @@ class MWC_Esoo {
         }
         if (!$vid) $L = array_values(array_filter($L, function ($x) { return !self::is_video($x['file']); })); if (!$L) return null;
         $min = min(array_map($u, $L)); $L = array_values(array_filter($L, function ($x) use ($u, $min) { return $u($x) === $min; }));
+        // المميز (الحلقات 3D وصورها) بيسبق القديم، وبين كل اتنين ساعتين ونص على نفس القناة عشان يتوزعوا على اليوم
+        $la = 0; foreach (self::get(self::LIB) as $x) if (!empty($x['top']) && self::is_video($x['file']) === (bool) $vid) $la = max($la, (int) ($x['lat'][$ch['id']] ?? 0));
+        if ($la < time() - 9000) { $tp = array_values(array_filter($L, function ($x) { return !empty($x['top']); })); if ($tp) return $tp[0]; } elseif ($rs = array_values(array_filter($L, function ($x) { return empty($x['top']); }))) $L = $rs;
         $ks = array_keys(self::folders()); $at = array_search($ch['lastf'] ?? '', $ks, true); $at = $at === false ? -1 : $at;
         for ($i = 1; $i <= count($ks); $i++) foreach ($L as $x) if ($x['f'] === $ks[($at + $i) % count($ks)]) return $x;
         return $L[0];
@@ -400,7 +403,7 @@ class MWC_Esoo {
     }
     static function state() {
         $b = self::base(); $a = MWC_Social::apps(); $L = [];
-        foreach (array_reverse(self::get(self::LIB)) as $x) $L[] = ['id' => $x['id'], 'f' => $x['f'], 'cap' => $x['cap'], 'off' => empty($x['off']) ? 0 : 1, 'mus' => empty($x['mus']) ? 0 : 1, 'v' => empty($x['v']) ? 0 : 1, 'vid' => self::is_video($x['file']) ? 1 : 0, 'url' => $b['url'] . '/' . rawurlencode($x['file']), 'used' => array_sum((array) $x['used']), 'text' => self::caption($x, 'facebook', max(0, ...array_values(array_map('intval', (array) $x['used']) ?: [0])))];
+        foreach (array_reverse(self::get(self::LIB)) as $x) $L[] = ['id' => $x['id'], 'f' => $x['f'], 'cap' => $x['cap'], 'off' => empty($x['off']) ? 0 : 1, 'mus' => empty($x['mus']) ? 0 : 1, 'v' => empty($x['v']) ? 0 : 1, 'top' => empty($x['top']) ? 0 : 1, 'vid' => self::is_video($x['file']) ? 1 : 0, 'url' => $b['url'] . '/' . rawurlencode($x['file']), 'used' => array_sum((array) $x['used']), 'text' => self::caption($x, 'facebook', max(0, ...array_values(array_map('intval', (array) $x['used']) ?: [0])))];
         $C = array_map(function ($c) { return ['id' => $c['id'], 'p' => $c['p'], 'name' => $c['name'], 'on' => (int) !empty($c['on']), 'per_day' => (int) $c['per_day'], 'vid_day' => (int) $c['vid_day'], 'com_day' => (int) $c['com_day'], 'story' => (int) !empty($c['story']), 'note' => (string) ($c['note'] ?? ''), 'last' => $c['last'] ?? null, 'hold' => max(0, (int) ($c['hold'] ?? 0) - time()) > 0 ? (int) $c['hold'] : 0, 'view' => in_array($c['p'], ['wagroup', 'wastatus'], true) ? '' : ($c['p'] === 'snapchat' ? 'https://www.snapchat.com/add/' . rawurlencode($c['ext']) : MWC_Social::view_url($c))]; }, self::chans());
         $S = []; foreach (self::get(self::SNAP) as $s) if (empty($s['done']) && ($x = self::item($s['it']))) $S[] = ['id' => $s['id'], 'cap' => $s['cap'], 'url' => $b['url'] . '/' . rawurlencode($x['file']), 'vid' => self::is_video($x['file']) ? 1 : 0];
         $W = []; foreach (MWC_Store::accounts() as $x) if (!empty($x['active']) && MWC_WS::of($x['id']) === self::$w) $W[] = ['id' => (int) $x['id'], 'label' => (string) $x['label'], 'phone' => (string) $x['phone'], 'status' => (string) $x['status']];
@@ -463,7 +466,7 @@ class MWC_Esoo {
     }
     static function item_save(WP_REST_Request $q) {
         $p = $q->get_json_params() ?: []; $L = self::get(self::LIB);
-        foreach ($L as &$x) if ($x['id'] === ($p['id'] ?? '')) { if (isset($p['f']) && isset(self::folders()[$p['f']])) $x['f'] = $p['f']; if (isset($p['cap'])) $x['cap'] = mb_substr(sanitize_textarea_field((string) $p['cap']), 0, 1500); if (isset($p['off'])) $x['off'] = (int) !empty($p['off']); }
+        foreach ($L as &$x) if ($x['id'] === ($p['id'] ?? '')) { if (isset($p['f']) && isset(self::folders()[$p['f']])) $x['f'] = $p['f']; if (isset($p['cap'])) $x['cap'] = mb_substr(sanitize_textarea_field((string) $p['cap']), 0, 1500); if (isset($p['off'])) $x['off'] = (int) !empty($p['off']); if (isset($p['top'])) $x['top'] = (int) !empty($p['top']); }
         unset($x); self::put(self::LIB, $L); return self::state();
     }
     /** نشر فوري: صورة معينة أو اللي عليها الدور، على حساب واحد بيتحدد بالاسم */
