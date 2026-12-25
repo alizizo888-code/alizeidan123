@@ -1,8 +1,7 @@
 # مكتبة barq
 
-المنشور: 50 · المعاد تدويره: 0
+المنشور: 51 · المعاد تدويره: 0
 
-- 36. [صيانة المكيفات السبليت: ضعف التبريد في غرفة دون أخرى مع الأجواء الرطبة قرب البحر | جدة](https://barq-ac-care.blogspot.com/2026/12/blog-post_870.html) — 1540 كلمة — claude-code — checklist — 2026-12-22
 - 37. [صيانة المكيفات السبليت: أعطال الكهرباء واللوحة الإلكترونية في المكيف مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_22.html) — 1519 كلمة — claude-code — qa — 2026-12-22
 - 38. [صيانة المكيفات السبليت: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_111.html) — 1698 كلمة — claude-code — checklist — 2026-12-22
 - 39. [صيانة المكيفات السبليت: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ مع الأجواء الرطبة قرب البحر | جدة](https://barq-ac-care.blogspot.com/2026/12/blog-post_152.html) — 1694 كلمة — claude-code — qa — 2026-12-23
@@ -17,9 +16,9 @@
 - 48. [صيانة المكيفات السبليت: استهلاك الكهرباء المرتفع وكيف تخفضه في الفلل والبيوت المستقلة | جدة](https://barq-ac-care.blogspot.com/2026/12/blog-post_24.html) — 1605 كلمة — claude-code — story — 2026-12-24
 - 49. [صيانة المكيفات السبليت: جدول صيانة دورية على مدار السنة في الفلل والبيوت المستقلة | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_831.html) — 1565 كلمة — claude-code — compare — 2026-12-25
 - 50. [صيانة المكيفات السبليت: المكيف يعمل ولا يبرد كما ينبغي في الفلل والبيوت المستقلة | مكة المكرمة](https://barq-ac-care.blogspot.com/2026/12/blog-post_979.html) — 1904 كلمة — claude-code — checklist — 2026-12-25
+- 51. [صيانة المكيفات السبليت: تجمد ملف التبريد وخروج الثلج في الفلل والبيوت المستقلة | جدة](https://barq-ac-care.blogspot.com/2026/12/blog-post_439.html) — 1699 كلمة — claude-code — qa — 2026-12-25
 
 ## آخر الأحداث
-- 2026-12-23 01:17 published 39: https://barq-ac-care.blogspot.com/2026/12/blog-post_152.html
 - 2026-12-23 03:18 published 40: https://barq-ac-care.blogspot.com/2026/12/blog-post_87.html
 - 2026-12-23 07:17 published 41: https://barq-ac-care.blogspot.com/2026/12/blog-post_377.html
 - 2026-12-23 10:25 published 42: https://barq-ac-care.blogspot.com/2026/12/blog-post_864.html
@@ -31,3 +30,4 @@
 - 2026-12-24 11:23 published 48: https://barq-ac-care.blogspot.com/2026/12/blog-post_24.html
 - 2026-12-25 01:17 published 49: https://barq-ac-care.blogspot.com/2026/12/blog-post_831.html
 - 2026-12-25 03:17 published 50: https://barq-ac-care.blogspot.com/2026/12/blog-post_979.html
+- 2026-12-25 07:17 published 51: https://barq-ac-care.blogspot.com/2026/12/blog-post_439.html
