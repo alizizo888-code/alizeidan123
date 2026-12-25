@@ -1,4 +1,4 @@
-import os, json, time, random, base64, subprocess, datetime, urllib.request, threading
+import os, json, time, random, base64, subprocess, datetime, urllib.request, urllib.error, threading
 E = "evolution-evolution-1"
 M, D = "/media", "/data"
 ALL = ["ac-maint", "ac-wash", "ac-install", "cold-maint", "brand", "tips-general", "tips-guide", "designs"]
@@ -115,6 +115,34 @@ def post(name, folder, fn, fd, meta, aud):
         if j < len(parts) - 1: time.sleep(random.randint(2, 4))
     log("sent", name, folder, fn, "parts", ok_n, "/", len(parts), "to", len(aud))
 
+VLK = threading.Lock()   # فيديو واحد بس في اللحظة على سيرفر الواتساب: الـ7 أرقام مع بعض كانوا بيوقّعوه
+def wa_up(name, t=150):
+    """يستنى سيرفر الواتساب يقوم والرقم يبقى متصل"""
+    end = time.time() + t
+    while time.time() < end:
+        try:
+            if any(i.get("name") == name and i.get("connectionStatus") == "open" for i in api("GET", "/instance/fetchInstances")): return True
+        except Exception: pass
+        time.sleep(6)
+    return False
+def send_part(name, body, what):
+    """True لو اتبعت. لو السيرفر وقع: يستناه ويعيد الدفعة دي بس (3 محاولات)، ولو رد برقم رسالة قبل ما يقع ما نعيدش عشان ما تتكررش."""
+    for k in range(3):
+        try:
+            with VLK:
+                for _ in range(10):
+                    if mem_free() > 500: break
+                    time.sleep(6)
+                r = api("POST", "/message/sendStatus/" + name, body)
+            if isinstance(r, dict) and (r.get("key") or r.get("status") in ("PENDING", "SERVER_ACK")): return True
+            log("check video", name, what, json.dumps(r, ensure_ascii=False)[:120]); return False
+        except Exception as e:
+            m = str(e)
+            if '"key"' in m and '"id"' in m: log("video cut reply, counted as sent", name, what); wa_up(name); return True
+            log("retry video" if k < 2 else "fail video", name, what, "try", k + 1, m[:140].replace("\n", " "))
+            if k < 2: wa_up(name); time.sleep(random.randint(4, 9))
+    return False
+
 def post_video(name, v, fd, aud):
     """حالة فيديو: نفس الفيديو اللي بيتنشر ريلز وستوري على المنصات — على دفعات صغيرة زي الصور."""
     pool = ((fd or {}).get("cap_pool") or {}).get(v.get("topic") or "brand") or []
@@ -126,12 +154,7 @@ def post_video(name, v, fd, aud):
         body = {"type": "video", "content": v["url"], "caption": cap}
         if part: body["statusJidList"] = part
         else: body["allContacts"] = True
-        try:
-            r = api("POST", "/message/sendStatus/" + name, body)
-            if isinstance(r, dict) and (r.get("key") or r.get("status") in ("PENDING", "SERVER_ACK")): ok_n += 1
-            else: log("check video", name, v["name"], "part", j, json.dumps(r, ensure_ascii=False)[:120])
-        except Exception as e:
-            log("fail video", name, v["name"], "part", j, str(e)[:200])
+        if send_part(name, body, v["name"] + " part " + str(j)): ok_n += 1
         if j < len(parts) - 1: time.sleep(random.randint(3, 6))
     log("sent video", name, v["name"], "parts", ok_n, "/", len(parts), "to", len(aud))
 
@@ -268,11 +291,27 @@ def dur(fn):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", fn], capture_output=True, timeout=60)
     try: return float(r.stdout.strip() or 0)
     except Exception: return 0
+def sound(fn):
+    """الفيديو بيتفتح من أوله لآخره من غير أخطاء؟"""
+    r = subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-i", fn, "-f", "null", "-"], capture_output=True, timeout=300)
+    return r.returncode == 0 and not r.stderr.strip()
 def send_chunks(post, jid, fn, name):
+    """على أجزاء 4 ميجا + الحجم والبصمة: الموقع بيتأكد إن الملف وصل كامل، ولو ناقص بيتبعت من الأول (3 مرات)"""
+    import hashlib
     C = 4 * 1024 * 1024; size = os.path.getsize(fn); n = max(1, (size + C - 1) // C)
-    with open(fn, "rb") as fh:
-        for i in range(n): post({"id": jid, "i": i, "n": n, "name": name, "data": base64.b64encode(fh.read(C)).decode()})
-    return size
+    if fn.endswith(".mp4") and not sound(fn): raise RuntimeError("damaged video, not uploaded")
+    h = hashlib.sha1(open(fn, "rb").read()).hexdigest()
+    for k in range(3):
+        try:
+            with open(fn, "rb") as fh:
+                for i in range(n): post({"id": jid, "i": i, "n": n, "name": name, "size": size, "sum": h, "data": base64.b64encode(fh.read(C)).decode()})
+            return size
+        except urllib.error.HTTPError as e:
+            if e.code == 404 or k == 2: raise
+            log("upload again", jid, e.code); time.sleep(5)
+        except Exception as e:
+            if k == 2: raise
+            log("upload again", jid, str(e)[:80]); time.sleep(5)
 def cut(fn, need):
     """يبدأ الأنشودة من مكان عشوائي عشان نفس الأنشودة ما تطلعش بنفس المقطع كل مرة"""
     try:
