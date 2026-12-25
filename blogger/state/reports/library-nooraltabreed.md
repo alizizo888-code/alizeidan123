@@ -1,8 +1,7 @@
 # مكتبة nooraltabreed
 
-المنشور: 85 · المعاد تدويره: 0
+المنشور: 86 · المعاد تدويره: 0
 
-- 71. [إصلاح كمبروسر المكيفات: متى يكون الاستبدال أوفر من الإصلاح؟ في المكاتب والشركات | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_22.html) — 1516 كلمة — claude-code — story — 2026-12-22
 - 72. [إصلاح كمبروسر المكيفات: ضعف التبريد في غرفة دون أخرى في المكاتب والشركات | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_536.html) — 1566 كلمة — claude-code — checklist — 2026-12-23
 - 73. [إصلاح كمبروسر المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المكاتب والشركات | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_656.html) — 1745 كلمة — claude-code — qa — 2026-12-23
 - 74. [إصلاح كمبروسر المكيفات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المكاتب والشركات | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_835.html) — 1867 كلمة — claude-code — checklist — 2026-12-23
@@ -17,9 +16,9 @@
 - 83. [إصلاح كمبروسر المكيفات: اختيار الفني وأسئلة تطرحها قبل الاتفاق في المحلات التجارية | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_339.html) — 1627 كلمة — claude-code — compare — 2026-12-25
 - 84. [إصلاح كمبروسر المكيفات: استهلاك الكهرباء المرتفع وكيف تخفضه في المحلات التجارية | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_737.html) — 1514 كلمة — claude-code — qa — 2026-12-25
 - 85. [إصلاح كمبروسر المكيفات: جدول صيانة دورية على مدار السنة في المحلات التجارية | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_365.html) — 1691 كلمة — claude-code — checklist — 2026-12-25
+- 86. [إصلاح كمبروسر المكيفات: المكيف يعمل ولا يبرد كما ينبغي في المحلات التجارية | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_976.html) — 1356 كلمة — claude-code — mistakes — 2026-12-25
 
 ## آخر الأحداث
-- 2026-12-23 04:29 published 74: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_835.html
 - 2026-12-23 05:33 published 75: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_267.html
 - 2026-12-23 09:25 published 76: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_93.html
 - 2026-12-24 00:29 published 77: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_23.html
@@ -31,3 +30,4 @@
 - 2026-12-25 02:30 published 83: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_339.html
 - 2026-12-25 04:28 published 84: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_737.html
 - 2026-12-25 05:32 published 85: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_365.html
+- 2026-12-25 08:27 published 86: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_976.html
