@@ -432,7 +432,7 @@ def mem_free():
     except Exception: return 9999
 def design():
     if not RKEY or not dz_ready(): return
-    try: jobs = json.loads(get(DZJOBS + "?key=" + RKEY + "&cap=veg,offer&t=" + str(int(time.time())), 30)).get("jobs", [])
+    try: jobs = json.loads(get(DZJOBS + "?key=" + RKEY + "&cap=veg,cat,offer,x1&t=" + str(int(time.time())), 30)).get("jobs", [])
     except Exception as e: log("dz jobs error", str(e)[:120]); return
     if not jobs: return
     import io
