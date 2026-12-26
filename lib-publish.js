@@ -392,5 +392,19 @@
     });
   }
 
+  /* ---------- زرار ربط سريع من الموبايل: /publish/?connect=threads (علي 2026-12-26) ----------
+   * بيفتح كارت فيه زرار كبير؛ الدوسة بتودّي نفس التاب على صفحة موافقة المنصة (من غير popup يتقفل) */
+  (function quickConnect() {
+    let a = ''; try { a = (new URLSearchParams(location.search).get('connect') || '').toLowerCase(); } catch (e) { return; }
+    const L = {threads: '🧵 اربط ثريدز', meta: '📘 اربط فيسبوك/انستجرام', tiktok: '🎵 اربط تيك توك', google: '▶️ اربط يوتيوب', x: '✖️ اربط X'};
+    if (!L[a] || typeof modal !== 'function') return;
+    const k = modal(L[a], `<p class="muted" style="margin-top:0">دوس الزرار، هتفتح صفحة ${a === 'threads' ? 'ثريدز' : 'المنصة'} على موبايلك. ${a === 'threads' ? 'ادخل بحساب انستجرام بتاع الشركة (لو مش داخل) ' : ''}ودوس «سماح»، وهترجع لوحدك على صفحة «✅ اتربط».</p><button class="btn" id="qcgo" style="width:100%;font-size:20px;padding:18px">${L[a]}</button>`, '<button class="btn ghost" data-close>قفل</button>');
+    $('#qcgo', k).onclick = async (ev) => {
+      ev.target.disabled = true; ev.target.textContent = '⏳ لحظة...';
+      try { const r = await API.req('POST', '/social/connect', {app: a}); if (r && r.url) { location.href = r.url; return; } toast('اتربط ✅'); k.remove(); }
+      catch (e) { toast(e.message, 7000); ev.target.disabled = false; ev.target.textContent = L[a]; }
+    };
+  })();
+
   window.MWCPub = {statusFolders};
 })();
