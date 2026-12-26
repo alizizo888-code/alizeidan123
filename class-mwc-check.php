@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) exit;
  * - اللي نزل فعلًا على فيسبوك بيتفتح ويتقاس هو كمان.
  */
 class MWC_Check {
-    const OPT = 'mwc_check', HEAR = 95;
+    const OPT = 'mwc_check', HEAR = 170;
     static function o() { $o = get_option(self::OPT, []); return array_merge(['r' => []], is_array($o) ? $o : []); }
     static function main() { return substr(MWC_Status::base()['dir'], -19) === '/uploads/mwc-status'; }
     /** ينفع ينزل تلقائي؟ لازم فيه كلام: تصميمنا = حكاية بصوت اتفحصت، واللي مرفوع = اتسمع وفيه كلام. «وزّع دلوقتي» اليدوي ما بيقفش هنا */
@@ -16,6 +16,9 @@ class MWC_Check {
     static function tick() {
         if (get_transient('mwc_check_w') || !class_exists('MWC_Social') || !self::main()) return; set_transient('mwc_check_w', 1, 100); $o = self::o(); $fb = null; $tt = [];
         foreach (MWC_Social::chans() as $c) { if ($c['p'] === 'facebook' && !$fb) $fb = $c; if ($c['p'] === 'tiktok') $tt[$c['name']] = $c; }
+        if (empty($o['v3'])) {   // «الرحمن..» نشيد كان بيتحسب كلام: المرفوع يتسمع من جديد
+            $o['v3'] = 1; foreach ($o['r'] as $i => $x) if ($x['w'] === 'up') unset($o['r'][$i]); $all = MWC_Status::metas(); foreach ($all as $k => $m) if (isset($m['spk']) && ($m['src'] ?? '') !== 'design') unset($all[$k]['spk']); update_option(MWC_Status::META, $all, false);
+        }
         if (empty($o['v2'])) { $o['v2'] = 1; $o['r'] = []; self::voiceless(); }
         $k = 0; $td = 0; $b = MWC_Status::base();
         foreach ((array) get_option(MWC_Social::LOG, []) as $l) {
@@ -62,14 +65,14 @@ class MWC_Check {
             MWC_Status::meta_put(MWC_Status::VF, $n, ['spk' => $h ? $h[0] : '', 'vol' => $q['mean'] ?? ''] + ($bad || ($h && !$h[0]) ? ['state' => 'archived', 'why' => $bad ? 'bad' : 'mute'] : []));
             if ($bad || ($h && !$h[0])) MWC_Design::logx(($bad ? '⚠️ فيديو تالف اتوقف قبل النشر: ' : '🔇 فيديو من غير كلام اتوقف قبل النشر: ') . $n);
             $o['lib'] = array_slice([$n => $q] + (array) ($o['lib'] ?? []), 0, 30, true);
-        } elseif (isset($o['r'][$id])) { if ($h) $q['spk'] = $h[0]; $o['r'][$id]['o'] = $q; unset($o['r'][$id]['url']); if ($o['r'][$id]['w'] === 'up' && $h) MWC_Status::meta_put(MWC_Status::VF, $o['r'][$id]['n'], ['spk' => $h[0]]); if ($o['r'][$id]['w'] === 'old') $bad = false; if ($bad) MWC_Design::logx('⚠️ فيديو نزل على فيسبوك وفيه مشكلة: ' . $o['r'][$id]['n']); }
+        } elseif (isset($o['r'][$id])) { if ($o['r'][$id]['w'] !== 'up' || !empty($q['clean'])) $q += []; else $bad = false; if ($h) $q['spk'] = $h[0]; $o['r'][$id]['o'] = $q; unset($o['r'][$id]['url']); if ($o['r'][$id]['w'] === 'up' && $h) MWC_Status::meta_put(MWC_Status::VF, $o['r'][$id]['n'], ['spk' => $h[0]]); if ($o['r'][$id]['w'] === 'old') $bad = false; if ($bad) MWC_Design::logx('⚠️ فيديو نزل على فيسبوك وفيه مشكلة: ' . $o['r'][$id]['n']); }
         update_option(self::OPT, $o, false); return ['ok' => 1];
     }
     /** Gemini يسمع: فيه كلام بشري؟ [0|1, النص] أو null */
     static function hear($b64) {
         $c = (array) (Mutqan_AI::runtime()['providers']['gemini'] ?? []); if (empty($c['key']) || strlen($b64) > 900000) return null;
         foreach (['gemini-3.5-flash-lite', 'gemini-2.5-flash'] as $md) {
-            $r = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . $md . ':generateContent', ['timeout' => 60, 'headers' => ['x-goog-api-key' => $c['key'], 'Content-Type' => 'application/json'], 'body' => wp_json_encode(['contents' => [['role' => 'user', 'parts' => [['inlineData' => ['mimeType' => 'audio/mp3', 'data' => $b64]], ['text' => 'Listen. Is there clearly audible human speech (not only sound effects or music)? Return JSON only: {"speech": true|false, "text": "the first words you hear, verbatim, or empty"}']]]], 'generationConfig' => ['responseMimeType' => 'application/json', 'temperature' => 0]])]);
+            $r = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . $md . ':generateContent', ['timeout' => 60, 'headers' => ['x-goog-api-key' => $c['key'], 'Content-Type' => 'application/json'], 'body' => wp_json_encode(['contents' => [['role' => 'user', 'parts' => [['inlineData' => ['mimeType' => 'audio/mp3', 'data' => $b64]], ['text' => 'Listen. Is there a person TALKING (dialogue or narration)? A nasheed, singing, chanting, humming, vocal "aah" melodies, music or sound effects do NOT count as talking, even when they have words. Return JSON only: {"speech": true only for talking, "kind": "talk|nasheed|music|effects|silent", "text": "the first words you hear, verbatim, or empty"}']]]], 'generationConfig' => ['responseMimeType' => 'application/json', 'temperature' => 0]])]);
             if (is_wp_error($r) || (int) wp_remote_retrieve_response_code($r) !== 200) continue; $j = json_decode(wp_remote_retrieve_body($r), true); $a = json_decode((string) ($j['candidates'][0]['content']['parts'][0]['text'] ?? ''), true); if (is_array($a) && isset($a['speech'])) return [$a['speech'] ? 1 : 0, mb_substr((string) ($a['text'] ?? ''), 0, 160)];
         }
         return null;
