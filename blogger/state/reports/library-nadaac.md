@@ -1,8 +1,7 @@
 # مكتبة nadaac
 
-المنشور: 88 · المعاد تدويره: 0
+المنشور: 89 · المعاد تدويره: 0
 
-- 75. [مكيفات الشقق والعمائر: رائحة كريهة أو صوت غريب من المكيف في المحلات التجارية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_498.html) — 1405 كلمة — claude-code — story — 2026-12-23
 - 76. [مكيفات الشقق والعمائر: أخطاء شائعة في التشغيل تقصر عمر المكيف في المحلات التجارية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_369.html) — 1551 كلمة — claude-code — guide — 2026-12-23
 - 77. [مكيفات الشقق والعمائر: اختيار الفني وأسئلة تطرحها قبل الاتفاق في المحلات التجارية | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_23.html) — 1776 كلمة — claude-code — mistakes — 2026-12-24
 - 78. [مكيفات الشقق والعمائر: استهلاك الكهرباء المرتفع وكيف تخفضه في المحلات التجارية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_839.html) — 1390 كلمة — claude-code — checklist — 2026-12-24
@@ -17,9 +16,9 @@
 - 87. [مكيفات الشقق والعمائر: صوت اهتزاز من الوحدة الخارجية في المحلات التجارية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_25.html) — 1800 كلمة — claude-code — compare — 2026-12-26
 - 88. [مكيفات الشقق والعمائر: تأثير الغبار والرطوبة على أداء المكيف في المحلات التجارية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_134.html) — 1626 كلمة — claude-code — mistakes — 2026-12-26
 - 89. [مكيفات الشقق والعمائر: متى يكون الاستبدال أوفر من الإصلاح؟ في المحلات التجارية | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_248.html) — 1500 كلمة — claude-code — guide — 2026-12-26
+- 90. [مكيفات الشقق والعمائر: ضعف التبريد في غرفة دون أخرى في المحلات التجارية | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_678.html) — 1784 كلمة — claude-code — guide — 2026-12-26
 
 ## آخر الأحداث
-- 2026-12-24 03:26 published 78: https://alnada-ac-care.blogspot.com/2026/12/blog-post_839.html
 - 2026-12-24 05:23 published 79: https://alnada-ac-care.blogspot.com/2026/12/blog-post_751.html
 - 2026-12-24 07:23 published 80: https://alnada-ac-care.blogspot.com/2026/12/blog-post_497.html
 - 2026-12-24 09:24 published 81: https://alnada-ac-care.blogspot.com/2026/12/blog-post_813.html
@@ -31,3 +30,4 @@
 - 2026-12-26 00:21 published 87: https://alnada-ac-care.blogspot.com/2026/12/blog-post_25.html
 - 2026-12-26 03:28 published 88: https://alnada-ac-care.blogspot.com/2026/12/blog-post_134.html
 - 2026-12-26 05:26 published 89: https://alnada-ac-care.blogspot.com/2026/12/blog-post_248.html
+- 2026-12-26 07:23 published 90: https://alnada-ac-care.blogspot.com/2026/12/blog-post_678.html
