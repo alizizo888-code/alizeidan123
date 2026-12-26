@@ -157,6 +157,7 @@ class MWC_Design {
             if ((!$il && !isset($S[$x['k']])) || $x['at'] < time() - 10 * 86400 || ($x['st'] === 'run' && $x['tries'] >= 6 && $x['t'] < time() - 1800)) { unset($q[$id]); $ch = true; continue; }
             if (count($out) >= 2 || ((!empty($x['long']) || !empty($x['story'])) && $lng) || !($x['st'] === 'wait' || ($x['st'] === 'run' && $x['t'] < time() - 1800))) continue;
             if (!empty($x['story'][0]['vg']) && strpos((string) $req->get_param('cap'), preg_match('/[KBSMWG]/', implode('', array_column($x['story'], 'vg'))) ? 'cat' : 'veg') === false) continue;   // حارة الخضار: لحد ما سيرفر الرسم ياخد التحديث
+            if (!empty($x['story']) && array_intersect(['ntf', 'rate'], array_column($x['story'], 's')) && strpos((string) $req->get_param('cap'), 'x2') === false) continue;   // إشعارات المكيف والمكيف يقيّمك
             if (!empty($x['story']) && array_intersect(['ring', 'grp', 'stop'], array_column($x['story'], 's')) && strpos((string) $req->get_param('cap'), 'x1') === false) continue;   // النوعيات الجديدة
             if (!empty($x['story']) && in_array('offer', array_column($x['story'], 's'), true) && strpos((string) $req->get_param('cap'), 'offer') === false) continue;   // مشهد العرض والعدّاد
             if (!empty($x['story'])) {   // MWC_Story: ريل بصوت + صورة المشكلة والحل

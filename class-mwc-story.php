@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) exit;
  */
 class MWC_Story {
     /** أنواع ليها أولوية: النوع يرجع ينزل بعد عدد الساعات ده بدل ما يستنى لفة كل الأنواع. حدود النشر اليومية زي ما هي */
-    const PRIO = ['ring' => 3, 'grp' => 4, 'stop' => 8, 'cat' => 3, 'veg' => 3, 'cut' => 4, 'hq' => 6];
+    const PRIO = ['ntf' => 4, 'rate' => 5, 'ring' => 3, 'grp' => 4, 'stop' => 8, 'cat' => 3, 'veg' => 3, 'cut' => 4, 'hq' => 6];
     const OPT = 'mwc_story', MAXS = 120, BATCH = 4;   // 120 حكاية في اليوم بالكتير (عشان الرسم على السيرفر)
     /** كل موديل صوت له رصيد مجاني يومي لوحده (حوالي 10 طلبات). 2.5-flash آخر واحد وبحد أقل لأنه بيخدم ردود الواتساب الصوتية. new = صيغة 3.8 (speech_metadata) */
     const MODELS = ['gemini-3.8-flash-tts' => ['max' => 9, 'new' => 1], 'gemini-3.8-flash-lite-tts' => ['max' => 9, 'new' => 1], 'gemini-3.1-flash-tts-preview' => ['max' => 9, 'new' => 0]];
@@ -18,10 +18,11 @@ class MWC_Story {
         if (!class_exists('MWC_Design') || empty(MWC_Design::cfg()['on'])) return;
         self::redo(); self::retire(); self::express();
         $o = self::o(); $day = self::pday(); if (($o['mday'] ?? '') !== $day) $o = self::put(['mday' => $day, 'mu' => [], 'mb' => [], 'sn' => 0]);
+        $o = self::mute($o);
         if ((int) $o['sn'] >= self::MAXS || time() < (int) $o['next'] || self::backlog() >= 12) return;
         $m = ''; foreach (self::MODELS as $x => $c) if ((int) ($o['mu'][$x] ?? 0) < $c['max'] && time() >= (int) ($o['mb'][$x] ?? 0)) { $m = $x; break; }
         if ($m === '') return;
-        $sz = max(1, min(self::BATCH, (int) ($o['sz'] ?? self::BATCH))); $ks = []; $B = self::bank(); foreach ($B as $x => $_) if (!isset($o['done'][$x])) { $ln = ($ln ?? 0) + count($B[$x]['l']); if ($ks && $ln > 36) break; $ks[] = $x; if (count($ks) >= $sz) break; }
+        $sz = max(1, min(self::BATCH, (int) ($o['sz'] ?? self::BATCH))); $ks = []; $B = self::bank(); foreach ($B as $x => $_) if (!isset($o['done'][$x]) && empty($_['mute'])) { $ln = ($ln ?? 0) + count($B[$x]['l']); if ($ks && $ln > 36) break; $ks[] = $x; if (count($ks) >= $sz) break; }
         if (!$ks) return;
         $o['mu'][$m] = (int) ($o['mu'][$m] ?? 0) + 1; self::put(['next' => time() + 420, 'mu' => $o['mu']]);   // لو الطلب اتقطع ما نعيدش فورًا
         $vl = []; $at = []; foreach ($ks as $x) { $at[$x] = count($vl); foreach ($B[$x]['l'] as $z) $vl[] = $z['ar']; }
@@ -47,6 +48,13 @@ class MWC_Story {
             if ($q || $bad) $o['mb'][$m] = time() + ($q ? 3 * 3600 : 12 * 3600);
             self::put(['mb' => $o['mb'], 'next' => time() + ($q || $bad ? 60 : 900), 'sz' => $q || $bad ? $sz : max(1, intdiv($sz, 2)), 'err' => gmdate('H:i') . ' ' . $ks[0] . ' ' . mb_substr($r, 0, 260)]);
         }
+    }
+    /** حكايات كلامها مكتوب على الشاشة ومؤثرات بس (mute): بتروح للرسم على طول من غير رصيد الصوت، بالكتير 5 في اليوم */
+    const MUTE = 5;
+    static function mute($o) {
+        $td = MWC_Store::riyadh('Y-m-d'); $n = ($o['mtd'] ?? '') === $td ? (int) ($o['mtn'] ?? 0) : 0; if ($n >= self::MUTE || self::backlog() >= 3) return $o;
+        foreach (self::bank() as $k => $b) if (!empty($b['mute']) && !isset($o['done'][$k])) { self::enqueue($k, ''); $o['done'][$k] = time(); $o = self::put(['done' => $o['done'], 'mtd' => $td, 'mtn' => $n + 1]); MWC_Design::logx('💬 حكاية مكتوبة راحت للرسم: ' . $k); break; }
+        return $o;
     }
     /** عدد السكتات (≥ ٠٫٢٢ ثانية تحت -٣٦ ديسيبل) جوه التسجيل، نفس مقياس الرسام */
     static function gaps($f) {
@@ -117,9 +125,9 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
         wp_mkdir_p($dir); if (@file_put_contents($dir . '/' . $n, substr($raw, 0, 4) === 'RIFF' ? $raw : self::wav($raw)) === false) return 'fs'; return $url;
     }
     /** الرسايل الموجهة والحِكم ليها الأولوية في الرسم والنشر (علي 2026-12-22) */
-    static function hot($sk) { return (bool) preg_match('/^(offer|ring|grp|stop|skit|mix|news|court|show|match|life|quiz|hero|cop|dr|class|cook|time|who|hara|info|hq|cut|cat|veg|toy|for|wise)-/', (string) $sk); }
-    /** نوعيات الفيديو: skit نصايح غبية، news نشرة أخبار، court محكمة المكيفات، show لقاء مع المكيف، match المكيف ضد الحر، life يوميات، quiz مسابقة، hero كابتن أكسجين، cop المحقق، dr عيادة، class مدرسة، cook وصفة غلط، time آلة الزمن، who شخصيات الحارة، hara حارة أكسجين، info معلومة مع سعود، hq أكسجين سينما، cut من جوّا، veg حارة الخضار (مسلسل شخصيات)، cat بيت مشمش (عيلة القطط)، ring مكيفك يتصل، grp قروب المكيفات، stop أوقف الشاشة، offer عرض محدود، mix توليفة من الفصائل، toy كوميديا مجسّمة، wise حكمة، for رسالة لكل، talk المكيف يتكلم، chat محادثة، tale/regret/race روايات، myth صح ولا غلط، signs ٣ علامات، std شكوى وحل */
-    static function type($sk) { $p = explode('-', (string) $sk)[0]; return in_array($p, ['offer', 'ring', 'grp', 'stop', 'skit', 'mix', 'news', 'court', 'show', 'match', 'life', 'quiz', 'hero', 'cop', 'dr', 'class', 'cook', 'time', 'who', 'hara', 'info', 'hq', 'cut', 'cat', 'veg', 'toy', 'wise', 'for', 'talk', 'chat', 'tale', 'regret', 'race', 'myth', 'signs'], true) ? $p : 'std'; }
+    static function hot($sk) { return (bool) preg_match('/^(offer|ntf|rate|ring|grp|stop|skit|mix|news|court|show|match|life|quiz|hero|cop|dr|class|cook|time|who|hara|info|hq|cut|cat|veg|toy|for|wise)-/', (string) $sk); }
+    /** نوعيات الفيديو: skit نصايح غبية، news نشرة أخبار، court محكمة المكيفات، show لقاء مع المكيف، match المكيف ضد الحر، life يوميات، quiz مسابقة، hero كابتن أكسجين، cop المحقق، dr عيادة، class مدرسة، cook وصفة غلط، time آلة الزمن، who شخصيات الحارة، hara حارة أكسجين، info معلومة مع سعود، hq أكسجين سينما، cut من جوّا، veg حارة الخضار (مسلسل شخصيات)، cat بيت مشمش (عيلة القطط)، ring مكيفك يتصل، grp قروب المكيفات، stop أوقف الشاشة، offer عرض محدود، ntf إشعارات المكيف، rate المكيف يقيّمك، mix توليفة من الفصائل، toy كوميديا مجسّمة، wise حكمة، for رسالة لكل، talk المكيف يتكلم، chat محادثة، tale/regret/race روايات، myth صح ولا غلط، signs ٣ علامات، std شكوى وحل */
+    static function type($sk) { $p = explode('-', (string) $sk)[0]; return in_array($p, ['offer', 'ntf', 'rate', 'ring', 'grp', 'stop', 'skit', 'mix', 'news', 'court', 'show', 'match', 'life', 'quiz', 'hero', 'cop', 'dr', 'class', 'cook', 'time', 'who', 'hara', 'info', 'hq', 'cut', 'cat', 'veg', 'toy', 'wise', 'for', 'talk', 'chat', 'tale', 'regret', 'race', 'myth', 'signs'], true) ? $p : 'std'; }
     static function enqueue($k, $voice, $vl = null, $vo = 0) {
         $b = self::bank()[$k];
         return MWC_Long::add(['k' => 'illus/story', 'top' => $b['f'], 'vid' => 1, 'story' => $b['l'], 'voice' => $voice, 'vl' => $vl, 'vo' => $vo, 'sk' => $k, 'cap' => $b['cap']]);
