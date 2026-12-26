@@ -1,0 +1,69 @@
+<?php
+if (!defined('ABSPATH')) exit;
+/**
+ * 🧹 تنضيف اللي نزل (علي 2026-12-26 «فيديوهات كتير في اليوتيوب موسيقى وآهات من غير صوت» و«خلي الحاجة متناسقة»):
+ * - يوتيوب: فيديوهاتنا اللي اتعملت من صور + نشيد أو مؤثرات بس بتتحول «خاص» (مش بتتمسح، وبترجع من يوتيوب ستوديو). اللي فيها كلام عنوانها بيتظبط على اللي جواها.
+ * - فيسبوك: بيعمل قايمة باللي من غير كلام بس. المسح محتاج موافقة علي.
+ * - فيديوهات القناة اللي النظام ما رفعهاش ما بتتلمسش.
+ */
+class MWC_Clean {
+    const OPT = 'mwc_clean', DAY = 90, GO = 0;   // GO=0: قايمة بس، من غير أي تغيير
+    static function o() { $o = get_option(self::OPT, []); return array_merge(['yt' => [], 'fb' => [], 'v' => 0, 'd' => '', 'n' => 0], is_array($o) ? $o : []); }
+    static function nz($t) { $t = preg_replace('~[\x{064B}-\x{0652}\x{0640}]~u', '', (string) $t); return preg_replace('~[^\p{Arabic}\p{L}\p{N}]+~u', '', strtr($t, ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا'])); }
+    /** الحكاية اللي الكابشن ده بتاعها. '' = مش حكاية بصوت */
+    static function story($text) {
+        static $M = null; if ($M === null) { $M = []; foreach (MWC_Story::bank() as $k => $b) { $s = self::nz(implode(' ', array_slice(explode("\n", (string) $b['cap']), 0, 2))); if (mb_strlen($s) >= 14) $M[$k] = mb_substr($s, 0, 44); } }
+        $t = self::nz($text); if (strpos($t, self::nz('حلقات ورا بعض')) !== false) return 'comp'; $best = ''; $l = 0; foreach ($M as $k => $s) if (mb_strlen($s) > $l && strpos($t, $s) !== false) { $best = $k; $l = mb_strlen($s); } return $best;
+    }
+    const MUTED = ['ntf-1' => 1, 'rate-1' => 1];   // النسخ اللي نزلت قبل ما يتسجلوا بصوت
+    static function tick() {
+        if (get_transient('mwc_clean_w') || !class_exists('MWC_Comments') || substr(MWC_Status::base()['dir'], -19) !== '/uploads/mwc-status') return; set_transient('mwc_clean_w', 1, 100); $o = self::o(); $C = []; foreach (MWC_Social::chans() as $c) $C[$c['id']] = $c;
+        if ($o['v'] < 1) { $o['v'] = 1; update_option(self::OPT, $o, false); self::library(); $o = self::scan($o, $C); update_option(self::OPT, $o, false); return; }
+        if (!self::GO) return; $day = MWC_Store::riyadh('Y-m-d'); if ($o['d'] !== $day) { $o['d'] = $day; $o['n'] = 0; } $k = 0;
+        foreach ($o['yt'] as $id => &$x) {
+            if (isset($x['done']) || ($x['tr'] ?? 0) >= 3 || $k >= 6 || $o['n'] >= self::DAY) continue; $k++; $o['n']++; $x['tr'] = ($x['tr'] ?? 0) + 1;
+            try { $x['done'] = $x['act'] === 'private' ? self::hide($C[$x['c']], $id) : self::retitle($C[$x['c']], $id, $x['kw']); unset($x['e']); } catch (Throwable $e) { $x['e'] = mb_substr($e->getMessage(), 0, 160); if (stripos($x['e'], 'quota') !== false) { $o['n'] = self::DAY; $x['tr']--; break; } }
+        }
+        unset($x); if ($k) { update_option(self::OPT, $o, false); if (!array_filter($o['yt'], function ($x) { return !isset($x['done']); })) MWC_Design::logx('🧹 يوتيوب اتنضف: ' . count(array_filter($o['yt'], function ($x) { return $x['act'] === 'private'; })) . ' خاص • ' . count(array_filter($o['yt'], function ($x) { return $x['act'] === 'title'; })) . ' عنوان اتظبط'); }
+    }
+    static function scan($o, $C) {
+        $ours = (array) get_option('mwc_yt_titles', []);
+        foreach ($C as $c) try {
+            if ($c['p'] === 'youtube') foreach (MWC_Comments::info_list($c) as $x) {
+                $s = self::story($x['t'] . ' ' . $x['d']); $mine = isset($ours[$x['id']]) || strpos($x['d'], 'oxygen-gallery') !== false; if (!$mine) { $o['other'][$x['id']] = mb_substr($x['t'], 0, 90); continue; }
+                if ($s === '' || isset(self::MUTED[$s])) { $o['yt'][$x['id']] = ['c' => $c['id'], 'act' => 'private', 't' => $x['t'], 's' => $s]; continue; }
+                $kw = $s === 'comp' ? '' : (string) (MWC_Story::bank()[$s]['kw'] ?? ''); if ($kw !== '' && mb_strpos($x['t'], $kw . ' ') !== 0) $o['yt'][$x['id']] = ['c' => $c['id'], 'act' => 'title', 't' => $x['t'], 's' => $s, 'kw' => $kw]; else $o['good'] = ($o['good'] ?? 0) + 1;
+            }
+            if ($c['p'] === 'facebook') foreach (['videos', 'video_reels'] as $e) { $af = '';
+                for ($i = 0; $i < 5; $i++) { $r = MWC_Comments::q($c['ext'] . '/' . $e, array_filter(['limit' => 50, 'fields' => 'id,description,length,created_time,source,permalink_url', 'after' => $af]), $c);
+                    foreach ((array) ($r['data'] ?? []) as $x) { if (isset($o['fb'][$x['id']]) || isset($o['fbok'][$x['id']])) continue; $s = self::story($x['description'] ?? ''); if ($s !== '' && !isset(self::MUTED[$s])) { $o['fbok'][$x['id']] = $s; continue; }
+                        $o['fb'][$x['id']] = ['t' => mb_substr((string) ($x['description'] ?? ''), 0, 90), 'l' => round((float) ($x['length'] ?? 0)), 'at' => substr((string) ($x['created_time'] ?? ''), 0, 16), 'u' => (string) ($x['permalink_url'] ?? '')];
+                        if (!empty($x['source']) && $s === '') { $q = MWC_Check::o(); MWC_Check::add($q, 'fbv-' . $x['id'], 'old', $x['source']); update_option(MWC_Check::OPT, $q, false); } }
+                    $af = (string) ($r['paging']['cursors']['after'] ?? ''); if ($af === '' || empty($r['paging']['next'])) break; } }
+        } catch (Throwable $e) { $o['e'][$c['id']] = mb_substr($e->getMessage(), 0, 200); }
+        return $o;
+    }
+    static function hide($c, $id) {
+        $v = MWC_Comments::yt('GET', 'videos', ['part' => 'status', 'id' => $id], $c)['items'][0]['status'] ?? null; if (!$v) return 'gone'; if (($v['privacyStatus'] ?? '') === 'private') return 'private';
+        MWC_Comments::yt('PUT', 'videos', ['part' => 'status'], $c, ['id' => $id, 'status' => ['privacyStatus' => 'private', 'embeddable' => $v['embeddable'] ?? true, 'license' => $v['license'] ?? 'youtube', 'publicStatsViewable' => $v['publicStatsViewable'] ?? true, 'selfDeclaredMadeForKids' => false]]);
+        return (string) (MWC_Comments::yt('GET', 'videos', ['part' => 'status', 'id' => $id], $c)['items'][0]['status']['privacyStatus'] ?? '?');
+    }
+    static function retitle($c, $id, $kw) {
+        $v = MWC_Comments::yt('GET', 'videos', ['part' => 'snippet', 'id' => $id], $c)['items'][0]['snippet'] ?? null; if (!$v) return 'gone';
+        [$h, $r] = array_pad(explode(' | ', (string) $v['title'], 2), 2, ''); if (!preg_match('~(?:حي .+ )?(?:مكة|جدة)$~u', trim(str_replace('#Shorts', '', $h)), $m)) return 'skip';
+        $nh = $kw . ' ' . $m[0]; $sh = strpos($v['title'], '#Shorts') !== false ? ' #Shorts' : ''; $r = trim(str_replace('#Shorts', '', $r)); $t = $nh . ($r !== '' ? ' | ' . $r : ''); while (mb_strlen($t . $sh) > 98 && mb_strrpos($t, ' ') > 40) $t = mb_substr($t, 0, mb_strrpos($t, ' ')); $t .= $sh;
+        $s = array_intersect_key($v, array_flip(['categoryId', 'tags', 'defaultLanguage', 'defaultAudioLanguage'])); $old = trim(str_replace('#Shorts', '', $h)); $s['title'] = $t; $s['description'] = str_replace($old, $nh, (string) $v['description']); $g = (array) ($s['tags'] ?? []); if ($g) { $g[0] = $nh; $s['tags'] = $g; }
+        MWC_Comments::yt('PUT', 'videos', ['part' => 'snippet'], $c, ['id' => $id, 'snippet' => $s]); $T = (array) get_option('mwc_yt_titles', []); if (isset($T[$id])) { $T[$id] = trim(str_replace('#Shorts', '', $t)); update_option('mwc_yt_titles', $T, false); }
+        return $t;
+    }
+    /** المكتبة: أي فيديو من تصميمنا مش حكاية بصوت بيتأرشف (مش بيتمسح)، والحكايتين اللي مشهدهم الأول مكيف وكلامهم تبريد يترسموا من جديد */
+    static function library() {
+        $all = MWC_Status::metas(); $z = 0; $re = [];
+        foreach ($all as $k => $m) { if (strpos($k, MWC_Status::VF . '/') !== 0 || ($m['src'] ?? '') !== 'design' || ($m['state'] ?? '') === 'archived') continue; $s = (string) ($m['story'] ?? '');
+            if ($s === '') { $all[$k]['state'] = 'archived'; $all[$k]['why'] = 'nospeech'; $z++; } elseif (in_array($s, ['cater', 'warehouse', 'hangar-11'], true)) { $all[$k]['state'] = 'archived'; $all[$k]['why'] = 'mismatch'; $re[] = $s; } }
+        if ($z || $re) update_option(MWC_Status::META, $all, false); if ($re) { $s = MWC_Story::o(); foreach ($re as $k) unset($s['done'][$k]); MWC_Story::put(['done' => $s['done']]); }
+        $q = get_option(MWC_Social::Q, []); if (is_array($q)) { $q = array_values(array_filter($q, function ($x) use ($all) { return ($all[$x['f'] . '/' . ($x['n'] ?? '')]['state'] ?? '') !== 'archived'; })); update_option(MWC_Social::Q, $q, false); }
+        MWC_Design::logx('🧹 المكتبة: ' . $z . ' فيديو من غير كلام اتأرشف • ' . count($re) . ' بيترسم من جديد');
+    }
+}
+add_action('mwc_tick', ['MWC_Clean', 'tick'], 15);

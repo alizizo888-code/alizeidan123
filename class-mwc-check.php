@@ -7,17 +7,17 @@ if (!defined('ABSPATH')) exit;
  * - اللي نزل فعلًا على فيسبوك بيتفتح ويتقاس هو كمان.
  */
 class MWC_Check {
-    const OPT = 'mwc_check', HEAR = 25;
+    const OPT = 'mwc_check', HEAR = 70;
     static function o() { $o = get_option(self::OPT, []); return array_merge(['r' => []], is_array($o) ? $o : []); }
     static function main() { return substr(MWC_Status::base()['dir'], -19) === '/uploads/mwc-status'; }
-    /** ينفع ينزل تلقائي؟ الفيديوهات اللي علي رفعها بنفسه ما بتقفش هنا */
-    static function ok($m) { return ($m['src'] ?? '') !== 'design' || !self::main() || (!empty($m['enc']) && $m['enc'] !== 'fail' && (string) ($m['spk'] ?? '') !== '0'); }
+    /** ينفع ينزل تلقائي؟ لازم فيه كلام: تصميمنا = حكاية بصوت اتفحصت، واللي مرفوع = اتسمع وفيه كلام. «وزّع دلوقتي» اليدوي ما بيقفش هنا */
+    static function ok($m) { if (!self::main()) return true; if (($m['src'] ?? '') !== 'design') return (string) ($m['spk'] ?? '') === '1'; return !empty($m['story']) && !empty($m['enc']) && $m['enc'] !== 'fail' && (string) ($m['spk'] ?? '') !== '0'; }
     static function add(&$o, $n, $w, $url) { $id = 'q' . substr(sha1($w . $n), 0, 15); if (isset($o['r'][$id])) return; $o['r'][$id] = ['n' => $n, 'w' => $w, 'url' => $url, 'at' => time(), 't' => 0, 'tr' => 0]; }
     static function tick() {
         if (get_transient('mwc_check_w') || !class_exists('MWC_Social') || !self::main()) return; set_transient('mwc_check_w', 1, 100); $o = self::o(); $fb = null; $tt = [];
         foreach (MWC_Social::chans() as $c) { if ($c['p'] === 'facebook' && !$fb) $fb = $c; if ($c['p'] === 'tiktok') $tt[$c['name']] = $c; }
         if (empty($o['v2'])) { $o['v2'] = 1; $o['r'] = []; self::voiceless(); }
-        $k = 0; $td = 0;
+        $k = 0; $td = 0; $b = MWC_Status::base();
         foreach ((array) get_option(MWC_Social::LOG, []) as $l) {
             if ($l['at'] < time() - 30 * 3600) break; if (empty($l['ok']) || ($l['f'] ?? '') !== MWC_Status::VF) continue; $w = preg_split('~\s+~', trim((string) $l['msg'])); $id = end($w);
             if (isset($tt[$l['ch']]) && $td < 3) { $td++; if (!isset($o['tt'][$id])) $o['tt'][$id] = self::tiktok($tt[$l['ch']], $id); continue; }
@@ -25,7 +25,8 @@ class MWC_Check {
             try { $r = MWC_Social::http('GET', MWC_Social::g($id) . '?' . http_build_query(['fields' => 'source', 'access_token' => $fb['auth']['token']])); if (!empty($r['source'])) self::add($o, $l['n'], 'fb' . $id, $r['source']); }
             catch (Throwable $e) { $o['e'] = $id . ' ' . mb_substr($e->getMessage(), 0, 200); }
         }
-        if (count($o['r']) > 80) $o['r'] = array_slice($o['r'], -80, null, true); if (isset($o['tt'])) $o['tt'] = array_slice($o['tt'], -20, null, true); update_option(self::OPT, $o, false); self::prepare();
+        $u = 0; foreach (MWC_Status::metas() as $mk => $m) if ($u < 6 && strpos($mk, MWC_Status::VF . '/') === 0 && !in_array($m['src'] ?? '', ['design', 'link'], true) && ($m['state'] ?? '') !== 'archived' && (string) ($m['spk'] ?? '') === '') { $n = substr($mk, strlen(MWC_Status::VF) + 1); if (is_file($b['dir'] . '/' . MWC_Status::VF . '/' . $n) && !isset($o['r']['q' . substr(sha1('up' . $n), 0, 15)])) { $u++; self::add($o, $n, 'up', $b['url'] . '/' . MWC_Status::VF . '/' . rawurlencode($n)); } }
+        if (count($o['r']) > 300) $o['r'] = array_slice($o['r'], -300, null, true); if (isset($o['tt'])) $o['tt'] = array_slice($o['tt'], -20, null, true); update_option(self::OPT, $o, false); self::prepare();
     }
     /** وصل تيك توك سليم؟ */
     static function tiktok($c, $id) {
@@ -61,7 +62,7 @@ class MWC_Check {
             MWC_Status::meta_put(MWC_Status::VF, $n, ['spk' => $h ? $h[0] : '', 'vol' => $q['mean'] ?? ''] + ($bad || ($h && !$h[0]) ? ['state' => 'archived', 'why' => $bad ? 'bad' : 'mute'] : []));
             if ($bad || ($h && !$h[0])) MWC_Design::logx(($bad ? '⚠️ فيديو تالف اتوقف قبل النشر: ' : '🔇 فيديو من غير كلام اتوقف قبل النشر: ') . $n);
             $o['lib'] = array_slice([$n => $q] + (array) ($o['lib'] ?? []), 0, 30, true);
-        } elseif (isset($o['r'][$id])) { $o['r'][$id]['o'] = $q; unset($o['r'][$id]['url']); if ($bad) MWC_Design::logx('⚠️ فيديو نزل على فيسبوك وفيه مشكلة: ' . $o['r'][$id]['n']); }
+        } elseif (isset($o['r'][$id])) { if ($h) $q['spk'] = $h[0]; $o['r'][$id]['o'] = $q; unset($o['r'][$id]['url']); if ($o['r'][$id]['w'] === 'up' && $h) MWC_Status::meta_put(MWC_Status::VF, $o['r'][$id]['n'], ['spk' => $h[0]]); if ($o['r'][$id]['w'] === 'old') $bad = false; if ($bad) MWC_Design::logx('⚠️ فيديو نزل على فيسبوك وفيه مشكلة: ' . $o['r'][$id]['n']); }
         update_option(self::OPT, $o, false); return ['ok' => 1];
     }
     /** Gemini يسمع: فيه كلام بشري؟ [0|1, النص] أو null */

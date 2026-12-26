@@ -413,7 +413,7 @@ class MWC_Social {
         $len = filesize($file);
         // العنوان = أول سطرين كلام بس (من غير فواصل ━ ولا إيموجي زيادة) + المدينة، عشان بحث يوتيوب
         $hl = trim(preg_replace('~\s+~u', ' ', preg_replace('~https?://\S+|#[^\s#]+|[\x{2190}-\x{2BFF}\x{FE0F}\x{1F000}-\x{1FAFF}]~u', '', explode('━', $cap)[0])));
-        $Y = self::yt_meta($hl, self::$topic, $c['id'] . '|' . $file . '|' . $cap);
+        $Y = self::yt_meta($hl, self::$topic, $c['id'] . '|' . $file . '|' . $cap, self::$kw);
         $meta = ['snippet' => ['title' => $Y['title'], 'description' => $Y['kw'] . "\n\n" . $cap . "\n\n🖼️ أعمالنا: " . home_url('/oxygen-gallery/'), 'tags' => $Y['tags'], 'categoryId' => '26', 'defaultLanguage' => 'ar', 'defaultAudioLanguage' => 'ar'], 'status' => ['privacyStatus' => 'public', 'selfDeclaredMadeForKids' => false]];
         $r = wp_remote_post('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', ['timeout' => 60, 'headers' => ['Authorization' => 'Bearer ' . $c['auth']['token'],
             'Content-Type' => 'application/json; charset=UTF-8', 'X-Upload-Content-Type' => $mime, 'X-Upload-Content-Length' => (string) $len], 'body' => wp_json_encode($meta)]);
@@ -426,9 +426,9 @@ class MWC_Social {
         return $v['id'] ?? 'ok';
     }
     /** عنوان وكلمات يوتيوب (2026-12-22): الناس بتبحث «الخدمة + الحي + المدينة» ← ده أول العنوان، وبعده جملة التصميم */
-    static function yt_meta($hl, $topic, $seed) {
+    static function yt_meta($hl, $topic, $seed, $own = '') {
         $KW = class_exists('MWC_Design') ? MWC_Design::KW : ['brand' => ['شركة صيانة مكيفات']]; $L = $KW[$topic] ?? $KW['brand']; $h = crc32((string) $seed);
-        $city = $h % 2 ? 'جدة' : 'مكة'; $D = MWC_PostLib::DISTRICTS[$city]; $d = $D[intdiv($h, 3) % count($D)]; $k = $L[intdiv($h, 5) % count($L)];
+        $city = $h % 2 ? 'جدة' : 'مكة'; $D = MWC_PostLib::DISTRICTS[$city]; $d = $D[intdiv($h, 3) % count($D)]; $k = $own !== '' ? $own : $L[intdiv($h, 5) % count($L)];
         $loc = in_array($topic, ['tips-general', 'tips-guide'], true) ? $city : (strpos($d, 'حي ') === 0 ? $d : 'حي ' . $d) . ' ' . $city;
         $kw = $k . ' ' . $loc; $room = 90 - mb_strlen($kw) - 3; $t = trim((string) preg_replace('~^[\s\-|—.،]+|[\s\-|—.،]+$~u', '', $hl));
         if (mb_strlen($t) > $room) { $t = mb_substr($t, 0, $room); $sp = mb_strrpos($t, ' '); if ($sp > 12) $t = mb_substr($t, 0, $sp); }
@@ -562,18 +562,21 @@ class MWC_Social {
         $used[] = $n; $c['used'][$f] = array_merge($sea, $used);
         return $n;
     }
+    static $kw = '';   // كلمة البحث المطابقة لمحتوى الفيديو
     static $topic = 'brand';   // قسم آخر كابشن (يوتيوب بيبني منه العنوان والكلمات)
     static function caption($f, $n, $platform = 'facebook') {
         $m = MWC_Status::meta_of($f, $n); $own = (string) ($m['caption'] ?? '');
         if (($m['src'] ?? '') === 'design' && trim($own) === '' && class_exists('MWC_Design')) $own = MWC_Design::lead($m);   // التصميم: عنوانه هو أول سطر في البوست
-        if ($f === MWC_Status::VF || $f === 'designs' || (!empty($m['topic']) && isset(MWC_Status::custom()[$f]))) $f = (string) ($m['topic'] ?? 'brand'); self::$topic = (string) $f; $fd = MWC_Status::feed(new WP_REST_Request()); $fb = $fd['captions'][$f] ?? 'أكسجين للصيانة — مكة وجدة';
+        if ($f === MWC_Status::VF || $f === 'designs' || (!empty($m['topic']) && isset(MWC_Status::custom()[$f]))) $f = (string) ($m['topic'] ?? 'brand'); self::$topic = (string) $f; self::$kw = class_exists('MWC_Design') ? MWC_Design::kwm($m['story'] ?? '') : ''; $fd = MWC_Status::feed(new WP_REST_Request()); $fb = $fd['captions'][$f] ?? 'أكسجين للصيانة — مكة وجدة';
         if (!class_exists('MWC_PostLib')) return trim($own) ?: $fb;
         MWC_PostLib::$sz = !empty($m['season']) ? MWC_Season::pack($m['season'], $n . $platform) : null; $r = MWC_PostLib::compose($platform, $f, $n, $own, $fb); MWC_PostLib::$sz = null;
         if (preg_match('~esoo|01035350894|درشابة|سمخراط|الرحمانية|كفر غنيم|البحيرة|فرد شعر|بروتين~iu', $r)) throw new Exception('اتمنع: النص فيه كلام خاص بـESOO');   // العزل من الناحيتين (علي 2026-12-24)
         return $r;
     }
     /** «زي الكل» = فولدرات النشر العامة، «مخصص» = اللي متعلّم عليه للحساب ده (ممكن فيه فولدرات خاصة) */
-    static function eff($c) { return ($c['mode'] ?? 'all') === 'custom' ? array_values(array_diff(array_intersect((array) ($c['folders'] ?? []), array_keys(MWC_Status::all_folders())), [MWC_Status::VF, 'inbox'])) : MWC_Status::enabled(); }
+    /** يوتيوب وتيك توك: فيديوهات بصوت بس. الصور كانت بتتحول شرايح + نشيد، وشرايحها من أقسام مختلفة عن العنوان (علي 2026-12-26) */
+    static function vonly($c) { return in_array($c['p'] ?? '', ['youtube', 'tiktok'], true); }
+    static function eff($c) { if (self::vonly($c) && class_exists('MWC_Check') && MWC_Check::main()) return []; return ($c['mode'] ?? 'all') === 'custom' ? array_values(array_diff(array_intersect((array) ($c['folders'] ?? []), array_keys(MWC_Status::all_folders())), [MWC_Status::VF, 'inbox'])) : MWC_Status::enabled(); }
     /** الحساب ده عايز إيه: story = كل صورة/فيديو يتنشر ستوري كمان (فيسبوك وانستجرام)، vid = ياخد من فولدر الفيديوهات */
     static function wants($c, $k) {
         if ($k === 'story') return in_array($c['p'], ['facebook', 'instagram'], true) && (!isset($c['story']) || !empty($c['story']));
@@ -632,7 +635,7 @@ class MWC_Social {
             $due = $mins < $start ? 0 : min($n, (int) floor(($mins - $start) / max(1, $step)) + 1);
             if ($n === 1) $due = $mins >= $start ? 1 : 0;
             if (self::held($ch)) { if ((int) $ch['rate_done'] < $due) { $ch['rate_done'] = $due; $ch_changed = true; } continue; }   // من غير تعويض دفعة واحدة بعد الراحة
-            $fs = self::eff($ch); if (self::wants($ch, 'vid') && array_diff(self::auto_vids($ch), (array) ($ch['used'][MWC_Status::VF] ?? []))) { $im = $fs; $fs = []; foreach ($im as $z) array_push($fs, MWC_Status::VF, MWC_Status::VF, $z); if (!$fs) $fs = [MWC_Status::VF]; } if (!$fs) continue;   // الفيديو قبل الصور: فيديوهين وبعدهم صورة (علي 2026-12-26)
+            $fs = self::eff($ch); if (self::wants($ch, 'vid') && array_diff(self::auto_vids($ch), (array) ($ch['used'][MWC_Status::VF] ?? []))) { $im = $fs; $fs = []; foreach ($im as $z) array_push($fs, MWC_Status::VF, MWC_Status::VF, $z); if (!$fs) $fs = [MWC_Status::VF]; } if (!$fs && self::vonly($ch)) { if ((int) $ch['rate_done'] < $due) { $ch['rate_done'] = $due; $ch_changed = true; } continue; } if (!$fs) continue;   // الفيديو قبل الصور: فيديوهين وبعدهم صورة (علي 2026-12-26)
             while ((int) $ch['rate_done'] < $due) {
                 $i = (int) ($ch['rate_i'] ?? 0); $ch['rate_i'] = $i + 1; $f = $fs[$i % count($fs)];
                 $name = $f === MWC_Status::VF ? self::pick($ch, $f, $k, self::auto_vids($ch)) : self::pick($ch, $f, $k);
@@ -676,6 +679,7 @@ class MWC_Social {
             $txt = in_array($it['fmt'] ?? '', ['text', 'headline', 'slogan', 'info', 'promo'], true);
             if (MWC_Season::blocked($txt ? ['season' => $it['season'] ?? ''] : MWC_Status::meta_of($it['f'], $it['n']))) continue;   // المناسبة خلصت والمنشور لسه في الطابور: ما ينزلش
             if (!$txt && !is_file($file)) { self::log($ch['name'], $it['f'], $it['n'], false, 'الملف اتشال من المكتبة'); continue; }
+            if (!$txt && self::vonly($ch) && !MWC_Status::is_video($it['n']) && ($it['why'] ?? '') !== 'manual') continue;
             $done++;
             $vid = !$txt && MWC_Status::is_video($it['n']); $fmt = $it['fmt'] ?? 'post'; $tag = ($vid ? '🎬 ' : '') . (['post' => 'بوست', 'story' => 'ستوري', 'reel' => 'ريلز', 'text' => '📝 نص', 'headline' => '📰 مانشيت', 'slogan' => '📣 شعار', 'info' => '💡 معلومة', 'promo' => '🎁 عرض'][$fmt] ?? $fmt);
             self::$cur = ['ch' => $ch['name'], 'f' => $it['f'], 'n' => $it['n'], 'tag' => $tag];
