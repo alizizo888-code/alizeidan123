@@ -1,8 +1,7 @@
 # مكتبة nakheel
 
-المنشور: 90 · المعاد تدويره: 0
+المنشور: 91 · المعاد تدويره: 0
 
-- 76. [المكيفات المركزية والباكج: أخطاء شائعة في التشغيل تقصر عمر المكيف في المحلات التجارية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_292.html) — 1551 كلمة — claude-code — guide — 2026-12-23
 - 77. [المكيفات المركزية والباكج: اختيار الفني وأسئلة تطرحها قبل الاتفاق في المحلات التجارية | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_23.html) — 1714 كلمة — claude-code — mistakes — 2026-12-24
 - 78. [المكيفات المركزية والباكج: استهلاك الكهرباء المرتفع وكيف تخفضه في المحلات التجارية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_594.html) — 1616 كلمة — claude-code — checklist — 2026-12-24
 - 79. [المكيفات المركزية والباكج: جدول صيانة دورية على مدار السنة في المحلات التجارية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_939.html) — 1700 كلمة — claude-code — qa — 2026-12-24
@@ -17,9 +16,9 @@
 - 88. [المكيفات المركزية والباكج: تأثير الغبار والرطوبة على أداء المكيف في المحلات التجارية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_646.html) — 1756 كلمة — claude-code — qa — 2026-12-26
 - 89. [المكيفات المركزية والباكج: متى يكون الاستبدال أوفر من الإصلاح؟ في المحلات التجارية | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_408.html) — 1622 كلمة — claude-code — checklist — 2026-12-26
 - 90. [المكيفات المركزية والباكج: ضعف التبريد في غرفة دون أخرى في المحلات التجارية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_789.html) — 1467 كلمة — claude-code — guide — 2026-12-26
+- 91. [المكيفات المركزية والباكج: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المحلات التجارية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_878.html) — 1582 كلمة — claude-code — mistakes — 2026-12-26
 
 ## آخر الأحداث
-- 2026-12-24 07:26 published 80: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_570.html
 - 2026-12-24 09:25 published 81: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_505.html
 - 2026-12-25 01:22 published 82: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_24.html
 - 2026-12-25 03:23 published 83: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_676.html
@@ -31,3 +30,4 @@
 - 2026-12-26 05:28 plan 89 rejected: short: 778 words
 - 2026-12-26 06:20 published 89: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_408.html
 - 2026-12-26 07:25 published 90: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_789.html
+- 2026-12-26 09:20 published 91: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_878.html
