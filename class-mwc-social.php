@@ -629,7 +629,7 @@ class MWC_Social {
             $due = $mins < $start ? 0 : min($n, (int) floor(($mins - $start) / max(1, $step)) + 1);
             if ($n === 1) $due = $mins >= $start ? 1 : 0;
             if (self::held($ch)) { if ((int) $ch['rate_done'] < $due) { $ch['rate_done'] = $due; $ch_changed = true; } continue; }   // من غير تعويض دفعة واحدة بعد الراحة
-            $fs = self::eff($ch); if (self::wants($ch, 'vid') && array_diff(self::auto_vids($ch), (array) ($ch['used'][MWC_Status::VF] ?? []))) $fs[] = MWC_Status::VF; if (!$fs) continue;
+            $fs = self::eff($ch); if (self::wants($ch, 'vid') && array_diff(self::auto_vids($ch), (array) ($ch['used'][MWC_Status::VF] ?? []))) { $im = $fs; $fs = []; foreach ($im as $z) array_push($fs, MWC_Status::VF, MWC_Status::VF, $z); if (!$fs) $fs = [MWC_Status::VF]; } if (!$fs) continue;   // الفيديو قبل الصور: فيديوهين وبعدهم صورة (علي 2026-12-26)
             while ((int) $ch['rate_done'] < $due) {
                 $i = (int) ($ch['rate_i'] ?? 0); $ch['rate_i'] = $i + 1; $f = $fs[$i % count($fs)];
                 $name = $f === MWC_Status::VF ? self::pick($ch, $f, $k, self::auto_vids($ch)) : self::pick($ch, $f, $k);

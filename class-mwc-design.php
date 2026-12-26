@@ -151,12 +151,13 @@ class MWC_Design {
         $out = []; $ch = false;
         // الأقسام بالتبادل: غسيل ← صيانة ← تركيب ← تبريد ← نصايح … عشان كل قسم يتملي بسرعة
         $lng = false; $seen = []; $rk = []; foreach ($q as $id => $x) { $tf = explode('/', $x['k'], 2)[0]; $seen[$tf] = ($seen[$tf] ?? 0) + 1; $rk[$id] = $seen[$tf]; }
-        uksort($q, function ($a, $b) use ($rk, $q) { return [empty($q[$a]['story']), !MWC_Story::hot($q[$a]['sk'] ?? ''), empty($q[$a]['long']), empty($q[$a]['simple']), $rk[$a]] <=> [empty($q[$b]['story']), !MWC_Story::hot($q[$b]['sk'] ?? ''), empty($q[$b]['long']), empty($q[$b]['simple']), $rk[$b]]; });   // الريلز الطويلة (واحد في المرة) والشكل البسيط الأول
+        uksort($q, function ($a, $b) use ($rk, $q) { return [empty($q[$a]['story']), strpos((string) ($q[$a]['sk'] ?? ''), 'offer-') !== 0, !MWC_Story::hot($q[$a]['sk'] ?? ''), empty($q[$a]['long']), empty($q[$a]['simple']), $rk[$a]] <=> [empty($q[$b]['story']), strpos((string) ($q[$b]['sk'] ?? ''), 'offer-') !== 0, !MWC_Story::hot($q[$b]['sk'] ?? ''), empty($q[$b]['long']), empty($q[$b]['simple']), $rk[$b]]; });   // الريلز الطويلة (واحد في المرة) والشكل البسيط الأول
         foreach ($q as $id => &$x) {
             $il = strpos($x['k'], 'illus/') === 0;
             if ((!$il && !isset($S[$x['k']])) || $x['at'] < time() - 10 * 86400 || ($x['st'] === 'run' && $x['tries'] >= 6 && $x['t'] < time() - 1800)) { unset($q[$id]); $ch = true; continue; }
             if (count($out) >= 2 || ((!empty($x['long']) || !empty($x['story'])) && $lng) || !($x['st'] === 'wait' || ($x['st'] === 'run' && $x['t'] < time() - 1800))) continue;
-            if (!empty($x['story'][0]['vg']) && strpos((string) $req->get_param('cap'), 'veg') === false) continue;   // حارة الخضار: لحد ما سيرفر الرسم ياخد التحديث
+            if (!empty($x['story'][0]['vg']) && strpos((string) $req->get_param('cap'), preg_match('/[KBSMWG]/', implode('', array_column($x['story'], 'vg'))) ? 'cat' : 'veg') === false) continue;   // حارة الخضار: لحد ما سيرفر الرسم ياخد التحديث
+            if (!empty($x['story']) && in_array('offer', array_column($x['story'], 's'), true) && strpos((string) $req->get_param('cap'), 'offer') === false) continue;   // مشهد العرض والعدّاد
             if (!empty($x['story'])) {   // MWC_Story: ريل بصوت + صورة المشكلة والحل
                 $out[] = ['id' => $id, 'topic' => self::topic($x['top'] ?? 'brand'), 'img' => 1, 'vid' => 1, 'story' => $x['story'], 'voice' => $x['voice'] ?? '', 'vl' => $x['vl'] ?? null, 'vo' => (int) ($x['vo'] ?? 0), 'audio' => '']; $lng = true; $x['st'] = 'run'; $x['t'] = time(); $x['tries']++; $ch = true; continue;
             }

@@ -93,7 +93,24 @@ class MWC_PostLib {
     /** عروض شغالة دلوقتي (اللي تاريخها خلص بتقف لوحدها) */
     static function live_promos() {
         $today = gmdate('Y-m-d');
-        return array_values(array_filter(self::promos(), function ($x) use ($today) { return !empty($x['on']) && trim((string) ($x['t'] ?? '')) !== '' && (empty($x['end']) || $x['end'] >= $today); }));
+        return array_values(array_filter(array_merge(self::promos(), self::site_offers()), function ($x) use ($today) { return !empty($x['on']) && trim((string) ($x['t'] ?? '')) !== '' && (empty($x['end']) || $x['end'] >= $today); }));
+    }
+    /** عروض لوحة متقن الشغالة دلوقتي (علي 2026-12-26): بتتقري وقت النشر، فلو العرض اتقفل أو سعره اتغير البوست يتغير معاه. بس اللي عليه خصم حقيقي */
+    static function site_offers() {
+        static $r = null; if ($r !== null) return $r; $r = []; global $wpdb;
+        try {
+            $q = $wpdb->suppress_errors(true); $rows = (array) $wpdb->get_col("SELECT data FROM {$wpdb->prefix}mutqan_docs WHERE coll = 'offers' LIMIT 30"); $wpdb->suppress_errors($q);
+            foreach ($rows as $j) {
+                $o = json_decode((string) $j, true); if (!is_array($o) || empty($o['active']) || ($o['specialtyId'] ?? 'ac') !== 'ac') continue;
+                $n = (int) ($o['qty'] ?? 0); $p = (int) ($o['price'] ?? 0); $old = (int) ($o['oldPrice'] ?? 0); if ($n < 1 || $p < 1 || $old <= $p) continue;
+                $end = !empty($o['days']) && !empty($o['startAt']) ? strtotime($o['startAt']) + 86400 * (int) $o['days'] : 0; if ($end && $end < time() && empty($o['renew'])) continue;
+                $k = ['wash' => 'غسيل', 'maintenance' => 'صيانة', 'install' => 'تركيب'][$o['acMode'] ?? ''] ?? ''; if ($k === '') continue;
+                $u = mb_strpos((string) ($o['acType'] ?? ''), 'سبليت') !== false ? ' سبليت' : ' ' . trim((string) ($o['acType'] ?? '')); $c = $n === 1 ? 'مكيف' : ($n === 2 ? 'مكيفين' : $n . ($n > 10 ? ' مكيف' : ' مكيفات'));
+                $g = ($o['kind'] ?? '') === 'gift' && ($o['giftMode'] ?? '') === 'free' && (int) ($o['giftQty'] ?? 0) === 1 && (int) ($o['buyQty'] ?? 0) === 2 ? ' — اغسل اثنين والثالث هدية' : '';
+                $r[] = ['on' => 1, 't' => 'عرض أكسجين الشغال الحين 🎁', 'd' => $k . ' ' . $c . $u . ' بـ' . $p . ' ريال بدل ' . $old . $g . ($end && empty($o['renew']) ? '' : ' ⏰ لفترة محدودة'), 'end' => $end && empty($o['renew']) ? gmdate('Y-m-d', $end + 10800) : ''];
+            }
+        } catch (Throwable $e) { $r = []; }
+        return $r;
     }
     /** سطر عرض: العنوان + التفاصيل + العد التنازلي لو له تاريخ نهاية */
     static function promo_line($seed, $folder = '') {
@@ -103,7 +120,7 @@ class MWC_PostLib {
         $x = $L[crc32($seed . 'pr') % count($L)]; $line = '📣 ' . $x['t'] . ': ' . $x['d'];
         if (!empty($x['end'])) {
             $days = (int) floor((strtotime($x['end'] . ' 23:59:59 +03:00') - time()) / 86400);
-            $cd = ['⏳ الحقوا العرض قبل ينتهي', '⏰ العرض لفترة محدودة', '🔥 آخر فرصة'][crc32($seed . 'cd') % 3];
+            $cd = $days <= 0 ? '🔥 آخر فرصة' : ['⏳ الحق العرض قبل ما ينتهي', '⏰ العرض لفترة محدودة', '⌛ الحق قبل نهاية الخصم'][crc32($seed . 'cd') % 3];
             $line .= "\n" . $cd . ($days <= 0 ? ' — اليوم آخر يوم!' : ' — باقي ' . $days . ($days === 1 ? ' يوم' : ($days <= 10 ? ' أيام' : ' يوم')));
         }
         return $line;

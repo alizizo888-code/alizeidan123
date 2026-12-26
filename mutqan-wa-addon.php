@@ -2,12 +2,12 @@
 /**
  * Plugin Name: مركز الواتساب — إضافات (ردود جاهزة بالصوت + فولدرات الستوري)
  * Description: «🤖 مساعد الواتساب» بينفّذ أوامر جوه المركز بس (بحث، إرسال، جماعي، إيقاف/تشغيل الرد الآلي)؛ «🎙️ ردود جاهزة» نص + صوت لكل الحالات، تتبعت في المحادثة أو لرقم تاني؛ و«🖼️ فولدرات الستوري» رفع/تنزيل صور حالات الواتساب اللي بتتنشر 3 مرات في اليوم. بيشتغل فوق «مركز الواتساب» من غير ما يعدّل ملفاته — قفل الإضافة دي = رجوع كامل.
- * Version: 1.49.2
+ * Version: 1.50.0
  * Author: Oxygen / Mutqan
  * Requires PHP: 7.4
  */
 if (!defined('ABSPATH')) exit;
-define('MWCA_VER', '1.49.2');
+define('MWCA_VER', '1.50.0');
 
 add_action('plugins_loaded', function () {
     if (!defined('MWC_NS') || !class_exists('MWC_Users')) return;   // مركز الواتساب لازم يكون شغال
@@ -25,6 +25,7 @@ add_action('plugins_loaded', function () {
     require_once __DIR__ . '/class-mwc-watch.php';
     require_once __DIR__ . '/class-mwc-promo.php';
     require_once __DIR__ . '/class-mwc-long.php';
+    require_once __DIR__ . '/class-mwc-offers.php';   // العروض المحدودة
     require_once __DIR__ . '/class-mwc-story.php';
     require_once __DIR__ . '/class-mwc-esoo.php';   // سيستم ESOO المعزول: /esoo/
     require_once __DIR__ . '/class-mwc-esoo-voice.php';   // صوت الشرح والحوارات لـ ESOO
