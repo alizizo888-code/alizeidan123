@@ -562,7 +562,7 @@ def _ofcard(x):
     o = 'بدل ' + x['old'] + ' ريال'; f = D.F(9, 74); w = D.tw(o, f); d.text((480, 590), o, font=f, fill=(100, 116, 139), anchor='mm', direction='rtl'); d.line((480 - w / 2 - 14, 600, 480 + w / 2 + 14, 580), fill=(220, 38, 38), width=9)
     d.text((480, 690), 'داخلي وخارجي • ضمان 15 يوم • السعر قبل الضريبة', font=D.F(9, 38), fill=(20, 26, 48), anchor='mm', direction='rtl'); return im
 def _ofhead(x):
-    im = Image.new('RGBA', (1000, 170), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle((60, 10, 940, 160), 75, fill=(255, 210, 31), outline=(255, 255, 255), width=8); d.text((455, 80), 'عرض لفترة محدودة', font=D.F(9, 82), fill=(120, 14, 14), anchor='mm', direction='rtl'); im.alpha_composite(D.emo('23f3', 104), (818, 33)); return im
+    im = Image.new('RGBA', (1000, 170), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle((60, 10, 940, 160), 75, fill=(255, 210, 31), outline=(255, 255, 255), width=8); d.text((455, 80), 'عرض محدود', font=D.F(9, 82), fill=(120, 14, 14), anchor='mm', direction='rtl'); im.alpha_composite(D.emo('23f3', 104), (818, 33)); return im
 def _digit(s, l):
     im = Image.new('RGBA', (210, 290), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle((5, 5, 205, 215), 34, fill=(15, 23, 42), outline=(255, 210, 31), width=6); d.line((8, 110, 202, 110), fill=(51, 65, 85), width=4); d.text((105, 106), s, font=D.F(9, 130), fill=(255, 255, 255), anchor='mm'); d.text((105, 252), l, font=D.F(9, 48), fill=(255, 255, 255), anchor='mm', direction='rtl'); return im
 def sc_offer(c, t, T, o):
@@ -571,17 +571,13 @@ def sc_offer(c, t, T, o):
     if not o.get('cd'):
         e = ez((t - .12) / .3); z = e * (1 + .12 * math.sin(min(1, max(0, t - .12) / .5) * math.pi) + .012 * math.sin(t * 6)); c.save(); c.translate(540, 940); c.scale(z + .001, z + .001); put(c, cached('ofc' + x['p'] + x['q'], 960, 760, lambda k: put(k, surf(_ofcard(x)), 0, 0)), -480, -380); c.restore()
     else:
-        import time as _t
-        if '_n' not in o: o['_n'] = _t.time()
-        r = max(0, int(x['ends'] - o['_n'] - t)); V = [(r // 86400, 'يوم'), (r // 3600 % 24, 'ساعة'), (r // 60 % 60, 'دقيقة'), (r % 60, 'ثانية')]; fr = (x['ends'] - o['_n'] - t) % 1
-        a = 'اليوم آخر يوم!' if x.get('last') else 'الحق قبل نهاية العرض'; tput(c, txt(a, 90, '#ffffff', 8, '#7f1d1d'), 540, 610)
-        for i, (v, l) in enumerate(V):
-            e = ez((t - .1 - i * .08) / .25); z = e * (1.09 - .09 * min(1, (1 - fr) * 5) if i == 3 else 1); c.save(); c.translate(165 + i * 250, 830); c.scale(z + .001, z + .001); put(c, cached(f'dg{v:02d}{l}', 210, 290, lambda k, v=v, l=l: put(k, surf(_digit(f'{v:02d}', l)), 0, 0)), -105, -110); c.restore()
-        box(c, 110, 1080, 860, 230, 50, '#ffffff'); tput(c, txt(x['q'] + ' بـ' + x['p'] + ' ريال', 92, '#dc2626'), 540, 1148); tput(c, txt('ينتهي ' + x['day'], 60, '#0f172a'), 540, 1250)
+        e = ez(t / .3); c.save(); c.translate(540, 720); c.rotate(.16 * math.sin(t * 9) * (1 if t % 1.4 < .8 else .15)); z = e * (1 + .05 * math.sin(t * 6)); c.scale(z + .001, z + .001); put(c, cached('ofg', 330, 330, lambda k: put(k, surf(D.emo('23f3', 330)), 0, 0)), -165, -165); c.restore()
+        e = ez((t - .15) / .25); z = e * (1 + .10 * math.sin(min(1, max(0, t - .15) / .4) * math.pi) + .02 * math.sin(t * 7)); c.save(); c.translate(540, 985); c.scale(z + .001, z + .001); tput(c, txt(x['hl'], 116, '#ffffff', 9, '#7f1d1d'), 0, 0); c.restore()
+        box(c, 110, 1090, 860, 230, 50, '#ffffff'); tput(c, txt(x['q'] + ' بـ' + x['p'] + ' ريال', 92, '#dc2626'), 540, 1158); tput(c, txt('اتصل واسأل عن العرض', 60, '#0f172a'), 540, 1260)
     dust(c, t, 26, '#ffffff', 7)
 def offer_poster(st):
     x = next(s for s in st if s['s'] == 'offer')['of']; sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, 1350); c = cairo.Context(sf); _sunburst(c, .4); put(c, surf(_ofhead(x)), 40, 190); put(c, surf(_ofcard(x).resize((816, 646), Image.LANCZOS)), 132, 375)
-    tput(c, txt('الحق قبل نهاية العرض', 88, '#ffffff', 8, '#7f1d1d'), 540, 1085); tput(c, txt('ينتهي ' + x['day'], 58, '#ffd21f', 5, '#7f1d1d'), 540, 1172)
+    tput(c, txt('الحق قبل ما يخلص العرض', 88, '#ffffff', 8, '#7f1d1d'), 540, 1085); tput(c, txt('اتصل واسأل عن العرض', 62, '#ffd21f', 5, '#7f1d1d'), 540, 1172)
     sf.flush(); im = Image.frombuffer('RGBA', (W, 1350), bytes(sf.get_data()), 'raw', 'BGRA', 0, 1).convert('RGBA'); im.alpha_composite(D.logo_disc(LOGO, 150), (465, 22)); d = ImageDraw.Draw(im); d.rectangle((0, 1232, W, 1350), fill=(249, 115, 22)); im.alpha_composite(D.emo('phone', 64), (508, 1259)); d.text((270, 1289), D.PHONES[0], font=D.F(9, 62), fill=(255, 255, 255), anchor='mm'); d.text((810, 1289), D.PHONES[1], font=D.F(9, 62), fill=(255, 255, 255), anchor='mm')
     b = io.BytesIO(); im.convert('RGB').save(b, 'JPEG', quality=92); return b.getvalue()
 def txt(s, z, col, st=0, sc='#060a16', wt=9):
