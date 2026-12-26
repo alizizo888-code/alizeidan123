@@ -135,6 +135,7 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
     /** أول ما الحكاية تجهز تتنشر على طول (علي 2026-12-22)، زيادة على المعدل اليومي: واحدة كل نص ساعة، وبحد لكل منصة عشان ما تتحظرش */
     const XCAP = ['facebook' => 12, 'instagram' => 6, 'youtube' => 3, 'threads' => 10, 'tiktok' => 1]; const XWA = 4;
     static function express() {
+        if (class_exists('MWC_Check') && MWC_Check::hold()) return;
         $h = (int) MWC_Store::riyadh('G'); if ($h < 8 || $h >= 23 || !class_exists('MWC_Social')) return; $o = self::o(); if (time() < (int) ($o['xnext'] ?? 0)) return;
         // النوعيات بالدور: الأقدم نشرًا الأول، وجوه كل نوعية الأقدم في المكتبة
         $n = ''; $ty = ''; $best = PHP_INT_MAX; $xt = (array) ($o['xt'] ?? []); foreach (MWC_Status::metas() as $k => $m) if (strpos($k, MWC_Status::VF . '/') === 0 && !empty($m['story']) && empty($m['xp']) && ($m['state'] ?? '') !== 'archived') { $y = self::type($m['story']); $w = (int) ($xt[$y] ?? 0); $ph = class_exists('MWC_Learn') ? MWC_Learn::hours($y, self::PRIO[$y] ?? 0) : (self::PRIO[$y] ?? 0); if ($w && $ph && time() - $w >= $ph * 3600) $w = 1; if ($y === 'offer') $w = 0; if ($w < $best) { $best = $w; $ty = $y; $n = substr($k, strlen(MWC_Status::VF) + 1); } }
