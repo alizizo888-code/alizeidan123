@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) exit;
  * - اللي نزل فعلًا على فيسبوك بيتفتح ويتقاس هو كمان.
  */
 class MWC_Check {
-    const OPT = 'mwc_check', HEAR = 70;
+    const OPT = 'mwc_check', HEAR = 95;
     static function o() { $o = get_option(self::OPT, []); return array_merge(['r' => []], is_array($o) ? $o : []); }
     static function main() { return substr(MWC_Status::base()['dir'], -19) === '/uploads/mwc-status'; }
     /** ينفع ينزل تلقائي؟ لازم فيه كلام: تصميمنا = حكاية بصوت اتفحصت، واللي مرفوع = اتسمع وفيه كلام. «وزّع دلوقتي» اليدوي ما بيقفش هنا */

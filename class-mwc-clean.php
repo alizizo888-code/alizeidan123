@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) exit;
  * - فيديوهات القناة اللي النظام ما رفعهاش ما بتتلمسش.
  */
 class MWC_Clean {
-    const OPT = 'mwc_clean', DAY = 90, GO = 1, OLD = 0;   // OLD=1: فيديوهات النظام القديم قبل 22 ديسمبر كمان
+    const OPT = 'mwc_clean', DAY = 90, GO = 1, OLD = 1;   // OLD: شرايح النظام القديم قبل 22 ديسمبر (15 ثانية بالظبط). فيديوهات علي المرفوعة مدتها مختلفة وما بتتلمسش
     /** اللي اتراجع بالإيد: صور + نشيد أو مؤثرات من غير كلام */
     const PRIV = 'SeabrcyRihk tRXFzmmAVIo 73unI6WTAKE -FMiZYiG04c _LugSJmG3cE m3aKwqRJ_5k 4xQxwjRiABM 5Hmu9KPXoII i89fAxRUqqY g6jwNPUn39U 5MXDl4c6dTg dLjvn1rnoD4 e7C1Y0Vbltw 5X5tKmvLuFY 8cNd-I3QQUs YctM9WZoWwM 2hpTV3haC2w HqYlKfdRjzU qUYys2EBTLw eimKMcHnn4k M43WS0vKqOo e836zaPglMU hSuR8DfWquk 07eU3xqyjAI dyJyyH1v0Bk 5CI5Dtx4Bkc 7PiL9AINSWo';
     /** حكايات بصوت كابشنها اتغير بعد النشر */
@@ -28,11 +28,15 @@ class MWC_Clean {
             foreach ($o['yt'] as $id => &$x) { if ($x['act'] !== 'private') continue; if (isset(self::SK[$id])) { if (mb_strpos($x['t'], self::SK[$id] . ' حي') === 0) { unset($o['yt'][$id]); continue; } $x['act'] = 'title'; $x['kw'] = self::SK[$id]; } elseif (!isset($P[$id])) unset($o['yt'][$id]); } unset($x);
             $q = MWC_Check::o(); foreach ($q['r'] as $id => $x) if ($x['w'] === 'old' && !isset($x['o'])) { $z = $o['fb'][substr($x['n'], 4)] ?? []; if (($z['at'] ?? '9') > '2026-12-22T13' || ($z['t'] ?? '') === '') unset($q['r'][$id]); } update_option(MWC_Check::OPT, $q, false); update_option(self::OPT, $o, false); return;
         }
-        if (self::OLD && $o['v'] < 3) { $o['v'] = 3; foreach ((array) ($o['other'] ?? []) as $id => $t) if (preg_match('~راسلنا على الواتساب|━━~u', $t)) $o['yt'][$id] = ['c' => '', 'act' => 'private', 't' => $t, 's' => 'old']; update_option(self::OPT, $o, false); }
+        if (self::OLD && $o['v'] < 3) { $o['v'] = 3; foreach ($o['yt'] as &$x) $x['tr'] = 0; unset($x); $T = array_filter((array) ($o['other'] ?? []), function ($t) { return (bool) preg_match('~راسلنا على الواتساب|━━~u', $t); }); $yc = null; foreach ($C as $c) if ($c['p'] === 'youtube') { $yc = $c; break; }
+            if ($yc) foreach (array_chunk(array_keys($T), 50) as $ids) try { foreach ((array) (MWC_Comments::yt('GET', 'videos', ['part' => 'contentDetails,snippet', 'id' => implode(',', $ids)], $yc)['items'] ?? []) as $v) { $id = $v['id']; $o['len'][$id] = $v['contentDetails']['duration'] ?? ''; $cid = ''; foreach ($C as $c) if ($c['p'] === 'youtube' && $c['ext'] === ($v['snippet']['channelId'] ?? '')) $cid = $c['id'];
+                if ($cid !== '' && preg_match('~^PT1[4-6]S$~', $o['len'][$id])) $o['yt'][$id] = ['c' => $cid, 'act' => 'private', 't' => $T[$id], 's' => 'old']; } } catch (Throwable $e) { $o['e']['old'] = mb_substr($e->getMessage(), 0, 160); }
+            update_option(self::OPT, $o, false); return; }
         if (!self::GO) return; $day = MWC_Store::riyadh('Y-m-d'); if ($o['d'] !== $day) { $o['d'] = $day; $o['n'] = 0; } $k = 0;
+        if (($o['wait'] ?? 0) > time()) return;
         foreach ($o['yt'] as $id => &$x) {
             if (isset($x['done']) || ($x['tr'] ?? 0) >= 3 || $k >= 6 || $o['n'] >= self::DAY) continue; $k++; $o['n']++; $x['tr'] = ($x['tr'] ?? 0) + 1;
-            try { $x['done'] = $x['act'] === 'private' ? self::hide($C[$x['c']] ?? self::owner($C, $id), $id) : self::retitle($C[$x['c']], $id, $x['kw']); unset($x['e']); } catch (Throwable $e) { $x['e'] = mb_substr($e->getMessage(), 0, 160); if (stripos($x['e'], 'quota') !== false) { $o['n'] = self::DAY; $x['tr']--; break; } }
+            try { $x['done'] = $x['act'] === 'private' ? self::hide($C[$x['c']] ?? self::owner($C, $id), $id) : self::retitle($C[$x['c']], $id, $x['kw']); unset($x['e']); } catch (Throwable $e) { $x['e'] = mb_substr($e->getMessage(), 0, 160); if (stripos($x['e'], 'insufficient') !== false || strpos($x['e'], 'HTTP 401') === 0) { $x['tr'] = 0; $o['n']--; $o['need'] = $x['c']; $o['wait'] = time() + 600; break; } if (stripos($x['e'], 'quota') !== false) { $o['n'] = self::DAY; $x['tr']--; break; } }
         }
         unset($x); if ($k) { update_option(self::OPT, $o, false); if (!array_filter($o['yt'], function ($x) { return !isset($x['done']); })) MWC_Design::logx('🧹 يوتيوب اتنضف: ' . count(array_filter($o['yt'], function ($x) { return $x['act'] === 'private'; })) . ' خاص • ' . count(array_filter($o['yt'], function ($x) { return $x['act'] === 'title'; })) . ' عنوان اتظبط'); }
     }
