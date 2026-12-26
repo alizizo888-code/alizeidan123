@@ -19,7 +19,6 @@
 - 88. [المكيفات المركزية والباكج: تأثير الغبار والرطوبة على أداء المكيف في المحلات التجارية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_646.html) — 1756 كلمة — claude-code — qa — 2026-12-26
 
 ## آخر الأحداث
-- 2026-12-24 00:27 published 77: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_23.html
 - 2026-12-24 02:19 published 78: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_594.html
 - 2026-12-24 05:26 published 79: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_939.html
 - 2026-12-24 07:26 published 80: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_570.html
@@ -31,3 +30,4 @@
 - 2026-12-25 09:22 published 86: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_586.html
 - 2026-12-26 00:25 published 87: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_25.html
 - 2026-12-26 02:20 published 88: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_646.html
+- 2026-12-26 05:28 plan 89 rejected: short: 778 words
