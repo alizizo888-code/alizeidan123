@@ -336,6 +336,15 @@ def nasheed_open(j):
     r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vn", "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "44100", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out], capture_output=True, timeout=300)
     if r.returncode != 0: raise RuntimeError(r.stderr.decode()[-160:])
     log("av open done", j["id"], "sec %.0f" % d, "low", low, send_chunks(lambda b: avpost(dict(b, low=low)), j["id"], out, "nasheed.m4a"))
+def probe(j):
+    """🔎 فحص فيديو زي ما هو على المنصة أو في المكتبة: الترميز والصوت وسواد الصورة"""
+    f = "/tmp/pb.mp4"; open(f, "wb").write(get(j["video"], 300)); o = {"size": os.path.getsize(f)}
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,profile,pix_fmt,width,height,has_b_frames,sample_rate,channels,start_time,duration", "-of", "csv=p=0", f], capture_output=True, text=True, timeout=60); o["fmt"] = (r.stdout + r.stderr)[:400].replace("\n", " | ")
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", f, "-vf", "fps=2,blackdetect=d=1:pix_th=0.06", "-af", "silencedetect=n=-45dB:d=1,volumedetect", "-f", "null", "-"], capture_output=True, text=True, errors="ignore", timeout=300).stderr
+    import re
+    o["mean"] = (re.findall(r"mean_volume: (-?[\d.]+)", r) or ["none"])[0]; o["max"] = (re.findall(r"max_volume: (-?[\d.]+)", r) or ["none"])[0]
+    o["sil"] = round(sum(float(x) for x in re.findall(r"silence_duration: ([\d.]+)", r)), 1); o["black"] = round(sum(float(x) for x in re.findall(r"black_duration:([\d.]+)", r)), 1); o["clean"] = int(sound(f)); os.remove(f)
+    log("probe", j["id"], j.get("n", ""), json.dumps(o)); avpost({"id": j["id"], "probe": o})
 def av():
     """🎵 الأناشيد: يسحب الصوت من فيديوهات اللينكات، ويركّب أنشودة على الفيديو الصامت."""
     if not RKEY: return
@@ -345,6 +354,7 @@ def av():
         v, a, o = "/tmp/av.mp4", "/tmp/av_a.m4a", "/tmp/av_out"
         try:
             if j["type"] == "open": nasheed_open(j); continue
+            if j["type"] == "probe": probe(j); continue
             open(v, "wb").write(get(j["video"], 300))
             if j["type"] == "extract":
                 if not has_audio(v): avpost({"id": j["id"], "skip": "no_audio"}); log("av extract: no audio", j["id"]); continue
@@ -360,7 +370,7 @@ def av():
                 log("av dub done", j["id"], send_chunks(avpost, j["id"], o + ".mp4", "dub.mp4"))
         except Exception as e:
             log("av error", j.get("id"), str(e)[:160])
-            try: avpost({"id": j["id"], "error": str(e)[:180]})
+            try: avpost({"id": j["id"], "error": str(e)[:180]} if j.get("type") != "probe" else {"id": j["id"], "probe": {"error": str(e)[:180]}})
             except Exception: pass
 
 FJOBS = FEED.replace("/status-media/feed", "/status-media/fetch/jobs")
