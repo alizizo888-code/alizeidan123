@@ -1270,7 +1270,7 @@ def track(st, wav, nasheed, A):
     if nasheed and not A: at_(_pcm(['-stream_loop', '-1', '-i', nasheed], T, .9), 0)
     return bytes(buf), bytes(vb)
 def make(st, out, wav=None, nasheed=None, vl=None, vo=0):
-    A = prep(st, wav, vl, vo); tmp = out + '.v.mp4'; render(st, tmp, 22); T = total(st); w = out + '.pcm'; w2 = out + '.v.pcm'; fxs, vo_ = track(st, wav, nasheed, A); open(w, 'wb').write(fxs); open(w2, 'wb').write(vo_); raw = ['-f', 's16le', '-ar', str(SR), '-ac', '1', '-i']
+    A = prep(st, wav, vl, vo); tmp = out + '.v.mp4'; render(st, tmp, 26 if any(x in 'KBSMWG' for s in st for x in s.get('vg', '')[:1]) else 22); T = total(st); w = out + '.pcm'; w2 = out + '.v.pcm'; fxs, vo_ = track(st, wav, nasheed, A); open(w, 'wb').write(fxs); open(w2, 'wb').write(vo_); raw = ['-f', 's16le', '-ar', str(SR), '-ac', '1', '-i']
     fc = '[2:a]highpass=f=85,equalizer=f=3000:t=q:w=1:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=8:release=140:makeup=2,asplit=2[v][k];[1:a][k]sidechaincompress=threshold=0.02:ratio=9:attack=15:release=320[b];[b][v]amix=inputs=2:normalize=0,' if A else '[1:a]'
     r = subprocess.run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-i', tmp] + raw + [w] + raw + [w2] + ['-filter_complex', fc + 'loudnorm=I=-14:TP=-1.5:LRA=9,aresample=44100[a]', '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-ac', '2', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-t', f'{T:.3f}', out], capture_output=True, timeout=150)
     if r.returncode: raise RuntimeError('mix ' + r.stderr.decode()[-300:])
