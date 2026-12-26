@@ -7,6 +7,11 @@ from illus import rr, lin, rad, rgb, snowflake
 W, H, FPS = 1080, 1920, 30
 P2 = 2 * math.pi
 LOGO = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logo.png'))
+_sc0 = cairo.Context.scale
+def _scale(self, x, y=None):
+    """تكبير قريب من صفر بيوقّع cairo (مصفوفة مالهاش معكوس) والفيديو كله بيقع: حد أدنى"""
+    y = x if y is None else y; f = lambda v: v if abs(v) >= 1e-3 else (-1e-3 if v < 0 else 1e-3); _sc0(self, f(x), f(y))
+if cairo.Context.scale.__name__ != '_scale': cairo.Context.scale = _scale
 def ez(x): x = max(0., min(1., x)); return x * x * (3 - 2 * x)
 def surf(im):
     im = im.convert('RGBa'); r, g, b, a = im.split(); buf = bytearray(Image.merge('RGBa', (b, g, r, a)).tobytes())
@@ -509,7 +514,7 @@ def sc_types(c, t, T, o):
     put(c, cached('tybg', W, H, lambda k: sky(k, W, ('#030816', '#0a2348', '#155a8c', '#38a3d1'), 60, 3)), 0, 0); glow(c, 540, 1100, 700, '#6fd3ff', .25); cw, ch = 316, 268
     for i, k in enumerate(K.ALL):
         s = cached('k' + k, cw, ch, lambda q: put(q, surf(tycard(k, cw, ch)), 0, 0)); g = ez((t - .1 - i * T * .075) / .45); x = W - 36 - (i % 3 + 1) * cw - (i % 3) * 30; y = 700 + (i // 3) * (ch + 28)
-        if g > 0: c.save(); c.translate(x + cw / 2, y + ch / 2 + 40 * (1 - g)); q = .7 + .3 * g + .04 * math.sin(max(0, 1 - g) * 9); c.scale(q, q); put(c, s, -cw / 2, -ch / 2, g); c.restore()
+        if g > .002: c.save(); c.translate(x + cw / 2, y + ch / 2 + 40 * (1 - g)); q = .7 + .3 * g + .04 * math.sin(max(0, 1 - g) * 9); c.scale(q, q); put(c, s, -cw / 2, -ch / 2, g); c.restore()
     dust(c, t, 26, '#d8f1ff', 4)
 def tycard(k, w, h):
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im); cold = k in ('cool', 'freeze'); d.rounded_rectangle((1, 1, w - 2, h - 2), 28, fill=(222, 241, 255, 255) if cold else (255, 255, 255, 255), outline=(14, 165, 233, 255) if cold else (148, 178, 205, 255), width=4)
@@ -546,10 +551,10 @@ def sc_end(c, t, T, o):
     for k in range(26): u = (t * .12 + R.random()) % 1; snowflake(c, R.random() * W + math.sin(t + k) * 24, u * H, R.uniform(8, 20), .5, (1, 1, 1))
     s = cached('end' + o.get('tags', '') + str(o.get('of')), W, H, lambda k: put(k, surf(endcard(o)), 0, 0)); g = ez(t / .6); c.save(); c.translate(540, 960); q = .92 + .08 * g; c.scale(q, q); put(c, s, -540, -960, g); c.restore()
     e = ez((t - .25) / .35); z = e * (1 + .035 * max(0, math.sin(t * 6)))   # زرار الاتصال بينبض
-    if e > 0: c.save(); c.translate(540, 1218); c.scale(z, z); put(c, cached('ecta', 900, 260, lambda k: put(k, surf(_cta(o)), 0, 0)), -450, -130); c.translate(-340, 0); c.rotate(.22 * math.sin(t * 26) * (1 if (t % 1.3) < .6 else 0)); put(c, cached('eph', 130, 130, lambda k: put(k, surf(D.emo('phone', 130)), 0, 0)), -65, -65); c.restore()
+    if e > .002: c.save(); c.translate(540, 1218); c.scale(z, z); put(c, cached('ecta', 900, 260, lambda k: put(k, surf(_cta(o)), 0, 0)), -450, -130); c.translate(-340, 0); c.rotate(.22 * math.sin(t * 26) * (1 if (t % 1.3) < .6 else 0)); put(c, cached('eph', 130, 130, lambda k: put(k, surf(D.emo('phone', 130)), 0, 0)), -65, -65); c.restore()
     for i in range(3):
         e = ez((t - .8 - i * .22) / .25); h = t - 1.7 - i * .45; z = e * (1 - .14 * math.sin(math.pi * h / .3) if 0 < h < .3 else 1)
-        if e > 0: c.save(); c.translate(810 - i * 270, 1662); c.scale(z, z); put(c, cached('esoc' + str(i), 230, 130, lambda k, i=i: put(k, surf(_soc(i)), 0, 0)), -115, -65); c.restore()
+        if e > .002: c.save(); c.translate(810 - i * 270, 1662); c.scale(z, z); put(c, cached('esoc' + str(i), 230, 130, lambda k, i=i: put(k, surf(_soc(i)), 0, 0)), -115, -65); c.restore()
 def _sunburst(c, t, a='#b91c1c', b='#dc2626'):
     c.set_source_rgb(*rgb(a)); c.paint(); c.set_source_rgb(*rgb(b)); c.save(); c.translate(540, 900); c.rotate(t * .12)
     for i in range(14): c.move_to(0, 0); c.arc(0, 0, 1700, i * P2 / 14, i * P2 / 14 + P2 / 28); c.close_path(); c.fill()
@@ -927,16 +932,54 @@ def sc_rate(c, t, T, o):
     box(c, -300, -520, 600, 250, 56, '#f1f5f9'); box(c, -300, -330, 600, 26, 10, '#94a3b8'); lg(c, 235, -480, 58); _face3(c, 0, -420, .95, t, .5 * abs(math.sin(t * 9)) if t < T - .6 else 0, 'h' if ok else 'a' if n == 1 else 'w')
     for i in range(5):
         x = 260 - i * 130; _star(c, x, 62, 58, '#cbd5e1'); u = (t - .45 - i * .2) / .2
-        if i < n and u > 0: z = ez(u) * (1 + .35 * math.sin(min(1, u) * math.pi)); _star(c, x, 62, 58 * z, '#f59e0b')
+        if i < n and u > .03: z = ez(u) * (1 + .35 * math.sin(min(1, u) * math.pi)); _star(c, x, 62, 58 * z, '#f59e0b')
     c.restore(); dust(c, t, 24, '#ffffff', 7)
+def _wrap(d, x, z, w):
+    f = D.F(9, z); L = [[]]
+    for q in x.split():
+        if L[-1] and D.tw(' '.join(L[-1] + [q]), f) > w: L.append([])
+        L[-1].append(q)
+    return [' '.join(q) for q in L]
+def _sug(x, i, hot):
+    im = Image.new('RGBA', (900, 118), (0, 0, 0, 0)); d = ImageDraw.Draw(im); z = 50
+    while D.tw(x, D.F(9, z)) > 740: z -= 2
+    d.rounded_rectangle((4, 4, 896, 114), 30, fill=(224, 242, 254) if hot else (255, 255, 255)); d.ellipse((824, 36, 856, 68), outline=(100, 116, 139), width=7); d.line((830, 66, 814, 84), fill=(100, 116, 139), width=8); d.text((790, 57), x, font=D.F(9, z), fill=(15, 23, 42), anchor='rm', direction='rtl'); return im
+def sc_srch(c, t, T, o):
+    """بحث الناس: السؤال بيتكتب حرف حرف والاقتراحات بتنزل، وبعدها إجابة الفني"""
+    if o.get('ans'):
+        _hq(c, o['n'], min(1, t / T)); a = o['ans']; e = ez(t / .3); L = _wrap(None, o['ar'], 62, 800); h = 190 + 88 * len(L); c.save(); c.translate(540, 1240 + 60 * (1 - e)); c.scale(.9 + .1 * e, .9 + .1 * e)
+        def cd(k): box(k, 10, 14, 920, h, 46, '#000000', .22); box(k, 6, 6, 920, h, 46, '#ffffff'); box(k, 900, 60, 14, h - 110, 7, '#f97316'); tput(k, txt(a, 58, '#ea580c'), 866 - txt(a, 58, '#ea580c').get_width() / 2 + 30, 76); [tput(k, txt(x, 62, '#0f172a'), 866 - txt(x, 62, '#0f172a').get_width() / 2 + 30, 172 + i * 88) for i, x in enumerate(L)]
+        put(c, cached('sra' + a + o['ar'], 950, h + 40, cd), -470, -h / 2, e); c.restore(); return
+    q = cached('srbg', 135, 240, lambda k: None); g = cairo.Context(q); g.save(); g.scale(.125, .125); _hq(g, o['n'], .40 + .05 * t / max(1, T)); g.restore(); q.flush()
+    c.save(); c.scale(8, 8); c.set_source_surface(q, 0, 0); c.paint(); c.restore(); c.set_source_rgba(.95, .98, 1, .55); c.paint(); tput(c, txt('اسأل فني أكسجين', 78, '#0b3b66'), 540, 440); w = o['ar']; tt = min(1.9, T * .55); n = int(len(w) * min(1, t / tt)); s = w[:n]; z = 62
+    while D.tw(w, D.F(9, z)) > 720: z -= 2
+    box(c, 74, 552, 940, 160, 80, '#000000', .18); box(c, 70, 540, 940, 160, 80, '#ffffff'); c.arc(934, 612, 24, 0, P2); c.set_source_rgb(*rgb('#f97316')); c.set_line_width(10); c.stroke(); limb(c, [(917, 631), (900, 650)], 11, '#f97316')
+    if s: m = txt(s, z, '#0f172a'); put(c, m, 878 - m.get_width() + 30, 620 - m.get_height() / 2)
+    if t % .8 < .45: box(c, 868 - (D.tw(s, D.F(9, z)) if s else 0) - 8, 578, 6, 84, 3, '#0ea5e9')
+    for i, x in enumerate(o['sg']):
+        e = ez((t - tt * .45 - i * .32) / .25)
+        if e > .002: put(c, cached('sg' + x, 900, 118, lambda k, x=x, i=i: put(k, surf(_sug(x, i, i == len(o['sg']) - 1)), 0, 0)), 90, 730 + i * 130 + 24 * (1 - e), e)
+def sc_bill(c, t, T, o):
+    """فاتورة الإهمال: ورقة بتطلع من الطابعة بند بند، وفي الآخر ختم"""
+    _sunburst(c, t * .5, '#134e4a', '#0f766e'); it = o['it']; n = len(it); H1 = 250 + n * 128 + (190 if o.get('tot') else 40); g = ez(t / .45)
+    def pg(k):
+        box(k, 0, 0, 860, H1, 10, '#fffef5'); [poly(k, [(i * 43, H1 - 1), (i * 43 + 21.5, H1 + 22), (i * 43 + 43, H1 - 1)], '#fffef5') for i in range(20)]; tput(k, txt(o['hd'], 84, '#0f172a'), 430, 82); tput(k, txt('الصندوق: مكيفك العزيز', 42, '#64748b'), 430, 164); [box(k, 40 + i * 27, 212, 15, 5, 2, '#94a3b8') for i in range(29)]
+        for i, (a, b) in enumerate(it):
+            y = 286 + i * 128; za = 54
+            while D.tw(a, D.F(9, za)) + D.tw(b, D.F(9, 46)) > 740: za -= 2
+            m = txt(a, za, '#0f172a'); put(k, m, 820 - m.get_width() + 30, y - m.get_height() / 2); m = txt(b, 46, '#b91c1c'); put(k, m, 40 - 30, y - m.get_height() / 2); [box(k, 44 + j * 27, y + 60, 12, 3, 1, '#e2e8f0') for j in range(29)]
+        if o.get('tot'): y = 286 + n * 128; box(k, 30, y - 20, 800, 120, 24, '#0f172a'); tput(k, txt(o['tot'], _fz(o['tot'], 56, 760), '#ffd21f'), 430, y + 40)
+    s = cached('bl' + repr(it) + str(o.get('tot')), 860, H1 + 30, pg); add = 128 if n > 1 else H1; off = add * (1 - g) if not o.get('tot') else 190 * (1 - g); c.save(); c.rectangle(0, 432, W, H); c.clip(); put(c, s, 110, 432 - off); c.restore(); box(c, 60, 392, 960, 56, 28, '#0b1220'); box(c, 96, 412, 888, 14, 7, '#334155')
+    if o.get('stp'): u = ez((t - .7) / .16); z = 2.4 - 1.4 * u; c.save(); c.translate(540, 940); c.rotate(-.2); c.scale(z, z); im = cached('stmp' + o['stp'], 860, 260, lambda k: (rr(k, 10, 10, 840, 240, 36), k.set_source_rgba(1, 1, 1, .88), k.fill_preserve(), k.set_source_rgb(*rgb('#16a34a')), k.set_line_width(15), k.stroke(), tput(k, txt(o['stp'], _fz(o['stp'], 110, 760), '#16a34a'), 430, 126))); put(c, im, -430, -130, u); c.restore()
+    dust(c, t, 20, '#ffffff', 5)
 def alt_poster(st):
     """غلاف النوعيات الجديدة: أول مشهد كامل + العنوان + الأرقام"""
-    a = st[0]; k = dict(a); k.setdefault('T', 4); sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(sf); q = next((dict(s) for s in st if s['s'] == 'stop' and s.get('go')), k) if a['s'] == 'stop' else dict(next(s for s in st if s['s'] == a['s'] and len(s['msgs']) >= 4)) if a['s'] in ('grp', 'ntf') else k; q.pop('env', 0); q['T'] = 4; SC[q['s']](c, 1.13 if q['s'] != 'rate' else 2.2, 4, q); sf.flush(); im = Image.frombuffer('RGBA', (W, H), bytes(sf.get_data()), 'raw', 'BGRA', 0, 1).convert('RGBA'); y0 = {'ring': 240, 'stop': 260, 'grp': 0, 'ntf': 290, 'rate': 260}[a['s']]; o = im.crop((0, y0, W, y0 + 1350)) if a['s'] != 'grp' else Image.alpha_composite(Image.new('RGBA', (W, 1350)), Image.new('RGBA', (W, 1350)))
+    a = st[0]; k = dict(a); k.setdefault('T', 4); sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(sf); q = next((dict(s) for s in st if s['s'] == 'stop' and s.get('go')), k) if a['s'] == 'stop' else dict(next(s for s in st if s['s'] == a['s'] and len(s['msgs']) >= 4)) if a['s'] in ('grp', 'ntf') else dict(next(s for s in st if s.get('it') and len(s['it']) >= 3)) if a['s'] == 'bill' else k; q.pop('env', 0); q['T'] = 4; SC[q['s']](c, {'rate': 2.2, 'srch': 3.6}.get(q['s'], 1.13), 4, q); sf.flush(); im = Image.frombuffer('RGBA', (W, H), bytes(sf.get_data()), 'raw', 'BGRA', 0, 1).convert('RGBA'); y0 = {'ring': 240, 'stop': 260, 'grp': 0, 'ntf': 290, 'rate': 260, 'srch': 250, 'bill': 250}[a['s']]; o = im.crop((0, y0, W, y0 + 1350)) if a['s'] != 'grp' else Image.alpha_composite(Image.new('RGBA', (W, 1350)), Image.new('RGBA', (W, 1350)))
     if a['s'] == 'grp': o.paste(im.crop((0, 250, W, 440)), (0, 0)); o.paste(im.crop((0, 1600 - 890, W, 1600)), (0, 190)); o.paste(im.crop((0, 1600, W, 1870)), (0, 1080))
     d = ImageDraw.Draw(o); d.rectangle((0, 1225, W, 1350), fill=(249, 115, 22)); o.alpha_composite(D.emo('phone', 64), (508, 1256)); d.text((270, 1286), D.PHONES[0], font=D.F(9, 62), fill=(255, 255, 255), anchor='mm'); d.text((810, 1286), D.PHONES[1], font=D.F(9, 62), fill=(255, 255, 255), anchor='mm'); ti = a['ti'][1]; z = 84
     while D.tw(ti, D.F(9, z)) > 940: z -= 2
     n = D.tw(ti, D.F(9, z)) + 90; d.rounded_rectangle((540 - n / 2, 1085, 540 + n / 2, 1205), 60, fill=(255, 210, 31)); d.text((540, 1142), ti, font=D.F(9, z), fill=(20, 26, 48), anchor='mm', direction='rtl'); b = io.BytesIO(); o.convert('RGB').save(b, 'JPEG', quality=92); return b.getvalue()
-SC = {'clip': sc_clip, 'ntf': sc_ntf, 'rate': sc_rate, 'ring': sc_ring, 'vcall': sc_vcall, 'grp': sc_grp, 'stop': sc_stop, 'offer': sc_offer, 'skit': sc_skit, 'spot': sc_spot, 'wise': sc_wise, 'face': sc_face, 'chat': sc_chat, 'sign': sc_sign, 'judge': sc_judge, 'ba': sc_ba, 'call': sc_call, 'hot': sc_hot, 'walk': sc_walk, 'top': sc_top, 'fix': sc_fix, 'cool': sc_cool, 'store': sc_store, 'roof': sc_roof, 'types': sc_types, 'alert': sc_alert, 'phone': sc_phone, 'van': sc_van, 'filter': sc_filter, 'eq': sc_eq, 'end': sc_end}
+SC = {'clip': sc_clip, 'srch': sc_srch, 'bill': sc_bill, 'ntf': sc_ntf, 'rate': sc_rate, 'ring': sc_ring, 'vcall': sc_vcall, 'grp': sc_grp, 'stop': sc_stop, 'offer': sc_offer, 'skit': sc_skit, 'spot': sc_spot, 'wise': sc_wise, 'face': sc_face, 'chat': sc_chat, 'sign': sc_sign, 'judge': sc_judge, 'ba': sc_ba, 'call': sc_call, 'hot': sc_hot, 'walk': sc_walk, 'top': sc_top, 'fix': sc_fix, 'cool': sc_cool, 'store': sc_store, 'roof': sc_roof, 'types': sc_types, 'alert': sc_alert, 'phone': sc_phone, 'van': sc_van, 'filter': sc_filter, 'eq': sc_eq, 'end': sc_end}
 # ---------- الكلام ----------
 class Cap:
     def __init__(s, ar, en, T, v=None):
@@ -1128,12 +1171,12 @@ def frame(st, t, sf=None):
     elif i < len(st) - 1 and s['T'] - u < TR and not cut(i + 1): tv = -(s['T'] - u) / TR
     c.set_source_rgb(.02, .05, .1); c.paint(); c.save(); c.save(); tv is not None and trans(c, M[3], tv, M[1]); z = 1 + .035 * u / s['T']; c.translate(540, 1050); c.scale(z, z); c.translate(-540, -1050); SC[s['s']](c, u, s['T'], s); c.restore(); s['s'] != 'hq' and lights(c, M, s, t, u); c.restore(); c.save()
     if s['s'] != 'end':
-        g = cairo.LinearGradient(0, 0, 0, 760 if s['s'] not in ('chat', 'clip', 'skit', 'hq', 'offer', 'ring', 'vcall', 'grp', 'stop', 'ntf', 'rate') else 330); g.add_color_stop_rgba(0, 0, .01, .04, .72); g.add_color_stop_rgba(.7, 0, .01, .04, .42); g.add_color_stop_rgba(1, 0, .01, .04, 0); c.set_source(g); c.rectangle(0, 0, W, 760 if s['s'] not in ('chat', 'clip', 'skit', 'hq', 'offer', 'ring', 'vcall', 'grp', 'stop', 'ntf', 'rate') else 330); c.fill(); brandbar(c); s['s'] == 'hq' and (steps(c, st, i, u, s['T']), (hud_veg if s.get('vg') else hud)(c, u, s), s.get('ep') and not s.get('vg') and hud_cut(c, u, s['T'], s))
+        g = cairo.LinearGradient(0, 0, 0, 760 if s['s'] not in ('chat', 'clip', 'skit', 'hq', 'offer', 'ring', 'vcall', 'grp', 'stop', 'ntf', 'rate', 'srch', 'bill') else 330); g.add_color_stop_rgba(0, 0, .01, .04, .72); g.add_color_stop_rgba(.7, 0, .01, .04, .42); g.add_color_stop_rgba(1, 0, .01, .04, 0); c.set_source(g); c.rectangle(0, 0, W, 760 if s['s'] not in ('chat', 'clip', 'skit', 'hq', 'offer', 'ring', 'vcall', 'grp', 'stop', 'ntf', 'rate', 'srch', 'bill') else 330); c.fill(); brandbar(c); s['s'] == 'hq' and (steps(c, st, i, u, s['T']), (hud_veg if s.get('vg') else hud)(c, u, s), s.get('ep') and not s.get('vg') and hud_cut(c, u, s['T'], s))
         if '_c' not in s: s['_c'] = Cap(s['ar'], s.get('en', ''), s['T'], s.get('v')); s['_c'].t = s.get('vt') or s['_c'].t
         if s['s'] in ('hq', 'offer', 'ring', 'vcall', 'stop'): popline(c, s, u)
         elif s['s'] in ('clip', 'skit'): pop(c, s, u)
-        elif s['s'] not in ('chat', 'grp', 'ntf', 'rate'): s['_c'].draw(c, u)
-    wm = cached('wm', 1000, 1000, lambda k_: put(k_, surf(_wm()), 0, 0)); c.save(); c.translate(540 + 36 * math.sin(t * .5), 1090 + 50 * math.cos(t * .37)); c.rotate(-.12); put(c, wm, -500, -500, .05 if s['s'] in ('ring', 'vcall', 'stop', 'offer', 'grp', 'ntf', 'rate') else .17 if s['s'] not in ('end', 'hq') else .08 if s['s'] in ('hq',) else .0); c.restore()
+        elif s['s'] not in ('chat', 'grp', 'ntf', 'rate', 'srch', 'bill'): s['_c'].draw(c, u)
+    wm = cached('wm', 1000, 1000, lambda k_: put(k_, surf(_wm()), 0, 0)); c.save(); c.translate(540 + 36 * math.sin(t * .5), 1090 + 50 * math.cos(t * .37)); c.rotate(-.12); put(c, wm, -500, -500, .05 if s['s'] in ('ring', 'vcall', 'stop', 'offer', 'grp', 'ntf', 'rate', 'srch', 'bill') else .17 if s['s'] not in ('end', 'hq') else .08 if s['s'] in ('hq',) else .0); c.restore()
     c.restore(); tv is not None and trans2(c, M[3], tv, M[2] if calm(s) and M[3] != 'wipe' else M[1])
     if not i and u < .3: c.set_source_rgba(1, 1, 1, .8 * (1 - u / .3)); c.paint()
     return sf
@@ -1180,6 +1223,9 @@ SFX = {'call': [("anoisesrc=d=0.7:c=pink:a=0.5,highpass=f=300,lowpass=f=4000,afa
 def fx(s):
     k = s['s']; T = s['T']
     if k == 'ring': return [(f"aevalsrc='(0.45*sin(2*PI*880*t)+0.3*sin(2*PI*1109*t))*(0.5+0.5*sin(2*PI*22*t))*between(mod(t,1.5),0,0.85)':s=44100:d={T:.2f}", 0, .34), (f"aevalsrc='0.5*sin(2*PI*72*t)*between(mod(t,1.5),0,0.85)':s=44100:d={T:.2f}", 0, .45)]
+    if k == 'srch' and not s.get('ans'): return [("anoisesrc=d=0.03:c=white:a=0.6,highpass=f=1800,afade=t=out:d=0.03", .06 + i * .095, .5) for i in range(int(min(1.9, T * .55) / .095))] + [("sine=f=1175:d=0.09,afade=t=out:d=0.09", min(1.9, T * .55) * .45 + i * .32, .35) for i in range(len(s['sg']))]
+    if k == 'srch': return [("aevalsrc='0.4*sin(2*PI*784*t)*exp(-7*t)+0.35*sin(2*PI*1175*max(0,t-0.12))*gt(t,0.12)*exp(-7*max(0,t-0.12))':s=44100:d=0.6", .02, .5)]
+    if k == 'bill': return [("anoisesrc=d=0.5:c=white:a=0.5,highpass=f=900,tremolo=f=34:d=0.9", 0, .3)] + ([("aevalsrc='0.9*sin(2*PI*(130-70*t)*t)*exp(-12*t)':s=44100:d=0.4", .84, .9)] if s.get('stp') else [])
     if k == 'rate': return [(f"aevalsrc='0.5*sin(2*PI*{620 + i * 110}*t)*exp(-9*t)':s=44100:d=0.4", .45 + i * .2, .6) for i in range(s['st5'])] + ([("aevalsrc='0.6*sin(2*PI*(210-90*t)*t)*exp(-3*t)':s=44100:d=0.8", 1., .5)] if s['st5'] < 3 else [])
     if k == 'ntf': return [("aevalsrc='0.45*sin(2*PI*1318*t)*exp(-8*t)+0.35*sin(2*PI*1760*max(0,t-0.1))*gt(t,0.1)*exp(-8*max(0,t-0.1))':s=44100:d=0.6", .02, .6), ("aevalsrc='0.5*sin(2*PI*75*t)*lt(t,0.3)':s=44100:d=0.35", .02, .5)]
     if k == 'grp': return [("aevalsrc='0.5*sin(2*PI*(900+700*t)*t)*exp(-14*t)+0.3*sin(2*PI*1568*t)*exp(-9*t)':s=44100:d=0.45", .02, .55)]
@@ -1348,7 +1394,7 @@ def cover(st):
     L, z = _fit(d, hook, 66, PW - 480); [d.text((PW - 50, 985 + (i - (len(L) - 1) / 2) * z * 1.35), x, font=D.F(9, z), fill=(255, 255, 255), anchor='rm', direction='rtl', stroke_width=4, stroke_fill=(3, 14, 34)) for i, x in enumerate(L)]
     d.rounded_rectangle((30, 1200, PW - 30, 1318), 58, fill=(249, 115, 22)); d.text((PW // 2 + 40, 1256), '0549423050  •  0536554731', font=D.F(9, 58), fill=(255, 255, 255), anchor='mm'); im.alpha_composite(D.emo('phone', 70), (66, 1224)); b = __import__('io').BytesIO(); im.convert('RGB').save(b, 'JPEG', quality=92); return b.getvalue()
 def poster(st):
-    if st[0]['s'] in ('ring', 'grp', 'stop', 'ntf', 'rate'): return alt_poster(st)
+    if st[0]['s'] in ('ring', 'grp', 'stop', 'ntf', 'rate', 'srch', 'bill'): return alt_poster(st)
     if any(s['s'] == 'offer' for s in st): return offer_poster(st)
     if st[0]['s'] in ('hq', 'skit'): return cover(st)
     if any(s['s'] == 'skit' for s in st): z_ = [s for s in st if s['s'] == 'skit']; b_ = next((s for s in z_ if s.get('k') == '1'), None) or next((s for s in z_ if s.get('k') in ('v', 'w', 'x')), z_[1]); o_ = next(s for s in z_[::-1] if s['n'].startswith(('tech-ac', 'cold-ok', 'champ'))) if any(s['n'].startswith(('tech-ac', 'cold-ok', 'champ')) for s in z_) else z_[-1]; st = [dict(st[0], s='clip', tpl='', i=0)] + [dict(b_, s='clip', i=3, skit=1), dict(o_, s='clip', i=5, skit=1), dict(b_, s='clip', i=3, skit=1), dict(b_, s='clip', i=3, skit=1), dict(o_, s='clip', i=5, skit=1), st[-1]]
