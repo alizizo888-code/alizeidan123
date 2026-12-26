@@ -40,9 +40,11 @@ class MWC_Check {
     }
     /** يجهز الفيديوهات اللي عليها الدور، نوعية من كل صنف، بالكتير 4 مستنيين */
     static function prepare() {
-        $j = MWC_Audio::jobs_all(); $w = 0; foreach ($j as $x) if ($x['type'] === 'safe') $w++; if ($w >= 4) return; $G = []; $dir = MWC_Status::base()['dir'] . '/' . MWC_Status::VF . '/';
-        foreach (MWC_Status::metas() as $k => $m) { if (strpos($k, MWC_Status::VF . '/') !== 0 || ($m['src'] ?? '') !== 'design' || !empty($m['enc']) || ($m['state'] ?? '') === 'archived') continue; $n = substr($k, strlen(MWC_Status::VF) + 1); if (is_file($dir . $n)) $G[!empty($m['xp']) || ($m['state'] ?? '') === 'published' ? '~' : MWC_Story::type($m['story'] ?? '')][] = $n; }
-        $old = $G['~'] ?? []; unset($G['~']); $L = []; for ($i = 0; $G && $i < 4; $i++) foreach ($G as $a) if (isset($a[$i])) $L[] = $a[$i]; if (!$L) $L = $old;
+        $j = MWC_Audio::jobs_all(); $w = 0; foreach ($j as $x) if ($x['type'] === 'safe') $w++; if ($w >= 4) return; $G = []; $rd = []; $dir = MWC_Status::base()['dir'] . '/' . MWC_Status::VF . '/';
+        foreach (MWC_Status::metas() as $k => $m) { if (strpos($k, MWC_Status::VF . '/') !== 0 || ($m['src'] ?? '') !== 'design' || ($m['state'] ?? '') === 'archived') continue; $y = MWC_Story::type($m['story'] ?? ''); if (!empty($m['enc'])) { if (empty($m['xp']) && ($m['state'] ?? '') !== 'published' && self::ok($m)) $rd[$y] = ($rd[$y] ?? 0) + 1; continue; } $n = substr($k, strlen(MWC_Status::VF) + 1); if (is_file($dir . $n)) $G[!empty($m['xp']) || ($m['state'] ?? '') === 'published' ? '~' : $y][] = $n; }
+        $old = $G['~'] ?? []; unset($G['~']); $xt = (array) (MWC_Story::o()['xt'] ?? []);
+        uksort($G, function ($a, $b) use ($rd, $xt) { return [$a !== 'offer', $rd[$a] ?? 0, $xt[$a] ?? 0] <=> [$b !== 'offer', $rd[$b] ?? 0, $xt[$b] ?? 0]; });   // النوعية اللي مالهاش جاهز الأول: قبل كده القديم كان بيسد الطابور على المسلسلات الجديدة
+        $L = []; for ($i = 0; $G && $i < 4; $i++) foreach ($G as $a) if (isset($a[$i])) $L[] = $a[$i]; if (!$L) $L = $old;
         foreach ($L as $n) { $id = 's' . substr(sha1($n), 0, 15); if (isset($j[$id])) continue; $j[$id] = ['type' => 'safe', 'n' => $n, 'at' => time()]; if (++$w >= 4) break; } update_option(MWC_Audio::JOBS, $j, false);
     }
     static function jobs() {
