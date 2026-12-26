@@ -462,6 +462,9 @@ class MWC_Social {
     }
     static function fb_reel($c, $url, $cap) {
         $t = $c['auth']['token'];
+        $lf = self::url_file($url); if ($lf && class_exists('MWC_Comp') && MWC_Comp::is(MWC_Status::meta_of(MWC_Status::VF, basename($lf))['story'] ?? '')) {   // التجميعة أطول من 90 ثانية: فيديو صفحة عادي مش ريلز
+            $r = self::http('POST', self::g($c['ext'] . '/videos'), ['timeout' => 120, 'body' => ['file_url' => $url, 'description' => $cap, 'access_token' => $t]]); return $r['id'] ?? '';
+        }
         $s = self::http('POST', self::g($c['ext'] . '/video_reels'), ['body' => ['upload_phase' => 'start', 'access_token' => $t]]);
         self::rupload($c, $s['video_id'], $url);
         self::http('POST', self::g($c['ext'] . '/video_reels'), ['body' => ['upload_phase' => 'finish', 'video_id' => $s['video_id'], 'video_state' => 'PUBLISHED', 'description' => $cap, 'access_token' => $t]]);
@@ -586,7 +589,7 @@ class MWC_Social {
     /** صورة = بوست (+ ستوري)، فيديو = ريلز (+ ستوري) — كلهم في نفس الوقت */
     static function push(&$q, $ch, $f, $n, $why) {
         $q[] = ['ch' => $ch['id'], 'f' => $f, 'n' => $n, 'why' => $why, 'fmt' => MWC_Status::is_video($n) ? 'reel' : 'post'];
-        if (self::wants($ch, 'story')) { $q[] = ['ch' => $ch['id'], 'f' => $f, 'n' => $n, 'why' => $why, 'fmt' => 'story']; return 2; }
+        if (self::wants($ch, 'story') && !($f === MWC_Status::VF && class_exists('MWC_Comp') && MWC_Comp::is(MWC_Status::meta_of($f, $n)['story'] ?? ''))) { $q[] = ['ch' => $ch['id'], 'f' => $f, 'n' => $n, 'why' => $why, 'fmt' => 'story']; return 2; }
         return 1;
     }
     /** «📤 وزّع دلوقتي» من فولدر الفيديوهات */

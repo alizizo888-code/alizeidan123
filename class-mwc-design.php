@@ -156,6 +156,10 @@ class MWC_Design {
             $il = strpos($x['k'], 'illus/') === 0;
             if ((!$il && !isset($S[$x['k']])) || $x['at'] < time() - 10 * 86400 || ($x['st'] === 'run' && $x['tries'] >= 6 && $x['t'] < time() - 1800)) { unset($q[$id]); $ch = true; continue; }
             if (count($out) >= 2 || ((!empty($x['long']) || !empty($x['story'])) && $lng) || !($x['st'] === 'wait' || ($x['st'] === 'run' && $x['t'] < time() - 1800))) continue;
+            if (!empty($x['comp'])) {   // MWC_Comp: تجميعة حلقات جاهزة (بالليل بس)
+                if (strpos((string) $req->get_param('cap'), 'x4') === false || (int) MWC_Store::riyadh('G') > 7) continue;
+                $out[] = ['id' => $id, 'topic' => self::topic($x['top'] ?? 'brand'), 'img' => 1, 'vid' => 1, 'comp' => $x['comp'], 'ti' => $x['ti'], 'audio' => '']; $lng = true; $x['st'] = 'run'; $x['t'] = time(); $x['tries']++; $ch = true; continue;
+            }
             if (!empty($x['story'][0]['vg']) && strpos((string) $req->get_param('cap'), preg_match('/[KBSMWG]/', implode('', array_column($x['story'], 'vg'))) ? 'cat' : 'veg') === false) continue;   // حارة الخضار: لحد ما سيرفر الرسم ياخد التحديث
             if (!empty($x['story']) && array_intersect(['srch', 'bill'], array_column($x['story'], 's')) && strpos((string) $req->get_param('cap'), 'x3') === false) continue;   // بحث الناس وفاتورة الإهمال
             if (!empty($x['story']) && array_intersect(['ntf', 'rate'], array_column($x['story'], 's')) && strpos((string) $req->get_param('cap'), 'x2') === false) continue;   // إشعارات المكيف والمكيف يقيّمك
@@ -206,6 +210,7 @@ class MWC_Design {
         $stem = str_replace(' ', '-', self::kw(self::topic($f), $id)) . '-' . substr($id, 0, 4);   // اسم الملف كلمة بحث: صور جوجل بتقراه
         $meta = ['src' => 'design', 'of' => $x['k'], 'topic' => $f, 'v' => $x['v'], 'to' => ['all'], 'state' => 'ready'];
         if (!empty($x['cap'])) $meta['caption'] = $x['cap']; if (!empty($x['long'])) $meta += ['first' => 1, 'long' => 1]; if (!empty($x['story'])) $meta += ['first' => 1, 'story' => (string) ($x['sk'] ?? '1')];
+        if (!empty($x['comp']) && class_exists('MWC_Comp')) $meta['to'] = MWC_Comp::to();
         $sz = $x['season'] ?? ''; if (!$sz) foreach (self::heads() as $hh) if ($hh['id'] === ($x['v']['h'] ?? '')) $sz = $hh['season'] ?? '';
         if ($sz) $meta['season'] = $sz;   // تصميم مناسبة: بينزل في ميعادها بس
         $St = self::o(self::STATS);
