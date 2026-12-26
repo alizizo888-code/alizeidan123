@@ -27,7 +27,7 @@ class MWC_Offers {
                 if (Mutqan_Store::get_raw('offers', 'auto-offer')) Mutqan_Store::delete('offers', 'auto-offer', self::sys());   // النسخة الأولى اللي كانت بتاريخ
                 foreach (self::PLAN as $i => $x) { [$q, $p] = $x; $old = self::official($q); if ($old <= $p) continue;
                     Mutqan_Store::upsert('offers', ['title' => 'عرض محدود: غسيل ' . self::qn($q) . ' سبليت', 'acMode' => 'wash', 'acType' => 'سبليت', 'qty' => $q, 'price' => $p, 'oldPrice' => $old, 'badge' => 'الحق قبل ما يخلص ⏳', 'warranty' => '15 يوم', 'active' => true, 'sort' => $i, 'specialtyId' => 'ac',
-                        'terms' => 'غسيل داخلي وخارجي لـ' . self::qn($q) . ' سبليت في زيارة واحدة لنفس العنوان. السعر قبل الضريبة. العرض محدود.', 'days' => 0, 'startAt' => '', 'renew' => false, 'kind' => 'price', 'extras' => [], 'image' => ''], 'auto-offer-' . $q, ['groupId' => 'main', 'writableBy' => 'admins'], self::sys()); }
+                        'terms' => 'غسيل داخلي وخارجي.. ' . self::qn($q) . ' سبليت في زيارة واحدة لنفس العنوان. السعر قبل الضريبة. العرض محدود.', 'days' => 0, 'startAt' => '', 'renew' => false, 'kind' => 'price', 'extras' => [], 'image' => ''], 'auto-offer-' . $q, ['groupId' => 'main', 'writableBy' => 'admins'], self::sys()); }
                 delete_transient('mq_hub_cfg'); update_option(self::OPT, ['made' => time()], false); if (class_exists('MWC_Design')) MWC_Design::logx('⏳ العروض المحدودة اتفتحت في لوحة متقن من غير تاريخ نهاية');
             } catch (Throwable $e) { if (class_exists('MWC_Design')) MWC_Design::logx('⚠️ العروض ما اتسجلتش في اللوحة: ' . mb_substr($e->getMessage(), 0, 120)); return; }
         }

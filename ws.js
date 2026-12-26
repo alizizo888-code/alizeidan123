@@ -26,5 +26,25 @@
   // إشعار فتح محادثة تبع حساب تاني: نحوّل للحساب الصح الأول
   const cid = wa && new URLSearchParams(location.search).get('chat');
   if (cid) API.req('GET', '/ws/chat?id=' + encodeURIComponent(cid)).then(r => { if (r.ws && r.ws !== cur) { try { localStorage.setItem('mwc_ws', r.ws); } catch (e) {} location.reload(); } }).catch(() => {});
+  // علي 2026-12-26: من صفحة الطلبات في الديسك — ?phone=9665…&line=mwc:3 (أو رقم الخط) → نفتح محادثة العميل على الخط اللي جه منه
+  const qp = wa && new URLSearchParams(location.search), wantPhone = qp && (qp.get('phone') || '').replace(/\D/g, '');
+  if (wantPhone && !cid) {
+    const last9 = x => String(x || '').replace(/\D/g, '').slice(-9), line = qp.get('line') || '';
+    let n = 0; const t = setInterval(async () => {
+      if (++n > 60) { clearInterval(t); return; }
+      if (typeof S === 'undefined' || !S.accounts || !S.accounts.length || typeof openChat !== 'function') return;
+      clearInterval(t);
+      const m = line.match(/^mwc:(\d+)$/);
+      const acc = m ? S.accounts.find(a => +a.id === +m[1]) : (last9(line).length === 9 ? S.accounts.find(a => last9(a.phone) === last9(line)) : null);
+      const all = [...S.chats.values()].filter(c => last9(c.wa_id || c.phone) === last9(wantPhone));
+      const pick = (acc && all.find(c => +c.account_id === +acc.id)) || all.sort((a, b) => (b.last_ts || b.last_in_ts || 0) - (a.last_ts || a.last_in_ts || 0))[0];
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      if (typeof setView === 'function') setView('chats');
+      if (pick) return openChat(pick.id);
+      const actives = S.accounts.filter(a => a.active), useAcc = acc || (actives.length === 1 ? actives[0] : null);
+      if (!useAcc) return say('العميل ده مالوش محادثة لسه — اختار الرقم اللي تكلّمه منه', 6000);
+      try { const c = await API.start(useAcc.id, wantPhone, ''); S.chats.set(c.id, Object.assign(S.chats.get(c.id) || {}, c)); openChat(c.id); } catch (e) { say(e.message, 6000); }
+    }, 500);
+  }
   let tries = 0; const wait = setInterval(() => { if (API.tok || (typeof S !== 'undefined' && S.accounts && S.accounts.length) || ++tries > 60) { clearInterval(wait); draw(); } }, 500);
 })();
