@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) exit;
 class MWC_Check {
     const OPT = 'mwc_check', HOLD = 1;   // HOLD: الفيديوهات واقفة لحد ما الإصلاح يخلص (الصور والنصوص شغالة عادي)
     static function o() { $o = get_option(self::OPT, []); return array_merge(['r' => []], is_array($o) ? $o : []); }
-    static function hold() { return self::HOLD && strpos(MWC_Status::base()['dir'], 'mwc-status') !== false; }
+    static function hold() { return self::HOLD && substr(MWC_Status::base()['dir'], -19) === '/uploads/mwc-status'; }
     static function add(&$o, $n, $w, $url) { $id = 'q' . substr(sha1($w . $n), 0, 15); if (isset($o['r'][$id])) return; $o['r'][$id] = ['n' => $n, 'w' => $w, 'url' => $url, 'at' => time(), 't' => 0, 'tr' => 0]; }
     static function tick() {
         if (get_transient('mwc_check_w') || !class_exists('MWC_Social')) return; set_transient('mwc_check_w', 1, 240); $o = self::o(); $fb = null; foreach (MWC_Social::chans() as $c) if ($c['p'] === 'facebook') { $fb = $c; break; }
