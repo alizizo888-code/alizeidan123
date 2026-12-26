@@ -49,7 +49,7 @@ class MWC_Check {
         foreach ($L as $n) { $id = 's' . substr(sha1($n), 0, 15); if (isset($j[$id])) continue; $j[$id] = ['type' => 'safe', 'n' => $n, 'at' => time()]; if (++$w >= 4) break; } update_option(MWC_Audio::JOBS, $j, false);
     }
     static function jobs() {
-        $o = self::o(); $out = []; foreach ($o['r'] as $id => &$x) { if (isset($x['o']) || $x['tr'] >= 3 || $x['t'] > time() - 900 || count($out) >= 2) continue; $x['t'] = time(); $x['tr']++; $out[] = ['id' => $id, 'type' => 'probe', 'video' => $x['url'], 'n' => $x['w'] . ' ' . mb_substr($x['n'], -12)]; }
+        $o = self::o(); $out = []; uasort($o['r'], function ($a, $b) { $w = ['up' => 0, 'old' => 1]; return ($w[$a['w']] ?? 2) <=> ($w[$b['w']] ?? 2); }); foreach ($o['r'] as $id => &$x) { if (isset($x['o']) || $x['tr'] >= 3 || $x['t'] > time() - 900 || count($out) >= 4) continue; $x['t'] = time(); $x['tr']++; $out[] = ['id' => $id, 'type' => 'probe', 'video' => $x['url'], 'n' => $x['w'] . ' ' . mb_substr($x['n'], -12)]; }
         unset($x); if ($out) update_option(self::OPT, $o, false); return $out;
     }
     /** نتيجة القياس. n = فيديو من المكتبة اتجهز */

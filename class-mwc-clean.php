@@ -7,7 +7,11 @@ if (!defined('ABSPATH')) exit;
  * - فيديوهات القناة اللي النظام ما رفعهاش ما بتتلمسش.
  */
 class MWC_Clean {
-    const OPT = 'mwc_clean', DAY = 90, GO = 0;   // GO=0: قايمة بس، من غير أي تغيير
+    const OPT = 'mwc_clean', DAY = 90, GO = 1, OLD = 0;   // OLD=1: فيديوهات النظام القديم قبل 22 ديسمبر كمان
+    /** اللي اتراجع بالإيد: صور + نشيد أو مؤثرات من غير كلام */
+    const PRIV = 'SeabrcyRihk tRXFzmmAVIo 73unI6WTAKE -FMiZYiG04c _LugSJmG3cE m3aKwqRJ_5k 4xQxwjRiABM 5Hmu9KPXoII i89fAxRUqqY g6jwNPUn39U 5MXDl4c6dTg dLjvn1rnoD4 e7C1Y0Vbltw 5X5tKmvLuFY 8cNd-I3QQUs YctM9WZoWwM 2hpTV3haC2w HqYlKfdRjzU qUYys2EBTLw eimKMcHnn4k M43WS0vKqOo e836zaPglMU hSuR8DfWquk 07eU3xqyjAI dyJyyH1v0Bk 5CI5Dtx4Bkc 7PiL9AINSWo';
+    /** حكايات بصوت كابشنها اتغير بعد النشر */
+    const SK = ['q_HXl683g8Q' => 'صيانة مكيفات', 'I3akMnO-IjQ' => 'صيانة مكيفات', 'UEVpIgaL7X4' => 'صيانة مكيفات', '7d4-HNun3vs' => 'غسيل مكيفات', 'fEhreYRuEak' => 'غسيل مكيفات', '_uy-qtCSUZ8' => 'صيانة مكيفات سبليت', 'Mtw9JuB0gFk' => 'غسيل مكيفات كونسول', 'HOlGxmX1HQ4' => 'غسيل مكيفات كونسول', '9537ufed8NA' => 'صيانة مكيفات', 'XADaQmN3QqQ' => 'صيانة مكيفات', 'gg7I0l99Hg8' => 'غسيل مكيفات سبليت', 'qvL9MDhk-cE' => 'صيانة مكيفات VRF', 'vN6wrQknvaA' => 'غسيل مكيفات'];
     static function o() { $o = get_option(self::OPT, []); return array_merge(['yt' => [], 'fb' => [], 'v' => 0, 'd' => '', 'n' => 0], is_array($o) ? $o : []); }
     static function nz($t) { $t = preg_replace('~[\x{064B}-\x{0652}\x{0640}]~u', '', (string) $t); return preg_replace('~[^\p{Arabic}\p{L}\p{N}]+~u', '', strtr($t, ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا'])); }
     /** الحكاية اللي الكابشن ده بتاعها. '' = مش حكاية بصوت */
@@ -19,10 +23,16 @@ class MWC_Clean {
     static function tick() {
         if (get_transient('mwc_clean_w') || !class_exists('MWC_Comments') || substr(MWC_Status::base()['dir'], -19) !== '/uploads/mwc-status') return; set_transient('mwc_clean_w', 1, 100); $o = self::o(); $C = []; foreach (MWC_Social::chans() as $c) $C[$c['id']] = $c;
         if ($o['v'] < 1) { $o['v'] = 1; update_option(self::OPT, $o, false); self::library(); $o = self::scan($o, $C); update_option(self::OPT, $o, false); return; }
+        if ($o['v'] < 2) {   // المراجعة اليدوية للقايمة قبل أي تغيير
+            $o['v'] = 2; $P = array_flip(explode(' ', self::PRIV));
+            foreach ($o['yt'] as $id => &$x) { if ($x['act'] !== 'private') continue; if (isset(self::SK[$id])) { if (mb_strpos($x['t'], self::SK[$id] . ' حي') === 0) { unset($o['yt'][$id]); continue; } $x['act'] = 'title'; $x['kw'] = self::SK[$id]; } elseif (!isset($P[$id])) unset($o['yt'][$id]); } unset($x);
+            $q = MWC_Check::o(); foreach ($q['r'] as $id => $x) if ($x['w'] === 'old' && !isset($x['o'])) { $z = $o['fb'][substr($x['n'], 4)] ?? []; if (($z['at'] ?? '9') > '2026-12-22T13' || ($z['t'] ?? '') === '') unset($q['r'][$id]); } update_option(MWC_Check::OPT, $q, false); update_option(self::OPT, $o, false); return;
+        }
+        if (self::OLD && $o['v'] < 3) { $o['v'] = 3; foreach ((array) ($o['other'] ?? []) as $id => $t) if (preg_match('~راسلنا على الواتساب|━━~u', $t)) $o['yt'][$id] = ['c' => '', 'act' => 'private', 't' => $t, 's' => 'old']; update_option(self::OPT, $o, false); }
         if (!self::GO) return; $day = MWC_Store::riyadh('Y-m-d'); if ($o['d'] !== $day) { $o['d'] = $day; $o['n'] = 0; } $k = 0;
         foreach ($o['yt'] as $id => &$x) {
             if (isset($x['done']) || ($x['tr'] ?? 0) >= 3 || $k >= 6 || $o['n'] >= self::DAY) continue; $k++; $o['n']++; $x['tr'] = ($x['tr'] ?? 0) + 1;
-            try { $x['done'] = $x['act'] === 'private' ? self::hide($C[$x['c']], $id) : self::retitle($C[$x['c']], $id, $x['kw']); unset($x['e']); } catch (Throwable $e) { $x['e'] = mb_substr($e->getMessage(), 0, 160); if (stripos($x['e'], 'quota') !== false) { $o['n'] = self::DAY; $x['tr']--; break; } }
+            try { $x['done'] = $x['act'] === 'private' ? self::hide($C[$x['c']] ?? self::owner($C, $id), $id) : self::retitle($C[$x['c']], $id, $x['kw']); unset($x['e']); } catch (Throwable $e) { $x['e'] = mb_substr($e->getMessage(), 0, 160); if (stripos($x['e'], 'quota') !== false) { $o['n'] = self::DAY; $x['tr']--; break; } }
         }
         unset($x); if ($k) { update_option(self::OPT, $o, false); if (!array_filter($o['yt'], function ($x) { return !isset($x['done']); })) MWC_Design::logx('🧹 يوتيوب اتنضف: ' . count(array_filter($o['yt'], function ($x) { return $x['act'] === 'private'; })) . ' خاص • ' . count(array_filter($o['yt'], function ($x) { return $x['act'] === 'title'; })) . ' عنوان اتظبط'); }
     }
@@ -43,6 +53,8 @@ class MWC_Clean {
         } catch (Throwable $e) { $o['e'][$c['id']] = mb_substr($e->getMessage(), 0, 200); }
         return $o;
     }
+    /** القناة صاحبة الفيديو (القديم مش متسجل قناته) */
+    static function owner($C, $id) { foreach ($C as $c) if ($c['p'] === 'youtube') { $ch = MWC_Comments::yt('GET', 'videos', ['part' => 'snippet', 'id' => $id], $c)['items'][0]['snippet']['channelId'] ?? ''; foreach ($C as $d) if ($d['p'] === 'youtube' && $d['ext'] === $ch) return $d; break; } throw new Exception('القناة مش معروفة'); }
     static function hide($c, $id) {
         $v = MWC_Comments::yt('GET', 'videos', ['part' => 'status', 'id' => $id], $c)['items'][0]['status'] ?? null; if (!$v) return 'gone'; if (($v['privacyStatus'] ?? '') === 'private') return 'private';
         MWC_Comments::yt('PUT', 'videos', ['part' => 'status'], $c, ['id' => $id, 'status' => ['privacyStatus' => 'private', 'embeddable' => $v['embeddable'] ?? true, 'license' => $v['license'] ?? 'youtube', 'publicStatsViewable' => $v['publicStatsViewable'] ?? true, 'selfDeclaredMadeForKids' => false]]);
