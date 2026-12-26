@@ -430,9 +430,39 @@ def dzpost(body):
 def mem_free():
     try: return int([l for l in open("/proc/meminfo") if l.startswith("MemAvailable")][0].split()[1]) // 1024
     except Exception: return 9999
+def comp(j):
+    """🎞️ تجميعة: مقدمة + الحلقات من غير شاشات الختام + ختام واحد. نسخ من غير إعادة ضغط لما الترميز واحد"""
+    import story, shutil
+    d = "/tmp/comp"; shutil.rmtree(d, ignore_errors=True); os.makedirs(d); t0 = time.time(); P = []
+    ff = lambda a, t=900: subprocess.run(["nice", "-n", "15", "ffmpeg", "-nostdin", "-y", "-loglevel", "error"] + a, capture_output=True, timeout=t)
+    key = lambda f: subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=extradata_hash,width,height,r_frame_rate,sample_rate,channels", "-show_data_hash", "md5", "-of", "csv=p=0", f], capture_output=True, text=True, timeout=60).stdout.strip()
+    try:
+        for i, u in enumerate(j["comp"][:8]):
+            f = "%s/s%d.mp4" % (d, i)
+            try: open(f, "wb").write(get(u, 300))
+            except Exception as e: log("comp skip", i, str(e)[:80]); continue
+            T = dur(f) or 0
+            if T < 12 or not sound(f): log("comp skip bad", i, T); continue
+            o = "%s/p%d.mp4" % (d, i); r = ff(["-i", f, "-t", "%.2f" % (T - 5.05), "-c", "copy", "-avoid_negative_ts", "make_zero", o]); os.remove(f)
+            if r.returncode == 0: P.append(o)
+        if len(P) < 3: raise RuntimeError("comp: %d parts" % len(P))
+        ff(["-ss", "2.5", "-i", P[0], "-frames:v", "1", d + "/bg.png"]); K = key(P[0]); ends = None
+        for q in (22, 26):   # المقدمة والختام بنفس ترميز الحلقات
+            story.make([dict(s="cin", ar=j["ti"][0], ti=j["ti"], bg=d + "/bg.png", T=2.6, m="gold"), dict(s="end", ar="اتصل", T=.1)], d + "/i.mp4", crf=q); story.make([dict(s="end", ar="اتصل علينا الحين", T=5.0, m="gold", tags="#أكسجين_للصيانة  #مكة  #جدة")], d + "/e.mp4", crf=q)
+            if key(d + "/e.mp4") == K: break
+        ff(["-i", d + "/i.mp4", "-t", "2.55", "-c", "copy", d + "/i2.mp4"]); L = [d + "/i2.mp4"] + P + [d + "/e.mp4"]; same = len({key(x) for x in L}) == 1
+        open(d + "/l.txt", "w").write("".join("file '%s'\n" % x for x in L)); a = ["-f", "concat", "-safe", "0", "-i", d + "/l.txt"]
+        r = ff(a + (["-c", "copy"] if same else ["-vf", "scale=1080:1920,fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-threads", "2", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2"]) + ["-movflags", "+faststart", d + "/out.mp4"], 2400)
+        if r.returncode: raise RuntimeError("comp " + r.stderr.decode()[-160:])
+        T = dur(d + "/out.mp4") or 0; want = sum(dur(x) or 0 for x in L)
+        if abs(T - want) > 2.5: raise RuntimeError("comp length %.1f / %.1f" % (T, want))
+        open(d + "/c.jpg", "wb").write(story.poster([dict(s="cin", ar=j["ti"][0], ti=j["ti"], bg=d + "/bg.png", T=3)]))
+        send_chunks(lambda b: dzpost(dict(b, kind="img")), j["id"], d + "/c.jpg", "post.jpg"); send_chunks(lambda b: dzpost(dict(b, kind="vid")), j["id"], d + "/out.mp4", "reel.mp4")
+        log("comp", j["ti"][0], len(P), "parts", round(T), "sec", os.path.getsize(d + "/out.mp4"), "copy" if same else "encode", "took", round(time.time() - t0))
+    finally: story._C.clear(); shutil.rmtree(d, ignore_errors=True)
 def design():
     if not RKEY or not dz_ready(): return
-    try: jobs = json.loads(get(DZJOBS + "?key=" + RKEY + "&cap=veg,cat,offer,x1,x2,x3&t=" + str(int(time.time())), 30)).get("jobs", [])
+    try: jobs = json.loads(get(DZJOBS + "?key=" + RKEY + "&cap=veg,cat,offer,x1,x2,x3,x4&t=" + str(int(time.time())), 30)).get("jobs", [])
     except Exception as e: log("dz jobs error", str(e)[:120]); return
     if not jobs: return
     import io
@@ -441,6 +471,7 @@ def design():
     for j in jobs[:2]:
         if mem_free() < 600: log("dz wait: low memory", mem_free()); return   # الواتساب أولى بالذاكرة
         try:
+            if j.get("comp"): comp(j); log("dz done", j["id"]); continue
             if j.get("story"):
                 import story
                 wav = None
