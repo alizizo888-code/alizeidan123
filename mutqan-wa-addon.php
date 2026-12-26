@@ -2,12 +2,12 @@
 /**
  * Plugin Name: مركز الواتساب — إضافات (ردود جاهزة بالصوت + فولدرات الستوري)
  * Description: «🤖 مساعد الواتساب» بينفّذ أوامر جوه المركز بس (بحث، إرسال، جماعي، إيقاف/تشغيل الرد الآلي)؛ «🎙️ ردود جاهزة» نص + صوت لكل الحالات، تتبعت في المحادثة أو لرقم تاني؛ و«🖼️ فولدرات الستوري» رفع/تنزيل صور حالات الواتساب اللي بتتنشر 3 مرات في اليوم. بيشتغل فوق «مركز الواتساب» من غير ما يعدّل ملفاته — قفل الإضافة دي = رجوع كامل.
- * Version: 1.51.0
+ * Version: 1.51.1
  * Author: Oxygen / Mutqan
  * Requires PHP: 7.4
  */
 if (!defined('ABSPATH')) exit;
-define('MWCA_VER', '1.51.0');
+define('MWCA_VER', '1.51.1');
 
 add_action('plugins_loaded', function () {
     if (!defined('MWC_NS') || !class_exists('MWC_Users')) return;   // مركز الواتساب لازم يكون شغال
@@ -29,6 +29,7 @@ add_action('plugins_loaded', function () {
     require_once __DIR__ . '/class-mwc-story.php';
     require_once __DIR__ . '/class-mwc-esoo.php';   // سيستم ESOO المعزول: /esoo/
     require_once __DIR__ . '/class-mwc-esoo-voice.php';   // صوت الشرح والحوارات لـ ESOO
+    require_once __DIR__ . '/class-mwc-comments.php';   // التعليقات والرد الآلي + بيانات الفيديوهات
     require_once __DIR__ . '/class-mwc-snap.php';   // صور سناب شات أكسجين
     if (is_file(__DIR__ . '/class-mwc-partners.php')) require_once __DIR__ . '/class-mwc-partners.php';   // حملة شركاء التعاون الأوتوماتيك (2026-12-26)
     // عميل الإعلان الممول: ملف اتضاف على السيرفر مباشرة من جلسة تانية (2026-12-22)، ومش في المستودع لسه
@@ -48,10 +49,11 @@ add_action('init', function () {
     if (!$app || is_admin() || strpos($uri, 'sw.js') !== false || isset($_GET['mwc_sw']) || isset($_GET['mwc_manifest'])) return;
     $src = plugins_url('ready.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/ready.js');
     $lib = plugins_url('lib-publish.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/lib-publish.js');
+    $cm = plugins_url('comments.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/comments.js');
     $ws = plugins_url('ws.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/ws.js');
-    ob_start(function ($html) use ($src, $lib, $ws) {
+    ob_start(function ($html) use ($src, $lib, $ws, $cm) {
         if (stripos($html, '</body>') === false || strpos($html, 'mutqan-wa-addon/ready.js') !== false) return $html;
         if (class_exists('MWC_WS')) $html = preg_replace('~<head[^>]*>~i', '$0' . str_replace(['\\', '$'], ['\\\\', '\\$'], MWC_WS::head()), $html, 1);
-        return str_ireplace('</body>', '<script src="' . esc_url($lib) . '"></script><script src="' . esc_url($src) . '"></script><script src="' . esc_url($ws) . '"></script></body>', $html);
+        return str_ireplace('</body>', '<script src="' . esc_url($lib) . '"></script><script src="' . esc_url($cm) . '"></script><script src="' . esc_url($src) . '"></script><script src="' . esc_url($ws) . '"></script></body>', $html);
     });
 }, 0);

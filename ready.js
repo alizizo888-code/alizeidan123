@@ -179,8 +179,9 @@
     b1.onclick = e => { e.stopPropagation(); openRR(b1, 0); };
     const b2 = document.createElement('button'); b2.className = 'ibtn'; b2.id = 'btnSM'; b2.title = 'فولدرات الستوري'; b2.textContent = '🖼️'; b2.style.fontSize = '19px';
     b2.onclick = e => { e.stopPropagation(); statusFolders(); };
-    const n = document.getElementById('btnNew'); n ? n.before(b1, b2) : side.append(b1, b2);
-    const gate = () => { b2.style.display = can('settings') || can('campaigns') ? '' : 'none'; b1.style.display = can('chat_send') ? '' : 'none'; };
+    const n = document.getElementById('btnNew'); const b3 = document.createElement('button'); b3.className = 'ibtn'; b3.id = 'btnCM'; b3.title = 'التعليقات والرد الآلي'; b3.setAttribute('aria-label', b3.title); b3.textContent = '💬'; b3.style.fontSize = '19px'; b3.onclick = e => { e.stopPropagation(); window.MWCCom && window.MWCCom.open(); };
+    n ? n.before(b1, b2, b3) : side.append(b1, b2, b3);
+    const gate = () => { b2.style.display = can('settings') || can('campaigns') ? '' : 'none'; b1.style.display = can('chat_send') ? '' : 'none'; b3.style.display = window.MWCCom && can('settings') ? '' : 'none'; };
     gate(); setInterval(gate, 5000);
   }
   // زرار عايم فوق 🤖 (علي: «فوق الـAI»): في المحادثة = ردود جاهزة للعميل ده، برّه = رسالة جاهزة لرقم جديد + الفولدرات

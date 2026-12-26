@@ -139,11 +139,11 @@ class MWC_Social {
         if ($k === 'meta') $url = 'https://www.facebook.com/' . self::GV . '/dialog/oauth?' . http_build_query(['client_id' => $a['id'], 'redirect_uri' => $cb, 'state' => $state, 'response_type' => 'code']
             + ['auth_type' => 'rerequest']
             + (!empty($a['config']) ? ['config_id' => $a['config'], 'override_default_response_type' => 'true']   // تطبيقات Business: تسجيل دخول فيسبوك للأعمال بيستخدم «تكوين» بدل scope
-               : ['scope' => 'pages_show_list,pages_read_engagement,pages_manage_posts,instagram_basic,instagram_content_publish,business_management']));
+               : ['scope' => 'pages_show_list,pages_read_engagement,pages_manage_posts,pages_read_user_content,pages_manage_engagement,pages_messaging,instagram_basic,instagram_content_publish,instagram_manage_comments,instagram_manage_messages,business_management']));
         elseif ($k === 'x') $url = 'https://x.com/i/oauth2/authorize?' . http_build_query(['force_login' => 'true', 'response_type' => 'code', 'client_id' => $a['id'], 'redirect_uri' => $cb, 'state' => $state,
             'scope' => 'tweet.read tweet.write users.read media.write offline.access', 'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256'], '', '&', PHP_QUERY_RFC3986);
         elseif ($k === 'google') $url = 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query(['client_id' => $a['id'], 'redirect_uri' => $cb, 'response_type' => 'code', 'state' => $state,
-            'scope' => 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly', 'access_type' => 'offline', 'prompt' => 'select_account consent', 'include_granted_scopes' => 'true',
+            'scope' => 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl', 'access_type' => 'offline', 'prompt' => 'select_account consent', 'include_granted_scopes' => 'true',
             'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256']);
         elseif ($k === 'threads') $url = 'https://threads.net/oauth/authorize?' . http_build_query(['client_id' => $a['id'], 'redirect_uri' => $cb, 'scope' => 'threads_basic,threads_content_publish', 'response_type' => 'code', 'state' => $state]);
         else $url = 'https://www.tiktok.com/v2/auth/authorize/?' . http_build_query(['client_key' => $a['id'], 'response_type' => 'code', 'redirect_uri' => $cb, 'state' => $state,
@@ -353,7 +353,7 @@ class MWC_Social {
         $t = self::g_token(['code' => $code, 'client_id' => $a['id'], 'client_secret' => $a['secret'], 'redirect_uri' => $cb, 'grant_type' => 'authorization_code', 'code_verifier' => $ver]);
         $ch = self::http('GET', 'https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', ['headers' => ['Authorization' => 'Bearer ' . $t['access_token']]]);
         $n = 0;
-        foreach ((array) ($ch['items'] ?? []) as $c) { self::upsert('youtube', $c['id'], $c['snippet']['title'] ?? $c['id'], ['token' => $t['access_token'], 'refresh' => $t['refresh_token'] ?? '', 'exp' => time() + (int) ($t['expires_in'] ?? 3600) - 120]); $n++; }
+        foreach ((array) ($ch['items'] ?? []) as $c) { delete_transient('mwc_cm_yt_' . md5('youtube-' . $c['id'])); self::upsert('youtube', $c['id'], $c['snippet']['title'] ?? $c['id'], ['token' => $t['access_token'], 'refresh' => $t['refresh_token'] ?? '', 'exp' => time() + (int) ($t['expires_in'] ?? 3600) - 120]); $n++; }
         if (!$n) throw new Exception('الحساب ده مالوش قناة يوتيوب — اعمل قناة الأول');
         return $n;
     }
