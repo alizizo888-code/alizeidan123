@@ -368,7 +368,7 @@ def av():
     if not RKEY: return
     try: jobs = json.loads(get(AVJOBS + "?key=" + RKEY + "&t=" + str(int(time.time())), 30)).get("jobs", [])
     except Exception as e: log("av jobs error", str(e)[:120]); return
-    for j in jobs[:6]:
+    for j in jobs[:7]:
         v, a, o = "/tmp/av.mp4", "/tmp/av_a.m4a", "/tmp/av_out"
         try:
             if j["type"] == "open": nasheed_open(j); continue
