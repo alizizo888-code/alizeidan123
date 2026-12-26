@@ -1188,8 +1188,10 @@ def frame(st, t, sf=None):
     if not i and u < .3: c.set_source_rgba(1, 1, 1, .8 * (1 - u / .3)); c.paint()
     return sf
 def total(st): return sum(s['T'] for s in st)
+# الصيغة المتوافقة مع كل المنصات والجوالات: من غير B-frames ولا edit list، مفتاح كل ثانيتين، ألوان bt709، صوت 48k
+SAFEV = ['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-profile:v', 'high', '-level', '4.0', '-bf', '0', '-g', '60', '-flags', '+cgop', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv']
 def render(st, out, crf=21, preset='veryfast'):
-    n = round(total(st) * FPS); p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', preset, '-crf', str(crf), '-pix_fmt', 'yuv420p', '-threads', '1', '-movflags', '+faststart', out + '.part.mp4'], stdin=subprocess.PIPE)
+    n = round(total(st) * FPS); p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', preset, '-crf', str(crf), *SAFEV, '-threads', '1', '-movflags', '+faststart', '-use_editlist', '0', out + '.part.mp4'], stdin=subprocess.PIPE)
     sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     for i in range(n): frame(st, i / FPS, sf); sf.flush(); p.stdin.write(sf.get_data())
     p.stdin.close()
@@ -1367,7 +1369,7 @@ def track(st, wav, nasheed, A):
 def make(st, out, wav=None, nasheed=None, vl=None, vo=0, crf=None):
     A = prep(st, wav, vl, vo); tmp = out + '.v.mp4'; render(st, tmp, crf or 26 if crf or any(x in 'KBSMWG' for s in st for x in s.get('vg', '')[:1]) else 22); T = total(st); w = out + '.pcm'; w2 = out + '.v.pcm'; fxs, vo_ = track(st, wav, nasheed, A); open(w, 'wb').write(fxs); open(w2, 'wb').write(vo_); raw = ['-f', 's16le', '-ar', str(SR), '-ac', '1', '-i']
     fc = '[2:a]highpass=f=85,equalizer=f=3000:t=q:w=1:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=8:release=140:makeup=2,asplit=2[v][k];[1:a][k]sidechaincompress=threshold=0.02:ratio=9:attack=15:release=320[b];[b][v]amix=inputs=2:normalize=0,' if A else '[1:a]'
-    r = subprocess.run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-i', tmp] + raw + [w] + raw + [w2] + ['-filter_complex', fc + 'loudnorm=I=-14:TP=-1.5:LRA=9,aresample=44100[a]', '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-ac', '2', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-t', f'{T:.3f}', out], capture_output=True, timeout=150)
+    r = subprocess.run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-i', tmp] + raw + [w] + raw + [w2] + ['-filter_complex', fc + 'loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]', '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-ac', '2', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-use_editlist', '0', '-t', f'{T:.3f}', out], capture_output=True, timeout=150)
     if r.returncode: raise RuntimeError('mix ' + r.stderr.decode()[-300:])
     q = [float(x) for x in subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=duration', '-of', 'csv=p=0', out], capture_output=True, text=True).stdout.split()]
     if len(q) == 2 and abs(q[0] - q[1]) > .15: raise RuntimeError(f'sync {q}')   # الصوت والصورة لازم نفس الطول

@@ -336,15 +336,33 @@ def nasheed_open(j):
     r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vn", "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "44100", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out], capture_output=True, timeout=300)
     if r.returncode != 0: raise RuntimeError(r.stderr.decode()[-160:])
     log("av open done", j["id"], "sec %.0f" % d, "low", low, send_chunks(lambda b: avpost(dict(b, low=low)), j["id"], out, "nasheed.m4a"))
-def probe(j):
-    """🔎 فحص فيديو زي ما هو على المنصة أو في المكتبة: الترميز والصوت وسواد الصورة"""
-    f = "/tmp/pb.mp4"; open(f, "wb").write(get(j["video"], 300)); o = {"size": os.path.getsize(f)}
+def measure(f):
+    """🔎 الترميز والصوت وسواد الصورة"""
+    import re
+    o = {"size": os.path.getsize(f)}
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,profile,pix_fmt,width,height,has_b_frames,sample_rate,channels,start_time,duration", "-of", "csv=p=0", f], capture_output=True, text=True, timeout=60); o["fmt"] = (r.stdout + r.stderr)[:400].replace("\n", " | ")
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", f, "-vf", "fps=2,blackdetect=d=1:pix_th=0.06", "-af", "silencedetect=n=-45dB:d=1,volumedetect", "-f", "null", "-"], capture_output=True, text=True, errors="ignore", timeout=300).stderr
-    import re
     o["mean"] = (re.findall(r"mean_volume: (-?[\d.]+)", r) or ["none"])[0]; o["max"] = (re.findall(r"max_volume: (-?[\d.]+)", r) or ["none"])[0]
-    o["sil"] = round(sum(float(x) for x in re.findall(r"silence_duration: ([\d.]+)", r)), 1); o["black"] = round(sum(float(x) for x in re.findall(r"black_duration:([\d.]+)", r)), 1); o["clean"] = int(sound(f)); os.remove(f)
-    log("probe", j["id"], j.get("n", ""), json.dumps(o)); avpost({"id": j["id"], "probe": o})
+    o["sil"] = round(sum(float(x) for x in re.findall(r"silence_duration: ([\d.]+)", r)), 1); o["black"] = round(sum(float(x) for x in re.findall(r"black_duration:([\d.]+)", r)), 1); o["clean"] = int(sound(f)); return o
+def hear(f):
+    r = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", f, "-vn", "-t", "40", "-ac", "1", "-ar", "24000", "-b:a", "48k", "-f", "mp3", "-"], capture_output=True, timeout=120).stdout; return base64.b64encode(r).decode()
+def probe(j):
+    f = "/tmp/pb.mp4"; open(f, "wb").write(get(j["video"], 300)); o = measure(f); log("probe", j["id"], j.get("n", ""), json.dumps(o)); avpost({"id": j["id"], "probe": o, "hear": hear(f)}); os.remove(f)
+def safe_ok(f):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=has_b_frames,sample_rate,start_time", "-of", "json", f], capture_output=True, text=True, timeout=60).stdout; S = json.loads(r or "{}").get("streams", [])
+    return len(S) == 2 and all(not s.get("has_b_frames") and s.get("sample_rate", "48000") == "48000" for s in S)
+def safe(j, v):
+    """🛡️ نفس الفيديو بالصيغة المتوافقة مع كل المنصات (من غير B-frames ولا edit list، صوت 48k) + قياس النتيجة"""
+    from urllib.parse import unquote
+    n = unquote(j["video"].rsplit("/", 1)[-1]); f = v; t0 = time.time()
+    if safe_ok(v): m = measure(f); avpost({"id": j["id"], "skip": "ok"})
+    else:
+        f = "/tmp/safe.mp4"; r = subprocess.run(["nice", "-n", "10", "ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", v, "-map", "0:v:0", "-map", "0:a:0", "-vf", "scale=in_color_matrix=bt601:out_color_matrix=bt709:in_range=tv:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-profile:v", "high", "-level", "4.0", "-bf", "0", "-g", "60", "-flags", "+cgop",
+                            "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv", "-threads", "2", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", "-use_editlist", "0", f], capture_output=True, timeout=900)
+        if r.returncode: raise RuntimeError("safe " + r.stderr.decode()[-160:])
+        if abs((dur(f) or 0) - (dur(v) or 0)) > .5: raise RuntimeError("safe length")
+        m = measure(f); send_chunks(avpost, j["id"], f, "safe.mp4")
+    log("safe", n[-30:], "took", round(time.time() - t0), json.dumps(m)); avpost({"id": j["id"], "n": n, "probe": m, "hear": hear(f)})
 def av():
     """🎵 الأناشيد: يسحب الصوت من فيديوهات اللينكات، ويركّب أنشودة على الفيديو الصامت."""
     if not RKEY: return
@@ -356,6 +374,7 @@ def av():
             if j["type"] == "open": nasheed_open(j); continue
             if j["type"] == "probe": probe(j); continue
             open(v, "wb").write(get(j["video"], 300))
+            if j["type"] == "safe": safe(j, v); continue
             if j["type"] == "extract":
                 if not has_audio(v): avpost({"id": j["id"], "skip": "no_audio"}); log("av extract: no audio", j["id"]); continue
                 r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", v, "-vn", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", o + ".m4a"], capture_output=True, timeout=300)
@@ -462,7 +481,7 @@ def comp(j):
             if key(d + "/e.mp4") == K: break
         ff(["-i", d + "/i.mp4", "-t", "2.55", "-c", "copy", d + "/i2.mp4"]); L = [d + "/i2.mp4"] + P + [d + "/e.mp4"]; same = len({key(x) for x in L}) == 1
         open(d + "/l.txt", "w").write("".join("file '%s'\n" % x for x in L)); a = ["-f", "concat", "-safe", "0", "-i", d + "/l.txt"]
-        r = ff(a + (["-c", "copy"] if same else ["-vf", "scale=1080:1920,fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-threads", "2", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2"]) + ["-movflags", "+faststart", d + "/out.mp4"], 2400)
+        r = ff(a + (["-c", "copy"] if same else ["-vf", "scale=1080:1920,fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-profile:v", "high", "-level", "4.0", "-bf", "0", "-g", "60", "-threads", "2", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2"]) + ["-movflags", "+faststart", "-use_editlist", "0", d + "/out.mp4"], 2400)
         if r.returncode: raise RuntimeError("comp " + r.stderr.decode()[-160:])
         T = dur(d + "/out.mp4") or 0; want = sum(dur(x) or 0 for x in L)
         if abs(T - want) > 2.5: raise RuntimeError("comp length %.1f / %.1f" % (T, want))
