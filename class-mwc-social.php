@@ -582,7 +582,7 @@ class MWC_Social {
     }
     /** الفيديوهات اللي متعلّم عليها إنها تروح للحساب ده */
     /** النشر الآلي: من غير الفيديوهات اللي جاية من لينكات صفحاتنا (منشورة أصلاً) — «وزّع دلوقتي» اليدوي لسه بيشتغل عليها */
-    static function auto_vids($c) { if (class_exists('MWC_Check') && MWC_Check::hold()) return []; return array_values(array_filter(self::vids_for($c), function ($n) { $m = MWC_Status::meta_of(MWC_Status::VF, $n); return ($m['src'] ?? '') !== 'link' && empty($m['season']); })); }
+    static function auto_vids($c) { return array_values(array_filter(self::vids_for($c), function ($n) { $m = MWC_Status::meta_of(MWC_Status::VF, $n); return ($m['src'] ?? '') !== 'link' && empty($m['season']) && (!class_exists('MWC_Check') || MWC_Check::ok($m)); })); }
     static function vids_for($c) {
         return array_values(array_map(function ($x) { return $x['name']; }, array_filter(MWC_Status::videos(), function ($x) use ($c) { return MWC_Status::goes_to(MWC_Status::meta_of(MWC_Status::VF, $x['name']), $c['id']); })));
     }

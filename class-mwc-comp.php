@@ -13,7 +13,7 @@ class MWC_Comp {
     /** ملفات الحلقات الجاهزة لكل نوعية ولسه ما دخلتش تجميعة */
     static function ready($o) {
         $r = []; $dir = MWC_Status::base()['dir'] . '/' . MWC_Status::VF . '/'; $seen = [];
-        foreach (MWC_Status::metas() as $k => $m) { if (strpos($k, MWC_Status::VF . '/') !== 0 || empty($m['story']) || ($m['state'] ?? '') === 'archived') continue; $sk = (string) $m['story']; $y = explode('-', $sk)[0]; $n = substr($k, strlen(MWC_Status::VF) + 1);
+        foreach (MWC_Status::metas() as $k => $m) { if (strpos($k, MWC_Status::VF . '/') !== 0 || empty($m['story']) || empty($m['enc']) || (string) ($m['spk'] ?? '') === '0' || ($m['state'] ?? '') === 'archived') continue; $sk = (string) $m['story']; $y = explode('-', $sk)[0]; $n = substr($k, strlen(MWC_Status::VF) + 1);
             if (!isset(self::T[$y]) || isset($o['used'][$sk]) || isset($seen[$sk]) || !is_file($dir . $n) || (int) filesize($dir . $n) > 30000000) continue; $seen[$sk] = 1; $r[$y][] = [$sk, $n, (string) ($m['topic'] ?? 'ac-maint')]; }
         return $r;
     }

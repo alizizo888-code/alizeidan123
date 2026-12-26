@@ -108,9 +108,9 @@ class MWC_Audio {
     static function done(WP_REST_Request $req) {
         if (!MWC_Social::key_ok($req)) return new WP_Error('forbidden', 'مفتاح غلط', ['status' => 403]);
         $p = $req->get_json_params() ?: []; $id = preg_replace('~[^a-z0-9]~', '', (string) ($p['id'] ?? ''));
-        if (isset($p['probe']) && class_exists('MWC_Check')) return MWC_Check::done($id, $p['probe']);
+        if (isset($p['probe']) && class_exists('MWC_Check')) return MWC_Check::done($id, $p);
         $j = self::jobs_all(); if (!$id || empty($j[$id])) return new WP_Error('bad', 'job غير معروف', ['status' => 404]);
-        $x = $j[$id]; $vf = MWC_Status::VF; $key = $x['type'] === 'extract' ? 'aud_x' : 'aud';
+        $x = $j[$id]; $vf = MWC_Status::VF; $key = $x['type'] === 'extract' ? 'aud_x' : ($x['type'] === 'safe' ? 'enc' : 'aud');
         if ($x['type'] === 'open' && (!empty($p['skip']) || !empty($p['error']))) {   // فيها آلات أو التحميل فشل
             if (!empty($p['skip']) || ($x['tries'] ?? 0) >= 4) unset($j[$id]); else $j[$id]['t'] = 0;
             $j && isset($j[$id]) ? $j[$id]['msg'] = mb_substr(sanitize_text_field((string) $p['error']), 0, 120) : null; update_option(self::JOBS, $j, false); return ['ok' => 1];
