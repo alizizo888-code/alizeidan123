@@ -1,8 +1,7 @@
 # مكتبة rabee
 
-المنشور: 89 · المعاد تدويره: 0
+المنشور: 90 · المعاد تدويره: 0
 
-- 75. [المكيفات المركزية: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في العيادات والمراكز الطبية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_174.html) — 1940 كلمة — claude-code — guide — 2026-12-23
 - 76. [المكيفات المركزية: صيانة ما قبل الصيف في العيادات والمراكز الطبية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_896.html) — 1506 كلمة — claude-code — story — 2026-12-23
 - 77. [المكيفات المركزية: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في العيادات والمراكز الطبية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_23.html) — 1704 كلمة — claude-code — compare — 2026-12-24
 - 78. [المكيفات المركزية: رائحة كريهة أو صوت غريب من المكيف في العيادات والمراكز الطبية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_498.html) — 1541 كلمة — claude-code — qa — 2026-12-24
@@ -17,9 +16,9 @@
 - 87. [المكيفات المركزية: الريموت والحساسات ومشاكل التحكم في العيادات والمراكز الطبية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_25.html) — 1773 كلمة — claude-code — story — 2026-12-26
 - 88. [المكيفات المركزية: اختيار قدرة المكيف المناسبة للمساحة في العيادات والمراكز الطبية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_578.html) — 1440 كلمة — claude-code — compare — 2026-12-26
 - 89. [المكيفات المركزية: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في العيادات والمراكز الطبية | جدة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_266.html) — 1478 كلمة — claude-code — story — 2026-12-26
+- 90. [المكيفات المركزية: صوت اهتزاز من الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://alrabee-hvac.blogspot.com/2026/12/blog-post_142.html) — 1296 كلمة — claude-code — qa — 2026-12-26
 
 ## آخر الأحداث
-- 2026-12-24 03:28 published 78: https://alrabee-hvac.blogspot.com/2026/12/blog-post_498.html
 - 2026-12-24 04:24 published 79: https://alrabee-hvac.blogspot.com/2026/12/blog-post_698.html
 - 2026-12-24 06:19 published 80: https://alrabee-hvac.blogspot.com/2026/12/blog-post_704.html
 - 2026-12-24 10:24 published 81: https://alrabee-hvac.blogspot.com/2026/12/blog-post_687.html
@@ -31,3 +30,4 @@
 - 2026-12-26 01:30 published 87: https://alrabee-hvac.blogspot.com/2026/12/blog-post_25.html
 - 2026-12-26 03:29 published 88: https://alrabee-hvac.blogspot.com/2026/12/blog-post_578.html
 - 2026-12-26 04:23 published 89: https://alrabee-hvac.blogspot.com/2026/12/blog-post_266.html
+- 2026-12-26 08:22 published 90: https://alrabee-hvac.blogspot.com/2026/12/blog-post_142.html
