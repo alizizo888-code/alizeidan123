@@ -18,7 +18,7 @@ class MWC_Learn {
         if (count($o['p']) > self::KEEP) $o['p'] = array_slice($o['p'], -self::KEEP, null, true); update_option(self::OPT, $o, false);
     }
     static function tick() {
-        if (!class_exists('MWC_Social') || !class_exists('MWC_Story')) return; $day = MWC_Store::riyadh('Y-m-d'); $o = self::o(); if ($o['day'] === $day || (int) MWC_Store::riyadh('G') < 5) return;
+        if (!class_exists('MWC_Social') || !class_exists('MWC_Story')) return; $day = MWC_Store::riyadh('Y-m-d'); $o = self::o(); if ($o['p'] && ($o['rv'] ?? 0) < 2) { $o['rk'] = self::rank($o['p'], time()); $o['rv'] = 2; update_option(self::OPT, $o, false); } if ($o['day'] === $day || (int) MWC_Store::riyadh('G') < 5) return;
         $o['day'] = $day; update_option(self::OPT, $o, false); $C = []; foreach (MWC_Social::chans() as $c) $C[$c['id']] = $c;
         if (empty($o['bf'])) {   // أول مرة: اللي نزل قبل كده من سجل المنصات
             $o['bf'] = 1; $by = []; foreach ($C as $c) $by[$c['name']][] = $c;
@@ -34,13 +34,14 @@ class MWC_Learn {
         } catch (Throwable $e) { MWC_Design::logx('🧠 قياس يوتيوب ما كملش: ' . mb_substr($e->getMessage(), 0, 90)); }
         $o['rk'] = self::rank($o['p'], $now); update_option(self::OPT, $o, false);
         $t = []; foreach ($o['rk'] as $y => $z) if ($z[1] >= self::MINN) $t[$y] = $z[0]; arsort($t); $m = count(array_filter($o['p'], function ($x) { return $x['v'] !== null; }));
-        MWC_Design::logx('🧠 تعلّم من ' . $m . ' فيديو' . ($t ? ' • الأقوى: ' . implode('، ', array_slice(array_keys($t), 0, 4)) . ' • الأضعف: ' . implode('، ', array_slice(array_keys($t), -3)) : ' • لسه البيانات قليلة'));
+        MWC_Design::logx('🧠 تعلّم من ' . $m . ' فيديو' . (count($t) >= 4 ? ' • الأقوى: ' . implode('، ', array_slice(array_keys($t), 0, 2)) . ' • الأضعف: ' . implode('، ', array_slice(array_keys($t), -2)) : ' • لسه البيانات قليلة'));
     }
     /** قوة كل نوعية = متوسط (الفيديو ÷ متوسط قناته) بعد تهدئة العمر والقيم الشاذة. 1 = عادي */
     static function rank($P, $now) {
         $M = []; $S = []; foreach ($P as $x) if ($x['v'] !== null) { $s = sqrt($x['v'] / max(1, min(7, ($now - $x['at']) / 86400))); $S[] = [$x, $s]; $M[$x['c']][] = $s; }
         $T = []; foreach ($S as [$x, $s]) { $a = array_sum($M[$x['c']]) / count($M[$x['c']]); if ($a > 0) $T[MWC_Story::type($x['k'])][] = min(3, $s / $a); }
-        $r = []; foreach ($T as $y => $a) $r[$y] = [round((array_sum($a) + 2) / (count($a) + 2), 2), count($a)]; return $r;   // +2 عادي: عينة صغيرة ما تحكمش
+        $all = array_merge(...array_values($T ?: [[1]])); $g = max(.01, array_sum($all) / count($all));   // المتوسط العام = 1 بالظبط
+        $r = []; foreach ($T as $y => $a) { $a = array_map(function ($v) use ($g) { return $v / $g; }, $a); $r[$y] = [round((array_sum($a) + 2) / (count($a) + 2), 2), count($a)]; } return $r;   // +2 عادي: عينة صغيرة ما تحكمش
     }
     /** بعد كام ساعة النوعية ترجع في الدور. 0 = مالهاش أولوية */
     static function hours($y, $base) {
