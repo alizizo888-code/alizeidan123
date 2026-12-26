@@ -446,7 +446,7 @@ def design():
                 wav = None
                 if j.get("voice"): open("/tmp/st_v.wav", "wb").write(get(j["voice"], 90)); wav = "/tmp/st_v.wav"
                 t0 = time.time(); st = j["story"]; log("story start", j["id"], len(st), [s.get("s") for s in st])
-                import faulthandler; faulthandler.dump_traceback_later(270, exit=True)   # لو الرسم علّق: يطبع مكانه ويقوم من جديد بدل ما يوقف كل حاجة
+                import faulthandler; faulthandler.dump_traceback_later(max(270, 50 * len(st)), exit=True)   # لو الرسم علّق: يطبع مكانه ويقوم من جديد بدل ما يوقف كل حاجة
                 try:
                     open("/tmp/dz.jpg", "wb").write(story.poster(st)); T = story.make(st, "/tmp/dz.mp4", wav, None, j.get("vl"), int(j.get("vo") or 0))
                     send_chunks(lambda b: dzpost(dict(b, kind="img")), j["id"], "/tmp/dz.jpg", "post.jpg"); send_chunks(lambda b: dzpost(dict(b, kind="vid")), j["id"], "/tmp/dz.mp4", "reel.mp4")
