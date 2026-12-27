@@ -1,4 +1,4 @@
-import os, json, time, random, base64, subprocess, datetime, urllib.request, urllib.error, threading
+import os, sys, json, time, random, base64, subprocess, datetime, urllib.request, urllib.error, threading
 E = "evolution-evolution-1"
 M, D = "/media", "/data"
 ALL = ["ac-maint", "ac-wash", "ac-install", "cold-maint", "brand", "tips-general", "tips-guide", "designs"]
@@ -586,4 +586,43 @@ def main():
         except Exception as e: log("dz loop error", str(e)[:160])
         time.sleep(60)
 
-main()
+# ---- عمليتين (علي 2026-12-27): النشر لوحده، والتحويل والرسم في عملية تانية بأولوية أقل.
+# كانوا في طابور واحد: الحالة تستنى التحويل، ولو الرسم علّق (faulthandler) كان بيوقع النشر معاه. الرجوع: SPLIT=0
+FLAG, HEAVY = "/tmp/publishing", ("render", "fetch", "av", "design")
+PN = [0]
+def pub_off():
+    try: os.remove(FLAG)
+    except OSError: pass
+def flagged(f):   # النشر بيتداخل (دفعة جواها فيديوهات على كذا رقم)، فالعلامة بتتشال مع آخر واحد
+    def w(*a, **k):
+        with LK: PN[0] += 1; open(FLAG, "w").close()
+        try: return f(*a, **k)
+        finally:
+            with LK:
+                PN[0] -= 1
+                if not PN[0]: pub_off()
+    return w
+def busy():   # علامة أقدم من نص ساعة = عملية وقعت
+    try: return time.time() - os.path.getmtime(FLAG) < 1800
+    except OSError: return False
+def worker():
+    os.nice(10); log("worker start")
+    while True:
+        for k in HEAVY:
+            while busy(): time.sleep(5)   # ما نبدأش شغل تقيل وسيرفر الواتساب بيرفع حالات
+            try: globals()[k]()
+            except Exception as e: log(k, "loop error", str(e)[:160])
+        time.sleep(30)
+def keeper():
+    while True:
+        r = subprocess.run([sys.executable, "-u", os.path.abspath(__file__), "worker"]).returncode
+        log("worker stopped rc", r, "restarting"); time.sleep(15)
+
+if "worker" in sys.argv: worker()
+else:
+    if os.getenv("SPLIT", "1") != "0":
+        pub_off()
+        for k in HEAVY: globals()[k] = lambda *a: None
+        burst, post_video = flagged(burst), flagged(post_video)
+        threading.Thread(target=keeper, daemon=True).start()
+    main()
