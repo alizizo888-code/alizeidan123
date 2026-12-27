@@ -52,7 +52,7 @@
   document.head.append(css);
 
   const load = async (force) => { if (R.list && !force) return R.list; const j = await API.req('GET', '/ready'); R.list = j.replies || []; R.vars = j.vars || {}; return R.list; };
-  const brand = () => (S.config && (S.config.brand || S.config.company)) || 'أكسجين للصيانة';
+  const brand = () => (S.config && ((S.config.vars || {}).brand || S.config.brand || S.config.company)) || (window.MWC_WS && window.MWC_WS !== 'oxygen' ? '' : 'أكسجين للصيانة');
   function fill(t, d) {
     return String(t).replace(/\{(\w+)\}/g, (m, k) => { const v = (d[k] ?? '').toString().trim(); return v; })
       .replace(/أهلاً\s+،/g, 'أهلاً،').replace(/\(\s*\)/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\s+([،.])/g, '$1').trim();

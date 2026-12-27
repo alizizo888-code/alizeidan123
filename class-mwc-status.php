@@ -550,7 +550,7 @@ https://oxygen11.com/wa-center/
         $p = $req->get_json_params() ?: [];
         if (!preg_match('~^data:([\w.+/-]+)(?:;[^,]*)?;base64,(.+)$~s', (string) ($p['data'] ?? ''), $m)) return new WP_Error('bad', 'ملف غير صالح', ['status' => 400]);
         $ok = ['application/pdf' => 'pdf', 'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'video/mp4' => 'mp4', 'audio/ogg' => 'ogg', 'audio/mpeg' => 'mp3', 'audio/mp4' => 'm4a',
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx', 'text/plain' => 'txt', 'text/csv' => 'csv'];
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx', 'text/plain' => 'txt', 'text/csv' => 'csv', 'text/vcard' => 'vcf'];
         $ext = $ok[strtolower($m[1])] ?? ''; if (!$ext) return new WP_Error('type', 'نوع الملف ده مش مدعوم', ['status' => 415]);
         $bin = base64_decode($m[2], true); if ($bin === false || strlen($bin) > 25 * 1048576) return new WP_Error('size', 'الملف كبير أو تالف', ['status' => 413]);
         $u = wp_upload_dir(); $base = rtrim($u['basedir'], '/') . '/mwc-tmp';
