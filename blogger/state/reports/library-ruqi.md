@@ -1,8 +1,7 @@
 # مكتبة ruqi
 
-المنشور: 95 · المعاد تدويره: 0
+المنشور: 96 · المعاد تدويره: 0
 
-- 81. [مكيفات المكاتب والشركات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_1492.html) — 1558 كلمة — claude-code — story — 2026-12-24
 - 82. [مكيفات المكاتب والشركات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_905.html) — 1554 كلمة — claude-code — guide — 2026-12-24
 - 83. [مكيفات المكاتب والشركات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ مع الأجواء الرطبة قرب البحر | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_703.html) — 1522 كلمة — claude-code — mistakes — 2026-12-24
 - 84. [مكيفات المكاتب والشركات: أسباب تسرب الماء من الوحدة الداخلية مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_24.html) — 2414 كلمة — claude-code — guide — 2026-12-25
@@ -17,9 +16,9 @@
 - 93. [مكيفات المكاتب والشركات: المكيف يعمل ولا يبرد كما ينبغي مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_615.html) — 1458 كلمة — claude-code — checklist — 2026-12-26
 - 94. [مكيفات المكاتب والشركات: تجمد ملف التبريد وخروج الثلج مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_26.html) — 1316 كلمة — claude-code — qa — 2026-12-27
 - 95. [مكيفات المكاتب والشركات: المكيف يفصل ويشتغل كل بضع دقائق مع الأجواء الرطبة قرب البحر | جدة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_339.html) — 1509 كلمة — claude-code — checklist — 2026-12-27
+- 96. [مكيفات المكاتب والشركات: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_429.html) — 1565 كلمة — claude-code — mistakes — 2026-12-27
 
 ## آخر الأحداث
-- 2026-12-25 00:17 published 84: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_24.html
 - 2026-12-25 02:32 published 85: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_713.html
 - 2026-12-25 04:30 published 86: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_42.html
 - 2026-12-25 06:28 published 87: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_147.html
@@ -31,3 +30,4 @@
 - 2026-12-26 09:27 published 93: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_615.html
 - 2026-12-27 00:17 published 94: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_26.html
 - 2026-12-27 02:33 published 95: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_339.html
+- 2026-12-27 04:32 published 96: https://alruqi-ac-sa85.blogspot.com/2026/12/blog-post_429.html

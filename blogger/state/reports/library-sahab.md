@@ -1,8 +1,7 @@
 # مكتبة sahab
 
-المنشور: 57 · المعاد تدويره: 0
+المنشور: 58 · المعاد تدويره: 0
 
-- 43. [تنظيف دكت المكيفات: الريموت والحساسات ومشاكل التحكم في المساجد والقاعات | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_678.html) — 1602 كلمة — claude-code — qa — 2026-12-24
 - 44. [تنظيف دكت المكيفات: اختيار قدرة المكيف المناسبة للمساحة في المساجد والقاعات | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_212.html) — 1867 كلمة — claude-code — checklist — 2026-12-24
 - 45. [تنظيف دكت المكيفات: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في المساجد والقاعات | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_24.html) — 1465 كلمة — claude-code — qa — 2026-12-24
 - 46. [تنظيف دكت المكيفات: صوت اهتزاز من الوحدة الخارجية في المساجد والقاعات | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_348.html) — 1641 كلمة — claude-code — guide — 2026-12-24
@@ -17,9 +16,9 @@
 - 55. [تنظيف دكت المكيفات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المستودعات والورش | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_413.html) — 1448 كلمة — claude-code — checklist — 2026-12-26
 - 56. [تنظيف دكت المكيفات: صيانة ما قبل الصيف في المستودعات والورش | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_26.html) — 2017 كلمة — claude-code — story — 2026-12-26
 - 57. [تنظيف دكت المكيفات: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المستودعات والورش | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_345.html) — 1478 كلمة — claude-code — compare — 2026-12-27
+- 58. [تنظيف دكت المكيفات: رائحة كريهة أو صوت غريب من المكيف في المستودعات والورش | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_503.html) — 1755 كلمة — claude-code — mistakes — 2026-12-27
 
 ## آخر الأحداث
-- 2026-12-24 12:18 published 46: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_348.html
 - 2026-12-25 00:20 published 47: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_247.html
 - 2026-12-25 04:19 published 48: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_495.html
 - 2026-12-25 06:18 published 49: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_935.html
@@ -31,3 +30,4 @@
 - 2026-12-26 10:29 published 55: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_413.html
 - 2026-12-26 11:17 published 56: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_26.html
 - 2026-12-27 00:19 published 57: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_345.html
+- 2026-12-27 04:20 published 58: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_503.html
