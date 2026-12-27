@@ -1,8 +1,7 @@
 # مكتبة shamal
 
-المنشور: 93 · المعاد تدويره: 0
+المنشور: 94 · المعاد تدويره: 0
 
-- 79. [مكيفات الشباك: متى يكون الاستبدال أوفر من الإصلاح؟ في المطاعم والمقاهي | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_903.html) — 1333 كلمة — claude-code — story — 2026-12-24
 - 80. [مكيفات الشباك: ضعف التبريد في غرفة دون أخرى في المطاعم والمقاهي | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_67.html) — 1493 كلمة — claude-code — story — 2026-12-24
 - 81. [مكيفات الشباك: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المطاعم والمقاهي | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_24.html) — 1314 كلمة — claude-code — compare — 2026-12-25
 - 82. [مكيفات الشباك: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المطاعم والمقاهي | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_586.html) — 1484 كلمة — claude-code — qa — 2026-12-25
@@ -17,9 +16,9 @@
 - 91. [مكيفات الشباك: اختيار الفني وأسئلة تطرحها قبل الاتفاق في المدارس والمعاهد | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_26.html) — 1590 كلمة — claude-code — story — 2026-12-27
 - 92. [مكيفات الشباك: استهلاك الكهرباء المرتفع وكيف تخفضه في المدارس والمعاهد | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_503.html) — 1610 كلمة — claude-code — guide — 2026-12-27
 - 93. [مكيفات الشباك: جدول صيانة دورية على مدار السنة في المدارس والمعاهد | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_695.html) — 1660 كلمة — claude-code — mistakes — 2026-12-27
+- 94. [مكيفات الشباك: المكيف يعمل ولا يبرد كما ينبغي في المدارس والمعاهد | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_272.html) — 1871 كلمة — claude-code — checklist — 2026-12-27
 
 ## آخر الأحداث
-- 2026-12-25 03:27 published 82: https://alshamal-albared.blogspot.com/2026/12/blog-post_586.html
 - 2026-12-25 05:25 published 83: https://alshamal-albared.blogspot.com/2026/12/blog-post_255.html
 - 2026-12-25 07:23 published 84: https://alshamal-albared.blogspot.com/2026/12/blog-post_216.html
 - 2026-12-25 10:24 published 85: https://alshamal-albared.blogspot.com/2026/12/blog-post_445.html
@@ -31,3 +30,4 @@
 - 2026-12-27 00:22 published 91: https://alshamal-albared.blogspot.com/2026/12/blog-post_26.html
 - 2026-12-27 03:25 published 92: https://alshamal-albared.blogspot.com/2026/12/blog-post_503.html
 - 2026-12-27 05:27 published 93: https://alshamal-albared.blogspot.com/2026/12/blog-post_695.html
+- 2026-12-27 07:23 published 94: https://alshamal-albared.blogspot.com/2026/12/blog-post_272.html
