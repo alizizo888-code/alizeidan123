@@ -1,8 +1,7 @@
 # مكتبة nakheel
 
-المنشور: 96 · المعاد تدويره: 0
+المنشور: 97 · المعاد تدويره: 0
 
-- 82. [المكيفات المركزية والباكج: المكيف يفصل ويشتغل كل بضع دقائق في المحلات التجارية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_24.html) — 1634 كلمة — claude-code — qa — 2026-12-25
 - 83. [المكيفات المركزية والباكج: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في المحلات التجارية | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_676.html) — 1712 كلمة — claude-code — checklist — 2026-12-25
 - 84. [المكيفات المركزية والباكج: الريموت والحساسات ومشاكل التحكم في المحلات التجارية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_131.html) — 1605 كلمة — claude-code — story — 2026-12-25
 - 85. [المكيفات المركزية والباكج: اختيار قدرة المكيف المناسبة للمساحة في المحلات التجارية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_158.html) — 1716 كلمة — claude-code — compare — 2026-12-25
@@ -17,9 +16,9 @@
 - 94. [المكيفات المركزية والباكج: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المطاعم والمقاهي | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_223.html) — 1608 كلمة — claude-code — compare — 2026-12-27
 - 95. [المكيفات المركزية والباكج: أسباب تسرب الماء من الوحدة الداخلية في المطاعم والمقاهي | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_591.html) — 1736 كلمة — claude-code — story — 2026-12-27
 - 96. [المكيفات المركزية والباكج: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المطاعم والمقاهي | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_898.html) — 1541 كلمة — claude-code — checklist — 2026-12-27
+- 97. [المكيفات المركزية والباكج: صيانة ما قبل الصيف في المطاعم والمقاهي | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_27.html) — 1813 كلمة — claude-code — qa — 2026-12-28
 
 ## آخر الأحداث
-- 2026-12-25 09:22 published 86: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_586.html
 - 2026-12-26 00:25 published 87: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_25.html
 - 2026-12-26 02:20 published 88: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_646.html
 - 2026-12-26 05:28 plan 89 rejected: short: 778 words
@@ -31,3 +30,4 @@
 - 2026-12-27 05:22 published 94: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_223.html
 - 2026-12-27 08:19 published 95: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_591.html
 - 2026-12-27 10:21 published 96: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_898.html
+- 2026-12-28 00:26 published 97: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_27.html
