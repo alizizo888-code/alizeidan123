@@ -1,8 +1,7 @@
 # مكتبة jaleed
 
-المنشور: 94 · المعاد تدويره: 0
+المنشور: 95 · المعاد تدويره: 0
 
-- 80. [تعبئة الفريون وكشف التسريب: رائحة كريهة أو صوت غريب من المكيف في العيادات والمراكز الطبية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_822.html) — 1737 كلمة — claude-code — guide — 2026-12-24
 - 81. [تعبئة الفريون وكشف التسريب: أخطاء شائعة في التشغيل تقصر عمر المكيف في العيادات والمراكز الطبية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_24.html) — 1637 كلمة — claude-code — mistakes — 2026-12-25
 - 82. [تعبئة الفريون وكشف التسريب: اختيار الفني وأسئلة تطرحها قبل الاتفاق في العيادات والمراكز الطبية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_959.html) — 1781 كلمة — claude-code — checklist — 2026-12-25
 - 83. [تعبئة الفريون وكشف التسريب: استهلاك الكهرباء المرتفع وكيف تخفضه في العيادات والمراكز الطبية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_592.html) — 1716 كلمة — claude-code — qa — 2026-12-25
@@ -17,9 +16,9 @@
 - 92. [تعبئة الفريون وكشف التسريب: صوت اهتزاز من الوحدة الخارجية في العيادات والمراكز الطبية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_172.html) — 1677 كلمة — claude-code — story — 2026-12-27
 - 93. [تعبئة الفريون وكشف التسريب: تأثير الغبار والرطوبة على أداء المكيف في العيادات والمراكز الطبية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_845.html) — 1705 كلمة — claude-code — compare — 2026-12-27
 - 94. [تعبئة الفريون وكشف التسريب: متى يكون الاستبدال أوفر من الإصلاح؟ في العيادات والمراكز الطبية | جدة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_601.html) — 1549 كلمة — claude-code — story — 2026-12-27
+- 95. [تعبئة الفريون وكشف التسريب: ضعف التبريد في غرفة دون أخرى في العيادات والمراكز الطبية | مكة المكرمة](https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_665.html) — 1581 كلمة — claude-code — compare — 2026-12-27
 
 ## آخر الأحداث
-- 2026-12-25 05:19 published 83: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_592.html
 - 2026-12-25 07:25 published 84: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_355.html
 - 2026-12-25 10:19 published 85: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_730.html
 - 2026-12-26 01:25 published 86: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_25.html
@@ -31,3 +30,4 @@
 - 2026-12-27 03:19 published 92: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_172.html
 - 2026-12-27 05:19 published 93: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_845.html
 - 2026-12-27 07:25 published 94: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_601.html
+- 2026-12-27 09:24 published 95: https://aljaleed-alabyad-ac.blogspot.com/2026/12/blog-post_665.html
