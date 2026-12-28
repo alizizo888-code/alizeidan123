@@ -1,8 +1,7 @@
 # مكتبة shamal
 
-المنشور: 100 · المعاد تدويره: 0
+المنشور: 101 · المعاد تدويره: 0
 
-- 86. [مكيفات الشباك: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المدارس والمعاهد | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_25.html) — 1462 كلمة — claude-code — story — 2026-12-26
 - 87. [مكيفات الشباك: صيانة ما قبل الصيف في المدارس والمعاهد | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_438.html) — 1538 كلمة — claude-code — compare — 2026-12-26
 - 88. [مكيفات الشباك: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في المدارس والمعاهد | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_689.html) — 1617 كلمة — claude-code — qa — 2026-12-26
 - 89. [مكيفات الشباك: رائحة كريهة أو صوت غريب من المكيف في المدارس والمعاهد | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_800.html) — 1708 كلمة — claude-code — checklist — 2026-12-26
@@ -17,9 +16,9 @@
 - 98. [مكيفات الشباك: الريموت والحساسات ومشاكل التحكم في المدارس والمعاهد | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_181.html) — 1453 كلمة — claude-code — compare — 2026-12-28
 - 99. [مكيفات الشباك: اختيار قدرة المكيف المناسبة للمساحة في المدارس والمعاهد | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_904.html) — 1692 كلمة — claude-code — story — 2026-12-28
 - 100. [مكيفات الشباك: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في المدارس والمعاهد | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_353.html) — 1946 كلمة — claude-code — checklist — 2026-12-28
+- 101. [مكيفات الشباك: صوت اهتزاز من الوحدة الخارجية في المدارس والمعاهد | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_28.html) — 1760 كلمة — claude-code — qa — 2026-12-29
 
 ## آخر الأحداث
-- 2026-12-26 06:23 published 89: https://alshamal-albared.blogspot.com/2026/12/blog-post_800.html
 - 2026-12-26 09:30 published 90: https://alshamal-albared.blogspot.com/2026/12/blog-post_66.html
 - 2026-12-27 00:22 published 91: https://alshamal-albared.blogspot.com/2026/12/blog-post_26.html
 - 2026-12-27 03:25 published 92: https://alshamal-albared.blogspot.com/2026/12/blog-post_503.html
@@ -31,3 +30,4 @@
 - 2026-12-28 04:28 published 98: https://alshamal-albared.blogspot.com/2026/12/blog-post_181.html
 - 2026-12-28 06:22 published 99: https://alshamal-albared.blogspot.com/2026/12/blog-post_904.html
 - 2026-12-28 10:23 published 100: https://alshamal-albared.blogspot.com/2026/12/blog-post_353.html
+- 2026-12-29 00:22 published 101: https://alshamal-albared.blogspot.com/2026/12/blog-post_28.html

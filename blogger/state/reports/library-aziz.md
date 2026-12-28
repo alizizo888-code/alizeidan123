@@ -1,8 +1,7 @@
 # مكتبة aziz
 
-المنشور: 102 · المعاد تدويره: 0
+المنشور: 103 · المعاد تدويره: 0
 
-- 88. [مكيفات المنازل والفلل: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في الاستراحات والمخيمات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_25.html) — 1814 كلمة — claude-code — qa — 2026-12-26
 - 89. [مكيفات المنازل والفلل: صوت اهتزاز من الوحدة الخارجية في الاستراحات والمخيمات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_210.html) — 1325 كلمة — claude-code — checklist — 2026-12-26
 - 90. [مكيفات المنازل والفلل: تأثير الغبار والرطوبة على أداء المكيف في الاستراحات والمخيمات | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_825.html) — 2166 كلمة — gemini — guide — 2026-12-26
 - 91. [مكيفات المنازل والفلل: متى يكون الاستبدال أوفر من الإصلاح؟ في الاستراحات والمخيمات | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_185.html) — 1628 كلمة — claude-code — mistakes — 2026-12-26
@@ -17,9 +16,9 @@
 - 100. [مكيفات المنازل والفلل: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_914.html) — 1893 كلمة — claude-code — checklist — 2026-12-28
 - 101. [مكيفات المنازل والفلل: رائحة كريهة أو صوت غريب من المكيف في الفنادق والشقق المفروشة | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_908.html) — 1405 كلمة — claude-code — qa — 2026-12-28
 - 102. [مكيفات المنازل والفلل: أخطاء شائعة في التشغيل تقصر عمر المكيف في الفنادق والشقق المفروشة | جدة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_818.html) — 1530 كلمة — claude-code — compare — 2026-12-28
+- 103. [مكيفات المنازل والفلل: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الفنادق والشقق المفروشة | مكة المكرمة](https://alaziz-ac-care.blogspot.com/2026/12/blog-post_28.html) — 1696 كلمة — claude-code — story — 2026-12-29
 
 ## آخر الأحداث
-- 2026-12-26 06:28 published 91: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_185.html
 - 2026-12-26 08:26 published 92: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_215.html
 - 2026-12-27 00:27 published 93: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_26.html
 - 2026-12-27 01:36 published 94: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_269.html
@@ -31,3 +30,4 @@
 - 2026-12-28 03:31 published 100: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_914.html
 - 2026-12-28 06:28 published 101: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_908.html
 - 2026-12-28 08:22 published 102: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_818.html
+- 2026-12-29 00:26 published 103: https://alaziz-ac-care.blogspot.com/2026/12/blog-post_28.html
