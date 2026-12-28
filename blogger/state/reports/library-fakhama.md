@@ -1,8 +1,7 @@
 # مكتبة fakhama
 
-المنشور: 99 · المعاد تدويره: 0
+المنشور: 100 · المعاد تدويره: 0
 
-- 85. [عقود صيانة المكيفات السنوية: ضعف التبريد في غرفة دون أخرى في الشقق والعمائر السكنية | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_552.html) — 1581 كلمة — claude-code — story — 2026-12-25
 - 86. [عقود صيانة المكيفات السنوية: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الشقق والعمائر السكنية | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_149.html) — 1558 كلمة — claude-code — checklist — 2026-12-25
 - 87. [عقود صيانة المكيفات السنوية: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الشقق والعمائر السكنية | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_25.html) — 1547 كلمة — claude-code — qa — 2026-12-26
 - 88. [عقود صيانة المكيفات السنوية: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الشقق والعمائر السكنية | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_775.html) — 1766 كلمة — claude-code — compare — 2026-12-26
@@ -17,9 +16,9 @@
 - 97. [عقود صيانة المكيفات السنوية: استهلاك الكهرباء المرتفع وكيف تخفضه في المكاتب والشركات | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_27.html) — 1881 كلمة — claude-code — guide — 2026-12-28
 - 98. [عقود صيانة المكيفات السنوية: جدول صيانة دورية على مدار السنة في المكاتب والشركات | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_500.html) — 1561 كلمة — claude-code — story — 2026-12-28
 - 99. [عقود صيانة المكيفات السنوية: المكيف يعمل ولا يبرد كما ينبغي في المكاتب والشركات | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_32.html) — 1843 كلمة — claude-code — compare — 2026-12-28
+- 100. [عقود صيانة المكيفات السنوية: تجمد ملف التبريد وخروج الثلج في المكاتب والشركات | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_619.html) — 1706 كلمة — claude-code — mistakes — 2026-12-28
 
 ## آخر الأحداث
-- 2026-12-26 03:20 published 88: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_775.html
 - 2026-12-26 04:33 published 89: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_419.html
 - 2026-12-26 06:29 published 90: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_996.html
 - 2026-12-26 08:29 published 91: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_912.html
@@ -31,3 +30,4 @@
 - 2026-12-28 01:23 published 97: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_27.html
 - 2026-12-28 03:19 published 98: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_500.html
 - 2026-12-28 04:33 published 99: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_32.html
+- 2026-12-28 06:30 published 100: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_619.html
