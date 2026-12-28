@@ -1,8 +1,7 @@
 # مكتبة nooraltabreed
 
-المنشور: 101 · المعاد تدويره: 0
+المنشور: 102 · المعاد تدويره: 0
 
-- 87. [إصلاح كمبروسر المكيفات: تجمد ملف التبريد وخروج الثلج في المحلات التجارية | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_25.html) — 1420 كلمة — claude-code — guide — 2026-12-26
 - 88. [إصلاح كمبروسر المكيفات: المكيف يفصل ويشتغل كل بضع دقائق في المحلات التجارية | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_319.html) — 1766 كلمة — claude-code — story — 2026-12-26
 - 89. [إصلاح كمبروسر المكيفات: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في المحلات التجارية | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_467.html) — 1719 كلمة — claude-code — compare — 2026-12-26
 - 90. [إصلاح كمبروسر المكيفات: الريموت والحساسات ومشاكل التحكم في المحلات التجارية | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_580.html) — 1343 كلمة — claude-code — compare — 2026-12-26
@@ -17,9 +16,9 @@
 - 99. [إصلاح كمبروسر المكيفات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المحلات التجارية | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_988.html) — 1696 كلمة — claude-code — mistakes — 2026-12-28
 - 100. [إصلاح كمبروسر المكيفات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المطاعم والمقاهي | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_170.html) — 1582 كلمة — claude-code — compare — 2026-12-28
 - 101. [إصلاح كمبروسر المكيفات: أسباب تسرب الماء من الوحدة الداخلية في المطاعم والمقاهي | مكة المكرمة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_571.html) — 1775 كلمة — claude-code — story — 2026-12-28
+- 102. [إصلاح كمبروسر المكيفات: متى تكون المشكلة في الفريون ومتى تكون في الكمبروسر؟ في المطاعم والمقاهي | جدة](https://noor-altabreed-85.blogspot.com/2026/12/blog-post_28.html) — 1764 كلمة — claude-code — guide — 2026-12-29
 
 ## آخر الأحداث
-- 2026-12-26 05:31 published 90: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_580.html
 - 2026-12-26 09:22 published 91: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_712.html
 - 2026-12-27 01:31 published 92: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_26.html
 - 2026-12-27 02:32 published 93: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_582.html
@@ -31,3 +30,4 @@
 - 2026-12-28 04:19 published 99: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_988.html
 - 2026-12-28 05:28 published 100: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_170.html
 - 2026-12-28 07:27 published 101: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_571.html
+- 2026-12-29 01:25 published 102: https://noor-altabreed-85.blogspot.com/2026/12/blog-post_28.html
