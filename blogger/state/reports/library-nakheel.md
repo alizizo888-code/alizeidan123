@@ -1,8 +1,7 @@
 # مكتبة nakheel
 
-المنشور: 105 · المعاد تدويره: 0
+المنشور: 106 · المعاد تدويره: 0
 
-- 91. [المكيفات المركزية والباكج: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المحلات التجارية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_878.html) — 1582 كلمة — claude-code — mistakes — 2026-12-26
 - 92. [المكيفات المركزية والباكج: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في المحلات التجارية | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_26.html) — 1510 كلمة — claude-code — compare — 2026-12-27
 - 93. [المكيفات المركزية والباكج: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في المحلات التجارية | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_153.html) — 1608 كلمة — claude-code — story — 2026-12-27
 - 94. [المكيفات المركزية والباكج: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في المطاعم والمقاهي | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_223.html) — 1608 كلمة — claude-code — compare — 2026-12-27
@@ -17,9 +16,9 @@
 - 103. [المكيفات المركزية والباكج: جدول صيانة دورية على مدار السنة في المطاعم والمقاهي | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_60.html) — 1461 كلمة — claude-code — qa — 2026-12-29
 - 104. [المكيفات المركزية والباكج: المكيف يعمل ولا يبرد كما ينبغي في المطاعم والمقاهي | جدة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_670.html) — 1664 كلمة — claude-code — checklist — 2026-12-29
 - 105. [المكيفات المركزية والباكج: تجمد ملف التبريد وخروج الثلج في المطاعم والمقاهي | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_246.html) — 1507 كلمة — claude-code — qa — 2026-12-29
+- 106. [المكيفات المركزية والباكج: المكيف يفصل ويشتغل كل بضع دقائق في المطاعم والمقاهي | مكة المكرمة](https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_209.html) — 2110 كلمة — claude-code — guide — 2026-12-29
 
 ## آخر الأحداث
-- 2026-12-27 05:22 published 94: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_223.html
 - 2026-12-27 08:19 published 95: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_591.html
 - 2026-12-27 10:21 published 96: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_898.html
 - 2026-12-28 00:26 published 97: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_27.html
@@ -31,3 +30,4 @@
 - 2026-12-29 03:22 published 103: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_60.html
 - 2026-12-29 05:34 published 104: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_670.html
 - 2026-12-29 08:20 published 105: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_246.html
+- 2026-12-29 09:27 published 106: https://alnakheel-ac-sa.blogspot.com/2026/12/blog-post_209.html
