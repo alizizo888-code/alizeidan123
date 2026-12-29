@@ -173,7 +173,7 @@ class MWC_Promo {
     static function answer($t) {
         $t = strtr((string) $t, ['١' => '1', '٢' => '2', 'أ' => 'ا', 'إ' => 'ا', 'ة' => 'ه']);
         $t = trim(preg_replace('/[^\p{L}\p{N} ]+/u', '', preg_replace('/\x{FE0F}|\x{20E3}/u', '', $t)));
-        if (in_array($t, ['1', 'واحد', 'نعم', 'يهمني', 'مهتم', 'رقم 1', 'عرض', 'نعم يهمني'], true)) return 1;
+        if (in_array($t, ['1', 'واحد', 'نعم', 'يهمني', 'مهتم', 'رقم 1', 'عرض', 'نعم يهمني', 'يهمني تواصلوا معي', '1 يهمني تواصلوا معي'], true)) return 1;
         if (in_array($t, ['2', 'اثنين', 'اتنين', 'لا', 'لا شكرا', 'ما يهمني', 'مايهمني', 'غير مهتم', 'مو مهتم', 'مش مهتم', 'رقم 2', 'ايقاف', 'الغاء', 'stop', 'Stop', 'STOP'], true)) return 2;
         return 0;
     }
@@ -186,8 +186,8 @@ class MWC_Promo {
     }
     /** رد آلي؟ كلام طويل في أول دقيقة ونص، أو صيغة ترحيب معروفة في أول 10 دقايق */
     static function auto($t, $age) {
-        $t = trim((string) $t); if (self::answer($t)) return false;
-        return ($age < 90 && mb_strlen($t) > 45) || ($age < 600 && preg_match('/شكر\S*\s*(لك|لكم)?\s*(على|ل)\s*\S*(تواصل|اتصال)|رد آلي|الرد الآلي|سنرد|سيتم الرد|نرد عليك|خارج أوقات|ساعات العمل|أوقات العمل|كيف (يمكننا|نقدر|أقدر) (خدمتك|نخدمك|مساعدتك)|thank you for (contacting|your message)|how can we help|away/iu', $t));
+        $t = trim((string) $t); if (self::answer($t)) return false; if (self::robot($t)) return true;
+        return ($age < 90 && mb_strlen($t) > 45) || preg_match('/لسنا متوفرين|غير متوفرين|غير متواجدين|على رسالتك.{0,60}(سنرد|نرد|الرد)|(سنرد|نرد|الرد) عليك.{0,20}أسرع وقت/u', $t) || ($age < 600 && preg_match('/شكر\S*\s*(لك|لكم)?\s*(على|ل)\s*\S*(تواصل|اتصال)|رد آلي|الرد الآلي|سنرد|سيتم الرد|نرد عليك|خارج أوقات|ساعات العمل|أوقات العمل|كيف (يمكننا|نقدر|أقدر) (خدمتك|نخدمك|مساعدتك)|thank you for (contacting|your message)|how can we help|away/iu', $t));
     }
     /** اختيار العميل داخل قايمة: رقم أو كلمة → [القسم، رقم الخدمة أو 0] أو null */
     static function pick($t, $stage, $cold) {
@@ -203,9 +203,44 @@ class MWC_Promo {
         return $d === 'ac' ? ['ac', $w === 'fix' ? 2 : 3] : ['cold', $w === 'fix' ? 1 : 2];
     }
     static function say($chat, $msg, $who) { MWC_Rest::do_send((int) $chat['id'], ['type' => 'text', 'body' => $msg], $who); }
+    /** رد آلي أو ترحيب منشأة أو بوت شركة تانية، مهما اتأخر (من ردود ديسمبر الحقيقية). عميل كاتب بنفسه بيكون كلامه أقصر ومن غير الصيغ دي */
+    static function robot($t) {
+        $t = trim((string) preg_replace('/[\x{200E}\x{200F}\x{064B}-\x{0652}]/u', '', (string) $t)); if (mb_strlen($t) < 25) return false;
+        return (bool) preg_match('/شكر\S*\s*(لك|لكم)?\s*(على)?\s*ل?\s*(تواصل|رسالت)|نشكر\S*\s*(لكم)?\s*(على)?\s*(ال)?تواصل|(رد|الرد)\s*(ال)?[آا]لي|لسنا متوفرين|(تم استلام|استلمنا) رسالت|(سنرد|نرد|الرد|التواصل|سنتواصل|نتواصل)\s*(عليك|عليكم|معك|معكم|معاكم).{0,40}(وقت|فرصة)|كيف (يمكننا|نقدر|اقدر|أقدر) (خدمت|نخدم|مساعد)|يرجى إخبارنا|(أوقات|اوقات|مواعيد) (العمل|الدوام|عملنا)|(مرحب|[أا]هل|حياك|سهل)\S*\s.{0,30}\s(في|عملاء)\s.{3,}|يسعدنا (خدمت|تواصل|الإجابة)|سعداء ب(خدم|تواصل)|مو من عندنا|(وش|ايش) تحتاج من|كل الموديلات المتوفرة|thank you for (contacting|your message)|how can we help/iu', $t);
+    }
+    /** شكر أو مجاملة أو موافقة من غير طلب */
+    static function thanks($t) { $t = trim((string) preg_replace('/[^\p{L}\p{N} ]+/u', '', (string) $t)); return $t === '' || (mb_strlen($t) <= 45 && preg_match('/^((ال)?ف?\s*(شكرا|شكر|مشكور\S*|يعطيك\S*|يعطيكم|العافيه|العافية|الله|يعافيك\S*|يسعدك\S*|يبارك|فيك\S*|بارك|جزاك\S*|خير\S*|جزيلا|جزيل|الشكر|لك|لكم|تسلم\S*|تمام|طيب|اوك|اوكي|ok|okay|thanks|thank|you|موافق|غير|مهتم|ان شاء|إن شاء|حاضر|تم|نعم|لا|وعليكم|السلام|عليكم|ورحمة|ورحمه|وبركاته|هلا|اهلا|أهلا|وسهلا|حياك\S*|حياكم|كل|عام|وانتم|بخير)\s*)+$/iu', $t)); }
+
+    /** عايز حد يكلمه أو ساب رقم: يتحول لعلي على طول */
+    static function call_me($t) { $t = (string) $t; return preg_match('/(?<!\d)(?:\+?966|0)5\d{8}(?!\d)/', strtr($t, ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9'])) || preg_match('/كلم(ني|وني|نا|ونا)|اتصل(وا)?\s*(بي|بنا|علي|فيني)|تواصل(وا)?\s*(معي|معنا|معاي|معايا)|(ابغى|أبغى|ابي|أبي|نبغى|عايز|اريد|أريد).{0,15}(فني|مهندس|موظف|المسؤول|المدير|الشركة|احد|أحد|حد)|كلم.{0,6}(فني|موظف|مسؤول)/u', $t); }
+
+    /* بعد اختيار الخدمة: سؤال واحد عن العدد والنوع، وبعده رسالة واحدة لعلي فيها كل حاجة (علي 2026-12-28).
+     * ما ردش في 10 دقايق؟ الطلب بيوصل لعلي بالخدمة بس. */
+    /** كلامه، ولو ساب رقم تاني يبان لوحده */
+    static function wrote($t) { $n = preg_match('/(?<!\d)(?:\+?966|0)(5\d{8})(?!\d)/', strtr($t, ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9']), $x) ? "☎️ *كلّمه على: 0$x[1]*\nhttps://wa.me/966$x[1]\n" : ''; return $n . '📝 كتب: «' . mb_substr($t, 0, 250) . '»'; }
+    const WAIT = 'mwc_promo_wait';
+    static function wait($id = 0, $v = null) { $w = get_option(self::WAIT, []); $w = is_array($w) ? $w : []; if (!$id) return $w; if ($v === null) unset($w[$id]); else $w[$id] = $v; update_option(self::WAIT, $w, false); return $w; }
+    static function ask($svc) {
+        $q = ['غسيل مكيفات' => "كم مكيف عندكم، وإيش نوعها؟\n(مثال: 4 سبليت و2 شباك)", 'صيانة مكيفات' => "إيش المشكلة، وكم مكيف ونوعها؟\n(مثال: 2 سبليت ما تبرد)", 'تركيب مكيفات' => "كم مكيف ونوعها؟ جديدة ولا فك ونقل؟", 'تكييف مركزي وأنظمة VRF' => "صيانة ولا تركيب؟ وكم وحدة تقريبًا؟",
+            'صيانة غرف تبريد وتجميد' => "إيش المشكلة، وكم غرفة؟ تبريد ولا تجميد؟", 'تركيب غرف تبريد وتجميد' => "تبريد ولا تجميد؟ والمقاس التقريبي؟"][$svc] ?? 'اكتبوا التفاصيل باختصار';
+        return "تم ✅ سجلنا طلبكم: *$svc*\n\nعشان نجهز لكم السعر:\n$q";
+    }
+    /** سعر الغسيل من جدول المالك (سبليت وشباك). فوق 8 مكيفات: سعر كمية، بيحدده علي */
+    static function price($svc, $t) {
+        if ($svc !== 'غسيل مكيفات' || !class_exists('Mutqan_Service') || !class_exists('Mutqan_Hub')) return null; $u = (array) Mutqan_Service::units($t);
+        if (!$u || array_diff(array_keys($u), ['split', 'window'])) return null; try { $p = Mutqan_Hub::ac_price($u); } catch (\Throwable $e) { return null; }
+        return empty($p['total']) ? null : ['label' => $p['label'], 'total' => (int) $p['total'], 'n' => array_sum($u)];
+    }
+    /** اللي اختار ومارديش على السؤال */
+    static function flush() {
+        foreach (self::wait() as $id => $w) { if (time() - (int) $w['at'] < 600) continue; self::wait($id); $chat = MWC_Store::chat((int) $id); $acc = $chat ? MWC_Store::account((int) $chat['account_id']) : null; if (!$acc) continue;
+            global $wpdb; if ((string) $wpdb->get_var($wpdb->prepare('SELECT sender FROM ' . MWC_Store::t('messages') . " WHERE chat_id=%d AND direction='out' ORDER BY id DESC LIMIT 1", (int) $id)) !== 'ترويج: تفاصيل') continue;   // علي رد بنفسه: خلاص
+            $GLOBALS['mwc_user_obj'] = MWC_Users::owner() + ['name' => 'النظام']; self::ops($acc, $chat, MWC_Leads::by_phone($chat['wa_id']), '✅ *عميل طلب خدمة*', "🛠️ عايز: *{$w['svc']}*\n📝 لسه ما كتبش العدد ولا التفاصيل، كلّمه"); }
+    }
     static function ops($acc, $chat, $l, $title, $line) {
-        $cid = MWC_Store::contact_upsert(self::OPS, ['_auto' => 1]); if (!$cid) return;
-        MWC_Rest::do_send(MWC_Store::chat_get_or_create($acc['id'], $cid), ['type' => 'text', 'body' => "$title\n🏢 " . ($l['name'] ?? $chat['name'] ?? '') . "\n🏷️ " . ($l['category'] ?? '') . "\n📱 +" . $chat['wa_id'] . "\n$line\n💬 المحادثة على رقم: " . ($acc['label'] ?? '')], 'ترويج: تنبيه');
+        if (class_exists('MWC_Line')) MWC_Line::wake($chat);
+        $rt = class_exists('MWC_Line') ? MWC_Line::sender() : null; $cid = MWC_Store::contact_upsert(self::OPS, ['_auto' => 1]); if (!$cid) return;   // ترويج الواتساب ← 31
+        MWC_Rest::do_send(MWC_Store::chat_get_or_create($rt ? $rt['id'] : $acc['id'], $cid), ['type' => 'text', 'body' => "$title\n" . $line . "\n🏢 " . ($l['name'] ?? $chat['name'] ?? '') . (!empty($l['category']) ? ' — ' . $l['category'] : '') . "\n📱 +" . $chat['wa_id']], 'ترويج: تنبيه');
     }
 
     static function reply($m, $chat, $acc) {
@@ -213,6 +248,14 @@ class MWC_Promo {
         $last = $wpdb->get_row($wpdb->prepare("SELECT sender, ts FROM $mt WHERE chat_id=%d AND direction='out' ORDER BY id DESC LIMIT 1", $chat['id']), ARRAY_A);
         $by = (string) ($last['sender'] ?? ''); $age = time() - (int) ($last['ts'] ?? 0); $body = ($m['type'] ?? '') === 'text' ? (string) ($m['body'] ?? '') : '';
         $promo = strpos($by, 'حملة: ' . self::TAG) === 0; $stage = $by === 'ترويج: قسم' ? 'dept' : ($by === 'ترويج: خدمة ac' ? 'ac' : ($by === 'ترويج: خدمة cold' ? 'cold' : ''));
+        if (class_exists('MWC_Cold') && MWC_Cold::reply($m, $chat, $acc, $by, $age)) return;   // غرف التبريد: التفاصيل سؤال سؤال
+        if ($by === 'ترويج: تفاصيل' && $age < 12 * 3600) {   // رد على سؤال العدد والنوع: السعر للعميل، ورسالة واحدة كاملة لعلي
+            remove_all_actions('mwc_bot_incoming'); $w = self::wait()[(int) $chat['id']] ?? null; $svc = (string) ($w['svc'] ?? ''); self::wait((int) $chat['id']);
+            $p = self::price($svc, $body); $big = $p && $p['n'] > 8; $said = $body !== '' ? '«' . mb_substr($body, 0, 250) . '»' : 'بعت ' . (['voice' => 'رسالة صوتية', 'audio' => 'رسالة صوتية', 'image' => 'صورة', 'location' => 'اللوكيشن', 'video' => 'فيديو'][$m['type'] ?? ''] ?? 'مرفق');
+            self::say($chat, $p && !$big ? "تمام ✅\n{$p['label']}: *{$p['total']} ر.س* (داخلي وخارجي)\nفريقنا يتواصل معكم لتأكيد الموعد 🌷" : "وصلت التفاصيل ✅\nفريقنا يجهز لكم السعر ويتواصل معكم 🌷", 'ترويج: تم');
+            self::ops($acc, $chat, MWC_Leads::by_phone($chat['wa_id']), '✅ *عميل طلب خدمة*', '🛠️ عايز: *' . ($svc ?: 'خدمة من الترويج') . "*\n📝 قال: $said\n" . ($p ? ($big ? "💰 السعر: ⚠️ كمية، ما قلتلوش سعر (الجدول {$p['total']} ر.س)" : "💰 السعر اللي قلته للعميل: *{$p['total']} ر.س* ({$p['label']})") : '💰 السعر: ⚠️ لسه ما اتقالش للعميل')); return;
+        }
+        if ($by === 'ترويج: تم' && $age < 12 * 3600 && self::call_me($body)) { remove_all_actions('mwc_bot_incoming'); self::ops($acc, $chat, MWC_Leads::by_phone($chat['wa_id']), '📞 *عميل عايز حد يكلمه*', self::wrote($body)); return; }
         if ($by === 'ترويج: تم' && $age < 12 * 3600) { remove_all_actions('mwc_bot_incoming'); return; }   // الطلب اتسجل: الفريق بيكمّل، والبوت ما يسألش
         if (!$promo && !$stage && $by === 'المساعد الذكي' && preg_match('/^\D{0,3}[12١٢]\D{0,3}$/u', trim($body))) {   // البوت رد على كلام قبلها، والعميل رجع جاوب على سؤال الإعلان
             $p2 = $wpdb->get_row($wpdb->prepare("SELECT ts FROM $mt WHERE chat_id=%d AND direction='out' AND sender LIKE %s ORDER BY id DESC LIMIT 1", $chat['id'], $wpdb->esc_like('حملة: ' . self::TAG) . '%'), ARRAY_A);
@@ -236,17 +279,24 @@ class MWC_Promo {
             MWC_Store::log('optout', 'العميل ' . $chat['wa_id'] . ' اختار 2 — اتمنع من الترويج', 'النظام'); return;
         }
         $p = $promo && $a === 1 ? [$cold ? 'dept' : 'ac', 0] : ($body === '' ? null : self::pick($body, $stage ?: 'dept', $cold));
+        if ($promo && self::thanks($body) && $body !== '' && !$a) { remove_all_actions('mwc_bot_incoming'); return; }   // «شكرا جزيلا»: لا رد ولا رسالة لعلي
+        if ($body !== '' && $a === 0 && !($p && $p[1]) && self::call_me($body)) {   // «كلموني على الرقم ده»: يتحول على طول
+            remove_all_actions('mwc_bot_incoming'); self::say($chat, "وصلت رسالتكم ✅\nفريقنا يتواصل معكم 🌷", 'ترويج: تم'); self::ops($acc, $chat, $l, '📞 *عميل عايز حد يكلمه*', self::wrote($body)); return;
+        }
         if ($promo && $a !== 1 && !$p) return;   // سؤال عادي على الإعلان → الرد الآلي المعتاد
         remove_all_actions('mwc_bot_incoming');
         if ($promo) {
             if ($l) $wpdb->update($lt, ['tags' => implode(',', array_unique(array_filter(array_merge(explode(',', (string) $l['tags']), ['مهتم'])))), 'updated' => time()], ['id' => $l['id']]);
             self::put(['yes' => (int) ($c['yes'] ?? 0) + 1]); MWC_Store::log('campaign', '🔥 مهتم من ترويج مكة: ' . ($l['name'] ?? '') . ' ' . $chat['wa_id'], 'النظام');
-            if ($p && !$p[1]) self::ops($acc, $chat, $l, '🔥 *عميل مهتم من ترويج مكة*', '⏳ بيختار الخدمة دلوقتي');
+            // «1 مهتم» بس ما بيتبعتش لعلي (2026-12-28): لما يختار خدمة أو يطلب حد
         }
+        if (!$promo && $body !== '' && !$p && (self::robot($body) || self::thanks($body) || $a)) return;   // جوه القايمة ورد بشكر أو رد آلي
         if ($p && !$p[1]) { [$t, $who] = self::menu($p[0], $cold); self::say($chat, $t, $who); return; }
         $svc = $p ? self::SVC[$p[0]][$p[1]] : '';
-        self::say($chat, $svc ? "تم ✅ سجلنا طلبكم: *$svc*\nفريقنا يتواصل معكم 🌷" : "وصلت رسالتكم ✅\nفريقنا يتواصل معكم 🌷", 'ترويج: تم');
-        self::ops($acc, $chat, $l, $svc ? '✅ *طلب جديد من ترويج مكة*' : '💬 *عميل ترويج محتاج رد*', $svc ? "🛠️ الخدمة: $svc" : '📝 كتب: ' . mb_substr($body ?: 'مرفق', 0, 200));
+        if ($svc && class_exists('MWC_Cold') && $svc === MWC_Cold::SVC) { MWC_Cold::start($chat, $body); return; }
+        if ($svc) { self::say($chat, self::ask($svc), 'ترويج: تفاصيل'); self::wait((int) $chat['id'], ['svc' => $svc, 'at' => time()]); return; }
+        self::say($chat, "وصلت رسالتكم ✅\nفريقنا يتواصل معكم 🌷", 'ترويج: تم');
+        self::ops($acc, $chat, $l, '💬 *عميل محتاج رد*', '📝 كتب: ' . mb_substr($body ?: 'مرفق', 0, 200));
     }
 
     static function state() {
@@ -263,6 +313,7 @@ class MWC_Promo {
         if ($u) self::put($u); return self::state();
     }
 }
+add_action('mwc_tick', ['MWC_Promo', 'flush'], 8);
 add_action('mwc_tick', ['MWC_Promo', 'tick'], 9);
 add_action('mwc_incoming', ['MWC_Promo', 'reply'], 3, 3);
 add_action('rest_api_init', function () {

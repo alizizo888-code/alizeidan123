@@ -743,15 +743,69 @@ https://oxygen11.com/wa-center/
             ['warranty', '🛡️ الضمان', 'أهلاً {name}، شغلك عليه ضمان، ولو صار أي شي في المكيف تواصل معنا هنا ونخدمك.'],
             ['rate', '⭐ طلب تقييم', 'أهلاً {name}، شكراً لثقتك. يهمنا رأيك في الخدمة، ياليت تكتب لنا تقييمك بكلمتين.'],
             ['busy', '🙏 الزحمة / بنرد بعد شوي', 'أهلاً {name}، استلمنا رسالتك، وبنرد عليك خلال دقايق بإذن الله.'],
+            // جمل قصيرة للكلام اليومي (علي 2026-12-28: كلمات مقترحة تتبعت صوت على طول)
+            ['s_hi', 'أهلاً وسهلاً', 'أهلاً وسهلاً فيك، حياك الله. كيف نقدر نخدمك؟'],
+            ['s_ok', 'أبشر', 'أبشر، من عيوني.'],
+            ['s_need', 'غسيل ولا صيانة؟', 'تحتاج غسيل، ولا صيانة، ولا تركيب؟'],
+            ['s_count', 'كم مكيف عندك؟', 'كم مكيف عندك، وإيش نوعها؟ سبليت ولا شباك؟'],
+            ['s_fault', 'إيش المشكلة؟', 'إيش المشكلة بالضبط في المكيف؟'],
+            ['s_photo', 'صورة أو فيديو', 'ياليت ترسل لنا صورة أو فيديو للمكيف.'],
+            ['s_size', 'كم مقاس الغرفة؟', 'كم مقاس الغرفة؟ الطول والعرض والارتفاع.'],
+            ['s_calc', 'نحسب لك السعر', 'لحظات، نحسب لك السعر ونرد عليك.'],
+            ['s_price', 'السعر مناسب لك؟', 'السعر مناسب لك؟ نأكد لك الموعد؟'],
+            ['s_when', 'أي وقت يناسبك؟', 'أي وقت يناسبك للموعد؟'],
+            ['s_call', 'نتصل عليك الحين؟', 'نقدر نتصل عليك الحين؟'],
+            ['s_sorry', 'نعتذر على التأخير', 'نعتذر منك على التأخير.'],
+            ['s_thanks', 'شكراً لك', 'شكراً لك، وحياك الله في أي وقت.'],
         ];
         return array_map(function ($x) { return ['key' => $x[0], 'title' => $x[1], 'text' => $x[2]]; }, $L);
     }
     static function ready_list() { $r = get_option(self::READY); return is_array($r) && $r ? $r : self::defaults(); }
     static function ready_get(WP_REST_Request $req) {
         if (!MWC_Users::can('chat_view')) return new WP_Error('mwc_perm', 'مالكش صلاحية', ['status' => 403]);
-        return ['replies' => self::ready_list(), 'vars' => ['{name}' => 'اسم العميل', '{tech}' => 'اسم الفني', '{time}' => 'الوقت/الموعد', '{fault}' => 'العطل', '{order}' => 'رقم الطلب', '{brand}' => 'اسم الشركة']];
+        return ['replies' => array_map([__CLASS__, 'ready_out'], self::ready_list()), 'videos' => self::wash_videos(), 'vars' => ['{name}' => 'اسم العميل', '{tech}' => 'اسم الفني', '{time}' => 'الوقت/الموعد', '{fault}' => 'العطل', '{order}' => 'رقم الطلب', '{brand}' => 'اسم الشركة']];
+    }
+    /** الرد + الكلام اللي بيتقال (من غير اسم العميل، عشان الصوت يكون جاهز) + لينك الصوت لو متجهز + الخانات اللي محتاجة تتملي */
+    static function ready_out($x) {
+        preg_match_all('/\{(tech|time|fault|order)\}/', (string) $x['text'], $m); $x['needs'] = array_values(array_unique($m[1]));
+        $x['say'] = class_exists('MWC_Ready_Warm') && !$x['needs'] ? MWC_Ready_Warm::text((string) $x['text']) : ''; $f = $x['say'] !== '' ? self::tts_file($x['say']) : null; $x['url'] = $f ? $f['url'] : ''; $x['dur'] = $f ? $f['dur'] : 0; return $x;
+    }
+    static function tts_args($text) { $v = class_exists('Mutqan_VoiceReply'); return [$v ? Mutqan_VoiceReply::speakable($text) : $text, 'Charon', $v ? Mutqan_VoiceReply::style(Mutqan_VoiceReply::cfg()['dialect'], 'ar') : null]; }
+    /** نفس اسم الملف اللي في Mutqan_AI::tts */
+    static function tts_file($text) {
+        [$say, $vo, $st] = self::tts_args($text); $say = trim(mb_substr(preg_replace('/[*_#`]/u', '', $say), 0, 700)); $u = wp_upload_dir(); $n = md5($vo . '|' . $say . ($st ? '|' . $st : '')) . '.wav'; $f = rtrim($u['basedir'], '/') . '/mutqan-tts/' . $n;
+        return is_readable($f) ? ['url' => rtrim($u['baseurl'], '/') . '/mutqan-tts/' . $n, 'dur' => max(1, (int) round((filesize($f) - 44) / 48000))] : null;
+    }
+    /** نفس الصوت المعتمد (Charon). لو حصة الموديل الأساسي خلصت: 3.1-flash، ومحجوز له 8 في اليوم من حصة الفيديوهات (علي 2026-12-28) */
+    static function tts($text) {
+        if ($f = self::tts_file($text)) return ['ok' => true, 'url' => $f['url'], 'cached' => true]; $r = ['ok' => false, 'error' => 'HTTP 429 quota'];
+        if (!get_transient('mwc_tts_out')) { $r = Mutqan_AI::tts(...self::tts_args($text)); if (!empty($r['ok']) && !empty($r['url'])) return $r; if (strpos((string) ($r['error'] ?? ''), '429') !== false) set_transient('mwc_tts_out', 1, 20 * MINUTE_IN_SECONDS); }
+        if (get_transient('mwc_tts_out2')) return $r; [$say, $vo, $st] = self::tts_args($text); $say = trim(mb_substr(preg_replace('/[*_#`]/u', '', $say), 0, 700)); $key = (string) (Mutqan_AI::runtime()['providers']['gemini']['key'] ?? ''); if ($say === '' || $key === '') return $r;
+        $h = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-tts-preview:generateContent', ['timeout' => 45, 'headers' => ['x-goog-api-key' => $key, 'Content-Type' => 'application/json'], 'body' => wp_json_encode(['contents' => [['role' => 'user', 'parts' => [['text' => ($st ? $st . "\n" : '') . $say]]]], 'generationConfig' => ['responseModalities' => ['AUDIO'], 'speechConfig' => ['voiceConfig' => ['prebuiltVoiceConfig' => ['voiceName' => $vo]]]]])]);
+        if (is_wp_error($h)) return ['ok' => false, 'error' => $h->get_error_message()]; $code = (int) wp_remote_retrieve_response_code($h); if ($code === 429) set_transient('mwc_tts_out2', 1, 20 * MINUTE_IN_SECONDS);
+        $raw = base64_decode((string) (json_decode(wp_remote_retrieve_body($h), true)['candidates'][0]['content']['parts'][0]['inlineData']['data'] ?? '')); if (strlen($raw) < 24000) return ['ok' => false, 'error' => 'HTTP ' . $code . ($code === 429 ? ' quota' : ' no audio')];
+        if (substr($raw, 0, 4) !== 'RIFF') { $z = strlen($raw); $raw = 'RIFF' . pack('V', 36 + $z) . 'WAVEfmt ' . pack('VvvVVvv', 16, 1, 1, 24000, 48000, 2, 16) . 'data' . pack('V', $z) . $raw; }
+        $u = wp_upload_dir(); $dir = rtrim($u['basedir'], '/') . '/mutqan-tts'; wp_mkdir_p($dir); if (@file_put_contents($dir . '/' . md5($vo . '|' . $say . ($st ? '|' . $st : '')) . '.wav', $raw) === false) return ['ok' => false, 'error' => 'fs'];
+        return ($f = self::tts_file($text)) ? ['ok' => true, 'url' => $f['url']] : ['ok' => false, 'error' => 'fs'];
+    }
+    static function wash_videos() {
+        $L = []; try { if (class_exists('Mutqan_Kit') && is_callable(['Mutqan_Kit', 'get'])) foreach ((array) (Mutqan_Kit::get()['washVideos'] ?? []) as $v) if (!empty($v['url']) && !isset($L[$v['type'] ?? ''])) $L[$v['type'] ?? ''] = $v; } catch (\Throwable $e) {}   // واحد لكل نوع
+        $L = array_values($L); return $L ?: [['type' => 'split', 'label' => 'غسيل المكيف السبليت', 'url' => 'https://youtu.be/wvtQ_aztCrE'], ['type' => 'window', 'label' => 'غسيل المكيف الشباك', 'url' => 'https://youtu.be/qz8gaYjDHmI']];
+    }
+    /** إضافة أو تعديل أو مسح رسالة واحدة من المكتبة */
+    static function ready_one($p) {
+        $L = self::ready_list(); $x = (array) ($p['put'] ?? []); $k = sanitize_key((string) ($p['del'] ?? ($x['key'] ?? '')));
+        if (!empty($p['del'])) $L = array_values(array_filter($L, function ($r) use ($k) { return $r['key'] !== $k; }));
+        else {
+            $t = mb_substr(trim(sanitize_textarea_field((string) ($x['text'] ?? ''))), 0, 600); if ($t === '') return new WP_Error('empty', 'اكتب الرسالة الأول', ['status' => 400]);
+            $n = ['key' => $k ?: 'u' . base_convert((string) (int) (microtime(true) * 1000), 10, 36), 'title' => mb_substr(sanitize_text_field((string) ($x['title'] ?? '')), 0, 60) ?: mb_substr(preg_replace('/\s+/u', ' ', $t), 0, 26), 'text' => $t]; $hit = false;
+            foreach ($L as $i => $r) if ($r['key'] === $n['key']) { $L[$i] = $n; $hit = true; } if (!$hit) array_unshift($L, $n); $k = $n['key'];
+        }
+        if (!$L) return new WP_Error('last', 'لازم تفضل رسالة واحدة على الأقل', ['status' => 400]);
+        update_option(self::READY, array_slice($L, 0, 120), false); return ['replies' => array_map([__CLASS__, 'ready_out'], self::ready_list()), 'key' => $k];
     }
     static function ready_save(WP_REST_Request $req) {
+        $q = $req->get_json_params() ?: []; if (isset($q['put']) || isset($q['del'])) return MWC_Users::can(empty($q['del']) && empty($q['put']['key']) ? 'chat_send' : 'settings') ? self::ready_one($q) : new WP_Error('mwc_perm', 'مالكش صلاحية', ['status' => 403]);
         if (!MWC_Users::can('settings')) return new WP_Error('mwc_perm', 'تعديل الردود للمالك والإدارة', ['status' => 403]);
         $p = $req->get_json_params() ?: [];
         if (!empty($p['reset'])) { delete_option(self::READY); return ['replies' => self::ready_list()]; }
@@ -760,7 +814,7 @@ https://oxygen11.com/wa-center/
             $t = trim(sanitize_textarea_field((string) ($x['text'] ?? ''))); if ($t === '') continue;
             $out[] = ['key' => sanitize_key((string) ($x['key'] ?? '')) ?: 'r' . $i, 'title' => mb_substr(sanitize_text_field((string) ($x['title'] ?? '')), 0, 60) ?: mb_substr($t, 0, 24), 'text' => mb_substr($t, 0, 900)];
         }
-        update_option(self::READY, array_slice($out, 0, 80), false);
+        update_option(self::READY, array_slice($out, 0, 120), false);
         return ['replies' => self::ready_list()];
     }
 
@@ -771,12 +825,9 @@ https://oxygen11.com/wa-center/
         $text = trim((string) ($p['text'] ?? ''));
         if ($text === '') return new WP_Error('empty', 'النص فاضي', ['status' => 400]);
         if (!class_exists('Mutqan_AI')) return new WP_Error('ai', 'محرك الصوت مش متاح على الموقع ده', ['status' => 503]);
-        $dialect = class_exists('Mutqan_VoiceReply') ? Mutqan_VoiceReply::cfg()['dialect'] : 'saudi';
-        $say = class_exists('Mutqan_VoiceReply') ? Mutqan_VoiceReply::speakable($text) : $text;
-        $style = class_exists('Mutqan_VoiceReply') ? Mutqan_VoiceReply::style($dialect, 'ar') : null;
-        try { $r = Mutqan_AI::tts($say, 'Charon', $style); } catch (\Throwable $e) { $r = ['ok' => false, 'error' => $e->getMessage()]; }
+        try { $r = self::tts($text); } catch (\Throwable $e) { $r = ['ok' => false, 'error' => $e->getMessage()]; }
         if (empty($r['ok']) || empty($r['url'])) return new WP_Error('tts', 'الصوت ما اتعملش دلوقتي (' . (string) ($r['error'] ?? 'حد Gemini اليومي') . ') — ابعت النص', ['status' => 503]);
-        return ['url' => (string) $r['url'], 'cached' => !empty($r['cached'])];
+        $f = self::tts_file($text); return ['url' => (string) $r['url'], 'cached' => !empty($r['cached']), 'dur' => $f ? $f['dur'] : 0];
     }
 }
 add_action('rest_api_init', ['MWC_Status', 'routes']);

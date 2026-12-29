@@ -131,10 +131,19 @@
     };
   }
   /** جوه المحادثة المفتوحة: شريط فوق مربع الكتابة */
-  function inline() { document.getElementById('ninline')?.remove(); const c = S.chats.get(S.curChat), r = row(c); if (!c || !r || r.card !== 'bot' || !can('chat_send')) return; const d = document.createElement('div'); d.id = 'ninline'; d.innerHTML = cardHTML(c, r); document.getElementById('composer')?.before(d); wire(d, c); }
+  /* سحب الكارت يمين أو شمال = طنّش (علي 2026-12-28) */
+  function swipe(box) {
+    const k = box.querySelector('.ncard'); if (!k) return; let x0 = 0, y0 = 0, dx = 0, on = false; k.style.touchAction = 'pan-y'; k.style.userSelect = 'none';
+    k.addEventListener('touchstart', e => { e.stopPropagation(); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; on = false; k.style.transition = 'none'; }, {passive: true});
+    k.addEventListener('touchmove', e => { e.stopPropagation(); const x = e.touches[0].clientX - x0, y = e.touches[0].clientY - y0; if (!on && Math.abs(x) > 12 && Math.abs(x) > Math.abs(y)) on = true; if (on) { dx = x; k.style.transform = `translateX(${x}px)`; k.style.opacity = Math.max(.25, 1 - Math.abs(x) / 320); } }, {passive: true});
+    const end = e => { e.stopPropagation(); if (!on) return; k.style.transition = 'transform .18s ease-out, opacity .18s'; if (Math.abs(dx) < 70) { k.style.transform = ''; k.style.opacity = ''; return; } k.style.transform = `translateX(${dx > 0 ? 110 : -110}%)`; k.style.opacity = 0; const b = k.querySelector('[data-d=ignore],[data-d=ignorecard]'); setTimeout(() => b && b.click(), 170); };
+    k.addEventListener('touchend', end); k.addEventListener('touchcancel', end);
+    k.addEventListener('click', e => { if (on && Math.abs(dx) > 12 && e.isTrusted) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  }
+  function inline() { document.getElementById('ninline')?.remove(); const c = S.chats.get(S.curChat), r = row(c); if (!c || !r || r.card !== 'bot' || !can('chat_send')) return; const d = document.createElement('div'); d.id = 'ninline'; d.innerHTML = cardHTML(c, r); document.getElementById('composer')?.before(d); wire(d, c); swipe(d); }
   async function float(cid, force) {
     const r = N.rows[cid]; if (!r || !r.card || !can('chat_send')) return; const k = cid + ':' + r.card_at; if (!force && N.seen[k]) return; N.seen[k] = 1; try { localStorage.setItem('mwc_nseen', JSON.stringify(Object.fromEntries(Object.entries(N.seen).slice(-200)))); } catch (e) {}
-    const c = await chatOfRow(cid, r); if (!c || (r.card === 'bot' && S.curChat === c.id)) return; hide(); const d = document.createElement('div'); d.id = 'nfloat'; d.setAttribute('role', 'dialog'); d.innerHTML = cardHTML(c, r); document.body.append(d); wire(d, c);
+    const c = await chatOfRow(cid, r); if (!c || (r.card === 'bot' && S.curChat === c.id)) return; hide(); const d = document.createElement('div'); d.id = 'nfloat'; d.setAttribute('role', 'dialog'); d.innerHTML = cardHTML(c, r); document.body.append(d); wire(d, c); swipe(d);
   }
 
   /* ---------- صفحة أرقام العملاء: التصدير والشرايح والنسخ ---------- */
@@ -171,6 +180,15 @@
     } catch (e) { console.warn('num', e.message); }
     const loop = async () => { if (!document.hidden && document.getElementById('login') === null) try { const {fresh} = await pull(); if (fresh.length) float(fresh[0][0]); } catch (e) {} setTimeout(loop, 12000); }; setTimeout(loop, 12000);
   }
+  /* لينك المحادثة (/w/…) أو جوال عميل جوه أي رسالة: يفتح محادثته هنا على الواتس اللي كلّمنا عليه (علي 2026-12-28) */
+  const link0 = window.linkify, ours = p => (S.accounts || []).some(a => String(a.phone || '').slice(-9) === p.slice(-9));
+  if (typeof link0 === 'function') window.linkify = function (t) { return link0(t).replace(/(<a [\s\S]*?<\/a>)|(^|[^\d\/=.&#;])((?:\+?966|0)(5\d{8}))(?!\d)/g, (m, a, b, w, n) => a || ours(n) ? m : `${b}<a href="#" data-cust="966${n}">${w}</a>`); };
+  async function goChat(id) { let c = S.chats.get(id); if (!c) { try { c = await API.updateChat(id, {}); if (c && c.id) S.chats.set(c.id, c); } catch (e) {} } if (c) openChat(c.id); else toast('المحادثة مش موجودة أو مش على أرقامك'); }
+  document.addEventListener('click', async e => {
+    const a = e.target.closest && e.target.closest('a[data-cust], a[href*="/w/"]'); if (!a) return; const m = a.href.match(/\/w\/(\d+)-[a-f0-9]{8}/), p = a.dataset.cust; if (!m && !p) return;
+    e.preventDefault(); e.stopPropagation(); if (m) return goChat(+m[1]);
+    const mine = L => L.filter(c => c.wa_id === p).sort((x, y) => (y.last_in_ts || y.last_ts || 0) - (x.last_in_ts || x.last_ts || 0))[0], c = mine([...S.chats.values()]) || mine(await find({q: '0' + p.slice(3)})); if (c) openChat(c.id); else toast('العميل ده لسه ما كلّمناش على أي واتس');
+  }, true);
   start();
   window.MWCNum = {edit, order, openWA, manager, rows: N.rows};
 })();

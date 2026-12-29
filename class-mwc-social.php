@@ -491,7 +491,7 @@ class MWC_Social {
             // الفيديو بيترفع لانستجرام نفسه (resumable) بدل ما انستجرام ييجي يجيبه من الموقع — الاستضافة كانت بترد 429
             $f = $vid ? self::url_file($url) : ''; $sz = $f ? (int) filesize($f) : 0; $up = $f && $sz > 0 && $sz <= 80 * MB_IN_BYTES;
             $src = $vid ? ($up ? ['upload_type' => 'resumable'] : ['video_url' => $url]) : ['image_url' => $url];
-            if ($type === 'REELS') $b += ['media_type' => 'REELS', 'caption' => $cap, 'share_to_feed' => 'true'] + $src;
+            if ($type === 'REELS') $b += ['media_type' => 'REELS', 'caption' => $cap, 'share_to_feed' => 'true', 'thumb_offset' => 1500] + $src;
             elseif ($type === 'STORIES') $b += ['media_type' => 'STORIES'] + $src;
             else $b += ['image_url' => $url, 'caption' => $cap];
             $m = self::http('POST', self::g($c['ext'] . '/media'), ['body' => $b]); $cid = $m['id'];

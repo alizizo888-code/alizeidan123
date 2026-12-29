@@ -12,7 +12,7 @@ class MWC_Esoo {
     const CH = 'esoo_channels', LIB = 'esoo_lib', Q = 'esoo_queue', LOG = 'esoo_log', CFG = 'esoo_cfg', SNAP = 'esoo_snap';
     const PAGE = '1021482004375111';
     const TZ = 'Africa/Cairo';
-    const P = ['facebook' => 'فيسبوك', 'instagram' => 'انستجرام', 'tiktok' => 'تيك توك', 'snapchat' => 'سناب شات', 'wagroup' => 'جروب واتساب', 'wastatus' => 'حالة واتساب'];
+    const P = ['facebook' => 'فيسبوك', 'instagram' => 'انستجرام', 'tiktok' => 'تيك توك', 'youtube' => 'يوتيوب', 'snapchat' => 'سناب شات', 'wagroup' => 'جروب واتساب', 'wastatus' => 'حالة واتساب'];
     const F = ['hair' => 'فرد وتنعيم', 'repair' => 'علاج الشعر التالف', 'skin' => 'عناية بالبشرة', 'tips' => 'نصايح وروتين', 'bride' => 'عرايس ومناسبات', 'offers' => 'عروض وحجز'];
     const EXT = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'mp4' => 'video/mp4', 'mov' => 'video/quicktime'];
     const MAX = 100 * 1024 * 1024;
@@ -64,7 +64,7 @@ class MWC_Esoo {
 
     /* ---------- الحسابات ---------- */
     /** الجدول اليومي (علي 2026-12-24): 10 صور + 10 ريلز + 10 تعليقات والحالات. تيك توك 4 فيديوهات وصورة: 5 ده حد المسودات في اليوم للتطبيق اللي لسه ما اتوافقش عليه. سناب بيتشارك باليد */
-    const PLAN = ['facebook' => ['per_day' => 10, 'vid_day' => 10, 'com_day' => 10, 'story' => 1], 'instagram' => ['per_day' => 10, 'vid_day' => 10, 'com_day' => 10, 'story' => 1], 'tiktok' => ['per_day' => 1, 'vid_day' => 4], 'snapchat' => ['per_day' => 5, 'vid_day' => 5]];
+    const PLAN = ['facebook' => ['per_day' => 10, 'vid_day' => 10, 'com_day' => 10, 'story' => 1], 'instagram' => ['per_day' => 10, 'vid_day' => 10, 'com_day' => 10, 'story' => 1], 'tiktok' => ['per_day' => 1, 'vid_day' => 4], 'youtube' => ['per_day' => 0, 'vid_day' => 5], 'snapchat' => ['per_day' => 5, 'vid_day' => 5]];
     /** يوم الافتتاح: صورة وريل بالتبادل كل 12 دقيقة لحد نص الليل. بترجع true لو الحساب ده ماشي بنظام الافتتاح دلوقتي */
     static function launch($ch) {
         if (self::$w !== 'esoo' || !in_array($ch['p'], ['facebook', 'instagram'], true)) return false;
@@ -93,7 +93,7 @@ class MWC_Esoo {
         $c = self::chans(); $f = false;
         foreach ($c as &$x) if ($x['p'] === $p && (string) $x['ext'] === (string) $ext) { $x['name'] = $name; $x['auth'] = $auth; $x['note'] = ''; unset($x['hold']); $f = true; }
         unset($x);
-        if (!$f) $c[] = ['id' => $p . '-' . $ext, 'p' => $p, 'ext' => (string) $ext, 'name' => $name, 'auth' => $auth, 'on' => 0, 'story' => 0] + (self::PLAN[$p] ?? ['per_day' => 2]);   // مقفول لحد ما علي يشغّله
+        if (!$f) $c[] = ['id' => $p . '-' . $ext, 'p' => $p, 'ext' => (string) $ext, 'name' => $name, 'auth' => $auth, 'on' => in_array($p, ['instagram', 'youtube'], true) ? 1 : 0, 'story' => $p === 'instagram' ? 1 : 0] + (self::PLAN[$p] ?? ['per_day' => 2]);   // مقفول لحد ما علي يشغّله
         self::put(self::CH, $c);
     }
     static function save_ch($ch) { $c = self::chans(); foreach ($c as &$x) if ($x['id'] === $ch['id']) foreach (['auth', 'tt_mode', 'note', 'last', 'hold', 'com_off'] as $k) if (isset($ch[$k])) $x[$k] = $ch[$k]; unset($x); self::put(self::CH, $c); }
@@ -106,15 +106,16 @@ class MWC_Esoo {
         foreach (self::wss() as $w) if (self::on($w, function () use ($p, $ext, $pg) { return self::has($p, $ext) || ($p === 'instagram' && $pg && self::has('facebook', $pg)); })) $own = $w;
         if ($own === '' && (($p === 'facebook' && (string) $ext === self::PAGE) || ($p === 'instagram' && (string) $pg === self::PAGE))) $own = 'esoo';
         if ($own !== '') {
-            if ($ws !== '' && $ws !== $own && $p === 'tiktok') throw new Exception('الحساب ده مربوط بـ«' . (MWC_WS::all()[$own]['name'] ?? $own) . '». سجّل خروج من تيك توك، ادخل بالحساب الصح، واربط تاني.');
+            if ($ws !== '' && $ws !== $own && in_array($p, ['tiktok', 'youtube'], true)) throw new Exception('الحساب ده مربوط بـ«' . (MWC_WS::all()[$own]['name'] ?? $own) . '». سجّل خروج من تيك توك، ادخل بالحساب الصح، واربط تاني.');
             self::on($own, function () use ($p, $ext, $name, $auth) { self::add($p, $ext, $name, $auth); }); return false;
         }
         if ($ws === '' || !isset(MWC_WS::extra()[$ws])) return true;
         foreach (MWC_Social::chans() as $c) if ($c['p'] === $p && (string) ($c['ext'] ?? '') === (string) $ext) {
+            if ($p === 'youtube') throw new Exception('دي قناة «' . $c['name'] . '» بتاعة أكسجين مش «' . (MWC_WS::extra()[$ws]['name'] ?? '') . '». اربط تاني واختار قناة الحساب ده.');
             if ($p === 'tiktok') throw new Exception('ده حساب «' . $c['name'] . '» بتاع أكسجين مش «' . (MWC_WS::extra()[$ws]['name'] ?? '') . '». سجّل خروج من تيك توك في المتصفح، ادخل بالحساب الصح، واربط تاني.');
             return true;   // صفحات أكسجين بترجع مع نفس موافقة ميتا: توكنها يتجدد مكانها
         }
-        if ($p === 'tiktok' || ($ws !== 'esoo' && ($p === 'facebook' || $p === 'instagram'))) self::on($ws, function () use ($p, $ext, $name, $auth) { self::add($p, $ext, $name, $auth); });
+        if ($p === 'tiktok' || $p === 'youtube' || ($ws !== 'esoo' && ($p === 'facebook' || $p === 'instagram'))) self::on($ws, function () use ($p, $ext, $name, $auth) { self::add($p, $ext, $name, $auth); });
         return false;   // أي صفحة تانية مش بتاعتنا هنا ما تتضافش في أي مكان
     }
 
@@ -370,7 +371,29 @@ class MWC_Esoo {
         $k = 0; $cap = trim((string) preg_replace_callback('~[ \t]*#[^\s#]+~u', function ($m) use (&$k) { return ++$k > self::TAGMAX ? '' : $m[0]; }, $cap));   // حتى لو كاتب هاشتاجات بإيدك
         if ($ch['p'] === 'wagroup' || $ch['p'] === 'wastatus') return self::wa_send($ch, $it, $url, $cap, $v);
         if ($ch['p'] === 'tiktok') { MWC_Social::tt_fresh($ch); return $v ? MWC_Social::tt_video($ch, $url, $cap) : MWC_Social::tt_post($ch, $url, $cap); }
+        if ($ch['p'] === 'youtube') return self::yt($ch, $file, $cap, $v);
         $id = MWC_Social::media($ch, $j, $file, $url, $cap, $v, $j['fmt']); if ($id === false) throw new Exception('المنصة دي مالهاش النوع ده'); return $id;
+    }
+
+    /** يوتيوب (Shorts) بعنوان وكلمات الحساب نفسه: MWC_Social::yt_upload بيكتب كلمات أكسجين، فما بيتنادَاش من هنا */
+    static function yt(&$c, $file, $cap, $v) {
+        if (!$v) throw new Exception('يوتيوب بياخد فيديوهات بس');
+        if (($c['auth']['exp'] ?? 0) < time()) {
+            $a = MWC_Social::apps()['google'] ?? []; if (empty($c['auth']['refresh'])) throw new Exception('الربط انتهى، اربط يوتيوب تاني');
+            $t = MWC_Social::g_token(['client_id' => $a['id'], 'client_secret' => $a['secret'], 'refresh_token' => $c['auth']['refresh'], 'grant_type' => 'refresh_token']);
+            $c['auth']['token'] = $t['access_token']; $c['auth']['exp'] = time() + (int) ($t['expires_in'] ?? 3600) - 120;
+        }
+        preg_match_all('~#([^\s#]+)~u', $cap, $m); $tags = array_values(array_unique(array_map(function ($x) { return str_replace('_', ' ', $x); }, $m[1])));
+        $t = trim((string) preg_replace('~\s+~u', ' ', preg_replace('~https?://\S+|#[^\s#]+|[<>]|[\x{2190}-\x{2BFF}\x{FE0F}\x{1F000}-\x{1FAFF}]~u', '', strtok($cap, "\n"))));
+        if (mb_strlen($t) > 88) { $q = mb_substr($t, 0, 88); $sp = (int) mb_strrpos($q, ' '); $t = $sp > 20 ? mb_substr($q, 0, $sp) : $q; }
+        $h = ['Authorization' => 'Bearer ' . $c['auth']['token']]; $mime = strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'mov' ? 'video/quicktime' : 'video/mp4';
+        $r = wp_remote_post('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', ['timeout' => 60, 'headers' => $h + ['Content-Type' => 'application/json; charset=UTF-8', 'X-Upload-Content-Type' => $mime, 'X-Upload-Content-Length' => (string) filesize($file)],
+            'body' => wp_json_encode(['snippet' => ['title' => ($t !== '' ? $t : self::cfg()['name']) . ' #Shorts', 'description' => str_replace(['<', '>'], '', $cap), 'tags' => array_slice($tags, 0, 12), 'categoryId' => '26', 'defaultLanguage' => 'ar', 'defaultAudioLanguage' => 'ar'], 'status' => ['privacyStatus' => 'public', 'selfDeclaredMadeForKids' => false]])]);
+        if (is_wp_error($r)) throw new Exception($r->get_error_message());
+        $loc = wp_remote_retrieve_header($r, 'location'); if (!$loc) { $b = json_decode(wp_remote_retrieve_body($r), true); throw new Exception('HTTP ' . wp_remote_retrieve_response_code($r) . ': ' . mb_substr((string) ($b['error']['message'] ?? ''), 0, 180)); }
+        $o = MWC_Social::http('PUT', $loc, ['timeout' => 160, 'headers' => $h + ['Content-Type' => $mime], 'body' => file_get_contents($file)]);
+        $c['note'] = ($o['status']['privacyStatus'] ?? '') === 'public' ? '' : 'يوتيوب نزّل الفيديو «خاص» لحد ما جوجل يراجع التطبيق.';
+        return $o['id'] ?? 'ok';
     }
 
     /* ---------- واتساب الحساب: جروب وحالات، من أرقام الحساب نفسه بس ---------- */
@@ -432,7 +455,7 @@ class MWC_Esoo {
             self::add('snapchat', $u, '@' . $u, []); return self::state();
         }
         if ($k === 'wagroup' || $k === 'wastatus') { try { self::wa_link($p); } catch (Exception $e) { return new WP_Error('wa', $e->getMessage(), ['status' => 400]); } return self::state(); }
-        if (!in_array($k, ['meta', 'tiktok'], true)) return new WP_Error('bad', 'منصة غير معروفة', ['status' => 400]);
+        if (!in_array($k, ['meta', 'tiktok', 'google'], true)) return new WP_Error('bad', 'منصة غير معروفة', ['status' => 400]);
         MWC_Social::$ws = self::$w; return MWC_Social::connect($q);
     }
     static function channel(WP_REST_Request $q) {
@@ -474,7 +497,7 @@ class MWC_Esoo {
     /** نشر فوري: صورة معينة أو اللي عليها الدور، على حساب واحد بيتحدد بالاسم */
     static function now(WP_REST_Request $q) {
         $p = $q->get_json_params() ?: []; $ch = null; foreach (self::chans() as $c) if ($c['id'] === ($p['ch'] ?? '')) $ch = $c; if (!$ch) return new WP_Error('bad', 'اختار الحساب', ['status' => 400]);
-        $it = !empty($p['id']) ? self::item((string) $p['id']) : self::pick($ch); if (!$it) return new WP_Error('bad', 'المكتبة فاضية', ['status' => 400]);
+        $it = !empty($p['id']) ? self::item((string) $p['id']) : self::pick($ch, [], $ch['p'] === 'youtube' ? true : null); if (!$it) return new WP_Error('bad', 'المكتبة فاضية', ['status' => 400]);
         self::enqueue($ch, $it); self::drain(); return self::state();
     }
     static function snap_done(WP_REST_Request $q) { $id = (string) (($q->get_json_params() ?: [])['id'] ?? ''); $S = self::get(self::SNAP); foreach ($S as &$x) if ($x['id'] === $id) $x['done'] = 1; unset($x); self::put(self::SNAP, $S); return self::state(); }

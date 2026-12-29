@@ -104,6 +104,8 @@ class MWC_Num {
         $cid = (int) $chat['contact_id']; $r = self::row($cid); if (!$r || !$r['no'] || strpos($r['flags'], 'ban') !== false) return;
         if ($r['st'] === 'on') { self::put($cid, ['st' => '']); $r['st'] = ''; }
         if (in_array($r['st'], ['ignore', 'stop'], true) || $r['card'] === 'bot' || ($chat['bot'] ?? '') === 'ai' || !MWC_Rest::bot_allowed($chat, $acc)) return;
+        // الكارت لعميل طالب حاجة بجد بس (علي 2026-12-28)، ومرة في اليوم لكل عميل
+        global $wpdb; if ((int) $r['card_at'] > time() - DAY_IN_SECONDS && $r['card'] === '') return; $last = $wpdb->get_results($wpdb->prepare('SELECT type, body FROM ' . MWC_Store::t('messages') . " WHERE chat_id=%d AND direction='in' AND ts>%d ORDER BY id DESC LIMIT 6", (int) $chat['id'], time() - 3 * DAY_IN_SECONDS), ARRAY_A) ?: []; $ok = !class_exists('MWC_Line') || !class_exists('MWC_Promo'); foreach ($last as $x) if (!$ok && MWC_Line::real($x)) $ok = true; if (!$ok) return;
         self::card($cid, 'bot', (int) $chat['id'], mb_substr((string) $chat['preview'], 0, 200));
 // الإشعار نفسه بيبعته البوت (chat_alert) ورابطه بيفتح صفحة القرار هنا
     }
@@ -293,7 +295,7 @@ class MWC_Num {
     static function rest_labels($b, $req) {
         global $wpdb; if (!self::$desk && !MWC_Users::can('chat_view')) throw new Exception('مالكش صلاحية'); $w = []; $P = json_decode((string) $req->get_param('phones'), true); foreach (array_slice((array) $P, 0, 300) as $p) if ($t = self::tail($p)) { $w[] = "'966$t'"; $w[] = "'$t'"; }
         $x = (int) $req->get_param('no') ? 'n.no=' . (int) $req->get_param('no') : ($w ? 'k.wa_id IN (' . implode(',', $w) . ')' : '0=1'); $al = self::$desk ? null : MWC_Users::allowed_accounts(); $ac = $al === null ? self::accs() : ($al ? implode(',', array_map('intval', $al)) : '0'); $o = [];
-        foreach ($wpdb->get_results('SELECT k.id, k.wa_id, k.name, k.push_name, n.no, n.flags, n.amt, (SELECT c.id FROM ' . MWC_Store::t('chats') . " c WHERE c.contact_id=k.id AND c.account_id IN ($ac) ORDER BY c.last_ts DESC LIMIT 1) chat FROM " . self::t() . ' n JOIN ' . MWC_Store::t('contacts') . " k ON k.id=n.contact_id WHERE n.no IS NOT NULL AND $x LIMIT 400", ARRAY_A) ?: [] as $r) if ($r['chat']) $o[self::tail($r['wa_id'])] = ['no' => (int) $r['no'], 'name' => self::name($r), 'flags' => array_values(array_filter(explode(',', $r['flags']))), 'amt' => (float) $r['amt'], 'chat' => (int) $r['chat'], 'phone' => self::local($r['wa_id'])];
+        foreach ($wpdb->get_results('SELECT k.id, k.wa_id, k.name, k.push_name, n.no, n.flags, n.amt, (SELECT c.id FROM ' . MWC_Store::t('chats') . " c WHERE c.contact_id=k.id AND c.account_id IN ($ac) ORDER BY c.last_ts DESC LIMIT 1) chat FROM " . self::t() . ' n JOIN ' . MWC_Store::t('contacts') . " k ON k.id=n.contact_id WHERE n.no IS NOT NULL AND $x LIMIT 400", ARRAY_A) ?: [] as $r) if ($r['chat']) { $ln = class_exists('MWC_Line') ? MWC_Line::chat_for(self::tail($r['wa_id'])) : null; if ($ln && $al === null) $r['chat'] = $ln['id']; $o[self::tail($r['wa_id'])] = ['no' => (int) $r['no'], 'name' => self::name($r), 'flags' => array_values(array_filter(explode(',', $r['flags']))), 'amt' => (float) $r['amt'], 'chat' => (int) $r['chat'], 'phone' => self::local($r['wa_id'])] + ($ln && $al === null ? ['line' => MWC_Line::no($ln['account_id']), 'w' => MWC_Line::link($ln['id'])] : []); }
         return ['rows' => (object) $o];
     }
 

@@ -94,11 +94,12 @@ class MWC_Ready_Warm {
     static function brand() { $c = MWC_Rest::config_get(); $c = is_array($c) ? $c : []; return (string) (($c['vars']['brand'] ?? '') ?: (($c['brand'] ?? '') ?: (($c['company'] ?? '') ?: 'أكسجين للصيانة'))); }
     static function tick() {
         if ((int) MWC_Store::riyadh('G') < 11 || get_transient('mwc_warm_off') || !class_exists('Mutqan_AI')) return; $d = MWC_Store::riyadh('Y-m-d'); $s = get_option('mwc_ready_warm', []); $s = (is_array($s) ? $s : []) + ['day' => '', 'n' => 0, 'done' => []]; if ($s['day'] !== $d) { $s['day'] = $d; $s['n'] = 0; }
-        if ($s['n'] >= 8) return;
-        foreach (MWC_Status::ready_list() as $x) {
+        if ($s['n'] >= 11) return;
+        $L = MWC_Status::ready_list(); usort($L, function ($a, $b) { return (int) !in_array($a['key'][0] ?? '', ['s', 'u'], true) <=> (int) !in_array($b['key'][0] ?? '', ['s', 'u'], true); });   // القصير واللي علي كاتبه الأول
+        foreach ($L as $x) {
+            if (preg_match('/\{(tech|time|fault|order)\}/', (string) $x['text'])) continue;   // بتتملي وقت الإرسال، فصوتها الفاضي مالوش لازمة
             $t = self::text((string) $x['text']); $k = md5($t); if ($t === '' || isset($s['done'][$k])) continue;
-            $v = class_exists('Mutqan_VoiceReply'); $a = $v ? Mutqan_VoiceReply::cfg()['dialect'] : 'saudi';
-            try { $r = Mutqan_AI::tts($v ? Mutqan_VoiceReply::speakable($t) : $t, 'Charon', $v ? Mutqan_VoiceReply::style($a, 'ar') : null); } catch (\Throwable $e) { $r = []; }
+            try { $r = MWC_Status::tts($t); } catch (\Throwable $e) { $r = []; }
             if (empty($r['ok']) || empty($r['url'])) { set_transient('mwc_warm_off', 1, 3 * HOUR_IN_SECONDS); return; }
             $s['done'][$k] = time(); if (empty($r['cached'])) $s['n']++; update_option('mwc_ready_warm', $s, false); return;
         }

@@ -161,6 +161,7 @@ class MWC_Design {
                 $out[] = ['id' => $id, 'topic' => self::topic($x['top'] ?? 'brand'), 'img' => 1, 'vid' => 1, 'comp' => $x['comp'], 'ti' => $x['ti'], 'audio' => '']; $lng = true; $x['st'] = 'run'; $x['t'] = time(); $x['tries']++; $ch = true; continue;
             }
             if (!empty($x['story'][0]['vg']) && strpos((string) $req->get_param('cap'), preg_match('/[KBSMWG]/', implode('', array_column($x['story'], 'vg'))) ? 'cat' : 'veg') === false) continue;   // حارة الخضار: لحد ما سيرفر الرسم ياخد التحديث
+            if (!empty($x['story']) && in_array('poem', array_column($x['story'], 's'), true) && strpos((string) $req->get_param('cap'), 'x5') === false) continue;   // ديوان أكسجين وحكايات إيسو بالشعر
             if (!empty($x['story']) && array_intersect(['srch', 'bill'], array_column($x['story'], 's')) && strpos((string) $req->get_param('cap'), 'x3') === false) continue;   // بحث الناس وفاتورة الإهمال
             if (!empty($x['story']) && array_intersect(['ntf', 'rate'], array_column($x['story'], 's')) && strpos((string) $req->get_param('cap'), 'x2') === false) continue;   // إشعارات المكيف والمكيف يقيّمك
             if (!empty($x['story']) && array_intersect(['ring', 'grp', 'stop'], array_column($x['story'], 's')) && strpos((string) $req->get_param('cap'), 'x1') === false) continue;   // النوعيات الجديدة
@@ -214,7 +215,9 @@ class MWC_Design {
         $sz = $x['season'] ?? ''; if (!$sz) foreach (self::heads() as $hh) if ($hh['id'] === ($x['v']['h'] ?? '')) $sz = $hh['season'] ?? '';
         if ($sz) $meta['season'] = $sz;   // تصميم مناسبة: بينزل في ميعادها بس
         $St = self::o(self::STATS);
-        if ($kind === 'img') {
+        if (!empty($x['es'])) {   // قصيدة إيسو: مكتبتها لوحدها
+            $r = class_exists('MWC_EsooPoem') ? MWC_EsooPoem::store($x, $kind, $part) : false; if (!$r) { @unlink($part); return new WP_Error('bad', 'حفظ قصيدة إيسو فشل', ['status' => 400]); } $q[$id][$kind === 'img' ? 'img' : 'vid_done'] = $r;
+        } elseif ($kind === 'img') {
             $r = MWC_Status::store(self::FD, (string) file_get_contents($part), $stem . '.jpg', $meta + ['cat' => $il ? 'ads' : (MWC_Status::meta_of($f, $n)['cat'] ?? 'ads')] + ($il ? ['illus' => $n] : []));
             @unlink($part); $q[$id]['img'] = is_wp_error($r) ? $r->get_error_message() : $r['name'];
             if (!is_wp_error($r)) $St[self::FD . '/' . $r['name']] = ['v' => $x['v'], 'at' => time(), 'pubs' => [], 'score' => 0];

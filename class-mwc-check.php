@@ -59,6 +59,7 @@ class MWC_Check {
     static function done($id, $p) {
         $q = array_map(function ($v) { return is_scalar($v) ? mb_substr((string) $v, 0, 400) : ''; }, (array) $p['probe']); $o = self::o(); $td = MWC_Store::riyadh('Y-m-d'); if (($o['hd'] ?? '') !== $td) { $o['hd'] = $td; $o['hn'] = 0; }
         $n = basename((string) ($p['n'] ?? '')); $h = null; if (!empty($p['hear']) && $o['hn'] < self::HEAR) { $o['hn']++; $h = self::hear((string) $p['hear']); if ($h) $q['said'] = $h[1]; }
+        if ($h && !$h[0] && $n !== '' && mb_strlen($h[1]) > 6 && MWC_Story::verse(MWC_Status::meta_of(MWC_Status::VF, $n)['story'] ?? '')) $h[0] = 1;   // شعر متقال بصوت بني آدم: كلام
         $bad = !isset($q['error']) && (($q['max'] ?? '') === 'none' || (float) ($q['mean'] ?? 0) < -35 || (float) ($q['black'] ?? 0) > 3 || empty($q['clean']));
         if ($n !== '') {
             $m = MWC_Status::meta_of(MWC_Status::VF, $n); if (!$m || isset($q['error'])) return ['ok' => 1];

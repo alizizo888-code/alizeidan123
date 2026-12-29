@@ -57,6 +57,7 @@
     return String(t).replace(/\{(\w+)\}/g, (m, k) => { const v = (d[k] ?? '').toString().trim(); return v; })
       .replace(/أهلاً\s+،/g, 'أهلاً،').replace(/\(\s*\)/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\s+([،.])/g, '$1').trim();
   }
+  window.mwcReadyDrop = () => { R.list = null; };   // المكتبة اتغيرت من voice.js
   function closeRR() { document.getElementById('rr-pop')?.remove(); }
 
   /* ---------- القايمة المنسدلة ---------- */
