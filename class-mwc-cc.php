@@ -109,7 +109,7 @@ class MWC_CC {
 
     /* ---------------- الصفحة ---------------- */
     static function out($r, $P = null) {
-        $p = $r['tail'] !== '' ? ($P[$r['tail']] ?? MWC_Calls::people([$r['tail']])[$r['tail']]) : null; return ['id' => (int) $r['id'], 'label' => $p ? $p['label'] : ($r['test'] ? 'تجربة من الصفحة' : 'رقم مخفي'), 'tail' => $r['tail'], 'phone' => $p ? $p['phone'] : '', 'at' => MWC_Store::riyadh('d/m H:i', (int) $r['ts']), 'dur' => (int) $r['dur'], 'dir' => $r['dir'], 'test' => (int) $r['test'], 'mode' => $r['mode'], 'ord' => $r['ord'], 'st' => $r['st'], 'human' => $r['human'], 'wa' => (int) $r['wa'], 'rec' => $r['k'] !== '' ? 1 : 0, 'hold' => (int) $r['hold'], 'err' => MWC_Users::is_owner() ? $r['err'] : ''];
+        $p = $r['tail'] !== '' ? ($P[$r['tail']] ?? MWC_Calls::people([$r['tail']])[$r['tail']]) : null; return ['id' => (int) $r['id'], 'label' => $r['test'] ? 'تجربة من الصفحة' : ($p ? $p['label'] : 'رقم مخفي'), 'tail' => $r['tail'], 'phone' => $p ? $p['phone'] : '', 'at' => MWC_Store::riyadh('d/m H:i', (int) $r['ts']), 'dur' => (int) $r['dur'], 'dir' => $r['dir'], 'test' => (int) $r['test'], 'mode' => $r['mode'], 'ord' => $r['ord'], 'st' => $r['st'], 'human' => $r['human'], 'wa' => (int) $r['wa'], 'rec' => $r['k'] !== '' ? 1 : 0, 'hold' => (int) $r['hold'], 'err' => MWC_Users::is_owner() ? $r['err'] : ''];
     }
     static function rest_state($b) {
         global $wpdb; self::need('view'); $c = self::cfg(); $o = MWC_Users::is_owner(); $m = self::can('manage'); $R = $wpdb->get_results('SELECT * FROM ' . self::t() . ' ORDER BY id DESC LIMIT 100', ARRAY_A) ?: []; $P = $R ? MWC_Calls::people(array_values(array_filter(array_column($R, 'tail'), 'strlen'))) : []; $s = (array) get_option('mwc_cc_seen', []); $me = []; foreach (self::POW as $k => $x) $me[$k] = self::can($k);
@@ -136,7 +136,7 @@ class MWC_CC {
     static function ticket($a) { $k = (string) get_option(self::KEY, ''); if ($k === '') throw new Exception('السيرفر لسه ما اتربطش'); $p = rtrim(strtr(base64_encode(wp_json_encode($a + ['id' => bin2hex(random_bytes(8)), 'exp' => time() + 90, 'who' => MWC_Users::name()], JSON_UNESCAPED_UNICODE)), '+/', '-_'), '='); return $p . '.' . hash_hmac('sha256', $p, $k); }
     /** مكالمة تجربة من المتصفح: الطلب ما بيتسجلش بجد، وما بيتبعتش واتساب */
     static function rest_try($b) {
-        self::need('dial'); $a = ['t' => 'web', 'test' => true, 'from' => MWC_Calls::intl($b['from'] ?? ''), 'mode' => in_array($b['mode'] ?? '', ['ai', 'closed'], true) ? $b['mode'] : ''];
+        self::need('dial'); $a = ['t' => 'web', 'test' => true, 'from' => MWC_Calls::intl($b['from'] ?? '') ?: '966500000000', 'mode' => in_array($b['mode'] ?? '', ['ai', 'closed'], true) ? $b['mode'] : ''];
         if (!empty($b['sim'])) { self::boss(); $L = $a['mode'] === 'closed' ? ['key:1', 'السلام عليكم، أنا أبو محمد، عندي مكيف سبليت ما يبرد في حي العوالي بمكة'] : ['السلام عليكم، عندي مكيف سبليت ما يبرد', 'في حي العوالي بمكة، واسمي أبو محمد', 'ايه صح، تمام', 'لا شكرًا، مع السلامة']; $a['sim'] = []; foreach ($L as $x) { if (strpos($x, 'key:') === 0) { $a['sim'][] = $x; continue; } $a['sim'][] = 'say:' . $x; } }
         return ['url' => 'wss' . substr(self::URL, 5) . '/ws', 'ticket' => self::ticket($a)];
     }
