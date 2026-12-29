@@ -16,7 +16,7 @@ export class Call {
   }
   tick() { const due = Math.floor((Date.now() - this.t0) / 20); let n = 0; while (this.ticks < due && n++ < 25) { this.ticks++; this.frame(); } if (n >= 25) this.ticks = due; }
   frame() {
-    let f = null; if (this.outLen >= STEP || (this.outLen && !this.streaming)) { f = this.take(STEP); if (f.length < STEP) f = Buffer.concat([f, Buffer.alloc(STEP - f.length)]); }
+    let f = null; if (this.outLen >= STEP || (this.outLen && (!this.streaming || this.idle))) { f = this.take(STEP); if (f.length < STEP) f = Buffer.concat([f, Buffer.alloc(STEP - f.length)]); }
     const o8 = f ? down3(f) : Buffer.alloc(320); if (f) this.io.play(this.io.out === 8000 ? o8 : f); else if (this.io.out === 8000) this.io.play(o8);
     const i8 = this.inq.subarray(0, 320); this.inq = this.inq.subarray(i8.length); if (!this.rec.destroyed) this.rec.write(mix(o8, i8)); if (!this.outLen && this.idle) { const g = this.idle; this.idle = null; g(); }
   }
