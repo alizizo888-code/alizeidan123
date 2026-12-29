@@ -136,10 +136,20 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
         return MWC_Long::add(['k' => 'illus/story', 'top' => $b['f'], 'vid' => 1, 'story' => $b['l'], 'voice' => $voice, 'vl' => $vl, 'vo' => $vo, 'sk' => $k, 'cap' => $b['cap']]);
     }
     /** أول ما الحكاية تجهز تتنشر على طول (علي 2026-12-22)، زيادة على المعدل اليومي: واحدة كل نص ساعة، وبحد لكل منصة عشان ما تتحظرش */
-    const XCAP = ['facebook' => 3, 'instagram' => 2, 'youtube' => 4, 'threads' => 12, 'tiktok' => 2]; const XWA = 4;
+    const XCAP = ['facebook' => 3, 'instagram' => 2, 'youtube' => 6, 'threads' => 12, 'tiktok' => 2]; const XWA = 4;
     /** حسابات نفس المنصة بالدور: اللي نشر أقل النهارده ياخد الجديد الأول، والباقي ياخد من المكتبة اللي لسه ما نزلتش عنده */
     static function turn($c, $x) { foreach ($c as $i => &$y) $y['_i'] = $i; unset($y); usort($c, function ($a, $b) use ($x) { return [(int) ($x[$a['id']] ?? 0), $a['_i']] <=> [(int) ($x[$b['id']] ?? 0), $b['_i']]; }); return $c; }
     static function unturn($c) { usort($c, function ($a, $b) { return $a['_i'] <=> $b['_i']; }); foreach ($c as &$y) unset($y['_i']); unset($y); return $c; }
+    /** فيديو نزل على منصة تانية آخر 10 أيام ولسه ما وصلش للحساب ده: الشعر الأول، وبعده الأحدث */
+    static function miss($ch, $used) {
+        $u = array_flip($used); $b = ''; $bs = 0;
+        foreach (MWC_Status::metas() as $k => $m) {
+            if (strpos($k, MWC_Status::VF . '/') !== 0 || empty($m['story']) || empty($m['xp']) || $m['xp'] < time() - 10 * DAY_IN_SECONDS || ($m['state'] ?? '') === 'archived' || !empty($m['season'])) continue;
+            $n = substr($k, strlen(MWC_Status::VF) + 1); if (isset($u[$n]) || !MWC_Status::goes_to($m, $ch['id']) || (class_exists('MWC_Check') && !MWC_Check::ok($m))) continue;
+            $s = self::verse($m['story']) ? 9000000000 - $m['xp'] : $m['xp']; if ($s > $bs) { $bs = $s; $b = $n; }
+        }
+        return $b;
+    }
     static function other($ch, $used, $skip) {
         $u = array_flip(array_merge($used, $skip)); $b = ''; $bw = PHP_INT_MAX; $ba = PHP_INT_MAX;
         foreach (MWC_Status::metas() as $k => $m) {
@@ -154,12 +164,15 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
         // النوعيات بالدور: الأقدم نشرًا الأول، وجوه كل نوعية الأقدم في المكتبة
         $n = ''; $ty = ''; $best = PHP_INT_MAX; $xt = (array) ($o['xt'] ?? []); foreach (MWC_Status::metas() as $k => $m) if (strpos($k, MWC_Status::VF . '/') === 0 && !empty($m['story']) && empty($m['xp']) && ($m['state'] ?? '') !== 'archived' && (!class_exists('MWC_Check') || MWC_Check::ok($m))) { $y = self::type($m['story']); $w = (int) ($xt[$y] ?? 0); $ph = class_exists('MWC_Learn') ? MWC_Learn::hours($y, self::PRIO[$y] ?? 0) : (self::PRIO[$y] ?? 0); if ($w && $ph && time() - $w >= $ph * 3600) $w = 1; if ($y === 'offer') $w = 0; if ($w < $best) { $best = $w; $ty = $y; $n = substr($k, strlen(MWC_Status::VF) + 1); } }
         if ($n === '') return; $mt = MWC_Status::meta_of(MWC_Status::VF, $n); $day = MWC_Store::riyadh('Y-m-d'); $x = ($o['xday'] ?? '') === $day ? (array) $o['xn'] : []; $c = MWC_Social::chans(); $q = get_option(MWC_Social::Q, []); $q = is_array($q) ? $q : []; $p = 0;
+        $mi = empty($o['xr']); self::put(['xr' => $mi ? 1 : 0]);   // مرة جديد، ومرة حاجة نزلت على منصة وما وصلتش للباقي (علي 2026-12-29: قصيدة الثعلب نزلت فيسبوك بس)
         $pd = []; $main = 0; $c = self::turn($c, $x);   // الأقل نشرًا النهارده الأول، فكل حساب ييجي عليه دور الفيديو الجديد
         foreach ($c as &$ch) {
-            $cap = (int) ceil(MWC_Social::warm($ch, self::XCAP[$ch['p']] ?? 0) * min(1, ($h - 7) / 14)); if (empty($ch['on']) || MWC_Social::held($ch) || !MWC_Social::wants($ch, 'vid') || (int) ($x[$ch['id']] ?? 0) >= $cap) continue;
+            $bd = MWC_Social::budget($ch['p']); $mx = self::XCAP[$ch['p']] ?? 0; if ($bd) $mx = min($mx, (int) $bd['reel']);   // فوق حد المنصة الفيديو كان بيترمي وهو متعلّم عليه إنه نزل
+            $cap = (int) ceil(MWC_Social::warm($ch, $mx) * min(1, ($h - 7) / 14)); if (empty($ch['on']) || MWC_Social::held($ch) || !MWC_Social::wants($ch, 'vid') || (int) ($x[$ch['id']] ?? 0) >= $cap) continue;
             if (!MWC_Status::goes_to($mt, $ch['id'])) continue;
             $u = (array) ($ch['used'][MWC_Status::VF] ?? []); $v = $n;
-            if (isset($pd[$ch['p']]) && ($a = self::other($ch, $u, $pd[$ch['p']]))) $v = $a;   // حساب تاني على نفس المنصة: فيديو مختلف
+            if ($mi && ($a = self::miss($ch, array_merge($u, $pd[$ch['p']] ?? [])))) $v = $a;
+            elseif (isset($pd[$ch['p']]) && ($a = self::other($ch, $u, $pd[$ch['p']]))) $v = $a;   // حساب تاني على نفس المنصة: فيديو مختلف
             if (in_array($v, $u, true)) continue; $pd[$ch['p']][] = $v; $ty2 = self::type(MWC_Status::meta_of(MWC_Status::VF, $v)['story'] ?? ''); $ch['xty'][$ty2] = time(); if ($v === $n) $main = 1;
             $u[] = $v; $ch['used'][MWC_Status::VF] = $u; $x[$ch['id']] = (int) ($x[$ch['id']] ?? 0) + 1; $p += (int) MWC_Social::push($q, $ch, MWC_Status::VF, $v, 'story');
         }

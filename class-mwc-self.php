@@ -107,15 +107,6 @@ class MWC_Self {
         add_filter('option_mutqan_gpt', $f); add_filter('default_option_mutqan_gpt', $f); add_filter('pre_update_option_mutqan_gpt', $keep, 99); self::$deep++;
         try { return $fn(); } finally { self::$deep--; remove_filter('option_mutqan_gpt', $f); remove_filter('default_option_mutqan_gpt', $f); remove_filter('pre_update_option_mutqan_gpt', $keep, 99); }
     }
-    /* موديلين (علي 2026-12-29): السريع للبسيط، والقوي للصعب، والتحويل لوحده.
-     * السريع يقرا ويجاوب، وما ينفذش غير FAST. أي أداة تانية، أو قال hard، أو رده مش مفهوم ← القوي يكمّل من نفس النقطة.
-     * التجربة 2026-12-29: البحث عن العملاء بالسريع كان أبطأ (13.4ث مقابل 10.6) وأقل ثقة، فراح للقوي على طول.
-     * mwc_self_fast = '' يقفل السريع. mwc_self_model = القوي. */
-    const FAST = ['customer_take_list', 'later_add', 'later_list', 'note_add', 'orders_list', 'order_open', 'order_get', 'techs_list', 'intake_get', 'price_band', 'day_plan', 'stats_summary', 'customers_list', 'network_list', 'quote_list', 'invoice_list', 'publish_state'];
-    static $model = '', $used = [];
-    static function hard($t) {
-        return mb_strlen($t) > 260 || (bool) preg_match('/[اأ]قنع|استلم|تولى|عرض\s*سعر|عروض|فاتور|مشروع|[اأإ]حذف|[اأإ]مسح|[اأإ]لغي|مشكل|عطل|خربان|مش\s*شغال|حلل|تحليل|خط[ةه]|[اأ]عتذر|ابعت|[اأ]رسل|رسال[ةه]\s*ل|[اأ]سند|زو[ّ]?د|زيد|نزل|قلل|[اأإ]بحث|جوجل|تصميم|فيديو|انشر|عد[ّ]?ل|غي[ّ]?ر|[اأ]وقف|شغ[ّ]?ل|احسب|بكسب|[اأ]رباح|ليه|رأيك|ر[اأ]يك|اقترح|هات|رقم|بيانات|عميل|عملاء|زبون|كان\s*فيه?|مين\s|رد[ّ]?ينا|اتفق|خل[ّ]?ي|[اأ]كتب|\[علي بعت صورة/u', $t);
-    }
     static function work($text) {
         self::$found = []; self::$cards = []; $pend = get_option(self::PEND, []); $drop = ''; self::remember('علي', $text);
         if (is_array($pend) && !empty($pend['items'])) {
@@ -126,14 +117,10 @@ class MWC_Self {
                 $drop = "كان مستني موافقة علي على ده، وعلي رد بكلام تاني فاتلغى (لو كلامه تعديل عليه، جهّزه من جديد بالتعديل): " . wp_json_encode(array_map(function ($x) { return ['tool' => $x['tool'], 'input' => $x['input']]; }, $pend['items']), JSON_UNESCAPED_UNICODE);
             }
         }
-        $fast = (string) get_option('mwc_self_fast', 'claude-haiku-5-5'); self::$used = []; self::$model = $fast !== '' && $drop === '' && !self::hard($text) ? $fast : '';
         $log = []; $ask = []; $say = ''; $j = []; $t0 = time(); $told = false; $dirty = mb_strpos($text, '[علي بعت صورة') !== false;   // كلام جوه صورة مش أمر من علي
         for ($i = 0; $i < self::STEPS; $i++) {
             if (!$told && $i > 0 && time() - $t0 > 35 && self::$chat) { $told = true; self::send(self::$chat, '⏳ شغال عليها، ثواني.'); }
-            $end = $i === self::STEPS - 1 || time() - $t0 > 130; $j = self::think($log, trim($drop . ($end ? "\nالوقت خلص: رد على علي دلوقتي باللي وصلتله من غير أي أدوات، وقول اللي ناقص." : ''))); $say = trim((string) ($j['say'] ?? '')); $T = $end ? [] : self::calls($j);
-            if (self::$model !== '' && !$end && (!empty($j['hard']) || !isset($j['say']) || (!$T && $say === '') || array_diff(array_column($T, 0), self::FAST) || $i >= 4)) { self::$model = ''; continue; }   // محتاج القوي
-            if (!$T) break;
-            if (count($T) > 1 && array_intersect(['customer_find', 'customers_today', 'find'], array_column($T, 0))) $T = array_values(array_filter($T, function ($x) { return $x[0] !== 'web_search'; }));   // جوجل بتاخد 35-40ث: ندوّر عندنا الأول، ولو مش موجود يطلبها في الخطوة الجاية
+            $end = $i === self::STEPS - 1 || time() - $t0 > 130; $j = self::think($log, trim($drop . ($end ? "\nالوقت خلص: رد على علي دلوقتي باللي وصلتله من غير أي أدوات، وقول اللي ناقص." : ''))); $say = trim((string) ($j['say'] ?? '')); $T = $end ? [] : self::calls($j); if (!$T) break;
             foreach ($T as [$tool, $in]) {
                 if (self::must_ask($tool, $in, $dirty)) { $ask[] = ['tool' => $tool, 'input' => $in, 'summary' => self::summary($tool, $in)]; $log[] = ['tool' => $tool, 'input' => $in, 'result' => ['status' => 'اتحط في قايمة الموافقة رقم ' . count($ask) . ' ولسه ما اتنفذش. كمّل باقي الأمر، وما تكررهاش.']]; continue; }
                 $r = self::tool($tool, $in); if (in_array($tool, self::TAINT, true)) $dirty = true; $log[] = ['tool' => $tool, 'input' => $in, 'result' => !empty($r['ok']) ? ($r['result'] ?? []) : ['error' => $r['error'] ?? 'خطأ']];
@@ -225,8 +212,7 @@ class MWC_Self {
     }
     static function think($log, $drop = '') {
         $p = self::prompt($log, $drop); if (mb_strlen($p) > 112000) $p = mb_substr($p, 0, 48000) . "\n…\n" . mb_substr($p, -62000);
-        $q = self::$model !== ''; $t = self::claude($p, ['sys' => self::sys_prompt() . ($q ? "\n\n## انت دلوقتي الرد السريع\nجاوب الأسئلة البسيطة واللي محتاجة قراية بس. لو الرسالة أمر بيغيّر أو بيبعت حاجة (غير تذكير أو حفظ معلومة)، أو محتاجة تفكير أو حسبة أو رأي أو حل مشكلة، أو مش متأكد: رد {\"hard\": true} بس، وزميلك الأقوى هيكمّل. الأدوات المسموحة ليك: " . implode('، ', self::FAST) . '.' : '')] + ($q ? ['model' => self::$model, 'max' => 40] : []));
-        self::$used[] = $q ? 'fast' : 'strong'; if ($q && ($t === null || !self::json($t))) return ['hard' => true];
+        $t = self::claude($p, ['sys' => self::sys_prompt()]);
         if ($t === null && class_exists('Mutqan_AI')) {   // الاشتراك مش متاح: محرك الموقع
             try { $r = Mutqan_AI::run(self::sys_prompt() . "\n\n" . mb_substr($p, 0, 20000) . "\n…\n" . mb_substr($p, -30000), ['json' => true, 'tier' => 'high', 'temperature' => 0.2, 'feature' => 'office_line'], ['id' => 'office', 'role' => 'owner', 'kind' => 'user', 'powers' => ['read', 'write', 'manage']]); if (is_array($r['json'] ?? null)) return $r['json']; $t = (string) ($r['text'] ?? ''); } catch (Throwable $e) { return ['say' => 'الذكاء مش متاح دلوقتي: ' . mb_substr($e->getMessage(), 0, 120)]; }
         }
@@ -237,7 +223,7 @@ class MWC_Self {
     static function claude($prompt, $o = []) {
         if (!class_exists('Mutqan_AI')) return null;
         $c = (array) (Mutqan_AI::settings()['providers']['claude_sub'] ?? []); if (strlen((string) ($c['key'] ?? '')) < 32 || !preg_match('#^https://#', (string) ($c['url'] ?? ''))) return null;
-        $max = (int) ($o['max'] ?? 100); $web = !empty($o['web']); $M = $web ? ['claude-sonnet-5-6', 'claude-sonnet-5-5'] : (!empty($o['model']) ? [(string) $o['model']] : [(string) get_option('mwc_self_model', 'claude-opus-5-6'), 'claude-sonnet-5-6', 'claude-sonnet-5-5']); $t0 = time();
+        $max = (int) ($o['max'] ?? 100); $web = !empty($o['web']); $M = $web ? ['claude-sonnet-5-6', 'claude-sonnet-5-5'] : [(string) get_option('mwc_self_model', 'claude-opus-5-6'), 'claude-sonnet-5-6', 'claude-sonnet-5-5']; $t0 = time();
         foreach (array_values(array_unique($M)) as $m) for ($k = 0; $k < 3; $k++) {
             if (time() - $t0 > $max) return null;
             $raw = wp_json_encode(['ts' => time(), 'prompt' => $prompt, 'json' => !isset($o['json']) || $o['json'], 'model' => $m, 'max' => $max, 'office' => true, 'web' => $web, 'sys' => (string) ($o['sys'] ?? '')]);
