@@ -71,7 +71,7 @@ class MWC_Clean {
     }
     static function retitle($c, $id, $kw) {
         $v = MWC_Comments::yt('GET', 'videos', ['part' => 'snippet', 'id' => $id], $c)['items'][0]['snippet'] ?? null; if (!$v) return 'gone';
-        [$h, $r] = array_pad(explode(' | ', (string) $v['title'], 2), 2, ''); if (!preg_match('~(?:حي .+ )?(?:مكة|جدة)$~u', trim(str_replace('#Shorts', '', $h)), $m)) return 'skip';
+        [$h, $r] = array_pad(explode(' | ', (string) $v['title'], 2), 2, ''); if (!preg_match('~(?:حي .+ )?(?:مكة وجدة|مكة|جدة)$~u', trim(str_replace('#Shorts', '', $h)), $m)) return 'skip';
         $nh = $kw . ' ' . $m[0]; $sh = strpos($v['title'], '#Shorts') !== false ? ' #Shorts' : ''; $r = trim(str_replace('#Shorts', '', $r)); $t = $nh . ($r !== '' ? ' | ' . $r : ''); while (mb_strlen($t . $sh) > 98 && mb_strrpos($t, ' ') > 40) $t = mb_substr($t, 0, mb_strrpos($t, ' ')); $t .= $sh;
         $s = array_intersect_key($v, array_flip(['categoryId', 'tags', 'defaultLanguage', 'defaultAudioLanguage'])); $old = trim(str_replace('#Shorts', '', $h)); $s['title'] = $t; $s['description'] = str_replace($old, $nh, (string) $v['description']); $g = (array) ($s['tags'] ?? []); if ($g) { $g[0] = $nh; $s['tags'] = $g; }
         MWC_Comments::yt('PUT', 'videos', ['part' => 'snippet'], $c, ['id' => $id, 'snippet' => $s]); $T = (array) get_option('mwc_yt_titles', []); if (isset($T[$id])) { $T[$id] = trim(str_replace('#Shorts', '', $t)); update_option('mwc_yt_titles', $T, false); }

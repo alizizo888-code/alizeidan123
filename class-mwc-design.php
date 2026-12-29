@@ -307,12 +307,12 @@ class MWC_Design {
     static function tick() { self::migrate(); self::heads(); if (empty(self::cfg()['on'])) return; if (!get_transient('mwc_dz_fill')) { set_transient('mwc_dz_fill', 1, 600); self::fill_base(); } $h = (int) gmdate('G', time() + 3 * 3600); if ($h >= 3) self::evolve(); }
 
     /** أول سطر في بوست التصميم = عنوانه */
-    /** كلمات البحث لكل قسم (اسم الملف + عنوان ونص الصورة في جوجل) — مكة وجدة بالدور */
+    /** كلمات البحث لكل قسم (اسم الملف + عنوان ونص الصورة في جوجل) — المدينتين مع بعض دايمًا (علي 2026-12-29) */
     const KW = ['ac-wash' => ['غسيل مكيفات', 'تنظيف مكيفات', 'غسيل وتنظيف مكيفات'], 'ac-maint' => ['صيانة مكيفات', 'إصلاح مكيفات', 'فني مكيفات'], 'ac-install' => ['تركيب مكيفات', 'فك وتركيب مكيفات'],
         'cold-maint' => ['صيانة غرف تبريد', 'صيانة غرف تبريد وتجميد', 'غرف تبريد وتجميد'], 'tips-general' => ['نصائح المكيفات', 'توفير كهرباء المكيف'], 'tips-guide' => ['متى أغسل المكيف', 'جدول صيانة المكيفات'], 'brand' => ['شركة صيانة مكيفات', 'عروض صيانة مكيفات']];
     /** كلمة البحث اللي مطابقة لجوه الفيديو: كل حكاية ليها كلمتها في البنك (tools/story/kw.py). علي 2026-12-26 «خلي الحاجة متناسقة» */
     static function kwm($sk) { $sk = (string) $sk; if ($sk === '') return ''; if (strpos($sk, 'offer-') === 0) return 'غسيل مكيفات سبليت'; if (strpos($sk, 'comp-') === 0) return 'صيانة مكيفات'; return (string) (MWC_Story::bank()[$sk]['kw'] ?? ''); }
-    static function kw($topic, $seed, $sk = '') { $L = self::KW[$topic] ?? self::KW['brand']; $h = crc32((string) $seed); return ((class_exists('MWC_Story') ? self::kwm($sk) : '') ?: $L[$h % count($L)]) . ' ' . (intdiv($h, 7) % 2 ? 'جدة' : 'مكة'); }
+    static function kw($topic, $seed, $sk = '') { $L = self::KW[$topic] ?? self::KW['brand']; $h = crc32((string) $seed); return ((class_exists('MWC_Story') ? self::kwm($sk) : '') ?: $L[$h % count($L)]) . ' مكة وجدة'; }
     static function gtitle($m, $name) { if (class_exists('MWC_Titles') && ($h = MWC_Titles::hook($m)) !== '') return MWC_Titles::join($h, self::kw(self::topic((string) ($m['topic'] ?? 'brand')), $name, $m['story'] ?? ''), 95); $t = trim(strtok(self::lead($m), "\n") ?: ''); return self::kw(self::topic((string) ($m['topic'] ?? 'brand')), $name, $m['story'] ?? '') . ($t !== '' ? ' — ' . $t : ''); }
     static function lead($m) {
         $id = (string) ($m['v']['h'] ?? ''); foreach (self::heads() as $h) if ($h['id'] === $id) return $h['l1'] . ' ' . $h['l2'] . "\n" . $h['sub'] . ' — أكسجين للصيانة في مكة وجدة';

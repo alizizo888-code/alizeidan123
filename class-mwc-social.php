@@ -472,11 +472,11 @@ class MWC_Social {
     /** عنوان وكلمات يوتيوب (2026-12-22): الناس بتبحث «الخدمة + الحي + المدينة» ← ده أول العنوان، وبعده جملة التصميم */
     static function yt_meta($hl, $topic, $seed, $own = '') {
         $KW = class_exists('MWC_Design') ? MWC_Design::KW : ['brand' => ['شركة صيانة مكيفات']]; $L = $KW[$topic] ?? $KW['brand']; $h = crc32((string) $seed);
-        $city = $h % 2 ? 'جدة' : 'مكة'; $D = MWC_PostLib::DISTRICTS[$city]; $d = $D[intdiv($h, 3) % count($D)]; $k = $own !== '' ? $own : $L[intdiv($h, 5) % count($L)];
-        $loc = in_array($topic, ['tips-general', 'tips-guide'], true) ? $city : (strpos($d, 'حي ') === 0 ? $d : 'حي ' . $d) . ' ' . $city;
+        $k = $own !== '' ? $own : $L[intdiv($h, 5) % count($L)];
+        $loc = (class_exists('MWC_Titles') ? MWC_Titles::$loc : '') ?: MWC_PostLib::area($seed, 52 - mb_strlen($k));
         $kw = $k . ' ' . $loc; $hk = class_exists('MWC_Titles') ? MWC_Titles::$hook : ''; $q = $hk !== '' ? MWC_Titles::$q : ''; $room = 90 - mb_strlen($kw) - 3; $t = trim((string) preg_replace('~^[\s\-|—.،]+|[\s\-|—.،]+$~u', '', $hl));
         if (mb_strlen($t) > $room) { $t = mb_substr($t, 0, $room); $sp = mb_strrpos($t, ' '); if ($sp > 12) $t = mb_substr($t, 0, $sp); }
-        $tags = []; $n = 0; foreach (array_merge(array_filter([$kw, $q]), array_map(function ($x) { return $x . ' مكة'; }, $L), array_map(function ($x) { return $x . ' جدة'; }, $L), ['أكسجين للصيانة', 'صيانة مكيفات', 'غسيل مكيفات', 'فني مكيفات', 'مكيفات ' . $d]) as $x) { $n += mb_strlen($x) + 3; if ($n > 420) break; $tags[$x] = $x; }
+        $tags = []; $n = 0; foreach (array_merge(array_filter([$k . ' مكة', $k . ' جدة', $q, $k . ' مكة وجدة']), array_map(function ($x, $i) { return $x . ($i % 2 ? ' جدة' : ' مكة'); }, $sp = MWC_PostLib::seeded_pick(MWC_PostLib::SPEC, $seed . 'sp', 12), array_keys($sp)), ['أكسجين للصيانة', 'فني مكيفات مكة', 'فني مكيفات جدة']) as $x) { $n += mb_strlen($x) + 3; if ($n > 420) break; $tags[$x] = $x; }
         return ['title' => (class_exists('MWC_Titles') ? MWC_Titles::join($hk !== '' ? $hk : $t, $kw, 90) : $kw . ($t !== '' ? ' | ' . $t : '')) . ' #Shorts', 'kw' => $kw . ' — أكسجين للصيانة' . ($q !== '' ? "\n🔎 " . $q : ''), 'tags' => array_values($tags)];
     }
 
@@ -614,7 +614,7 @@ class MWC_Social {
         if (($m['src'] ?? '') === 'design' && trim($own) === '' && class_exists('MWC_Design')) $own = MWC_Design::lead($m); if (class_exists('MWC_Titles')) { $own = MWC_Titles::first($m, $own); }   // التصميم: عنوانه هو أول سطر في البوست
         if ($f === MWC_Status::VF || $f === 'designs' || (!empty($m['topic']) && isset(MWC_Status::custom()[$f]))) $f = (string) ($m['topic'] ?? 'brand'); self::$topic = (string) $f; self::$kw = class_exists('MWC_Design') ? MWC_Design::kwm($m['story'] ?? '') : ''; $fd = MWC_Status::feed(new WP_REST_Request()); $fb = $fd['captions'][$f] ?? 'أكسجين للصيانة — مكة وجدة';
         if (!class_exists('MWC_PostLib')) return trim($own) ?: $fb;
-        MWC_PostLib::$sz = !empty($m['season']) ? MWC_Season::pack($m['season'], $n . $platform) : null; $r = MWC_PostLib::compose($platform, $f, $n, $own, $fb); MWC_PostLib::$sz = null;
+        MWC_PostLib::$sz = !empty($m['season']) ? MWC_Season::pack($m['season'], $n . $platform) : null; MWC_PostLib::$ht = self::$kw !== '' ? MWC_PostLib::tagify(self::$kw) : ''; $r = MWC_PostLib::compose($platform, $f, $n, $own, $fb); MWC_PostLib::$sz = null; MWC_PostLib::$ht = '';
         if (preg_match('~esoo|01035350894|درشابة|سمخراط|الرحمانية|كفر غنيم|البحيرة|فرد شعر|بروتين~iu', $r)) throw new Exception('اتمنع: النص فيه كلام خاص بـESOO');   // العزل من الناحيتين (علي 2026-12-24)
         return $r;
     }
