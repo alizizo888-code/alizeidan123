@@ -1,8 +1,7 @@
 # مكتبة nadeem
 
-المنشور: 71 · المعاد تدويره: 0
+المنشور: 72 · المعاد تدويره: 0
 
-- 57. [تركيب وفك المكيفات: أعطال الكهرباء واللوحة الإلكترونية في المكيف في الفلل والبيوت المستقلة | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_856.html) — 1841 كلمة — claude-code — qa — 2026-12-27
 - 58. [تركيب وفك المكيفات: عقد صيانة سنوي، ماذا يشمل وكيف تقيّمه؟ في الفلل والبيوت المستقلة | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_66.html) — 1601 كلمة — claude-code — guide — 2026-12-27
 - 59. [تركيب وفك المكيفات: طوارئ العطل وقت الذروة، كيف تتصرف حتى يصل الفني؟ في الفلل والبيوت المستقلة | جدة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_394.html) — 1710 كلمة — claude-code — mistakes — 2026-12-27
 - 60. [تركيب وفك المكيفات: كيف تعرف أن المكيف يحتاج فنياً وليس مجرد تنظيف؟ في الشقق والعمائر السكنية | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_573.html) — 1653 كلمة — claude-code — mistakes — 2026-12-27
@@ -17,9 +16,9 @@
 - 69. [تركيب وفك المكيفات: جدول صيانة دورية على مدار السنة في الشقق والعمائر السكنية | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_682.html) — 1532 كلمة — claude-code — compare — 2026-12-29
 - 70. [تركيب وفك المكيفات: المكيف يعمل ولا يبرد كما ينبغي في الشقق والعمائر السكنية | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_406.html) — 1742 كلمة — claude-code — guide — 2026-12-29
 - 71. [تركيب وفك المكيفات: تجمد ملف التبريد وخروج الثلج في الشقق والعمائر السكنية | جدة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_29.html) — 1852 كلمة — claude-code — mistakes — 2026-12-29
+- 72. [المكيف يفصل ويشتغل كل دقائق؟ هذا ما يحاول قوله | تركيب وفك المكيفات في الشقق والعمائر السكنية | مكة المكرمة](https://alnadeem-ac.blogspot.com/2026/12/blog-post_507.html) — 1559 كلمة — claude-code — compare — 2026-12-30
 
 ## آخر الأحداث
-- 2026-12-27 10:25 published 60: https://alnadeem-ac.blogspot.com/2026/12/blog-post_573.html
 - 2026-12-27 11:17 published 61: https://alnadeem-ac.blogspot.com/2026/12/blog-post_27.html
 - 2026-12-28 00:25 published 62: https://alnadeem-ac.blogspot.com/2026/12/blog-post_941.html
 - 2026-12-28 04:17 published 63: https://alnadeem-ac.blogspot.com/2026/12/blog-post_730.html
@@ -31,3 +30,4 @@
 - 2026-12-29 08:18 published 69: https://alnadeem-ac.blogspot.com/2026/12/blog-post_682.html
 - 2026-12-29 10:26 published 70: https://alnadeem-ac.blogspot.com/2026/12/blog-post_406.html
 - 2026-12-29 11:17 published 71: https://alnadeem-ac.blogspot.com/2026/12/blog-post_29.html
+- 2026-12-30 00:24 published 72: https://alnadeem-ac.blogspot.com/2026/12/blog-post_507.html
