@@ -1,5 +1,6 @@
 <?php
 if (!defined('ABSPATH')) exit;
+if (is_file(__DIR__ . '/class-mwc-find.php')) require_once __DIR__ . '/class-mwc-find.php';   // البحث عن عميل وكارته
 /**
  * 🤖 «كلّم نفسك» على خط المكتب (علي 2026-12-29): المالك بيكتب لنفسه على الرقم اللي آخره 31 (0536554731)،
  * والرد بيجيله في نفس المحادثة من ذكاء اصطناعي كامل: Claude من اشتراك علي (الـrelay على الـVPS، نفس «Claude من الاشتراك» بتاع الموقع)،
@@ -10,6 +11,7 @@ if (!defined('ABSPATH')) exit;
  * - لو الاشتراك مش متاح: نفس الطلب بيروح لمحرك الذكاء بتاع الموقع (المجاني).
  * - الريكورد الصوتي بيتسمع (Mutqan_AI::transcribe) ويتعامل زي الكتابة، والرد أوله الكلام اللي اتفهم.
  * - بيشتغل على محادثة الرقم مع نفسه بس (mwc_self_lines، الافتراضي 536554731). الرد بيبدأ بـ 🤖 وما بيتردش عليه.
+ * - سؤال عن عميل: customer_find (class-mwc-find.php)، والرد كارت كامل، وبعده الرقم لوحده في رسالة عشان يتنسخ بضغطة.
  * - الإيقاف: option mwc_self_on = 0.
  */
 class MWC_Self {
@@ -23,7 +25,7 @@ class MWC_Self {
         $own = self::t9($acc['phone'] ?? ''); if ($own === '' || !in_array($own, self::lines(), true) || self::t9($chat['wa_id'] ?? '') !== $own) return;
         if (in_array($m['type'] ?? '', ['voice', 'audio'], true)) { self::later((int) $chat['id'], '', '', ['url' => (string) ($m['media_url'] ?? ''), 'mime' => (string) ($m['mime'] ?? '')]); return; }   // الريكورد بيتسمع (علي 2026-12-29)
         if (($m['type'] ?? '') !== 'text') return;
-        $t = trim((string) ($m['body'] ?? '')); if ($t === '' || strpos($t, trim(self::MARK)) === 0) return;
+        $t = trim((string) ($m['body'] ?? '')); if ($t === '' || strpos($t, trim(self::MARK)) === 0 || get_transient('mwc_self_n_' . md5($t))) return;   // الرقم اللي بعتناه للنسخ مش سؤال
         self::later((int) $chat['id'], $t);
     }
 
@@ -38,22 +40,30 @@ class MWC_Self {
                 if ($text === '') { self::send($chat_id, 'ما قدرتش أسمع الريكورد ده. ابعته تاني أو اكتبه 🙏'); return; }
                 $head = '🎤 «' . mb_substr($text, 0, 300) . "»\n\n";
             }
+            self::$cards = [];
             try { $r = $fixed !== '' ? $fixed : self::turn($text); } catch (Throwable $e) { $r = 'حصل خطأ: ' . mb_substr($e->getMessage(), 0, 160); }
             if ($head !== '' && trim((string) $r) !== '') $r = $head . $r;
             if (trim((string) $r) !== '') self::send($chat_id, $r);
+            foreach (self::$cards as $c) { self::send($chat_id, $c['text']); self::send($chat_id, $c['phone'], true); }
         });
     }
     /** ريكورد المركز (ملف في uploads) ← كلامه */
-    static function hear($url, $mime) {
+    static function hear($url, $mime, $wait = 5) {
         if (!class_exists('Mutqan_AI') || !method_exists('Mutqan_AI', 'transcribe')) return '';
         $up = wp_upload_dir(); $base = trailingslashit((string) $up['baseurl']); $url = preg_replace('~^http://~', 'https://', (string) $url); $base2 = preg_replace('~^http://~', 'https://', $base);
         if ($url === '' || strpos($url, '..') !== false || strpos($url, $base2) !== 0) return '';
         $path = trailingslashit((string) $up['basedir']) . rawurldecode(substr($url, strlen($base2)));
-        for ($i = 0; $i < 5 && !is_file($path); $i++) sleep(2);   // الملف ممكن يكون لسه بيتحفظ
+        for ($i = 0; $i < $wait && !is_file($path); $i++) sleep(2);   // الملف ممكن يكون لسه بيتحفظ
         if (!is_file($path) || filesize($path) > 15 * 1024 * 1024) return '';
         try { return trim((string) Mutqan_AI::transcribe((string) file_get_contents($path), (string) $mime)); } catch (Throwable $e) { return ''; }
     }
-    static function send($chat_id, $r) { if (class_exists('MWC_Rest')) MWC_Rest::do_send($chat_id, ['type' => 'text', 'body' => self::MARK . mb_substr(trim((string) $r), 0, 3800)], 'المساعد الذكي'); }
+    static $cards = [], $found = [];
+    /** $bare: الرسالة رقم بس من غير 🤖، فالضغطة المطوّلة «نسخ» بتاخد الرقم نضيف */
+    static function send($chat_id, $r, $bare = false) {
+        if (!class_exists('MWC_Rest')) return; $b = $bare ? trim((string) $r) : self::MARK . mb_substr(trim((string) $r), 0, 3800); if ($bare) set_transient('mwc_self_n_' . md5($b), 1, 90);
+        $keep = function () use ($b) { return $b; }; add_filter('mwc_send_body', $keep, 999);   // ذيل إشعارات العمليات («جاي من / محادثة العميل») كان بيتزاد هنا على عميل غلط
+        try { MWC_Rest::do_send($chat_id, ['type' => 'text', 'body' => $b], 'المساعد الذكي'); } finally { remove_filter('mwc_send_body', $keep, 999); }
+    }
 
     /* ------------------------------------------------------------ the conversation */
 
@@ -64,7 +74,7 @@ class MWC_Self {
 
     static function turn($text) {
         if (!class_exists('Mutqan_GPT')) return 'أدوات السيستم مش متحمّلة على الموقع ده.';
-        self::remember('علي', $text);
+        self::$found = []; self::$cards = []; self::remember('علي', $text);
         $pend = get_option(self::PEND, []);
         if (is_array($pend) && !empty($pend['tool']) && time() - (int) ($pend['at'] ?? 0) < 1800) {
             if (self::yes($text)) { delete_option(self::PEND); $r = self::exec($pend['tool'], (array) $pend['input'], (string) $pend['token']); $out = !empty($r['ok']) ? '✅ اتنفذ: ' . $pend['summary'] . self::brief($r['result'] ?? []) : 'ما اتنفذش: ' . ($r['error'] ?? 'خطأ'); self::remember('المساعد', $out); return $out; }
@@ -86,11 +96,16 @@ class MWC_Self {
             }
             $log[] = ['tool' => $tool, 'input' => $in, 'result' => !empty($r['ok']) ? ($r['result'] ?? []) : ['error' => $r['error'] ?? 'خطأ']];
         }
+        if (class_exists('MWC_Find')) foreach (array_slice((array) ($j['cards'] ?? []), 0, 3) as $x) {   // كروت العملاء: من نتايج البحث اللي فوق بس
+            $id = (int) (is_array($x) ? ($x['chat'] ?? 0) : $x); if (!isset(self::$found[$id])) continue; unset(self::$found[$id]); if ($c = MWC_Find::card($id, is_array($x) ? $x : [])) self::$cards[] = $c;
+        }
+        if (self::$cards) { if ($say === '') $say = 'لقيته 👇'; self::remember('المساعد', $say . "\n" . implode("\n\n", array_column(self::$cards, 'text'))); return $say; }
         if ($say === '') $say = $log ? 'خلصت.' : 'مش فاهم قصدك، وضّحلي أكتر.';
         self::remember('المساعد', $say); return $say;
     }
 
     static function exec($tool, $in, $token) {
+        if ($tool === 'customer_find' && class_exists('MWC_Find')) { try { $r = MWC_Find::search($in); foreach ($r['customers'] ?? [] as $c) self::$found[(int) $c['chat']] = 1; return ['ok' => true, 'result' => $r]; } catch (Throwable $e) { return ['ok' => false, 'error' => mb_substr($e->getMessage(), 0, 300)]; } }
         try { return Mutqan_GPT::run(['tool' => $tool, 'input' => $in] + ($token !== '' ? ['confirm_token' => $token] : [])); }
         catch (Throwable $e) { return ['ok' => false, 'error' => mb_substr($e->getMessage(), 0, 300)]; }
     }
@@ -105,20 +120,23 @@ class MWC_Self {
     static $cat = null;
     static function catalog() {
         if (self::$cat !== null) return self::$cat;
-        $L = [];
+        $L = class_exists('MWC_Find') ? [MWC_Find::tool()] : [];
         foreach (Mutqan_GPT::catalog() as $t) { $props = array_keys((array) ($t['input']['properties'] ?? [])); $L[] = '- ' . $t['name'] . ($t['confirm'] ? ' [تأكيد]' : '') . ': ' . mb_substr((string) $t['description'], 0, 220) . ($props ? ' | مدخلات: ' . wp_json_encode($t['input'], JSON_UNESCAPED_UNICODE) : ''); }
         return self::$cat = mb_substr(implode("\n", $L), 0, 26000);
     }
     static function prompt($log) {
         $sit = class_exists('Mutqan_Agent') ? mb_substr((string) Mutqan_Agent::situation(), 0, 2500) : '';
         $hist = []; foreach (array_slice(self::mem(), -16) as $m) $hist[] = $m['r'] . ': ' . mb_substr($m['t'], 0, 700);
-        $done = []; foreach ($log as $x) $done[] = 'أداة ' . $x['tool'] . ' ' . wp_json_encode($x['input'], JSON_UNESCAPED_UNICODE) . "\nالنتيجة: " . mb_substr(wp_json_encode($x['result'], JSON_UNESCAPED_UNICODE), 0, 2500);
+        $done = []; foreach ($log as $x) $done[] = 'أداة ' . $x['tool'] . ' ' . wp_json_encode($x['input'], JSON_UNESCAPED_UNICODE) . "\nالنتيجة: " . mb_substr(wp_json_encode($x['result'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, $x['tool'] === 'customer_find' ? 16000 : 2500);
         return "أنت المساعد الذكي الشخصي لعلي، صاحب «مجموعة أكسجين للصيانة والمقاولات العامة» و«متقن» (تكييف وغرف تبريد، مكة وجدة). علي بيكلمك من الواتساب على رقم المكتب، وإنت ماسك السيستم كله بالأدوات اللي تحت: عروض أسعار، فواتير، طلبات وأوامر شغل، فنيين، عملاء، رسايل واتساب، تقارير، المواقع.\n"
             . "## طريقتك\n- نفّذ اللي علي بيطلبه بنفسك بالأدوات، ما تقولش «روح افتح» ولا تديله خطوات. لو ناقصك معلومة لازمة (زي اسم العميل أو السعر) اسأله سؤال واحد قصير.\n- دوّر بأداة القراءة الأول لو محتاج (عميل بآخر رقمه، طلب، فاتورة) وبعدين نفّذ.\n- الأدوات المعلّمة [تأكيد] السيستم هيعرضها على علي ويستنى موافقته، فما تقولش إنها اتعملت.\n- ردك بالعامية المصرية، قصير ومنظم يتقري على الواتساب (سطور قصيرة، من غير جداول).\n"
-            . "## الرد\nرد بـ JSON بس، من غير أي كلام قبله أو بعده:\n{\"say\": \"كلامك لعلي\", \"tool\": \"اسم الأداة أو null\", \"input\": {}}\nأداة واحدة في الرد. لو استعملت أداة هبعتلك نتيجتها وتكمّل. لما تخلص خلي tool = null وقول النتيجة في say.\n\n"
+            . "## لما علي يسأل عن عميل أو حد كلّمه\n- استعمل customer_find الأول (مش wa_inbox). words: كل صفة قالها في مجموعة لوحدها بمرادفاتها السعودية والمصرية. الريكورد ممكن يتسمع غلط (مثال: «الماسات» = «المقاسات»)، فحط الكلمة الصح كمان. «امبارح» = from و to بتاريخ امبارح.\n"
+            . "- اقرا talk بتاع كل نتيجة وقارنه بكلام علي. لو واحد مطابق بوضوح ابعت كارته لوحده. لو محتار بين كذا واحد ابعت لحد 3 كروت وقول ليه محتار. ما تبعتش حد مالوش علاقة لمجرد إنه بعت لوكيشن. لو مفيش، جرّب مرة كمان بكلمات أوسع قبل ما تقول مفيش.\n"
+            . "- الكارت: cards = [{\"chat\": رقم chat من النتيجة, \"need\": \"طالب إيه بالتفصيل\", \"time\": \"الموعد لو اتقال\", \"deal\": \"اللي اتفقوا عليه: السعر أو المعاينة أو الخطوة الجاية\"}]. اللي مش مكتوب في talk أو order سيبه فاضي وما تخمّنش. السيستم بيزود لوحده الرقم والعنوان واللوكيشن والمصدر ولينك المحادثة، فما تكررهمش في say.\n"
+            . "## الرد\nرد بـ JSON بس، من غير أي كلام قبله أو بعده:\n{\"say\": \"كلامك لعلي\", \"tool\": \"اسم الأداة أو null\", \"input\": {}, \"cards\": []}\nأداة واحدة في الرد. لو استعملت أداة هبعتلك نتيجتها وتكمّل. لما تخلص خلي tool = null وقول النتيجة في say.\n\n"
             . "## الأدوات\n" . self::catalog() . "\n\n"
             . ($sit !== '' ? "## الوضع دلوقتي\n$sit\n\n" : '')
-            . '## التاريخ ' . wp_date('Y-m-d H:i l') . " بتوقيت السعودية\n\n## المحادثة\n" . implode("\n", $hist)
+            . '## التاريخ ' . wp_date('Y-m-d H:i l', null, new DateTimeZone('Asia/Riyadh')) . " بتوقيت السعودية\n\n## المحادثة\n" . implode("\n", $hist)
             . ($done ? "\n\n## اللي اتنفذ في الرسالة دي\n" . implode("\n\n", $done) : '');
     }
     static function think($log) {
