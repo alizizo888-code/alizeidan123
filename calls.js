@@ -5,7 +5,7 @@
   const ls = (k, v) => { try { return v === undefined ? localStorage.getItem(k) || '' : localStorage.setItem(k, v); } catch (e) { return ''; } };
   const say = (t, ms = 3000) => { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('show'), ms); };
   const CONF = {sure: '', likely: 'على الأغلب ', maybe: 'احتمال '}, DIR = {in: '↙ جاية', out: '↗ طالعة', miss: '✕ فايتة'};
-  const S = {r: 'today', f: '', q: '', line: 0, from: '', to: '', n: 0, al: '', pg: 0, tab: {'#money': 'money', '#photos': 'photos', '#recs': 'recs'}[location.hash] || 'calls'}; let D = null;
+  const S = {r: 'today', f: '', q: '', line: 0, from: '', to: '', n: 0, al: '', pg: 0, tab: {'#money': 'money', '#photos': 'photos', '#recs': 'recs', '#cc': 'cc'}[location.hash] || 'calls'}; let D = null;
   async function api(path, body) {
     const r = await fetch(window.MWC_API + path, {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json', 'X-MWC-Token': ls('mwc_token')}, body: JSON.stringify(body || {})});
     let j = null; try { j = await r.json(); } catch (e) {}
@@ -25,11 +25,11 @@
   }
   async function load() {
     const me = ++S.n; if (!D) $('#main').innerHTML = '<p class="empty">بيحمّل المكالمات…</p>';
-    try { const j = await (S.tab === 'recs' ? api('/calls/recs', {}) : S.tab === 'photos' ? api('/calls/photos', {album: S.al, page: S.pg}) : api(S.tab === 'money' ? '/calls/money' : '/calls/list', q())); if (me !== S.n) return; D = j; S.tab === 'recs' ? drawRecs() : S.tab === 'photos' ? drawPhotos() : S.tab === 'money' ? drawMoney() : draw(); } catch (e) { if (me === S.n && !D && !$('#login')) $('#main').innerHTML = `<div class="empty"><b>المكالمات ما اتحملتش</b>${esc(e.message)}<div class="btns" style="justify-content:center"><button class="btn g" id="again">جرّب تاني</button></div></div>`; else say(e.message, 5000); const a = $('#again'); if (a) a.onclick = load; }
+    try { if (S.tab === 'cc') { if (!window.MWCCC) throw new Error('حدّث الصفحة'); const j = await api('/calls/cc_state'); if (me !== S.n) return; D = j; window.MWCCC.draw(D); return; } const j = await (S.tab === 'recs' ? api('/calls/recs', {}) : S.tab === 'photos' ? api('/calls/photos', {album: S.al, page: S.pg}) : api(S.tab === 'money' ? '/calls/money' : '/calls/list', q())); if (me !== S.n) return; D = j; S.tab === 'recs' ? drawRecs() : S.tab === 'photos' ? drawPhotos() : S.tab === 'money' ? drawMoney() : draw(); } catch (e) { if (me === S.n && !D && !$('#login')) $('#main').innerHTML = `<div class="empty"><b>المكالمات ما اتحملتش</b>${esc(e.message)}<div class="btns" style="justify-content:center"><button class="btn g" id="again">جرّب تاني</button></div></div>`; else say(e.message, 5000); const a = $('#again'); if (a) a.onclick = load; }
   }
   const chip = (k, t) => `<button data-r="${k}" class="${S.r === k ? 'on' : ''}" aria-pressed="${S.r === k}">${t}</button>`;
   const chips = extra => `<div class="chips">${chip('today', 'النهارده')}${chip('yest', 'امبارح')}${chip('w', 'آخر 7 أيام')}${chip('m', 'آخر 30 يوم')}${chip('c', 'فترة تانية')}${extra || ''}</div>${S.r === 'c' ? `<div class="dates"><input type="date" id="d1" aria-label="من" value="${esc(D.from)}"><input type="date" id="d2" aria-label="إلى" value="${esc(D.to)}"></div>` : ''}`;
-  const tabs = owner => owner ? `<div class="seg tabs">${[['calls', 'المكالمات'], ['money', 'التحويلات'], ['photos', 'الصور'], ['recs', 'التسجيلات']].map(([k, t]) => `<button data-t="${k}" class="${S.tab === k ? 'on' : ''}" aria-pressed="${S.tab === k}">${t}</button>`).join('')}</div>` : '';
+  const tabs = (owner, cc) => owner || cc ? `<div class="seg tabs">${[['calls', 'المكالمات'], ['cc', 'السنترال'], ...(owner ? [['money', 'التحويلات'], ['photos', 'الصور'], ['recs', 'التسجيلات']] : [])].map(([k, t]) => `<button data-t="${k}" class="${S.tab === k ? 'on' : ''}" aria-pressed="${S.tab === k}">${t}</button>`).join('')}</div>` : '';
   function bind() {
     document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { if (S.tab === b.dataset.t) return; S.tab = b.dataset.t; D = null; history.replaceState(null, '', S.tab === 'calls' ? location.pathname : '#' + S.tab); load(); });
     document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { S.r = b.dataset.r; load(); }); if ($('#d1')) $('#d1').onchange = $('#d2').onchange = () => { S.from = $('#d1').value; S.to = $('#d2').value; load(); };
@@ -96,7 +96,7 @@
     const c = D.calls, n = D.n, kpi = (k, v, t) => `<button data-f="${k}" class="${S.f === k ? 'on' : ''}" aria-pressed="${S.f === k}"><b>${v}</b><span>${t}</span></button>`;
     const any = c.in || c.out, max = Math.max(1, ...Object.values(D.src)), ad = D.ad, focus = document.activeElement && document.activeElement.id === 'q', adn = ad.sure + ad.likely;
     $('#devs').hidden = !D.owner;
-    $('#main').innerHTML = `${tabs(D.owner)}${chips(`<select id="line" aria-label="الخط"><option value="0">كل الخطوط</option>${D.lines.map(l => `<option value="${l.id}" ${l.id === S.line ? 'selected' : ''}>${esc(l.label)}</option>`).join('')}</select>`)}
+    $('#main').innerHTML = `${tabs(D.owner, D.cc)}${chips(`<select id="line" aria-label="الخط"><option value="0">كل الخطوط</option>${D.lines.map(l => `<option value="${l.id}" ${l.id === S.line ? 'selected' : ''}>${esc(l.label)}</option>`).join('')}</select>`)}
       <section class="hero">${any ? `<p class="big">${n.work} عميل شغل اتصلوا، من ${n.people} رقم</p><p class="sub">${c.in} مكالمة جاية، منها ${c.miss} فايتة. ${c.out} طالعة.${c.hidden ? ' ' + c.hidden + ' من رقم مخفي.' : ''}${D.cut ? ' الفترة كبيرة، والمعروض آخر 20 ألف مكالمة.' : ''}</p>` : '<p class="big">مفيش مكالمات في الفترة دي</p><p class="sub">لو التليفون لسه ما اتربطش، اربطه من «التليفونات» فوق.</p>'}${n.wa ? `<p class="sub">على الواتساب كتبلنا ${n.wa}${n.both ? '، منهم ' + n.both + ' اتصلوا كمان' : ''}.</p>` : ''}</section>
       <div class="kpis">${kpi('work', n.work, 'شغل')}${kpi('ask', n.ask, 'محتاج تصنيف')}${kpi('back', n.back, 'ما رجعناش عليه')}${kpi('ordered', n.ordered, 'طلب بعد المكالمة')}</div>
       <div class="fld"><input id="q" type="search" aria-label="بحث" placeholder="دوّر برقم أو اسم أو موضوع" value="${esc(S.q)}"></div>
@@ -143,5 +143,6 @@
     m.querySelectorAll('[data-off]').forEach(b => b.onclick = async () => { if (!confirm('التليفون هيبطّل يبعت مكالمات. اللي اتسجل قبل كده هيفضل. تفصله؟')) return; try { await api('/calls/devs', {off: +b.dataset.off}); devs(); } catch (e) { say(e.message, 5000); } });
     $('#mk', m).onclick = async () => { try { const c = await api('/calls/code', {name: $('#dn', m).value}); $('#code', m).innerHTML = `<p class="code ltr">${esc(c.code.slice(0, 4) + ' ' + c.code.slice(4))}</p><p class="muted">شغال ${c.min} دقيقة، ولتليفون واحد.</p>`; } catch (e) { say(e.message, 5000); } };
   }
-  $('#devs').onclick = devs; ls('mwc_token') ? load() : login(); setInterval(() => { if (D && !document.hidden && !$('.sheet') && !$('#login') && !SEL.size && (!document.activeElement || !/INPUT|SELECT/.test(document.activeElement.tagName))) load(); }, 60000);
+  window.MWCCalls = {api, sheet, esc, say, tabs, bind, dur, $, one, load: () => load()};
+  $('#devs').onclick = devs; if (S.tab === 'cc' && !window.MWCCC) addEventListener('load', () => load()); ls('mwc_token') ? load() : login(); setInterval(() => { if (D && !document.hidden && !$('.sheet') && !$('#login') && !SEL.size && !window.MWCCC_BUSY && (!document.activeElement || !/INPUT|SELECT/.test(document.activeElement.tagName))) load(); }, 60000);
 })();

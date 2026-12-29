@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) exit;
 if (is_file(__DIR__ . '/class-mwc-money.php')) require_once __DIR__ . '/class-mwc-money.php';   // 💵 التحويلات من إشعارات البنك
 if (is_file(__DIR__ . '/class-mwc-pay.php')) require_once __DIR__ . '/class-mwc-pay.php';   // 🧾 الإيصال + البنك + الطلب
 if (is_file(__DIR__ . '/class-mwc-photos.php')) require_once __DIR__ . '/class-mwc-photos.php';   // 🖼️ صور التليفون
-if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mwc-phone.php';   // 📱 الوسيط والمساعد والتسجيلات
+if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mwc-phone.php'; if (is_file(__DIR__ . '/class-mwc-cc.php')) require_once __DIR__ . '/class-mwc-cc.php';   // 📱 الوسيط والمساعد والتسجيلات
 /**
  * 📞 سجل المكالمات (علي 2026-12-29): مكالمات الخطوط بتوصل من تطبيق «مكالمات أكسجين» (calls-app/) اللي على تليفونات الشغل،
  * وهنا بتتربط بالعميل (واتساب / «عميل رقم») وبالطلب وبالإعلان. الشاشة: /calls/ (page-calls.php).
@@ -212,7 +212,7 @@ class MWC_Calls {
             if (strpos($f, 'src:') === 0 && !($p['kind'] === 'work' && $p['in'] && self::group($p) === substr($f, 4))) return false;
             return $q === '' || mb_stripos($p['label'] . ' ' . $p['topic'] . ' ' . $p['saved'], $q) !== false || (strlen($qd) >= 3 && strpos(implode(' ', $p['nums']) . ' ' . $p['phone'], $qd) !== false); }));
         $r['shown'] = count($r['people']); $r['people'] = array_slice($r['people'], 0, 300); foreach ($r['people'] as &$p) $p['at'] = MWC_Store::riyadh('d/m H:i', $p['last']); unset($p);
-        return $r + ['owner' => MWC_Users::is_owner(), 'edit' => MWC_Users::can('contacts_edit'), 'srcs' => self::SRCS, 'kinds' => self::KINDS];
+        return $r + ['owner' => MWC_Users::is_owner(), 'cc' => class_exists('MWC_CC') && MWC_CC::can('view'), 'edit' => MWC_Users::can('contacts_edit'), 'srcs' => self::SRCS, 'kinds' => self::KINDS];
     }
     /** كارت الرقم: كل مكالماته ومحادثته وطلباته */
     static function rest_one($b) {

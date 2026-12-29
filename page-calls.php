@@ -37,14 +37,14 @@ h2{font-size:15px;margin:20px 0 8px}.src{padding:6px 14px}.src button{display:gr
 .sheet .top{position:sticky;top:0;background:var(--panel);display:flex;align-items:center;gap:8px;padding:8px 0;z-index:1}.sheet .top h3{margin:0;flex:1;font-size:18px}.x{width:44px;height:44px;font-size:20px}
 .fld{margin:12px 0}.fld>label,.fld>span{display:block;font-size:14px;color:var(--muted);margin-bottom:5px}.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg button{min-height:44px;border-radius:10px;background:var(--p2);border:1px solid var(--line)}.seg .on{background:var(--ok);color:#06251b;font-weight:700}
 .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px}.pics button{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--p2);border:3px solid transparent;padding:0}.pics img{width:100%;height:100%;object-fit:cover;display:block}.pics span{position:absolute;inset:auto 0 0;background:#000a;font-size:12px;padding:2px 6px}.pics .on{border-color:var(--ok)}.bar{position:sticky;bottom:10px;display:flex;align-items:center;justify-content:space-between;background:var(--p2);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-top:12px}.bar[hidden]{display:none}
-.tabs{grid-template-columns:repeat(4,1fr);font-size:14px;margin-bottom:12px}.tabs .on{background:var(--p3);color:var(--text);border-color:var(--text)}
+.tabs{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(max-content,1fr);overflow-x:auto;font-size:14px;margin-bottom:12px}.tabs .on{background:var(--p3);color:var(--text);border-color:var(--text)}
 .log{border-top:1px solid var(--line);margin-top:14px}.log div{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.log span:nth-child(2){flex:1}.code{font-size:38px;font-weight:700;letter-spacing:4px;text-align:center;padding:12px 0}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#000e;padding:11px 18px;border-radius:10px;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw}#toast.show{opacity:1}
 #login{max-width:360px;margin:12vh auto}
 </style></head><body>
 <header><h1>المكالمات</h1><button id="devs" hidden>التليفونات</button><a href="<?php echo esc_url(home_url('/wa-center/')); ?>">الواتساب</a></header>
 <main id="main"></main><div id="toast" role="status"></div>
-<script>window.MWC_API = <?php echo wp_json_encode(rtrim(rest_url(MWC_NS), '/')); ?>;</script><script src="<?php echo esc_url($js); ?>"></script>
+<script>window.MWC_API = <?php echo wp_json_encode(rtrim(rest_url(MWC_NS), '/')); ?>;</script><script src="<?php echo esc_url(plugins_url('cc.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/cc.js')); ?>"></script><script src="<?php echo esc_url($js); ?>"></script>
 </body></html><?php
     exit;
 }
