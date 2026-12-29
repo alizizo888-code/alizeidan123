@@ -1,0 +1,37 @@
+# مشروع mq-pdf: الصفحة ← PDF. مفيش أسرار هنا (PUB مفتاح عام)
+services:
+  pdf:
+    image: mcr.microsoft.com/playwright:v1.49.1-noble
+    restart: unless-stopped
+    init: true
+    environment:
+      - PORT=8790
+      - PUB=LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUlJQklqQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUEwYXRyNk5oejNiNExyV1hKTFk1OAp0dHNMaEdRUUF6VUpxalFIYis4ZVh4MWFPUXRXaTZNSWxZOUpoVDdkREhUWG80N1VCZnVQbEM1a2Vqdk8rbzFYClduOFIyMmNOZ3UwMm5tVEEwV29CZ2xvYTNvRFlLMDByN0pZMDZxR0o0dk9jT0Q1NHQ3eEw2amE1YUtSWm03SHYKQWVwU3FoVFpzZWx6WE56M2Fsd0pHeGVNUmdjOVRIYWpJMk9qSkZxazBYNzhIdWFzbmUzd0Q5M1p3RjgwZVoyZQp5RjdGb2hVQ3E1cE1KSk1ZVEZEM3BJcFpIV2EyMGFkTDlxWGFEOGl3TU84U0dwRWd5aEpLTk9IQWdFTW16S3QwCjhPQkRReWxKanQwVmE5M1FyaXh0SHVjUm12bnQvaVZ1Ujh5S1hpdnVOZjlTaEFhUEZJdmo0bjQ0dlAzOG1ndGUKdndJREFRQUIKLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0tCg==
+      - SHA=84176e46c490f00207559ed7b5b8d6c060e6a336
+    volumes: ["data:/data"]
+    mem_limit: 700m
+    cpus: 0.8
+    shm_size: 256m
+    working_dir: /data
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        [ -d node_modules/playwright ] || (npm init -y >/dev/null; npm i -s playwright@1.49.1)
+        [ -s "s-$$SHA.mjs" ] || curl -fsSm 60 "https://raw.githubusercontent.com/alizizo888-code/alizeidan123/$$SHA/server.mjs" -o "s-$$SHA.mjs"
+        exec node "s-$$SHA.mjs"
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=n8n_default
+      - traefik.http.routers.mqpdf.rule=Host(`vps.oxygen11.com`) && PathPrefix(`/pdf/`)
+      - traefik.http.routers.mqpdf.entrypoints=websecure
+      - traefik.http.routers.mqpdf.tls=true
+      - traefik.http.routers.mqpdf.tls.certresolver=mytlschallenge
+      - traefik.http.services.mqpdf.loadbalancer.server.port=8790
+    networks: [default, edge]
+    logging:
+      driver: json-file
+      options: { max-size: "2m", max-file: "2" }
+volumes:
+  data: {}
+networks:
+  edge: { external: true, name: n8n_default }
