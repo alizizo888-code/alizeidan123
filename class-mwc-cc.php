@@ -98,11 +98,17 @@ class MWC_CC {
         if (hash_file('sha256', $p) !== $sha || !MWC_Rec::head((string) file_get_contents($p, false, null, 0, 12))) { @unlink($p); throw new Exception('الملف مش سليم'); } $k = bin2hex(random_bytes(16)); rename($p, self::f($k)); $wpdb->update(self::t(), ['k' => $k, 'size' => filesize(self::f($k)), 'sha' => $sha], ['id' => $r['id']]);
         if ($r['st'] === 'left' && !wp_next_scheduled('mwc_cc_left', [(int) $r['id']])) wp_schedule_single_event(time(), 'mwc_cc_left', [(int) $r['id']]); return ['ok' => true];
     }
+    /** المكتوب من الصوت ساعات بييجي أجزاء JSON، وفيه رسايلنا إحنا كمان: بيرجع كلام العميل بس */
+    static function words($t, $ours) {
+        $j = json_decode(preg_replace('/^```(?:json)?|```$/m', '', $t), true); $P = is_array($j) ? array_map(function ($x) { return trim((string) (is_array($x) ? ($x['text'] ?? '') : $x)); }, array_values($j)) : (preg_split('/(?<=[.!؟?])\s+|\n+/u', $t) ?: [$t]);
+        $w = function ($s) { return array_values(array_filter(preg_split('/[^\p{L}]+/u', preg_replace(['/[\x{064B}-\x{0652}]/u', '/[أإآ]/u'], ['', 'ا'], $s)), 'strlen')); }; $O = array_map($w, array_values($ours)); $o = [];
+        foreach ($P as $p) { $a = $w($p); if (!$a) continue; $own = false; foreach ($O as $b) if (count(array_intersect($a, $b)) / count($a) >= 0.75) { $own = true; break; } if (!$own) $o[] = $p; } return trim(implode(' ', $o));
+    }
     /** رسالة بعد الصفارة: بتتكتب وتتسجل طلب برقم المتصل. لو الكتابة فشلت، الطلب بيتسجل والصوت معاه */
     static function left($id) {
         global $wpdb; $r = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . self::t() . " WHERE id=%d AND st='left'", (int) $id), ARRAY_A); if (!$r || !$wpdb->update(self::t(), ['st' => 'work'], ['id' => $r['id'], 'st' => 'left'])) return; $t = '';
         try { $t = trim((string) Mutqan_AI::transcribe((string) @file_get_contents(self::f($r['k'])), 'audio/mpeg')); } catch (\Throwable $e) { error_log('[mwc-cc] ' . $e->getMessage()); }
-        $own = $t; foreach (self::cfg()['texts'] as $x) $own = str_replace($x, ' ', $own); $f = ['txt' => $t, 'st' => 'todo']; $a = ['service' => 'طلب من رسالة صوتية', 'details' => 'اسمع التسجيل في مركز الاتصالات.' . ($t !== '' ? ' المكتوب (آلي): ' . mb_substr(trim($own), -230) : '')]; $f['ask'] = wp_json_encode($a, JSON_UNESCAPED_UNICODE);
+        $t = $own = self::words($t, self::cfg()['texts']); $f = ['txt' => $t, 'st' => 'todo']; $a = ['service' => 'طلب من رسالة صوتية', 'details' => 'اسمع التسجيل في مركز الاتصالات.' . ($t !== '' ? ' المكتوب (آلي): ' . mb_substr(trim($own), -230) : '')]; $f['ask'] = wp_json_encode($a, JSON_UNESCAPED_UNICODE);
         if ($r['test']) $f['ord'] = 'تجربة'; elseif (self::cfg()['order'] && $r['tail'] !== '') { try { $f['ord'] = self::make($r, $a)['number']; $f['st'] = ''; } catch (\Throwable $e) { $f['err'] = mb_substr($e->getMessage(), 0, 200); } }
         $wpdb->update(self::t(), $f, ['id' => $r['id']]); if (!$r['test']) self::ring('رسالة صوتية خارج الدوام', $r['tail'], $t !== '' ? $own : 'اسمع التسجيل');
     }
