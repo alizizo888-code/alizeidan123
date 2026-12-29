@@ -8,6 +8,7 @@ if (!defined('ABSPATH')) exit;
  * - أي حاجة بتبعت لعميل أو بتطلع ورقة مترقّمة أو بتغيّر فلوس/طلب (CONFIRM بتاع Mutqan_GPT) بتتكتب لعلي ويستنى «أيوه».
  * - ذاكرة واحدة للمحادثة (آخر 30 رسالة) في option mwc_self_mem.
  * - لو الاشتراك مش متاح: نفس الطلب بيروح لمحرك الذكاء بتاع الموقع (المجاني).
+ * - الريكورد الصوتي بيتسمع (Mutqan_AI::transcribe) ويتعامل زي الكتابة، والرد أوله الكلام اللي اتفهم.
  * - بيشتغل على محادثة الرقم مع نفسه بس (mwc_self_lines، الافتراضي 536554731). الرد بيبدأ بـ 🤖 وما بيتردش عليه.
  * - الإيقاف: option mwc_self_on = 0.
  */
@@ -20,19 +21,37 @@ class MWC_Self {
     static function from_phone($m, $chat, $acc) {
         if (get_option('mwc_self_on', '1') === '0' || !$chat || !$acc) return;
         $own = self::t9($acc['phone'] ?? ''); if ($own === '' || !in_array($own, self::lines(), true) || self::t9($chat['wa_id'] ?? '') !== $own) return;
-        if (($m['type'] ?? '') !== 'text') { if (in_array($m['type'] ?? '', ['voice', 'audio'], true)) self::later((int) $chat['id'], '', 'لسه بفهم الكتابة بس. اكتبلي طلبك 🙏'); return; }
+        if (in_array($m['type'] ?? '', ['voice', 'audio'], true)) { self::later((int) $chat['id'], '', '', ['url' => (string) ($m['media_url'] ?? ''), 'mime' => (string) ($m['mime'] ?? '')]); return; }   // الريكورد بيتسمع (علي 2026-12-29)
+        if (($m['type'] ?? '') !== 'text') return;
         $t = trim((string) ($m['body'] ?? '')); if ($t === '' || strpos($t, trim(self::MARK)) === 0) return;
         self::later((int) $chat['id'], $t);
     }
 
     /** الرد بعد ما الواتساب ياخد رده (الويبهوك ما يستناش الذكاء) */
-    static function later($chat_id, $text, $fixed = '') {
-        register_shutdown_function(function () use ($chat_id, $text, $fixed) {
+    static function later($chat_id, $text, $fixed = '', $voice = null) {
+        register_shutdown_function(function () use ($chat_id, $text, $fixed, $voice) {
             if (function_exists('litespeed_finish_request')) litespeed_finish_request(); elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
             @set_time_limit(280); @ignore_user_abort(true);
+            $head = '';
+            if ($voice) {   // الريكورد ← كلام (Whisper على Groq، وبعده جيميناي)، وبعدها نفس الشغل بالظبط
+                $text = self::hear($voice['url'], $voice['mime']);
+                if ($text === '') { self::send($chat_id, 'ما قدرتش أسمع الريكورد ده. ابعته تاني أو اكتبه 🙏'); return; }
+                $head = '🎤 «' . mb_substr($text, 0, 300) . "»\n\n";
+            }
             try { $r = $fixed !== '' ? $fixed : self::turn($text); } catch (Throwable $e) { $r = 'حصل خطأ: ' . mb_substr($e->getMessage(), 0, 160); }
+            if ($head !== '' && trim((string) $r) !== '') $r = $head . $r;
             if (trim((string) $r) !== '') self::send($chat_id, $r);
         });
+    }
+    /** ريكورد المركز (ملف في uploads) ← كلامه */
+    static function hear($url, $mime) {
+        if (!class_exists('Mutqan_AI') || !method_exists('Mutqan_AI', 'transcribe')) return '';
+        $up = wp_upload_dir(); $base = trailingslashit((string) $up['baseurl']); $url = preg_replace('~^http://~', 'https://', (string) $url); $base2 = preg_replace('~^http://~', 'https://', $base);
+        if ($url === '' || strpos($url, '..') !== false || strpos($url, $base2) !== 0) return '';
+        $path = trailingslashit((string) $up['basedir']) . rawurldecode(substr($url, strlen($base2)));
+        for ($i = 0; $i < 5 && !is_file($path); $i++) sleep(2);   // الملف ممكن يكون لسه بيتحفظ
+        if (!is_file($path) || filesize($path) > 15 * 1024 * 1024) return '';
+        try { return trim((string) Mutqan_AI::transcribe((string) file_get_contents($path), (string) $mime)); } catch (Throwable $e) { return ''; }
     }
     static function send($chat_id, $r) { if (class_exists('MWC_Rest')) MWC_Rest::do_send($chat_id, ['type' => 'text', 'body' => self::MARK . mb_substr(trim((string) $r), 0, 3800)], 'المساعد الذكي'); }
 
