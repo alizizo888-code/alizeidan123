@@ -1,5 +1,5 @@
 # حكايات أكسجين المرسومة (علي 2026-12-22): مشاهد متحركة بشخصيات من تصميمنا، والكلمة اللي عليها الدور بتنوّر، وتحتها إنجليزي
-import math, random, os, subprocess, sys, io
+import zlib, math, random, os, subprocess, sys, io
 import cairocffi as cairo
 from PIL import Image, ImageDraw
 import design as D, kinds as K
@@ -519,10 +519,12 @@ def sc_types(c, t, T, o):
 def tycard(k, w, h):
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im); cold = k in ('cool', 'freeze'); d.rounded_rectangle((1, 1, w - 2, h - 2), 28, fill=(222, 241, 255, 255) if cold else (255, 255, 255, 255), outline=(14, 165, 233, 255) if cold else (148, 178, 205, 255), width=4)
     a = K.art(k, 300); im.alpha_composite(a, ((w - a.width) // 2, 34)); d.text((w // 2, h - 46), K.K[k][0], font=D.F(9, 38), fill=(12, 35, 64), anchor='mm', direction='rtl'); return im
+AREAS = (['العزيزية', 'الشوقية', 'العوالي', 'النسيم', 'الرصيفة', 'الزاهر', 'الشرائع', 'العتيبية', 'الكعكية', 'بطحاء قريش', 'النوارية', 'ولي العهد', 'العمرة', 'المسفلة', 'الخالدية', 'الهنداوية'],
+         ['الصفا', 'المروة', 'السلامة', 'النعيم', 'الروضة', 'الحمدانية', 'أبحر', 'الفيصلية', 'الربوة', 'البوادي', 'الشاطئ', 'النزهة', 'السامر', 'النسيم', 'الرحاب', 'العزيزية'])
 def endcard(o):
     """شاشة الختام: الخدمات، العرض الشغال، زرار الاتصال، متقن الذكي، وصف اللايك"""
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); l = D.logo_disc(LOGO, 236); im.alpha_composite(l, ((W - l.width) // 2, 150)); Y = 470; cold = 'تبريد' in o.get('tags', '') or 'تجميد' in o.get('tags', '')
-    for s, z, q, w in o.get('lines', [('صيانة وإصلاح وغسيل', 92, (255, 255, 255), 9), ('جميع أنواع المكيفات', 92, (125, 220, 255), 9), ('وغرف التبريد والتجميد', 78, (255, 255, 255), 9), ('بمكة المكرمة وجدة', 56, (255, 214, 102), 9)]):
+    for s, z, q, w in o.get('lines', [('صيانة وإصلاح وغسيل', 92, (255, 255, 255), 9), ('جميع أنواع المكيفات', 92, (125, 220, 255), 9), ('وغرف التبريد والتجميد', 78, (255, 255, 255), 9), ('مكة وجدة.. وكل الأحياء', 66, (255, 214, 102), 9)]):
         f = D.F(w, z)
         while D.tw(s, f) > W - 110: z -= 2; f = D.F(w, z)
         d.text((W // 2, Y), s, font=f, fill=q, anchor='mm', direction='rtl'); Y += int(z * 1.24)
@@ -534,7 +536,11 @@ def endcard(o):
     d.text(((W - 130) / 2 + 10, 1010), b, font=D.F(9, z), fill=(20, 26, 48), anchor='mm', direction='rtl')
     d.text((W // 2, 1402), 'فحص وصيانة وتركيب  •  ضمان على الشغل' if cold else 'الكشف مجاني لحد مكيفين  •  ضمان 15 يوم', font=D.F(9, 44), fill=(255, 255, 255), anchor='mm', direction='rtl')
     d.rounded_rectangle((90, 1452, W - 90, 1572), 60, fill=(14, 116, 144, 235), outline=(125, 220, 255), width=4); d.text((W // 2, 1490), 'متقن الذكي يرد عليك ويجهّز طلبك', font=D.F(9, 40), fill=(255, 255, 255), anchor='mm', direction='rtl'); d.text((W // 2, 1540), 'mutqan.oxygen11.com', font=D.F(9, 38), fill=(255, 226, 140), anchor='mm')
-    d.text((W // 2, 1768), o.get('tags', '#صيانة_مكيفات_مكة  #غرف_تبريد'), font=D.F(7, 34), fill=(150, 215, 245), anchor='mm', direction='rtl'); return im
+    d.text((W // 2, 1768), o.get('tags', '#صيانة_مكيفات_مكة  #غرف_تبريد'), font=D.F(7, 34), fill=(150, 215, 245), anchor='mm', direction='rtl')
+    h = zlib.crc32((o.get('tags', '') + str(o.get('of')) + o.get('ar', '')).encode()); mk, jd = AREAS
+    d.rounded_rectangle((50, 1738, W - 50, 1856), 30, fill=(3, 12, 30, 190))
+    d.text((W // 2, 1768), o.get('tags', '#صيانة_مكيفات_مكة  #غرف_تبريد'), font=D.F(7, 34), fill=(150, 215, 245), anchor='mm', direction='rtl')
+    d.text((W // 2, 1826), 'مكة: ' + '، '.join(mk[(h + i * 7) % len(mk)] for i in range(3)) + '  •  جدة: ' + '، '.join(jd[(h // 7 + i * 7) % len(jd)] for i in range(3)), font=D.F(7, 32), fill=(255, 226, 140), anchor='mm', direction='rtl'); return im
 def _cta(o):
     im = Image.new('RGBA', (900, 260), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle((8, 8, 892, 252), 48, fill=(249, 115, 22, 255), outline=(255, 255, 255), width=7); d.text((560, 50), 'اتصل الآن', font=D.F(9, 58), fill=(255, 255, 255), anchor='mm', direction='rtl')
     for i, p in enumerate(D.PHONES): d.text((560, 122 + i * 80), p, font=D.F(9, 78), fill=(255, 255, 255), anchor='mm')
@@ -549,7 +555,7 @@ def _soc(i):
 def sc_end(c, t, T, o):
     put(c, cached('nfar2', W, H, lambda k: (sky(k, W, ('#030816', '#081f45', '#0f4a7a', '#1a78ad'), 120, 8), city(k, W, 1920, '#051630', 12, 120, 330, .35))), 0, 0); glow(c, 540, 420, 560 + 20 * math.sin(t * 2), '#6fd3ff', .4); R = random.Random(5)
     for k in range(26): u = (t * .12 + R.random()) % 1; snowflake(c, R.random() * W + math.sin(t + k) * 24, u * H, R.uniform(8, 20), .5, (1, 1, 1))
-    s = cached('end' + o.get('tags', '') + str(o.get('of')), W, H, lambda k: put(k, surf(endcard(o)), 0, 0)); g = ez(t / .6); c.save(); c.translate(540, 960); q = .92 + .08 * g; c.scale(q, q); put(c, s, -540, -960, g); c.restore()
+    s = cached('end' + o.get('tags', '') + o.get('ar', '') + str(o.get('of')), W, H, lambda k: put(k, surf(endcard(o)), 0, 0)); g = ez(t / .6); c.save(); c.translate(540, 960); q = .92 + .08 * g; c.scale(q, q); put(c, s, -540, -960, g); c.restore()
     e = ez((t - .25) / .35); z = e * (1 + .035 * max(0, math.sin(t * 6)))   # زرار الاتصال بينبض
     if e > .002: c.save(); c.translate(540, 1218); c.scale(z, z); put(c, cached('ecta', 900, 260, lambda k: put(k, surf(_cta(o)), 0, 0)), -450, -130); c.translate(-340, 0); c.rotate(.22 * math.sin(t * 26) * (1 if (t % 1.3) < .6 else 0)); put(c, cached('eph', 130, 130, lambda k: put(k, surf(D.emo('phone', 130)), 0, 0)), -65, -65); c.restore()
     for i in range(3):
@@ -1026,14 +1032,21 @@ def _wm():
 def brandbar(c):
     s = cached('brand', W, 130, lambda k: put(k, surf(_brand()), 0, 0)); put(c, s, 0, 118, .96)
 def _brand():
-    im = Image.new('RGBA', (W, 130), (0, 0, 0, 0)); l = D.logo_disc(LOGO, 92); d = ImageDraw.Draw(im); t = 'أكسجين للصيانة'; f = D.F(9, 40); n = D.tw(t, f); x = (W + n + l.width + 16) // 2; im.alpha_composite(l, (x - l.width, 6)); d.text((x - l.width - 16, 6 + l.height // 2), t, font=f, fill=(255, 255, 255), anchor='rm', direction='rtl', stroke_width=3, stroke_fill=(6, 10, 22)); return im
+    im = Image.new('RGBA', (W, 130), (0, 0, 0, 0)); l = D.logo_disc(LOGO, 92); d = ImageDraw.Draw(im); t = 'أكسجين للصيانة'; f = D.F(9, 40); n = D.tw(t, f); x = (W + n + l.width + 16) // 2; im.alpha_composite(l, (x - l.width, 6)); d.text((x - l.width - 16, 34), t, font=f, fill=(255, 255, 255), anchor='rm', direction='rtl', stroke_width=3, stroke_fill=(6, 10, 22)); d.text((x - l.width - 16, 84), 'مكة وجدة', font=D.F(9, 34), fill=(255, 214, 102), anchor='rm', direction='rtl', stroke_width=3, stroke_fill=(6, 10, 22)); return im
 # ---------- المزاج: إيقاع واحد بيحرّك الإضاءة والفلاشات والدخول والخروج والمؤثرات (غيّر سطر واحد يتغير كله مع بعض) ----------
 # (نبضة/دقيقة، لون الشدة، لون الراحة، الانتقال، تردد النبضة، شكل المؤثر). من غير آلات موسيقية
 MOOD = {'fire': (108, '#ff5a1f', '#6fd3ff', 'whip', 52, 'whoosh'), 'ice': (78, '#7dd3fc', '#e0f7ff', 'frost', 44, 'air'), 'power': (96, '#ffb020', '#8fdcff', 'flash', 60, 'metal'), 'pulse': (120, '#f43f5e', '#34d399', 'zoom', 48, 'whoosh'), 'gold': (84, '#ffd166', '#a5f3fc', 'iris', 41, 'air'), 'clean': (92, '#22d3ee', '#bbf7d0', 'wipe', 55, 'water')}
 # ---------- «أكسجين سينما»: لقطات بتتبع أشعة للأجهزة نفسها (hq-*) ----------
 HN = 60; HL = {'hot': ('المشكلة', '#dc2626'), 'drip': ('المشكلة', '#dc2626'), 'noise': ('المشكلة', '#dc2626'), 'power': ('المشكلة', '#dc2626'), 'smell': ('المشكلة', '#dc2626'), 'dust': ('المشكلة', '#dc2626'), 'dirty': ('السبب', '#b45309'), 'scan': ('الفحص', '#0891b2'), 'open': ('الكشف', '#7c3aed'), 'wash': ('الغسيل', '#0284c7'), 'build': ('التركيب', '#ea580c'), 'pipe': ('التأسيس', '#ea580c'), 'asm': ('التركيب', '#ea580c'), 'gauge': ('القياس', '#0f766e'), 'cool': ('النتيجة', '#16a34a')}
 def _hk(o): return o['n'].split('-')[0]
+def _icbg(c, n):
+    """خلفية مرسومة للأجهزة اللي مالهاش مجسم (دولابي، ماكينة ثلج): ic-<نوع من kinds> أو em-<إيموجي>"""
+    def f(k):
+        sky(k, W, ('#062033', '#0b4a6f', '#1583b0', '#7cd0ee'), 60, 3); glow(k, 540, 700, 620, '#e6fbff', .55); k.set_source_rgba(1, 1, 1, .94); k.arc(540, 700, 400, 0, P2); k.fill()
+        a = K.art(n[3:], 760) if n[:3] == 'ic-' else D.emo(n[3:], 560); a = a.crop(a.getbbox()); m = min(560 / a.width, 620 / a.height); a = a.resize((int(a.width * m), int(a.height * m)), Image.LANCZOS); put(k, surf(a), 540 - a.width / 2, 700 - a.height / 2)
+    put(c, cached('icbg' + n, W, H, f), 0, 0)
 def _hq(c, n, u):
+    if n[:3] in ('ic-', 'em-'): return _icbg(c, n)
     p = max(0., min(HN - 1.001, u * (HN - 1))); a = int(p); sf = Clip.at('hq-' + n, a + 1); k = Clip.cur; back = k.pv if k.i == a + 1 and k.pv else sf; put(c, back, 0, 0); f = p - a
     if f > .04 and back is not sf: put(c, sf, 0, 0, f)
 def _pill(x, col):
