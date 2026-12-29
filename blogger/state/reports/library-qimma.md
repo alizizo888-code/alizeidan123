@@ -1,8 +1,7 @@
 # مكتبة qimma
 
-المنشور: 111 · المعاد تدويره: 0
+المنشور: 112 · المعاد تدويره: 0
 
-- 97. [غرفة التبريد لا تصل لدرجتها: ماذا تفحص قبل طلب الفني؟ في المطاعم | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_758.html) — 1733 كلمة — claude-code — checklist — 2026-12-26
 - 98. [تراكم الثلج على المبخر في غرف التجميد: الأسباب والعلاج في المطاعم | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_26.html) — 1467 كلمة — claude-code — mistakes — 2026-12-27
 - 99. [باب غرفة التبريد والجوانات: متى يكون التسريب سبب ضعف البرودة؟ في المطاعم | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_645.html) — 1423 كلمة — claude-code — guide — 2026-12-27
 - 100. [صيانة وحدة التكثيف في حرارة الصيف في المطاعم | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_672.html) — 1622 كلمة — claude-code — qa — 2026-12-27
@@ -17,9 +16,9 @@
 - 109. [استهلاك الكهرباء في غرف التبريد وكيف يخف في المطاعم | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_57.html) — 1518 كلمة — claude-code — compare — 2026-12-29
 - 110. [مروحة المبخر وأعطالها الشائعة في المطاعم | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_702.html) — 1733 كلمة — claude-code — checklist — 2026-12-29
 - 111. [الترموستات والتحكم الرقمي في غرف التبريد في المطاعم | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_5284.html) — 1652 كلمة — claude-code — qa — 2026-12-29
+- 112. [عزل غرفة التبريد وأثر تلفه على الأداء في المطاعم | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_2347.html) — 1538 كلمة — claude-code — compare — 2026-12-29
 
 ## آخر الأحداث
-- 2026-12-27 05:24 published 100: https://blog-qimma.oxygen11.com/2026/12/blog-post_672.html
 - 2026-12-27 07:20 published 101: https://blog-qimma.oxygen11.com/2026/12/blog-post_995.html
 - 2026-12-27 08:22 published 102: https://blog-qimma.oxygen11.com/2026/12/blog-post_427.html
 - 2026-12-28 01:28 published 103: https://blog-qimma.oxygen11.com/2026/12/blog-post_27.html
@@ -31,3 +30,4 @@
 - 2026-12-29 03:24 published 109: https://blog-qimma.oxygen11.com/2026/12/blog-post_57.html
 - 2026-12-29 05:37 published 110: https://blog-qimma.oxygen11.com/2026/12/blog-post_702.html
 - 2026-12-29 07:19 published 111: https://blog-qimma.oxygen11.com/2026/12/blog-post_5284.html
+- 2026-12-29 10:19 published 112: https://blog-qimma.oxygen11.com/2026/12/blog-post_2347.html
