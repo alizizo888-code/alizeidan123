@@ -1,0 +1,11 @@
+    // The owner writes to himself on the office line; the center relays it here and posts the answer back in that chat.
+    if (route === 'POST /center/ask') {
+      if (!CENTER_KEY || !safeEq(String(req.headers['x-mwc-key'] || ''), CENTER_KEY)) return json(res, 401, { error: 'bad key' })
+      const b = JSON.parse(await body(req) || '{}')
+      const text = String(b.text || '').slice(0, 1200).trim()
+      if (!text) return json(res, 400, { error: 'empty' })
+      try {
+        const r = await assistant.handle({ who: { role: 'owner', name: 'المالك' }, text, session: 'self:' + String(b.session || '').slice(0, 40) })
+        return json(res, 200, r)
+      } catch (e) { log('error', 'center ask: ' + (e?.message || e)); return json(res, 200, { text: 'حصل خطأ في المساعد: ' + (e?.message || 'غير معروف') }) }
+    }
