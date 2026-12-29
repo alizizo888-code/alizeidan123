@@ -1,6 +1,6 @@
 """استوديو الصوت: نص ← صوت، تسجيل ← صوت، تسجيل ← نص. كله على السيرفر، من غير أي API ولا توكن.
 الموديلات: Supertonic 3 (نطق) وWhisper small (تفريغ). الطلبات موقّعة RSA من oxygen11.com، والمفتاح العام هنا بس."""
-import base64, collections, hashlib, io, json, os, subprocess, sys, tempfile, threading, time, wave
+import base64, collections, hashlib, io, json, os, re, subprocess, sys, tempfile, threading, time, wave
 from fractions import Fraction
 import numpy as np
 import say
@@ -92,12 +92,12 @@ def speak(o):
     text = str(o.get('text') or '').strip()
     if not text or len(text) > MAXTEXT: raise ValueError('text')
     import sherpa_onnx as s
-    t, q = knobs(o); sid = int(clamp(o.get('voice', 5), 0, 9, 5)); parts = say.sentences(say.prepare(text)); out = []
+    t, q = knobs(o); sid = int(clamp(o.get('voice', 5), 0, 9, 5)); ar = bool(re.search('[\u0600-\u06ff]', text)); parts = say.sentences(say.prepare(text) if ar else re.sub(r'https?://\S+|[^\x20-\x7e]', ' ', text)); out = []
     if not parts: raise ValueError('text')
     seed = int(hashlib.md5(text.encode()).hexdigest(), 16)
     with LOCK:
         for i, p in enumerate(parts):
-            j = t['vary'] * (((seed >> (i * 3)) & 7) / 3.5 - 1); k = q['k'] * (1 + j); c = s.GenerationConfig(); c.sid = sid; c.num_steps = int(clamp(o.get('steps', 8), 4, 16, 8)); c.speed = float(max(.6, min(1.8, q['speed'] * (1 + j * .6) / k))); c.extra = {'lang': 'ar'}
+            j = t['vary'] * (((seed >> (i * 3)) & 7) / 3.5 - 1); k = q['k'] * (1 + j); c = s.GenerationConfig(); c.sid = sid; c.num_steps = int(clamp(o.get('steps', 8), 4, 16, 8)); c.speed = float(max(.6, min(1.8, q['speed'] * (1 + j * .6) / k))); c.extra = {'lang': 'ar' if ar else 'en'}
             a = tts().generate(p, c); x = np.asarray(a.samples, np.float32)
             if not len(x): raise RuntimeError('no audio')
             x = shift(trim(x, a.sample_rate), a.sample_rate, k); out += [x, np.zeros(int(a.sample_rate * q['gap']), np.float32)]; sr = a.sample_rate
