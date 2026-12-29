@@ -834,3 +834,6 @@ add_action('rest_api_init', ['MWC_Status', 'routes']);
 add_action('mwc_tick', function () { MWC_Status::drain_pub(2); if (!get_transient('mwc_trash_purge')) { set_transient('mwc_trash_purge', 1, DAY_IN_SECONDS); MWC_Status::trash_purge(); } });
 
 foreach (['update_option_', 'add_option_', 'delete_option_'] as $h) add_action($h . MWC_Status::META, ['MWC_Status', 'metas_flush']);
+
+// 🎚️ استوديو الصوت: بيتحمّل من هنا (مش من الملف الرئيسي) عشان نشر أي جلسة تانية ما يشيلوش (2026-12-30)
+if (is_file(__DIR__ . '/class-mwc-voice.php')) require_once __DIR__ . '/class-mwc-voice.php';

@@ -189,3 +189,9 @@ class MWC_Voice {
 add_filter('pre_http_request', ['MWC_Voice', 'shim'], 10, 3);
 add_action('mwc_tick', ['MWC_Voice', 'tick'], 95);
 add_action('rest_api_init', function () { register_rest_route(MWC_NS, '/studio', ['methods' => 'GET, POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => ['MWC_Voice', 'rest']]); });
+/* شاشة الاستوديو جوه المركز: نفس شرط حقن ready.js في الملف الرئيسي */
+add_action('init', function () {
+    $uri = (string) ($_SERVER['REQUEST_URI'] ?? ''); $app = strpos($uri, '/wa-center') === 0 || (isset($_GET['mwc_app']) && !isset($_GET['versions']));
+    if (!$app || is_admin() || strpos($uri, 'sw.js') !== false || isset($_GET['mwc_sw']) || isset($_GET['mwc_manifest']) || !is_file(__DIR__ . '/studio.js')) return; $src = MWC_Voice::js();
+    ob_start(function ($h) use ($src) { return stripos($h, '</body>') === false || strpos($h, 'mutqan-wa-addon/studio.js') !== false ? $h : str_ireplace('</body>', '<script src="' . esc_url($src) . '"></script></body>', $h); });
+}, 0);
