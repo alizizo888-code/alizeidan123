@@ -1048,7 +1048,7 @@ def sc_hq(c, t, T, o):
     _hq(c, o['n'], t / T)
 # ---------- حارة الخضار: شخصيات 3D بطبقات (جسم + راس)، والفم بيتحرك من طاقة الصوت نفسه ----------
 VEG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'veg'); _VG = {}
-VK = {'o': 'orange', 'e': 'eggplant', 'u': 'cucumber', 'n': 'onion', 'p': 'pepper', 'm': 'melon', 'g': 'mango', 'c': 'carrot', 'K': 'mishmish', 'B': 'abu', 'S': 'sultan', 'M': 'siamo', 'W': 'thalj', 'G': 'qarq'}; VP = {'r': 'rest', 't': 'talk', 'p': 'point', 's': 'shock'}; VX = {'h': 'hap', 'w': 'wor', 'a': 'ang'}
+VK = {'o': 'orange', 'e': 'eggplant', 'u': 'cucumber', 'n': 'onion', 'p': 'pepper', 'm': 'melon', 'g': 'mango', 'c': 'carrot', 'K': 'mishmish', 'B': 'abu', 'S': 'sultan', 'M': 'siamo', 'W': 'thalj', 'G': 'qarq', 'F': 'fox', 'R': 'hare', 'L': 'lion', 'D': 'deek'}; VP = {'r': 'rest', 't': 'talk', 'p': 'point', 's': 'shock'}; VX = {'h': 'hap', 'w': 'wor', 'a': 'ang'}
 VN = {'o': ('برتقال', 'فني أكسجين', '#0b5fb5'), 'e': ('باذنجان', 'التاجر', '#5b2a86'), 'u': ('خيار', 'الموظف', '#2f7d32'), 'n': ('أبو بصل', 'رب البيت', '#a85a1c'), 'p': ('فلفل', 'العصبي', '#b91c1c'), 'm': ('بطيخ', 'الشيف', '#17612f'), 'g': ('العم مانجو', 'حكيم الحارة', '#b7791f'), 'c': ('جزر', 'الفني الرخيص', '#c2570c'),
       'K': ('مشمش', 'شبل البيت', '#d9731a'), 'B': ('أبو مشمش', 'رب البيت', '#8a4a1c'), 'S': ('سلطان', 'فني أكسجين', '#0b5fb5'), 'M': ('سيامو', 'التاجر', '#4a1f2a'), 'W': ('ثلجون', 'بيّاع السمك', '#0f6a8a'), 'G': ('قرقوش', 'الفهلوي', '#4b5340')}
 def _vs(n):
@@ -1135,7 +1135,7 @@ def steps(c, st, i, u, T):
 SC['hq'] = sc_hq
 def mood(st):
     m = st[0].get('m'); return MOOD.get(m) or MOOD[sorted(MOOD)[sum(map(ord, st[0]['ar'])) % len(MOOD)]]
-def calm(s): return (s['s'] == 'hq' and _hk(s) in ('cool', 'build')) or s.get('i') == 5 or str(s.get('n', '')).startswith(('tech', 'cold-ok', 'laundry', 'champ', 'beam', 'fly', 'crowd', 'van')) or s['s'] in ('cool', 'ba', 'end') or s.get('mode') in ('ok', 'yes', 'fix', 'tip')
+def calm(s): return s['s'] in ('poem', 'esend') or (s['s'] == 'hq' and _hk(s) in ('cool', 'build')) or s.get('i') == 5 or str(s.get('n', '')).startswith(('tech', 'cold-ok', 'laundry', 'champ', 'beam', 'fly', 'crowd', 'van')) or s['s'] in ('cool', 'ba', 'end') or s.get('mode') in ('ok', 'yes', 'fix', 'tip')
 TR = .24
 def trans(c, kind, u, col):
     """قبل رسم المشهد. u: -1..0 خروج، 0..1 دخول (0 = لحظة القطع)"""
@@ -1162,6 +1162,7 @@ def lights(c, M, s, t, u):
     if u < .9:
         g = u / .9; c.save(); c.set_operator(cairo.OPERATOR_ADD); X = -500 + g * 2100; q = rgb(col); L = cairo.LinearGradient(X, 0, X + 260, 90); [L.add_color_stop_rgba(p_, *q, a_ * .22 * math.sin(g * math.pi)) for p_, a_ in ((0, 0), (.5, 1), (1, 0))]; c.set_source(L); c.paint(); c.restore()
 def beat(st, voice):
+    if st[0]['s'] == 'poem': return []
     """صوت المزاج: نبضة هادية طول الفيديو + مؤثر على كل قطع"""
     M = mood(st); P = 60. / M[0]; T = total(st); f = M[4]; out = [(f"aevalsrc='0.6*sin(2*PI*{f}*mod(t,{P:.4f}))*exp(-11*mod(t,{P:.4f}))+0.12*sin(2*PI*{f * 2}*mod(t,{P * 2:.4f}))*exp(-7*mod(t,{P * 2:.4f}))':s=44100:d={T:.2f},afade=t=in:d=0.6,afade=t=out:st={T - 1:.2f}:d=1", 0, .5)]; at = 0
     W_ = {'whoosh': "anoisesrc=d=0.5:c=pink:a=0.9,bandpass=f=1100:width_type=o:w=2,afade=t=in:d=0.22,afade=t=out:st=0.24:d=0.26", 'air': "anoisesrc=d=0.8:c=pink:a=0.8,highpass=f=1800,afade=t=in:d=0.25,afade=t=out:st=0.28:d=0.5", 'metal': "aevalsrc='(0.5*sin(2*PI*523*t)+0.35*sin(2*PI*1187*t)+0.25*sin(2*PI*2093*t))*exp(-9*t)':s=44100:d=0.7", 'water': "aevalsrc='0.6*sin(2*PI*(420+900*t)*t)*exp(-8*t)+0.4*sin(2*PI*(700+1500*t)*t)*exp(-12*t)':s=44100:d=0.5"}[M[5]]
@@ -1173,16 +1174,17 @@ def frame(st, t, sf=None):
         if t < a + s['T'] or i == len(st) - 1: break
         a += s['T']
     u = t - a; M = mood(st); tv = None
-    cut = lambda j: 0 < j < len(st) and (st[j]['s'] == 'skit' and st[j].get('k') not in ('x', 'n', 'ok') or st[j]['s'] == 'hq' and _hk(st[j]) not in ('wash', 'cool', 'asm', 'cw', 'cr'))   # النصايح: قطع سريع، والانتقال بس على «غلط» و«الصح»
+    cut = lambda j: 0 < j < len(st) and (st[j]['s'] == 'poem' or st[j]['s'] == 'skit' and st[j].get('k') not in ('x', 'n', 'ok') or st[j]['s'] == 'hq' and _hk(st[j]) not in ('wash', 'cool', 'asm', 'cw', 'cr'))   # النصايح: قطع سريع، والانتقال بس على «غلط» و«الصح»
     if i and u < TR and not cut(i): tv = u / TR if u > 0 else .001
     elif i < len(st) - 1 and s['T'] - u < TR and not cut(i + 1): tv = -(s['T'] - u) / TR
-    c.set_source_rgb(.02, .05, .1); c.paint(); c.save(); c.save(); tv is not None and trans(c, M[3], tv, M[1]); z = 1 + .035 * u / s['T']; c.translate(540, 1050); c.scale(z, z); c.translate(-540, -1050); SC[s['s']](c, u, s['T'], s); c.restore(); s['s'] != 'hq' and lights(c, M, s, t, u); c.restore(); c.save()
-    if s['s'] != 'end':
+    c.set_source_rgb(.02, .05, .1); c.paint(); c.save(); c.save(); tv is not None and trans(c, M[3], tv, M[1]); z = 1 + .035 * u / s['T']; c.translate(540, 1050); c.scale(z, z) if s['s'] not in ('poem', 'esend') else None; c.translate(-540, -1050); SC[s['s']](c, u, s['T'], s); c.restore(); s['s'] not in ('hq', 'poem', 'esend') and lights(c, M, s, t, u); c.restore(); c.save()
+    if s['s'] not in ('end', 'poem', 'esend'):
         g = cairo.LinearGradient(0, 0, 0, 760 if s['s'] not in ('chat', 'clip', 'skit', 'hq', 'offer', 'ring', 'vcall', 'grp', 'stop', 'ntf', 'rate', 'srch', 'bill', 'cin') else 330); g.add_color_stop_rgba(0, 0, .01, .04, .72); g.add_color_stop_rgba(.7, 0, .01, .04, .42); g.add_color_stop_rgba(1, 0, .01, .04, 0); c.set_source(g); c.rectangle(0, 0, W, 760 if s['s'] not in ('chat', 'clip', 'skit', 'hq', 'offer', 'ring', 'vcall', 'grp', 'stop', 'ntf', 'rate', 'srch', 'bill', 'cin') else 330); c.fill(); brandbar(c); s['s'] == 'hq' and (steps(c, st, i, u, s['T']), (hud_veg if s.get('vg') else hud)(c, u, s), s.get('ep') and not s.get('vg') and hud_cut(c, u, s['T'], s))
         if '_c' not in s: s['_c'] = Cap(s['ar'], s.get('en', ''), s['T'], s.get('v')); s['_c'].t = s.get('vt') or s['_c'].t
         if s['s'] in ('hq', 'offer', 'ring', 'vcall', 'stop'): popline(c, s, u)
         elif s['s'] in ('clip', 'skit'): pop(c, s, u)
         elif s['s'] not in ('chat', 'grp', 'ntf', 'rate', 'srch', 'bill', 'cin'): s['_c'].draw(c, u)
+    if s['s'] in ('poem', 'esend'): c.restore(); tv is not None and trans2(c, 'flash', tv, M[2]); return sf
     wm = cached('wm', 1000, 1000, lambda k_: put(k_, surf(_wm()), 0, 0)); c.save(); c.translate(540 + 36 * math.sin(t * .5), 1090 + 50 * math.cos(t * .37)); c.rotate(-.12); put(c, wm, -500, -500, .05 if s['s'] in ('ring', 'vcall', 'stop', 'offer', 'grp', 'ntf', 'rate', 'srch', 'bill', 'cin') else .17 if s['s'] not in ('end', 'hq') else .08 if s['s'] in ('hq',) else .0); c.restore()
     c.restore(); tv is not None and trans2(c, M[3], tv, M[2] if calm(s) and M[3] != 'wipe' else M[1])
     if not i and u < .3: c.set_source_rgba(1, 1, 1, .8 * (1 - u / .3)); c.paint()
@@ -1231,6 +1233,8 @@ def align(wav, lines, alt=False):
 SFX = {'call': [("anoisesrc=d=0.7:c=pink:a=0.5,highpass=f=300,lowpass=f=4000,afade=t=in:d=0.25,afade=t=out:st=0.3:d=0.4", 0, .5)], 'walk': 'steps', 'phone': [("sine=f=440:d=0.35,tremolo=f=22:d=0.8,afade=t=out:st=0.25:d=0.1", 0, .3), ("sine=f=480:d=0.35,tremolo=f=22:d=0.8,afade=t=out:st=0.25:d=0.1", 0, .3)], 'top': [("anoisesrc=d=1.2:c=pink:a=0.4,lowpass=f=900,afade=t=in:d=0.5,afade=t=out:st=0.6:d=0.6", 0, .5)], 'alert': [("sine=f=1180:d=0.5,afade=t=out:st=0.02:d=0.48", 0, .35), ("sine=f=1570:d=0.7,afade=t=out:st=0.02:d=0.68", .22, .3)], 'end': [("sine=f=1320:d=1.1,afade=t=out:st=0.05:d=1", .1, .3), ("sine=f=1760:d=1.2,afade=t=out:st=0.05:d=1.1", .3, .22)], 'cool': [("anoisesrc=d=3:c=pink:a=0.35,lowpass=f=1100,afade=t=in:d=0.8,afade=t=out:st=1.8:d=1.2", 0, .4), ("sine=f=1480:d=0.8,afade=t=out:st=0.03:d=0.77", .1, .22)]}
 def fx(s):
     k = s['s']; T = s['T']
+    if k == 'poem': return [("anoisesrc=d=0.45:c=pink:a=0.7,bandpass=f=2300:width_type=o:w=1.6,afade=t=in:d=0.12,afade=t=out:st=0.16:d=0.29", 0, .38)] + ([("aevalsrc='0.7*sin(2*PI*1200*t)*exp(-30*t)':s=44100:d=0.15", T - 3 + i * .5, .5) for i in range(6)] if s.get('q') else [])   # قلبة الصفحة بس
+    if k == 'esend': return []
     if k == 'ring': return [(f"aevalsrc='(0.45*sin(2*PI*880*t)+0.3*sin(2*PI*1109*t))*(0.5+0.5*sin(2*PI*22*t))*between(mod(t,1.5),0,0.85)':s=44100:d={T:.2f}", 0, .34), (f"aevalsrc='0.5*sin(2*PI*72*t)*between(mod(t,1.5),0,0.85)':s=44100:d={T:.2f}", 0, .45)]
     if k == 'srch' and not s.get('ans'): return [("anoisesrc=d=0.03:c=white:a=0.6,highpass=f=1800,afade=t=out:d=0.03", .06 + i * .095, .5) for i in range(int(min(1.9, T * .55) / .095))] + [("sine=f=1175:d=0.09,afade=t=out:d=0.09", min(1.9, T * .55) * .45 + i * .32, .35) for i in range(len(s['sg']))]
     if k == 'srch': return [("aevalsrc='0.4*sin(2*PI*784*t)*exp(-7*t)+0.35*sin(2*PI*1175*max(0,t-0.12))*gt(t,0.12)*exp(-7*max(0,t-0.12))':s=44100:d=0.6", .02, .5)]
@@ -1333,7 +1337,7 @@ def prep(st, wav=None, vl=None, vo=0):
     pcm = _pcm(['-i', wav], None, 1.5)
     for s, (a, b) in zip(st, A):
         s['T'] = math.ceil(s['T'] * FPS - 1e-6) / FPS   # القطع على فريم كامل
-        if s.get('vg') or s['s'] in ('ring', 'vcall'): s['env'] = env(pcm, a, b)
+        if s.get('vg') or s['s'] in ('ring', 'vcall', 'esend'): s['env'] = env(pcm, a, b)
         try: s['vt'] = words(pcm, a, b, s['ar'])
         except Exception as e: print('words', repr(e)[:80], flush=True)
     return A
@@ -1367,7 +1371,7 @@ def track(st, wav, nasheed, A):
     if nasheed and not A: at_(_pcm(['-stream_loop', '-1', '-i', nasheed], T, .9), 0)
     return bytes(buf), bytes(vb)
 def make(st, out, wav=None, nasheed=None, vl=None, vo=0, crf=None):
-    A = prep(st, wav, vl, vo); tmp = out + '.v.mp4'; render(st, tmp, crf or 26 if crf or any(x in 'KBSMWG' for s in st for x in s.get('vg', '')[:1]) else 22); T = total(st); w = out + '.pcm'; w2 = out + '.v.pcm'; fxs, vo_ = track(st, wav, nasheed, A); open(w, 'wb').write(fxs); open(w2, 'wb').write(vo_); raw = ['-f', 's16le', '-ar', str(SR), '-ac', '1', '-i']
+    A = prep(st, wav, vl, vo); tmp = out + '.v.mp4'; render(st, tmp, crf or 26 if crf or any(x in 'KBSMWGFRLD' for s in st for x in s.get('vg', '')[:1]) else 22); T = total(st); w = out + '.pcm'; w2 = out + '.v.pcm'; fxs, vo_ = track(st, wav, nasheed, A); open(w, 'wb').write(fxs); open(w2, 'wb').write(vo_); raw = ['-f', 's16le', '-ar', str(SR), '-ac', '1', '-i']
     fc = '[2:a]highpass=f=85,equalizer=f=3000:t=q:w=1:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=8:release=140:makeup=2,asplit=2[v][k];[1:a][k]sidechaincompress=threshold=0.02:ratio=9:attack=15:release=320[b];[b][v]amix=inputs=2:normalize=0,' if A else '[1:a]'
     r = subprocess.run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-i', tmp] + raw + [w] + raw + [w2] + ['-filter_complex', fc + 'loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]', '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-ac', '2', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-use_editlist', '0', '-t', f'{T:.3f}', out], capture_output=True, timeout=150)
     if r.returncode: raise RuntimeError('mix ' + r.stderr.decode()[-300:])
@@ -1402,7 +1406,9 @@ def cover(st):
     q = 300; cr = in_.crop((90, 330, 990, 1230)).resize((q, q), Image.LANCZOS); mk = Image.new('L', (q * 2, q * 2), 0); ImageDraw.Draw(mk).ellipse((0, 0, q * 2, q * 2), fill=255); X, Y = 40, 830; d.ellipse((X - 10, Y - 10, X + q + 10, Y + q + 10), fill=(22, 163, 74)); im.paste(cr, (X, Y), mk.resize((q, q))); d.rounded_rectangle((X + 18, Y + q - 40, X + q - 18, Y + q + 28), 34, fill=(22, 163, 74)); d.text((X + q / 2, Y + q - 9), (st[0]['ep'] if st[0].get('ep') else 'النتيجة') if hq else 'الصح', font=D.F(9, 44), fill=(255, 255, 255), anchor='mm', direction='rtl')
     L, z = _fit(d, hook, 66, PW - 480); [d.text((PW - 50, 985 + (i - (len(L) - 1) / 2) * z * 1.35), x, font=D.F(9, z), fill=(255, 255, 255), anchor='rm', direction='rtl', stroke_width=4, stroke_fill=(3, 14, 34)) for i, x in enumerate(L)]
     d.rounded_rectangle((30, 1200, PW - 30, 1318), 58, fill=(249, 115, 22)); d.text((PW // 2 + 40, 1256), '0549423050  •  0536554731', font=D.F(9, 58), fill=(255, 255, 255), anchor='mm'); im.alpha_composite(D.emo('phone', 70), (66, 1224)); b = __import__('io').BytesIO(); im.convert('RGB').save(b, 'JPEG', quality=92); return b.getvalue()
+POEM = None
 def poster(st):
+    if st[0]['s'] == 'poem': return POEM.poster(st)
     if st[0]['s'] in ('ring', 'grp', 'stop', 'ntf', 'rate', 'srch', 'bill', 'cin'): return alt_poster(st)
     if any(s['s'] == 'offer' for s in st): return offer_poster(st)
     if st[0]['s'] in ('hq', 'skit'): return cover(st)
@@ -1429,3 +1435,7 @@ def poster(st):
         for i, x in enumerate(ls): d.text((PW // 2, (1076 if len(ls) == 1 else 1044) + i * 62), x, font=D.F(9, zz), fill=(12, 35, 64), anchor='mm', direction='rtl')
     d.rounded_rectangle((30, 1182, PW - 30, 1300), 58, fill=(249, 115, 22)); d.text((PW // 2 + 40, 1238), '0549423050  •  0536554731', font=D.F(9, 58), fill=(255, 255, 255), anchor='mm'); im.alpha_composite(D.emo('phone', 70), (66, 1206))
     w = _wm().resize((760, 760), Image.LANCZOS); w.putalpha(w.getchannel('A').point(lambda v: int(v * .13))); im.alpha_composite(w, (160, 300)); b = __import__('io').BytesIO(); im.convert('RGB').save(b, 'JPEG', quality=90); return b.getvalue()
+if __name__ != '__main__':
+    import sys as _sys; _sys.modules.setdefault('story', _sys.modules[__name__])
+    try: import poem as POEM
+    except Exception as e: print('poem', repr(e)[:200], flush=True)
