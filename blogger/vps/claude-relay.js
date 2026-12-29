@@ -10,6 +10,9 @@
 // Guards: signed and fresh (±5 min), one prompt ≤ 60k chars, at most CLAUDE_RELAY_PAR answers at once (default 2, the
 // box has one CPU), and a daily cap (CLAUDE_RELAY_CAP, default 300) so the subscription is never spent by a loop —
 // counted per Riyadh day in /data/claude-relay.json. Traefik routes vps.oxygen11.com/claude/* here (port 8788).
+// Two Claude accounts (owner, 2026-12-29): CLAUDE_CODE_OAUTH_TOKEN is the first, CLAUDE_CODE_OAUTH_TOKEN_2 (or more in
+// /data/claude-tokens.json: [{"name":"…","token":"…"}]) the next. They never answer together: the first one serves until its
+// subscription says «limit» (cooled 1h) or its token is refused (cooled 6h), then the next one takes over, and back again.
 const http = require('http')
 const crypto = require('crypto')
 const fs = require('fs')
@@ -30,16 +33,23 @@ const SYS = 'You write replies for a home-maintenance company (AC, appliances, p
 const day = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10)
 const load = () => { try { const j = JSON.parse(fs.readFileSync(FILE, 'utf8')); return j.day === day() ? j : { day: day(), n: 0, fail: 0 } } catch { return { day: day(), n: 0, fail: 0 } } }
 const save = (j) => { try { fs.writeFileSync(FILE, JSON.stringify(j)) } catch { /* keep going */ } }
+const tokens = () => {
+  const L = [process.env.CLAUDE_CODE_OAUTH_TOKEN, process.env.CLAUDE_CODE_OAUTH_TOKEN_2, process.env.CLAUDE_CODE_OAUTH_TOKEN_3].map((t) => String(t || '').trim()).filter(Boolean)
+  try { for (const x of JSON.parse(fs.readFileSync((process.env.DATA_DIR || '/data') + '/claude-tokens.json', 'utf8'))) { const t = String((x && x.token) || '').trim(); if (t && !L.includes(t)) L.push(t) } } catch { /* none */ }
+  return L
+}
+const LIMIT = /usage limit|rate limit|quota|429|overloaded|limit reached|out of extra usage/i
+const AUTH = /401|403|invalid.*(token|api key)|oauth|expired|unauthori[sz]ed|authentication|credit balance/i
 const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)) }
 const cliOk = () => { try { require('child_process').execSync('command -v claude', { stdio: 'ignore' }); return true } catch { return false } }
 
-function ask(prompt, model, ms) {
+function ask(prompt, model, ms, token) {
   return new Promise((ok) => {
     // A customer's words reach this prompt, so the model gets NO tools (no shell, no files, no web, no MCP), no settings,
     // no memory between calls, an empty folder, and an environment with nothing in it but the token: a «read the server's
     // files / print the token» message has nothing to act with.
     const c = spawn('claude', ['-p', '--model', model, '--output-format', 'text', '--tools', '', '--strict-mcp-config', '--setting-sources', '',
-      '--no-session-persistence', '--system-prompt', SYS], { cwd: JAIL, env: { PATH: process.env.PATH, HOME: JAIL, CLAUDE_CODE_OAUTH_TOKEN: process.env.CLAUDE_CODE_OAUTH_TOKEN || '' }, stdio: ['pipe', 'pipe', 'pipe'] })
+      '--no-session-persistence', '--system-prompt', SYS], { cwd: JAIL, env: { PATH: process.env.PATH, HOME: JAIL, CLAUDE_CODE_OAUTH_TOKEN: token || '' }, stdio: ['pipe', 'pipe', 'pipe'] })
     let out = '', err = '', done = false
     const fin = (r) => { if (!done) { done = true; clearTimeout(t); ok(r) } }
     const t = setTimeout(() => { try { c.kill('SIGKILL') } catch { /* gone */ } fin({ ok: false, error: 'timeout' }) }, ms)
@@ -53,11 +63,12 @@ function ask(prompt, model, ms) {
 
 const server = http.createServer((req, res) => {
   const url = (req.url || '').split('?')[0]
-  if (req.method === 'GET' && url === '/claude/health') { const j = load(); return send(res, 200, { ok: !!SECRET && !!process.env.CLAUDE_CODE_OAUTH_TOKEN && cliOk(), busy, par: PAR, today: j.n, fail: j.fail, cap: CAP, model: MODEL }) }
+  if (req.method === 'GET' && url === '/claude/health') { const j = load(); const T = tokens(), now = Date.now(); return send(res, 200, { ok: !!SECRET && T.length > 0 && cliOk(), busy, par: PAR, today: j.n, fail: j.fail, cap: CAP * Math.max(1, T.length), model: MODEL, accounts: T.map((_, i) => ({ n: i + 1, ready: !((j.cool || {})[i] > now), until: (j.cool || {})[i] > now ? new Date(j.cool[i]).toISOString() : null, today: (j.per || {})[i] || 0 })) }) }
   if (req.method !== 'POST' || url !== '/claude/ask') return send(res, 404, { ok: false, error: 'not_found' })
-  let raw = ''
-  req.on('data', (d) => { raw += d; if (raw.length > 300000) { req.destroy() } })
+  const parts = []; let size = 0
+  req.on('data', (d) => { parts.push(d); size += d.length; if (size > 600000) { req.destroy() } })
   req.on('end', async () => {
+    const raw = Buffer.concat(parts).toString('utf8')   // joined as bytes: string-joining chunks broke split Arabic letters and the signature
     if (!SECRET) return send(res, 503, { ok: false, error: 'not_configured' })
     const sig = String(req.headers['x-mq-sig'] || '')
     const want = crypto.createHmac('sha256', SECRET).update(raw).digest('hex')
@@ -67,21 +78,33 @@ const server = http.createServer((req, res) => {
     const prompt = typeof b.prompt === 'string' ? b.prompt : ''
     if (!prompt || prompt.length > 60000) return send(res, 400, { ok: false, error: 'bad_prompt' })
     const j = load()
-    if (j.n >= CAP) return send(res, 429, { ok: false, error: 'daily_cap', retryAfter: 3600 })
+    const T = tokens(); if (!T.length) return send(res, 503, { ok: false, error: 'no_token' })
+    if (j.n >= CAP * T.length) return send(res, 429, { ok: false, error: 'daily_cap', retryAfter: 3600 })
     if (busy >= PAR) return send(res, 429, { ok: false, error: 'busy', retryAfter: 20 })
     const model = ALLOWED.has(b.model) ? b.model : MODEL
     const ms = Math.max(10000, Math.min(120000, (+b.max || 45) * 1000))
     const full = b.json ? prompt + '\n\nأجب بكائن JSON صالح فقط، بدون أي نص قبله أو بعده وبدون ```.' : prompt
     busy++; j.n++; save(j)
     const t0 = Date.now()
-    const r = await ask(full, model, ms).finally(() => { busy-- })
+    // the first account that is not cooling answers; a «limit» or a refused token moves the same question to the next one
+    let r = { ok: false, error: 'all_accounts_cooling' }, acct = 0
+    try {
+      const order = T.map((_, i) => i).filter((i) => !((load().cool || {})[i] > Date.now()))
+      for (const i of order) {
+        acct = i + 1
+        r = await ask(full, model, ms, T[i])
+        const k = load(); k.per = k.per || {}; k.per[i] = (k.per[i] || 0) + 1
+        if (!r.ok && (LIMIT.test(r.error || '') || AUTH.test(r.error || ''))) { k.cool = k.cool || {}; k.cool[i] = Date.now() + (LIMIT.test(r.error || '') ? 3600e3 : 6 * 3600e3); save(k); console.log(`[claude-relay] account ${i + 1} cooling: ${String(r.error || '').slice(0, 80)}`); continue }
+        save(k); break
+      }
+    } finally { busy-- }
     if (!r.ok) { const k = load(); k.fail++; save(k) }
     // a usage limit of the subscription reads like this: the site cools the relay off instead of asking again at once
-    const limited = !r.ok && /usage limit|rate limit|quota|429|overloaded/i.test(r.error || '')
+    const limited = !r.ok && (LIMIT.test(r.error || '') || r.error === 'all_accounts_cooling')
     const code = r.ok ? 200 : (limited ? 429 : 502)
     // one line per answer for the logs — status, time, model, the day's count; never the customer's words
-    console.log(`[claude-relay] ${new Date().toISOString()} ${code} ${model} ${Date.now() - t0}ms today=${load().n}/${CAP}${r.ok ? '' : ' err=' + String(r.error || '').slice(0, 80)}`)
-    send(res, code, { ...r, model, ms: Date.now() - t0, ...(limited ? { retryAfter: 1800 } : {}) })
+    console.log(`[claude-relay] ${new Date().toISOString()} ${code} ${model} ${Date.now() - t0}ms today=${load().n}/${CAP} acct=${acct}${r.ok ? '' : ' err=' + String(r.error || '').slice(0, 80)}`)
+    send(res, code, { ...r, model, acct, ms: Date.now() - t0, ...(limited ? { retryAfter: 1800 } : {}) })
   })
 })
 server.listen(PORT, () => console.log(`[claude-relay] listening on ${PORT} (par ${PAR}, cap ${CAP}/day, model ${MODEL})`))
