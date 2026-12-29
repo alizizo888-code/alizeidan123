@@ -39,6 +39,7 @@ add_action('plugins_loaded', function () {
     require_once __DIR__ . '/class-mwc-wsbot.php';   // الرد الآلي للحسابات المنفصلة + الربط بكود
     if (is_file(__DIR__ . '/class-mwc-line.php')) require_once __DIR__ . '/class-mwc-line.php';   // «واتس رقم كام» ولينك المحادثة
     if (is_file(__DIR__ . '/class-mwc-cold.php')) require_once __DIR__ . '/class-mwc-cold.php';   // أسئلة وسعر غرف التبريد
+    if (is_file(__DIR__ . '/class-mwc-voice.php')) require_once __DIR__ . '/class-mwc-voice.php';   // 🎚️ استوديو الصوت: من سيرفرنا من غير API
     require_once __DIR__ . '/class-mwc-num.php';   // «عميل رقم» والعلامات وقرار البوت والتحويل لطلب
     require_once __DIR__ . '/class-mwc-snap.php';
     require_once __DIR__ . '/class-mwc-snapman.php';   // إدارة سناب شات: مهام يومية، بروفايل، تتبع، ونشر رسمي بعد الموافقة
@@ -74,6 +75,6 @@ add_action('init', function () {
     ob_start(function ($html) use ($src, $lib, $ws, $cm, $num, $skin, $skinc, $has) {
         if (stripos($html, '</body>') === false || strpos($html, 'mutqan-wa-addon/ready.js') !== false) return $html;
         if (class_exists('MWC_WS')) $html = preg_replace('~<head[^>]*>~i', '$0' . str_replace(['\\', '$'], ['\\\\', '\\$'], MWC_WS::head()), $html, 1);
-        return str_ireplace('</body>', '<script src="' . esc_url($lib) . '"></script><script src="' . esc_url($cm) . '"></script><script src="' . esc_url($src) . '"></script><script src="' . esc_url($num) . '"></script><script src="' . esc_url($ws) . '"></script>' . ($has ? '<link rel="stylesheet" href="' . esc_url($skinc) . '"><script src="' . esc_url($skin) . '"></script><script src="' . esc_url(plugins_url('voice.js', __FILE__) . '?v=' . (int) @filemtime(__DIR__ . '/voice.js')) . '"></script>' : '') . '</body>', $html);
+        return str_ireplace('</body>', '<script src="' . esc_url($lib) . '"></script><script src="' . esc_url($cm) . '"></script><script src="' . esc_url($src) . '"></script><script src="' . esc_url($num) . '"></script><script src="' . esc_url($ws) . '"></script>' . ($has ? '<link rel="stylesheet" href="' . esc_url($skinc) . '"><script src="' . esc_url($skin) . '"></script><script src="' . esc_url(plugins_url('voice.js', __FILE__) . '?v=' . (int) @filemtime(__DIR__ . '/voice.js')) . '"></script>' : '') . (class_exists('MWC_Voice') && is_file(__DIR__ . '/studio.js') ? '<script src="' . esc_url(MWC_Voice::js()) . '"></script>' : '') . '</body>', $html);
     });
 }, 0);

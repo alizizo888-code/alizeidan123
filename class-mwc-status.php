@@ -774,11 +774,11 @@ https://oxygen11.com/wa-center/
     /** نفس اسم الملف اللي في Mutqan_AI::tts */
     static function tts_file($text) {
         [$say, $vo, $st] = self::tts_args($text); $say = trim(mb_substr(preg_replace('/[*_#`]/u', '', $say), 0, 700)); $u = wp_upload_dir(); $n = md5($vo . '|' . $say . ($st ? '|' . $st : '')) . '.wav'; $f = rtrim($u['basedir'], '/') . '/mutqan-tts/' . $n;
-        return is_readable($f) ? ['url' => rtrim($u['baseurl'], '/') . '/mutqan-tts/' . $n, 'dur' => max(1, (int) round((filesize($f) - 44) / 48000))] : null;
+        $old = is_readable($f) ? ['url' => rtrim($u['baseurl'], '/') . '/mutqan-tts/' . $n, 'dur' => max(1, (int) round((filesize($f) - 44) / 48000))] : null; return class_exists('MWC_Voice') ? MWC_Voice::pick($text, $old) : $old;   // استوديو الصوت (علي 2026-12-30)
     }
     /** نفس الصوت المعتمد (Charon). لو حصة الموديل الأساسي خلصت: 3.1-flash، ومحجوز له 8 في اليوم من حصة الفيديوهات (علي 2026-12-28) */
     static function tts($text) {
-        if ($f = self::tts_file($text)) return ['ok' => true, 'url' => $f['url'], 'cached' => true]; $r = ['ok' => false, 'error' => 'HTTP 429 quota'];
+        if ($f = self::tts_file($text)) return ['ok' => true, 'url' => $f['url'], 'cached' => true]; if (class_exists('MWC_Voice') && ($v = MWC_Voice::quick($text))) return $v; $r = ['ok' => false, 'error' => 'HTTP 429 quota'];
         if (!get_transient('mwc_tts_out')) { $r = Mutqan_AI::tts(...self::tts_args($text)); if (!empty($r['ok']) && !empty($r['url'])) return $r; if (strpos((string) ($r['error'] ?? ''), '429') !== false) set_transient('mwc_tts_out', 1, 20 * MINUTE_IN_SECONDS); }
         if (get_transient('mwc_tts_out2')) return $r; [$say, $vo, $st] = self::tts_args($text); $say = trim(mb_substr(preg_replace('/[*_#`]/u', '', $say), 0, 700)); $key = (string) (Mutqan_AI::runtime()['providers']['gemini']['key'] ?? ''); if ($say === '' || $key === '') return $r;
         $h = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-tts-preview:generateContent', ['timeout' => 45, 'headers' => ['x-goog-api-key' => $key, 'Content-Type' => 'application/json'], 'body' => wp_json_encode(['contents' => [['role' => 'user', 'parts' => [['text' => ($st ? $st . "\n" : '') . $say]]]], 'generationConfig' => ['responseModalities' => ['AUDIO'], 'speechConfig' => ['voiceConfig' => ['prebuiltVoiceConfig' => ['voiceName' => $vo]]]]])]);
