@@ -121,7 +121,8 @@ class MWC_Self {
         $r = wp_remote_post(rtrim((string) $c['url'], '/') . '/ask', ['timeout' => 125, 'headers' => ['Content-Type' => 'application/json', 'x-mq-sig' => hash_hmac('sha256', $raw, (string) $c['key'])], 'body' => $raw]);
         if (is_wp_error($r)) return null;
         $d = json_decode((string) wp_remote_retrieve_body($r), true);
-        return (int) wp_remote_retrieve_response_code($r) === 200 && !empty($d['ok']) && is_string($d['text'] ?? null) ? $d['text'] : null;
+        if ((int) wp_remote_retrieve_response_code($r) === 200 && !empty($d['ok']) && is_string($d['text'] ?? null)) { update_option('mwc_self_acct', ['n' => (int) ($d['acct'] ?? 1), 'at' => time()], false); return $d['text']; }   // أنهي حساب Claude رد (1 أو 2)
+        return null;
     }
 }
 add_action('mwc_from_phone', ['MWC_Self', 'from_phone'], 30, 3);
