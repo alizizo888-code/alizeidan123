@@ -109,11 +109,12 @@ class MWC_Self {
     }
     /* موديلين (علي 2026-12-29): السريع للبسيط، والقوي للصعب، والتحويل لوحده.
      * السريع يقرا ويجاوب، وما ينفذش غير FAST. أي أداة تانية، أو قال hard، أو رده مش مفهوم ← القوي يكمّل من نفس النقطة.
+     * التجربة 2026-12-29: البحث عن العملاء بالسريع كان أبطأ (13.4ث مقابل 10.6) وأقل ثقة، فراح للقوي على طول.
      * mwc_self_fast = '' يقفل السريع. mwc_self_model = القوي. */
-    const FAST = ['customer_find', 'customers_today', 'customer_take_list', 'later_add', 'later_list', 'note_add', 'orders_list', 'order_open', 'order_get', 'techs_list', 'find', 'intake_get', 'price_band', 'day_plan', 'stats_summary', 'customers_list', 'network_list', 'quote_list', 'invoice_list', 'publish_state'];
+    const FAST = ['customer_take_list', 'later_add', 'later_list', 'note_add', 'orders_list', 'order_open', 'order_get', 'techs_list', 'intake_get', 'price_band', 'day_plan', 'stats_summary', 'customers_list', 'network_list', 'quote_list', 'invoice_list', 'publish_state'];
     static $model = '', $used = [];
     static function hard($t) {
-        return mb_strlen($t) > 260 || (bool) preg_match('/[اأ]قنع|استلم|تولى|عرض\s*سعر|عروض|فاتور|مشروع|[اأإ]حذف|[اأإ]مسح|[اأإ]لغي|مشكل|عطل|خربان|مش\s*شغال|حلل|تحليل|خط[ةه]|[اأ]عتذر|ابعت|[اأ]رسل|رسال[ةه]\s*ل|[اأ]سند|زو[ّ]?د|زيد|نزل|قلل|[اأإ]بحث|جوجل|تصميم|فيديو|انشر|عد[ّ]?ل|غي[ّ]?ر|[اأ]وقف|شغ[ّ]?ل|احسب|بكسب|[اأ]رباح|ليه|رأيك|ر[اأ]يك|اقترح|[اأ]كتب|\[علي بعت صورة/u', $t);
+        return mb_strlen($t) > 260 || (bool) preg_match('/[اأ]قنع|استلم|تولى|عرض\s*سعر|عروض|فاتور|مشروع|[اأإ]حذف|[اأإ]مسح|[اأإ]لغي|مشكل|عطل|خربان|مش\s*شغال|حلل|تحليل|خط[ةه]|[اأ]عتذر|ابعت|[اأ]رسل|رسال[ةه]\s*ل|[اأ]سند|زو[ّ]?د|زيد|نزل|قلل|[اأإ]بحث|جوجل|تصميم|فيديو|انشر|عد[ّ]?ل|غي[ّ]?ر|[اأ]وقف|شغ[ّ]?ل|احسب|بكسب|[اأ]رباح|ليه|رأيك|ر[اأ]يك|اقترح|هات|رقم|بيانات|عميل|عملاء|زبون|كان\s*فيه?|مين\s|رد[ّ]?ينا|اتفق|[اأ]كتب|\[علي بعت صورة/u', $t);
     }
     static function work($text) {
         self::$found = []; self::$cards = []; $pend = get_option(self::PEND, []); $drop = ''; self::remember('علي', $text);
@@ -132,6 +133,7 @@ class MWC_Self {
             $end = $i === self::STEPS - 1 || time() - $t0 > 130; $j = self::think($log, trim($drop . ($end ? "\nالوقت خلص: رد على علي دلوقتي باللي وصلتله من غير أي أدوات، وقول اللي ناقص." : ''))); $say = trim((string) ($j['say'] ?? '')); $T = $end ? [] : self::calls($j);
             if (self::$model !== '' && !$end && (!empty($j['hard']) || !isset($j['say']) || (!$T && $say === '') || array_diff(array_column($T, 0), self::FAST) || $i >= 4)) { self::$model = ''; continue; }   // محتاج القوي
             if (!$T) break;
+            if (count($T) > 1 && array_intersect(['customer_find', 'customers_today', 'find'], array_column($T, 0))) $T = array_values(array_filter($T, function ($x) { return $x[0] !== 'web_search'; }));   // جوجل بتاخد 35-40ث: ندوّر عندنا الأول، ولو مش موجود يطلبها في الخطوة الجاية
             foreach ($T as [$tool, $in]) {
                 if (self::must_ask($tool, $in, $dirty)) { $ask[] = ['tool' => $tool, 'input' => $in, 'summary' => self::summary($tool, $in)]; $log[] = ['tool' => $tool, 'input' => $in, 'result' => ['status' => 'اتحط في قايمة الموافقة رقم ' . count($ask) . ' ولسه ما اتنفذش. كمّل باقي الأمر، وما تكررهاش.']]; continue; }
                 $r = self::tool($tool, $in); if (in_array($tool, self::TAINT, true)) $dirty = true; $log[] = ['tool' => $tool, 'input' => $in, 'result' => !empty($r['ok']) ? ($r['result'] ?? []) : ['error' => $r['error'] ?? 'خطأ']];
