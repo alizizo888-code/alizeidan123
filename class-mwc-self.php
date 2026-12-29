@@ -20,7 +20,7 @@ if (is_file(__DIR__ . '/class-mwc-do.php')) require_once __DIR__ . '/class-mwc-d
 class MWC_Self {
     const MARK = '🤖 ', MEM = 'mwc_self_mem', PEND = 'mwc_self_pend', STEPS = 10;
     /** أدوات بترجع كلام ناس بره */
-    const TAINT = ['customer_find', 'customers_today', 'calls_report', 'money_report', 'wa_inbox', 'wa_recent', 'wa_chats', 'web_search', 'blogger_posts', 'wp_get'];
+    const TAINT = ['customer_find', 'customers_today', 'chances', 'calls_report', 'money_report', 'wa_inbox', 'wa_recent', 'wa_chats', 'web_search', 'blogger_posts', 'wp_get'];
     const ASK = ['wa_send', 'wa_pdf_link', 'customer_notify', 'invoice_create', 'expense_add', 'orders_delete', 'prices_adjust', 'prices_revert', 'tech_create', 'tech_update', 'tech_role', 'dns_set', 'settings_set', 'ai_engine_set', 'sales_brain_set'];
     /** شغل داخلي بيغيّر وبيرجع */
     const WRITE = ['order_create', 'order_update', 'order_assign', 'order_hold', 'order_edit', 'tech_notify', 'tech_account', 'price_band_set', 'intake_set', 'quote_create', 'quote_delete', 'sales_teach', 'kit_video', 'kit_part', 'kit_strategy', 'trainer_lesson', 'wp_draft', 'wp_update', 'bot_all', 'bot_one', 'later_add', 'later_cancel', 'note_add', 'note_del', 'customer_take_stop', 'cache_clear', 'dev_task'];
@@ -114,7 +114,7 @@ class MWC_Self {
     const FAST = ['customer_take_list', 'later_add', 'later_list', 'note_add', 'orders_list', 'order_open', 'order_get', 'techs_list', 'intake_get', 'price_band', 'day_plan', 'stats_summary', 'customers_list', 'network_list', 'quote_list', 'invoice_list', 'publish_state'];
     static $model = '', $used = [];
     static function hard($t) {
-        return mb_strlen($t) > 260 || (bool) preg_match('/[اأ]قنع|استلم|تولى|عرض\s*سعر|عروض|فاتور|مشروع|[اأإ]حذف|[اأإ]مسح|[اأإ]لغي|مشكل|عطل|خربان|مش\s*شغال|حلل|تحليل|خط[ةه]|[اأ]عتذر|ابعت|[اأ]رسل|رسال[ةه]\s*ل|[اأ]سند|زو[ّ]?د|زيد|نزل|قلل|[اأإ]بحث|جوجل|تصميم|فيديو|انشر|عد[ّ]?ل|غي[ّ]?ر|[اأ]وقف|شغ[ّ]?ل|احسب|بكسب|[اأ]رباح|ليه|رأيك|ر[اأ]يك|اقترح|هات|رقم|بيانات|عميل|عملاء|زبون|كان\s*فيه?|مين\s|رد[ّ]?ينا|اتفق|خل[ّ]?ي|[اأ]كتب|\[علي بعت صورة/u', $t);
+        return mb_strlen($t) > 260 || (bool) preg_match('/[اأ]قنع|استلم|تولى|عرض\s*سعر|عروض|فاتور|مشروع|[اأإ]حذف|[اأإ]مسح|[اأإ]لغي|مشكل|عطل|خربان|مش\s*شغال|حلل|تحليل|خط[ةه]|[اأ]عتذر|ابعت|[اأ]رسل|رسال[ةه]\s*ل|[اأ]سند|زو[ّ]?د|زيد|نزل|قلل|[اأإ]بحث|جوجل|تصميم|فيديو|انشر|عد[ّ]?ل|غي[ّ]?ر|[اأ]وقف|شغ[ّ]?ل|احسب|بكسب|[اأ]رباح|ليه|رأيك|ر[اأ]يك|اقترح|هات|رقم|بيانات|عميل|عملاء|زبون|كان\s*فيه?|مين\s|رد[ّ]?ينا|اتفق|خل[ّ]?ي|فرص|[اأ]تابع|متابع|ضايع|سكت|[اأ]كتب|\[علي بعت صورة/u', $t);
     }
     static function work($text) {
         self::$found = []; self::$cards = []; $pend = get_option(self::PEND, []); $drop = ''; self::remember('علي', $text);
@@ -133,7 +133,7 @@ class MWC_Self {
             $end = $i === self::STEPS - 1 || time() - $t0 > 130; $j = self::think($log, trim($drop . ($end ? "\nالوقت خلص: رد على علي دلوقتي باللي وصلتله من غير أي أدوات، وقول اللي ناقص." : ''))); $say = trim((string) ($j['say'] ?? '')); $T = $end ? [] : self::calls($j);
             if (self::$model !== '' && !$end && (!empty($j['hard']) || !isset($j['say']) || (!$T && $say === '') || array_diff(array_column($T, 0), self::FAST) || $i >= 4)) { self::$model = ''; continue; }   // محتاج القوي
             if (!$T) break;
-            if (count($T) > 1 && array_intersect(['customer_find', 'customers_today', 'find'], array_column($T, 0))) $T = array_values(array_filter($T, function ($x) { return $x[0] !== 'web_search'; }));   // جوجل بتاخد 35-40ث: ندوّر عندنا الأول، ولو مش موجود يطلبها في الخطوة الجاية
+            if (count($T) > 1 && array_intersect(['customer_find', 'customers_today', 'chances', 'find'], array_column($T, 0))) $T = array_values(array_filter($T, function ($x) { return $x[0] !== 'web_search'; }));   // جوجل بتاخد 35-40ث: ندوّر عندنا الأول، ولو مش موجود يطلبها في الخطوة الجاية
             foreach ($T as [$tool, $in]) {
                 if (self::must_ask($tool, $in, $dirty)) { $ask[] = ['tool' => $tool, 'input' => $in, 'summary' => self::summary($tool, $in)]; $log[] = ['tool' => $tool, 'input' => $in, 'result' => ['status' => 'اتحط في قايمة الموافقة رقم ' . count($ask) . ' ولسه ما اتنفذش. كمّل باقي الأمر، وما تكررهاش.']]; continue; }
                 $r = self::tool($tool, $in); if (in_array($tool, self::TAINT, true)) $dirty = true; $log[] = ['tool' => $tool, 'input' => $in, 'result' => !empty($r['ok']) ? ($r['result'] ?? []) : ['error' => $r['error'] ?? 'خطأ']];
@@ -187,7 +187,7 @@ class MWC_Self {
     /** تنفيذ فعلي: السؤال لعلي بيتقرر قبلها في must_ask */
     static function tool($tool, $in) {
         try {
-            if (MWC_Do::has($tool)) { $r = MWC_Do::run($tool, $in); if (in_array($tool, ['customer_find', 'customers_today'], true)) foreach ($r['customers'] ?? [] as $c) self::$found[(int) $c['chat']] = 1; return ['ok' => true, 'result' => $r]; }
+            if (MWC_Do::has($tool)) { $r = MWC_Do::run($tool, $in); if (in_array($tool, ['customer_find', 'customers_today', 'chances'], true)) foreach ($r['customers'] ?? [] as $c) self::$found[(int) $c['chat']] = 1; return ['ok' => true, 'result' => $r]; }
             return self::as_owner(function () use ($tool, $in) { $r = Mutqan_GPT::run(['tool' => $tool, 'input' => $in]); return !empty($r['needs_confirmation']) ? self::pass($tool, $in, (string) $r['confirm_token']) : $r; });
         } catch (Throwable $e) { return ['ok' => false, 'error' => mb_substr($e->getMessage(), 0, 300)]; }
     }
@@ -223,7 +223,7 @@ class MWC_Self {
     static function prompt($log, $drop = '') {
         $sit = class_exists('Mutqan_Agent') ? mb_substr((string) Mutqan_Agent::situation(), 0, 3000) : '';
         $M = self::mem(); $last = array_pop($M); $hist = []; foreach (array_slice($M, -20) as $m) $hist[] = '[' . MWC_Find::at('d/m H:i', $m['at'] ?? 0) . '] ' . $m['r'] . ': ' . mb_substr($m['t'], 0, 1300);
-        $done = []; foreach ($log as $x) $done[] = $x['tool'] . ' ' . wp_json_encode($x['input'], JSON_UNESCAPED_UNICODE) . "\nالنتيجة: " . mb_substr(wp_json_encode($x['result'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, in_array($x['tool'], ['customer_find', 'customers_today'], true) ? 20000 : 7000);
+        $done = []; foreach ($log as $x) $done[] = $x['tool'] . ' ' . wp_json_encode($x['input'], JSON_UNESCAPED_UNICODE) . "\nالنتيجة: " . mb_substr(wp_json_encode($x['result'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, in_array($x['tool'], ['customer_find', 'customers_today', 'chances'], true) ? 20000 : 7000);
         $notes = array_map(function ($n) { return '- (' . $n['id'] . ') ' . $n['t']; }, MWC_Do::opt(MWC_Do::NOTES));
         return "## الأدوات\n" . self::catalog() . ($notes ? "\n\n## حاجات علي قال تفضل فاكرها\n" . implode("\n", $notes) : '') . ($sit !== '' ? "\n\n## الوضع دلوقتي\n$sit" : '')
             . "\n\n## التاريخ\n" . wp_date('Y-m-d H:i l', null, new DateTimeZone('Asia/Riyadh')) . " بتوقيت السعودية\n\n## المحادثة قبل كده\n" . ($hist ? implode("\n", $hist) : 'مفيش') . ($drop !== '' ? "\n\n## ملحوظة\n$drop" : '')
