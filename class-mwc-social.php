@@ -30,9 +30,10 @@ class MWC_Social {
         $r('/social/apps', 'POST', [__CLASS__, 'apps_save'], $auth);
         $r('/social/connect', 'POST', [__CLASS__, 'connect'], $auth);
         $r('/social/channel', 'POST', [__CLASS__, 'channel_save'], $auth);
+        $r('/social/group', 'POST', [__CLASS__, 'group_save'], $auth);
         $r('/social/now', 'POST', [__CLASS__, 'now'], $auth);
         $r('/social/pack', 'POST', [__CLASS__, 'pack_done'], $auth);
-        $r('/social/cb/(?P<p>meta|x|tiktok|google|threads)', 'GET', [__CLASS__, 'callback'], '__return_true');
+        $r('/social/cb/(?P<p>meta|x|tiktok|google|threads|instagram)', 'GET', [__CLASS__, 'callback'], '__return_true');
         $r('/social/render/jobs', 'GET', [__CLASS__, 'render_jobs'], '__return_true');
         $r('/social/render/done', 'POST', [__CLASS__, 'render_done'], '__return_true');
     }
@@ -52,9 +53,9 @@ class MWC_Social {
     static function state() {
         if ($e = self::guard()) return $e;
         $a = self::apps(); $apps = [];
-        foreach (['meta', 'x', 'tiktok', 'google', 'threads'] as $k) $apps[$k] = ['id' => (string) ($a[$k]['id'] ?? ''), 'config' => (string) ($a[$k]['config'] ?? ''), 'has_secret' => !empty($a[$k]['secret']), 'redirect' => self::redirect($k)];
+        foreach (['meta', 'instagram', 'x', 'tiktok', 'google', 'threads'] as $k) $apps[$k] = ['id' => (string) ($a[$k]['id'] ?? ''), 'config' => (string) ($a[$k]['config'] ?? ''), 'has_secret' => !empty($a[$k]['secret']), 'redirect' => self::redirect($k)];
         $ch = array_map(function ($c) {
-            return ['id' => $c['id'], 'p' => $c['p'], 'pname' => self::P[$c['p']] ?? $c['p'], 'name' => $c['name'], 'on' => !empty($c['on']), 'per_day' => (int) ($c['per_day'] ?? 0), 'mode' => $c['mode'] ?? 'all', 'story' => self::wants($c, 'story'), 'vid' => self::wants($c, 'vid'), 'folders' => ($c['mode'] ?? 'all') === 'custom' ? array_values((array) ($c['folders'] ?? [])) : MWC_Status::enabled(),
+            return ['id' => $c['id'], 'p' => $c['p'], 'pname' => self::P[$c['p']] ?? $c['p'], 'name' => $c['name'], 'src' => self::src_of($c), 'direct' => self::direct($c) ? 1 : 0, 'warm' => self::warm_left($c), 'on' => !empty($c['on']), 'per_day' => (int) ($c['per_day'] ?? 0), 'mode' => $c['mode'] ?? 'all', 'story' => self::wants($c, 'story'), 'vid' => self::wants($c, 'vid'), 'folders' => ($c['mode'] ?? 'all') === 'custom' ? array_values((array) ($c['folders'] ?? [])) : MWC_Status::enabled(),
                 'last' => $c['last'] ?? null, 'note' => trim((self::held($c) ? '😴 الحساب وصل حد المنصة وبيرتاح لحد ' . wp_date('j/n g:i a', (int) $c['hold'], new DateTimeZone('Asia/Riyadh')) . '. ' : '') . ($c['note'] ?? '')), 'hold' => self::held($c) ? (int) $c['hold'] : 0, 'progress' => self::progress($c), 'view' => self::view_url($c), 'last_post' => self::last_post($c)];
         }, self::chans());
         $packs = get_option(self::PACK, []); $packs = is_array($packs) ? array_values(array_filter($packs, function ($x) { return empty($x['done']); })) : [];
@@ -89,7 +90,7 @@ class MWC_Social {
             if (in_array($c['p'], ['instagram', 'threads'], true) && ctype_digit($id) && !empty($c['auth']['token'])) {
                 $k = 'mwc_pl_' . md5($id); $u = get_transient($k);
                 if ($u === false) {
-                    try { $r = self::http('GET', ($c['p'] === 'threads' ? 'https://graph.threads.net/v1.0/' : self::g('')) . $id . '?' . http_build_query(['fields' => 'permalink', 'access_token' => $c['auth']['token']]), ['timeout' => 8]); $u = (string) ($r['permalink'] ?? ''); }
+                    try { $r = self::http('GET', ($c['p'] === 'threads' ? 'https://graph.threads.net/v1.0/' : self::gc($c, '')) . $id . '?' . http_build_query(['fields' => 'permalink', 'access_token' => $c['auth']['token']]), ['timeout' => 8]); $u = (string) ($r['permalink'] ?? ''); }
                     catch (Exception $e) { $u = ''; }
                     set_transient($k, $u, $u ? WEEK_IN_SECONDS : HOUR_IN_SECONDS);
                 }
@@ -108,7 +109,7 @@ class MWC_Social {
     static function apps_save(WP_REST_Request $req) {
         if ($e = self::guard()) return $e;
         $p = $req->get_json_params() ?: []; $a = self::apps(); $k = (string) ($p['app'] ?? '');
-        if (!in_array($k, ['meta', 'x', 'tiktok', 'google', 'threads'], true)) return new WP_Error('bad', 'منصة غير معروفة', ['status' => 400]);
+        if (!in_array($k, ['meta', 'instagram', 'x', 'tiktok', 'google', 'threads'], true)) return new WP_Error('bad', 'منصة غير معروفة', ['status' => 400]);
         $a[$k] = $a[$k] ?? [];
         if (isset($p['id'])) $a[$k]['id'] = sanitize_text_field((string) $p['id']);
         if (isset($p['config'])) $a[$k]['config'] = preg_replace('~\D~', '', (string) $p['config']);
@@ -143,8 +144,10 @@ class MWC_Social {
         elseif ($k === 'x') $url = 'https://x.com/i/oauth2/authorize?' . http_build_query(['force_login' => 'true', 'response_type' => 'code', 'client_id' => $a['id'], 'redirect_uri' => $cb, 'state' => $state,
             'scope' => 'tweet.read tweet.write users.read media.write offline.access', 'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256'], '', '&', PHP_QUERY_RFC3986);
         elseif ($k === 'google') $url = 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query(['client_id' => $a['id'], 'redirect_uri' => $cb, 'response_type' => 'code', 'state' => $state,
-            'scope' => 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl', 'access_type' => 'offline', 'prompt' => 'select_account consent', 'include_granted_scopes' => 'true',
+            'scope' => 'openid email https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl', 'access_type' => 'offline', 'prompt' => 'select_account consent', 'include_granted_scopes' => 'true',
             'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256']);
+        elseif ($k === 'instagram') $url = 'https://www.instagram.com/oauth/authorize?' . http_build_query(['force_reauth' => 'true', 'client_id' => $a['id'], 'redirect_uri' => $cb, 'response_type' => 'code', 'state' => $state,   // دخول بيوزر انستجرام نفسه، من غير صفحة فيسبوك (علي 2026-12-29)
+            'scope' => 'instagram_business_basic,instagram_business_content_publish,instagram_business_manage_comments,instagram_business_manage_messages'], '', '&', PHP_QUERY_RFC3986);
         elseif ($k === 'threads') $url = 'https://threads.net/oauth/authorize?' . http_build_query(['client_id' => $a['id'], 'redirect_uri' => $cb, 'scope' => 'threads_basic,threads_content_publish', 'response_type' => 'code', 'state' => $state]);
         else $url = 'https://www.tiktok.com/v2/auth/authorize/?' . http_build_query(['client_key' => $a['id'], 'response_type' => 'code', 'redirect_uri' => $cb, 'state' => $state,
             'scope' => 'user.info.basic,video.publish,video.upload', 'disable_auto_auth' => 1, 'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256']);
@@ -167,23 +170,26 @@ class MWC_Social {
             elseif ($k === 'x') $n = self::x_link($a, $code, $cb, $t['ver']);
             elseif ($k === 'google') $n = self::yt_link($a, $code, $cb, $t['ver']);
             elseif ($k === 'threads') $n = self::th_link($a, $code, $cb);
+            elseif ($k === 'instagram') $n = self::ig_link($a, $code, $cb);
             else $n = self::tt_link($a, $code, $cb, $t['ver']);
         } catch (Exception $e) { return self::page('❌ الربط ما كملش', esc_html($e->getMessage())); }
         unset($S[$st]); update_option('mwc_soc_states', $S, false); $done[$st] = time(); $done = array_filter($done, function ($x) { return $x > time() - 3600; }); update_option('mwc_soc_done', $done, false);
-        if (self::$ws !== '') return self::page('✅ اتربط', 'ارجع لصفحة إدارة الحساب ودوس «فحص الربط».');
+        self::$more = $k; if (self::$ws !== '') return self::page('✅ اتربط', 'ارجع لصفحة إدارة الحساب ودوس «فحص الربط».');
         return self::page('✅ اتربط', 'اتضاف ' . (int) $n . ' حساب. ارجع لمركز الواتساب ← 🖼️ ← 🌐 المنصات.');
     }
     static function page($h, $msg) {
         header('Content-Type: text/html; charset=utf-8');
-        echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font-family:system-ui;direction:rtl;text-align:center;padding:40px"><h2>' . esc_html($h) . '</h2><p>' . $msg . '</p><p><a href="' . esc_url(home_url(self::$ws !== '' ? '/esoo/?ws=' . self::$ws : '/wa-center/')) . '">' . (self::$ws !== '' ? 'رجوع لإدارة الحساب' : 'رجوع لمركز الواتساب') . '</a></p><script>try{window.opener&&window.opener.postMessage("mwc-social","*")}catch(e){}</script>';
+        echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font-family:system-ui;direction:rtl;text-align:center;padding:40px"><h2>' . esc_html($h) . '</h2><p>' . $msg . '</p>' . (self::$more !== '' ? '<p><a style="display:inline-block;background:#00a884;color:#fff;padding:14px 22px;border-radius:12px;text-decoration:none;font-size:18px" href="' . esc_url(home_url(self::$ws !== '' ? '/esoo/?ws=' . self::$ws : '/publish/?connect=' . self::$more)) . '">➕ ضيف حساب تاني</a></p>' : '') . '<p><a href="' . esc_url(home_url(self::$ws !== '' ? '/esoo/?ws=' . self::$ws : '/wa-center/')) . '">' . (self::$ws !== '' ? 'رجوع لإدارة الحساب' : 'رجوع لمركز الواتساب') . '</a></p><script>try{window.opener&&window.opener.postMessage("mwc-social","*")}catch(e){}</script>';
         exit;
     }
+    static $more = '';   // المنصة اللي لسه مربوطة: زرار «ضيف حساب تاني» في صفحة النجاح
+    static $src = '';    // الحساب الرئيسي (جيميل / فيسبوك) اللي جاب الحسابات دي
     static function upsert($p, $ext, $name, $auth) {
         if (class_exists('MWC_Esoo') && !MWC_Esoo::route($p, $ext, $name, $auth, self::$ws, self::$pg)) return;   // حساب ESOO عمره ما يدخل قايمة أكسجين
         $c = self::chans(); $found = false;
-        foreach ($c as &$x) if ($x['p'] === $p && ($x['ext'] ?? '') === (string) $ext) { $x['name'] = $name; $x['auth'] = $auth; $x['note'] = ''; $found = true; }
+        foreach ($c as &$x) if ($x['p'] === $p && ($x['ext'] ?? '') === (string) $ext) { $x['name'] = $name; $x['auth'] = $auth; $x['note'] = ''; unset($x['hold']); if (self::$src !== '') $x['src'] = self::$src; $found = true; }
         unset($x);
-        if (!$found) $c[] = ['id' => $p . '-' . $ext, 'p' => $p, 'ext' => (string) $ext, 'name' => $name, 'auth' => $auth, 'on' => 1, 'folders' => MWC_Status::enabled(), 'used' => [], 'round' => []];
+        if (!$found) $c[] = ['id' => $p . '-' . $ext, 'p' => $p, 'ext' => (string) $ext, 'name' => $name, 'auth' => $auth, 'src' => self::$src, 'added' => time(), 'on' => 1, 'folders' => MWC_Status::enabled(), 'used' => [], 'round' => []];
         self::put_chans($c);
     }
 
@@ -214,9 +220,13 @@ class MWC_Social {
         $g = 'https://graph.facebook.com/' . self::GV;
         $t = self::http('GET', $g . '/oauth/access_token?' . http_build_query(['client_id' => $a['id'], 'client_secret' => $a['secret'], 'redirect_uri' => $cb, 'code' => $code]));
         $l = self::http('GET', $g . '/oauth/access_token?' . http_build_query(['grant_type' => 'fb_exchange_token', 'client_id' => $a['id'], 'client_secret' => $a['secret'], 'fb_exchange_token' => $t['access_token']]));
-        $pg = self::http('GET', $g . '/me/accounts?' . http_build_query(['fields' => 'id,name,access_token,instagram_business_account{id,username}', 'limit' => 50, 'access_token' => $l['access_token']]));
-        $n = 0;
-        foreach ((array) ($pg['data'] ?? []) as $p) {
+        try { $me = self::http('GET', $g . '/me?' . http_build_query(['fields' => 'name', 'access_token' => $l['access_token']])); self::$src = 'فيسبوك: ' . ($me['name'] ?? ''); } catch (Exception $e) { self::$src = 'فيسبوك'; }
+        $n = 0; $all = []; $aft = '';
+        for ($i = 0; $i < 6; $i++) {   // كل الصفحات مهما كان عددها، مش أول 50 بس
+            $pg = self::http('GET', $g . '/me/accounts?' . http_build_query(array_filter(['fields' => 'id,name,access_token,instagram_business_account{id,username}', 'limit' => 50, 'after' => $aft, 'access_token' => $l['access_token']])));
+            $all = array_merge($all, (array) ($pg['data'] ?? [])); $aft = empty($pg['paging']['next']) ? '' : (string) ($pg['paging']['cursors']['after'] ?? ''); if ($aft === '') break;
+        }
+        foreach ($all as $p) {
             self::$pg = (string) $p['id']; self::upsert('facebook', $p['id'], $p['name'], ['token' => $p['access_token']]); $n++;
             if (!empty($p['instagram_business_account']['id'])) { $ig = $p['instagram_business_account']; self::upsert('instagram', $ig['id'], '@' . ($ig['username'] ?? $ig['id']), ['token' => $p['access_token']]); $n++; }
         }
@@ -243,11 +253,44 @@ class MWC_Social {
         $rel = rawurldecode(substr($url, strlen($b['url']) + 1)); if (strpos($rel, '..') !== false) return '';
         $f = $b['dir'] . '/' . $rel; return is_file($f) ? $f : '';
     }
-    static function ig_post($c, $url, $cap) {
-        $g = 'https://graph.facebook.com/' . self::GV . '/' . $c['ext'];
+    /** حساب انستجرام مربوط بيوزره مباشرة (Instagram Login) من غير صفحة فيسبوك: ليه سيرفر لوحده */
+    static function direct($c) { return ($c['p'] ?? '') === 'instagram' && !empty($c['auth']['ig']); }
+    static function gc($c, $path) { return self::direct($c) ? 'https://graph.instagram.com/' . self::GV . '/' . $path : self::g($path); }
+    static function ig_link($a, $code, $cb) {
+        $t = self::http('POST', 'https://api.instagram.com/oauth/access_token', ['body' => ['client_id' => $a['id'], 'client_secret' => $a['secret'], 'grant_type' => 'authorization_code', 'redirect_uri' => $cb, 'code' => preg_replace('~#_$~', '', $code)]]);
+        if (isset($t['data'][0])) $t = $t['data'][0]; if (empty($t['access_token'])) throw new Exception('انستجرام ما رجعش تصريح. جرّب تاني.');
+        if (!empty($t['permissions']) && strpos(implode(',', (array) $t['permissions']), 'content_publish') === false) throw new Exception('لازم توافق على صلاحية النشر وانت بتربط الحساب.');
+        $l = self::http('GET', 'https://graph.instagram.com/access_token?' . http_build_query(['grant_type' => 'ig_exchange_token', 'client_secret' => $a['secret'], 'access_token' => $t['access_token']]));
+        $tok = $l['access_token'] ?? $t['access_token'];
+        $me = self::http('GET', 'https://graph.instagram.com/' . self::GV . '/me?' . http_build_query(['fields' => 'user_id,username', 'access_token' => $tok])); if (isset($me['data'][0])) $me = $me['data'][0];
+        $id = (string) ($me['user_id'] ?? $t['user_id'] ?? ''); if ($id === '') throw new Exception('انستجرام ما رجعش رقم الحساب. لازم الحساب يكون احترافي (Business أو Creator).');
+        self::$src = 'انستجرام مباشر'; self::$pg = ''; self::upsert('instagram', $id, '@' . ($me['username'] ?? $id), ['token' => $tok, 'ig' => 1, 'exp' => time() + (int) ($l['expires_in'] ?? 3600)]);
+        return 1;
+    }
+    /** تصريح انستجرام المباشر 60 يوم وبيتجدد لوحده قبلها بعشر أيام */
+    static function ig_fresh(&$c) {
+        if (!self::direct($c) || ($c['auth']['exp'] ?? 0) > time() + 10 * DAY_IN_SECONDS) return;
+        if (($c['auth']['exp'] ?? 0) < time()) throw new Exception('ربط انستجرام انتهى. اربطه تاني.');
+        try { $r = self::http('GET', 'https://graph.instagram.com/refresh_access_token?' . http_build_query(['grant_type' => 'ig_refresh_token', 'access_token' => $c['auth']['token']])); }
+        catch (Exception $e) { return; }   // لسه صالح: يتجرب المرة الجاية
+        if (!empty($r['access_token'])) $c['auth'] = ['token' => $r['access_token'], 'ig' => 1, 'exp' => time() + (int) ($r['expires_in'] ?? 5184000)];
+    }
+    /** الحساب الجديد بيتسخّن: تلت المعدل أول 3 أيام، وتلتينه لحد أسبوع، عشان المنصة ما تعتبروش سبام */
+    static function warm($c, $n) { $n = (int) $n; $d = time() - (int) ($c['added'] ?? 0); if (empty($c['added']) || $n < 2) return $n; return $d < 3 * DAY_IN_SECONDS ? (int) ceil($n / 3) : ($d < 7 * DAY_IN_SECONDS ? (int) ceil($n * 2 / 3) : $n); }
+    static function warm_left($c) { $e = (int) ($c['added'] ?? 0) + 7 * DAY_IN_SECONDS; return !empty($c['added']) && $e > time() ? (int) ceil(($e - time()) / DAY_IN_SECONDS) : 0; }
+    /** الحساب الرئيسي اللي موزّع على الحساب ده */
+    static function src_of($c) { if (!empty($c['src'])) return (string) $c['src']; return ['facebook' => 'فيسبوك', 'instagram' => 'فيسبوك', 'youtube' => 'Gmail'][$c['p']] ?? (self::P[$c['p']] ?? $c['p']); }
+    /** تحكم في كل الحسابات اللي تحت حساب رئيسي واحد مرة واحدة */
+    static function group_save(WP_REST_Request $req) {
+        if ($e = self::guard()) return $e; $p = $req->get_json_params() ?: []; $s = (string) ($p['src'] ?? ''); if ($s === '') return new WP_Error('bad', 'اختار الحساب الرئيسي', ['status' => 400]);
+        $c = self::chans(); foreach ($c as &$x) if (self::src_of($x) === $s) { if (isset($p['on'])) $x['on'] = (int) !empty($p['on']); if (isset($p['per_day'])) $x['per_day'] = max(0, min(48, (int) $p['per_day'])); } unset($x);
+        self::put_chans($c); return self::state();
+    }
+    static function ig_post(&$c, $url, $cap) {
+        self::ig_fresh($c); $g = self::gc($c, $c['ext']);
         $m = self::http('POST', $g . '/media', ['body' => ['image_url' => $url, 'caption' => $cap, 'access_token' => $c['auth']['token']]]);
         for ($i = 0; $i < 6; $i++) {   // الصورة بتتجهز عندهم الأول
-            $s = self::http('GET', 'https://graph.facebook.com/' . self::GV . '/' . $m['id'] . '?' . http_build_query(['fields' => 'status_code', 'access_token' => $c['auth']['token']]));
+            $s = self::http('GET', self::gc($c, $m['id']) . '?' . http_build_query(['fields' => 'status_code', 'access_token' => $c['auth']['token']]));
             if (($s['status_code'] ?? '') === 'FINISHED') break;
             if (($s['status_code'] ?? '') === 'ERROR') throw new Exception('انستجرام رفض الصورة');
             sleep(3);
@@ -352,7 +395,7 @@ class MWC_Social {
     static function yt_link($a, $code, $cb, $ver) {
         $t = self::g_token(['code' => $code, 'client_id' => $a['id'], 'client_secret' => $a['secret'], 'redirect_uri' => $cb, 'grant_type' => 'authorization_code', 'code_verifier' => $ver]);
         $ch = self::http('GET', 'https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', ['headers' => ['Authorization' => 'Bearer ' . $t['access_token']]]);
-        $n = 0;
+        $n = 0; $em = json_decode((string) base64_decode(strtr(explode('.', (string) ($t['id_token'] ?? ''))[1] ?? '', '-_', '+/')), true); self::$src = 'Gmail: ' . (is_array($em) && !empty($em['email']) ? $em['email'] : 'يوتيوب');
         foreach ((array) ($ch['items'] ?? []) as $c) { delete_transient('mwc_cm_yt_' . md5('youtube-' . $c['id'])); self::upsert('youtube', $c['id'], $c['snippet']['title'] ?? $c['id'], ['token' => $t['access_token'], 'refresh' => $t['refresh_token'] ?? '', 'exp' => time() + (int) ($t['expires_in'] ?? 3600) - 120]); $n++; }
         if (!$n) throw new Exception('الحساب ده مالوش قناة يوتيوب — اعمل قناة الأول');
         return $n;
@@ -485,22 +528,23 @@ class MWC_Social {
         return $r['post_id'] ?? $ph['id'];
     }
     /** انستجرام: REELS (وبتظهر في الفيد كمان) / STORIES / IMAGE — الفيديو بياخد وقت يتجهز عندهم، فبنرجع له */
-    static function ig_media($c, $it, $url, $cap, $type, $vid) {
-        $t = $c['auth']['token']; $cid = $it['cid'] ?? '';
+    static function ig_media(&$c, $it, $url, $cap, $type, $vid) {
+        self::ig_fresh($c); $t = $c['auth']['token']; $cid = $it['cid'] ?? '';
         if (!$cid) {
             $b = ['access_token' => $t];
             // الفيديو بيترفع لانستجرام نفسه (resumable) بدل ما انستجرام ييجي يجيبه من الموقع — الاستضافة كانت بترد 429
-            $f = $vid ? self::url_file($url) : ''; $sz = $f ? (int) filesize($f) : 0; $up = $f && $sz > 0 && $sz <= 80 * MB_IN_BYTES;
+            $f = $vid ? self::url_file($url) : ''; $sz = $f ? (int) filesize($f) : 0; $up = !self::direct($c) && $f && $sz > 0 && $sz <= 80 * MB_IN_BYTES;   // الرفع المباشر لحسابات فيسبوك بس، والربط المباشر بياخد رابط الفيديو
             $src = $vid ? ($up ? ['upload_type' => 'resumable'] : ['video_url' => $url]) : ['image_url' => $url];
             if ($type === 'REELS') $b += ['media_type' => 'REELS', 'caption' => $cap, 'share_to_feed' => 'true', 'thumb_offset' => 1500] + $src;
             elseif ($type === 'STORIES') $b += ['media_type' => 'STORIES'] + $src;
             else $b += ['image_url' => $url, 'caption' => $cap];
-            $m = self::http('POST', self::g($c['ext'] . '/media'), ['body' => $b]); $cid = $m['id'];
+            $m = self::http('POST', self::gc($c, $c['ext'] . '/media'), ['body' => $b]); $cid = $m['id'];
             if ($vid && $up) self::http('POST', $m['uri'] ?? ('https://rupload.facebook.com/ig-api-upload/' . self::GV . '/' . $cid), ['timeout' => 160, 'headers' => ['Authorization' => 'OAuth ' . $t, 'offset' => '0', 'file_size' => (string) $sz, 'Content-Type' => 'application/octet-stream'], 'body' => file_get_contents($f)]);
         }
         for ($i = 0; $i < ($vid ? 8 : 6); $i++) {
-            $s = self::http('GET', self::g($cid) . '?' . http_build_query(['fields' => 'status_code', 'access_token' => $t]));
-            if (($s['status_code'] ?? '') === 'FINISHED') return self::http('POST', self::g($c['ext'] . '/media_publish'), ['body' => ['creation_id' => $cid, 'access_token' => $t]])['id'] ?? 'ok';
+            $s = self::http('GET', self::gc($c, $cid) . '?' . http_build_query(['fields' => 'status_code', 'access_token' => $t]));
+            if (($s['status_code'] ?? '') === 'FINISHED') return self::http('POST', self::gc($c, $c['ext'] . '/media_publish'), ['body' => ['creation_id' => $cid, 'access_token' => $t]])['id'] ?? 'ok';
+            if (($s['status_code'] ?? '') === 'ERROR' && self::direct($c) && (int) ($it['re'] ?? 0) < 2) throw new MWC_Later(['cid' => '', 're' => (int) ($it['re'] ?? 0) + 1], 180);   // ما عرفش يجيب الملف من الموقع: محاولة تانية
             if (($s['status_code'] ?? '') === 'ERROR') throw new Exception('انستجرام رفض ' . ($vid ? 'الفيديو (لازم MP4/MOV، 3 ثواني لـ 15 دقيقة للريلز، و60 ثانية للستوري)' : 'الصورة'));
             sleep(4);
         }
@@ -592,8 +636,10 @@ class MWC_Social {
     }
     /** صورة = بوست (+ ستوري)، فيديو = ريلز (+ ستوري) — كلهم في نفس الوقت */
     static function push(&$q, $ch, $f, $n, $why) {
-        $q[] = ['ch' => $ch['id'], 'f' => $f, 'n' => $n, 'why' => $why, 'fmt' => MWC_Status::is_video($n) ? 'reel' : 'post'];
-        if (self::wants($ch, 'story') && !($f === MWC_Status::VF && class_exists('MWC_Comp') && MWC_Comp::is(MWC_Status::meta_of($f, $n)['story'] ?? ''))) { $q[] = ['ch' => $ch['id'], 'f' => $f, 'n' => $n, 'why' => $why, 'fmt' => 'story']; return 2; }
+        $tw = 0; if ($why !== 'manual') foreach ($q as $z) if (($z['n'] ?? '') === $n && ($z['f'] ?? '') === $f && ($z['fmt'] ?? '') !== 'story' && $z['ch'] !== $ch['id'] && strpos((string) $z['ch'], $ch['p'] . '-') === 0) $tw++;
+        $due = $tw ? ['due' => time() + $tw * 5400] : [];   // نفس الملف على حساب تاني من نفس المنصة: ساعة ونص فرق، مش في نفس اللحظة
+        $q[] = ['ch' => $ch['id'], 'f' => $f, 'n' => $n, 'why' => $why, 'fmt' => MWC_Status::is_video($n) ? 'reel' : 'post'] + $due;
+        if (self::wants($ch, 'story') && !($f === MWC_Status::VF && class_exists('MWC_Comp') && MWC_Comp::is(MWC_Status::meta_of($f, $n)['story'] ?? ''))) { $q[] = ['ch' => $ch['id'], 'f' => $f, 'n' => $n, 'why' => $why, 'fmt' => 'story'] + $due; return 2; }
         return 1;
     }
     /** «📤 وزّع دلوقتي» من فولدر الفيديوهات */
@@ -630,7 +676,7 @@ class MWC_Social {
     static function rate_tick(DateTime $now) {
         $c = self::chans(); $q = get_option(self::Q, []); $q = is_array($q) ? $q : []; $day = $now->format('Y-m-d'); $mins = (int) $now->format('G') * 60 + (int) $now->format('i'); $ch_changed = false;
         foreach ($c as $k => &$ch) {
-            $n = (int) ($ch['per_day'] ?? 0); if (empty($ch['on']) || $n < 1) continue;
+            $n = self::warm($ch, $ch['per_day'] ?? 0); if (empty($ch['on']) || $n < 1) continue;
             if (($ch['rate_day'] ?? '') !== $day) { $ch['rate_day'] = $day; $ch['rate_done'] = 0; $ch_changed = true; }
             $start = self::HOUR * 60; $span = 22 * 60 - $start; $step = $n > 1 ? $span / $n : 0;
             $due = $mins < $start ? 0 : min($n, (int) floor(($mins - $start) / max(1, $step)) + 1);
@@ -648,6 +694,8 @@ class MWC_Social {
         unset($ch);
         if ($ch_changed) { self::put_chans($c); update_option(self::Q, $q, false); }
     }
+    /** ترتيب الحساب وسط حسابات نفس المنصة (0 = الأول، وده نصوصه زي ما هي) */
+    static function nth_of($ch) { $i = 0; foreach (self::chans() as $x) { if ($x['id'] === $ch['id']) return $i; if ($x['p'] === $ch['p']) $i++; } return 0; }
     static $cur = null; static $fin = false;
     /** المنصة قالت «وصلت الحد» ← الحساب يرتاح (ساعات) بدل ما نفضل نخبط ونحرق المحتوى (2026-12-22) */
     const LIMITS = ['~too many actions|request limit|rate.?limit|HTTP 429~i' => 8, '~exceeded the number of videos|quotaExceeded|uploadLimit~i' => 12, '~pending_share~i' => 24, '~credits depleted|HTTP 402~i' => 24];
@@ -689,7 +737,7 @@ class MWC_Social {
                     $id = MWC_Recycle::text_post($ch, $it);
                     if ($id === false) { self::log($ch['name'], $it['f'], $it['n'], false, $tag . ': ' . self::P[$ch['p']] . ' مالوش بوست نص بس'); continue; }
                 } else {
-                $cap = self::caption($it['f'], $it['n'], $ch['p']);
+                MWC_PostLib::$acc = self::nth_of($ch) ? $ch['id'] : ''; $cap = self::caption($it['f'], $it['n'], $ch['p']); MWC_PostLib::$acc = '';
                 if ($vid || $fmt !== 'post') {
                     $id = self::media($ch, $it, $file, $url, $cap, $vid, $fmt);
                     if ($id === false) { self::log($ch['name'], $it['f'], $it['n'], false, $tag . ': ' . self::P[$ch['p']] . ' مالوش النوع ده'); continue; }

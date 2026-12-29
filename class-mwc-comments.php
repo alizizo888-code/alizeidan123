@@ -118,7 +118,7 @@ class MWC_Comments {
     /* ---------- سحب ---------- */
     static function item($c, $p, $id, $f) { return array_merge(['id' => $p . ':' . $id, 'ext' => (string) $id, 'ch' => $c['id'] ?? $p, 'chn' => $c['name'] ?? '', 'p' => $p, 'who' => '', 'text' => '', 'title' => '', 'url' => '', 'vid' => '', 'at' => time(), 'st' => 'new', 'done' => false], $f); }
     static function ts($s) { $t = strtotime((string) $s); return $t ?: time(); }
-    static function q($path, $q, $c) { return MWC_Social::http('GET', MWC_Social::g($path) . '?' . http_build_query($q + ['access_token' => $c['auth']['token'] ?? '']), ['timeout' => 20]); }
+    static function q($path, $q, $c) { return MWC_Social::http('GET', MWC_Social::gc($c, $path) . '?' . http_build_query($q + ['access_token' => $c['auth']['token'] ?? '']), ['timeout' => 20]); }
     static function pull_facebook($c) {
         $o = []; $me = (string) $c['ext'];
         $r = self::q($me . '/published_posts', ['limit' => 25, 'fields' => 'id,message,permalink_url,comments.limit(30).order(reverse_chronological){id,message,from,created_time,comments.limit(10){from}}'], $c);
@@ -228,8 +228,8 @@ class MWC_Comments {
         $c = self::chan($it['ch']); if (!$c) throw new Exception('الحساب ده مش مربوط دلوقتي'); $tok = $c['auth']['token'] ?? '';
         if ($p === 'youtube') { $r = self::yt('POST', 'comments', ['part' => 'snippet'], $c, ['snippet' => ['parentId' => $it['ext'], 'textOriginal' => $text]]); return $r['id'] ?? 'ok'; }
         if ($p === 'facebook') { $r = MWC_Social::http('POST', MWC_Social::g($it['ext'] . '/comments'), ['timeout' => 25, 'body' => ['message' => $text, 'access_token' => $tok]]); return $r['id'] ?? 'ok'; }
-        if ($p === 'instagram') { $r = MWC_Social::http('POST', MWC_Social::g($it['ext'] . '/replies'), ['timeout' => 25, 'body' => ['message' => $text, 'access_token' => $tok]]); return $r['id'] ?? 'ok'; }
-        $r = MWC_Social::http('POST', MWC_Social::g(($p === 'messenger' ? $c['ext'] : 'me') . '/messages'), ['timeout' => 25, 'headers' => ['Content-Type' => 'application/json'], 'body' => wp_json_encode(['recipient' => ['id' => $it['to']], 'messaging_type' => 'RESPONSE', 'message' => ['text' => $text], 'access_token' => $tok])]);
+        if ($p === 'instagram') { $r = MWC_Social::http('POST', MWC_Social::gc($c, $it['ext'] . '/replies'), ['timeout' => 25, 'body' => ['message' => $text, 'access_token' => $tok]]); return $r['id'] ?? 'ok'; }
+        $r = MWC_Social::http('POST', MWC_Social::gc($c, ($p === 'messenger' ? $c['ext'] : 'me') . '/messages'), ['timeout' => 25, 'headers' => ['Content-Type' => 'application/json'], 'body' => wp_json_encode(['recipient' => ['id' => $it['to']], 'messaging_type' => 'RESPONSE', 'message' => ['text' => $text], 'access_token' => $tok])]);
         return $r['message_id'] ?? 'ok';
     }
     /** إرسال مرة واحدة بس: الحالة بتتقفل «sending» قبل النداء، فلو الطلب مات ما بيتبعتش تاني لوحده */
@@ -316,7 +316,7 @@ class MWC_Comments {
             $n = self::yt_desc($v['title'], $v['description'] ?? '', $x['id']); $old = (string) ($v['description'] ?? '');
             // يوتيوب بيمسح أي خانة ما تتبعتش: بنرجّع كل القديم ونغيّر الوصف بس
             if ($n !== null) { $s = array_intersect_key($v, array_flip(['title', 'categoryId', 'tags', 'defaultLanguage', 'defaultAudioLanguage'])); $s['description'] = $n; self::yt('PUT', 'videos', ['part' => 'snippet'], $c, ['id' => $x['id'], 'snippet' => $s]); }
-        } else MWC_Social::http('POST', MWC_Social::g($x['id'] . '/comments'), ['timeout' => 25, 'body' => ['message' => $x['new'], 'access_token' => $c['auth']['token'] ?? '']]);
+        } else MWC_Social::http('POST', MWC_Social::gc($c, $x['id'] . '/comments'), ['timeout' => 25, 'body' => ['message' => $x['new'], 'access_token' => $c['auth']['token'] ?? '']]);
         $d = (array) get_option(self::INFO, []); $d[$k] = ['at' => time()] + ($old !== null ? ['old' => $old] : []); update_option(self::INFO, array_slice($d, -1500, null, true), false);
     }
     /** واحد كل 20 دقيقة من 9ص لـ10م، بحد يومي — دفعة واحدة شكلها سبام */

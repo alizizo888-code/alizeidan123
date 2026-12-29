@@ -270,8 +270,9 @@ class MWC_PostLib {
         return $L[$i % count($L)]['text'];
     }
     static $sz = null;   // مناسبة: سطر + هاشتاجات
+    static $acc = '';   // أكتر من حساب على نفس المنصة: كل واحد ياخد كلام وهاشتاجات مختلفة لنفس الملف
     static function compose($platform, $folder, $name, $own, $fallback, $key = null) {
-        $seed = $platform . '|' . $folder . '|' . $name . '|' . gmdate('Ymd');
+        $seed = $platform . '|' . $folder . '|' . $name . '|' . gmdate('Ymd') . (self::$acc !== '' ? '|' . self::$acc : '');
         $text = trim((string) $own) !== '' ? trim($own) : self::text_for($folder, $fallback, $key ?? ($platform . '|' . $folder));
         $tags = self::hashtags($platform, $folder, $seed);
         if ($platform === 'whatsapp') {   // حالة الواتساب (علي 2026-12-21): شرح + عرض/خصم + المناطق + هاشتاجات — من غير أرقام

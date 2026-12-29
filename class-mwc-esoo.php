@@ -93,7 +93,7 @@ class MWC_Esoo {
         $c = self::chans(); $f = false;
         foreach ($c as &$x) if ($x['p'] === $p && (string) $x['ext'] === (string) $ext) { $x['name'] = $name; $x['auth'] = $auth; $x['note'] = ''; unset($x['hold']); $f = true; }
         unset($x);
-        if (!$f) $c[] = ['id' => $p . '-' . $ext, 'p' => $p, 'ext' => (string) $ext, 'name' => $name, 'auth' => $auth, 'on' => in_array($p, ['instagram', 'youtube'], true) ? 1 : 0, 'story' => $p === 'instagram' ? 1 : 0] + (self::PLAN[$p] ?? ['per_day' => 2]);   // مقفول لحد ما علي يشغّله
+        if (!$f) $c[] = ['id' => $p . '-' . $ext, 'p' => $p, 'ext' => (string) $ext, 'name' => $name, 'auth' => $auth, 'added' => time(), 'on' => in_array($p, ['instagram', 'youtube'], true) ? 1 : 0, 'story' => $p === 'instagram' ? 1 : 0] + (self::PLAN[$p] ?? ['per_day' => 2]);   // مقفول لحد ما علي يشغّله
         self::put(self::CH, $c);
     }
     static function save_ch($ch) { $c = self::chans(); foreach ($c as &$x) if ($x['id'] === $ch['id']) foreach (['auth', 'tt_mode', 'note', 'last', 'hold', 'com_off'] as $k) if (isset($ch[$k])) $x[$k] = $ch[$k]; unset($x); self::put(self::CH, $c); }
@@ -105,6 +105,7 @@ class MWC_Esoo {
         $own = '';
         foreach (self::wss() as $w) if (self::on($w, function () use ($p, $ext, $pg) { return self::has($p, $ext) || ($p === 'instagram' && $pg && self::has('facebook', $pg)); })) $own = $w;
         if ($own === '' && (($p === 'facebook' && (string) $ext === self::PAGE) || ($p === 'instagram' && (string) $pg === self::PAGE))) $own = 'esoo';
+        if ($own === '' && $ws === '' && $p === 'instagram' && $pg === '' && preg_match('~esoo~i', (string) $name)) $own = 'esoo';   // ربط مباشر بيوزر إيسو من صفحة أكسجين: يروح لإيسو
         if ($own !== '') {
             if ($ws !== '' && $ws !== $own && in_array($p, ['tiktok', 'youtube'], true)) throw new Exception('الحساب ده مربوط بـ«' . (MWC_WS::all()[$own]['name'] ?? $own) . '». سجّل خروج من تيك توك، ادخل بالحساب الصح، واربط تاني.');
             self::on($own, function () use ($p, $ext, $name, $auth) { self::add($p, $ext, $name, $auth); }); return false;
@@ -113,9 +114,10 @@ class MWC_Esoo {
         foreach (MWC_Social::chans() as $c) if ($c['p'] === $p && (string) ($c['ext'] ?? '') === (string) $ext) {
             if ($p === 'youtube') throw new Exception('دي قناة «' . $c['name'] . '» بتاعة أكسجين مش «' . (MWC_WS::extra()[$ws]['name'] ?? '') . '». اربط تاني واختار قناة الحساب ده.');
             if ($p === 'tiktok') throw new Exception('ده حساب «' . $c['name'] . '» بتاع أكسجين مش «' . (MWC_WS::extra()[$ws]['name'] ?? '') . '». سجّل خروج من تيك توك في المتصفح، ادخل بالحساب الصح، واربط تاني.');
+            if ($p === 'instagram' && $pg === '') throw new Exception('ده حساب «' . $c['name'] . '» بتاع أكسجين مش «' . (MWC_WS::extra()[$ws]['name'] ?? '') . '». سجّل خروج من انستجرام، ادخل بالحساب الصح، واربط تاني.');
             return true;   // صفحات أكسجين بترجع مع نفس موافقة ميتا: توكنها يتجدد مكانها
         }
-        if ($p === 'tiktok' || $p === 'youtube' || ($ws !== 'esoo' && ($p === 'facebook' || $p === 'instagram'))) self::on($ws, function () use ($p, $ext, $name, $auth) { self::add($p, $ext, $name, $auth); });
+        if ($p === 'tiktok' || $p === 'youtube' || ($p === 'instagram' && $pg === '') || ($ws !== 'esoo' && ($p === 'facebook' || $p === 'instagram'))) self::on($ws, function () use ($p, $ext, $name, $auth) { self::add($p, $ext, $name, $auth); });
         return false;   // أي صفحة تانية مش بتاعتنا هنا ما تتضافش في أي مكان
     }
 
@@ -220,6 +222,11 @@ class MWC_Esoo {
         for ($i = 1; $i <= count($ks); $i++) foreach ($L as $x) if ($x['f'] === $ks[($at + $i) % count($ks)]) return $x;
         return $L[0];
     }
+    /** اللي نزل آخر 24 ساعة على حساب تاني من نفس المنصة: الحساب ده ياخد غيره */
+    static function sibs($ch) {
+        $s = []; foreach (self::chans() as $c) if ($c['p'] === $ch['p'] && $c['id'] !== $ch['id']) $s[] = $c['id']; if (!$s) return []; $o = [];
+        foreach (self::get(self::LIB) as $x) foreach ($s as $i) if ((int) ($x['lat'][$i] ?? 0) > time() - DAY_IN_SECONDS) { $o[] = $x['id']; break; } return $o;
+    }
     static function mark($id, $ch) {
         $L = self::get(self::LIB); $f = '';
         foreach ($L as &$x) if ($x['id'] === $id) { $x['used'][$ch] = (int) ($x['used'][$ch] ?? 0) + 1; $x['lat'][$ch] = time(); $f = $x['f']; } unset($x); self::put(self::LIB, $L);
@@ -246,11 +253,11 @@ class MWC_Esoo {
             if (self::launch($ch)) continue;
             // البوستات والريلز كل واحد بعدّاده، والريلز في نص المسافة بين البوستات عشان ما ينزلوش مع بعض
             foreach ([['per_day', 'n', 0, false], ['vid_day', 'nv', .5, true]] as [$k, $cnt, $off, $vid]) {
-                $due = $mins >= (int) $g['to'] * 60 ? 0 : self::due((int) $ch[$k], $mins, (int) $g['from'], (int) $g['to'], $off);
+                $due = $mins >= (int) $g['to'] * 60 ? 0 : self::due(MWC_Social::warm($ch, $ch[$k]), $mins, (int) $g['from'], (int) $g['to'], $off);
                 $done = ($ch['day'] ?? '') === $day ? (int) ($ch[$cnt] ?? 0) : 0; if ($done >= $due) continue;
                 $c = self::chans(); foreach ($c as &$x) if ($x['id'] === $ch['id']) { if (($x['day'] ?? '') !== $day) { $x['n'] = $x['nv'] = $x['nc'] = 0; } $x['day'] = $day; $x[$cnt] = $due; $ch = $x; } unset($x); self::put(self::CH, $c);   // اللي فات ما يتعوضش دفعة واحدة
                 if ((int) ($ch['hold'] ?? 0) > time()) continue;
-                if ($it = self::pick($ch, [], $vid)) self::enqueue($ch, $it);
+                if ($it = self::pick($ch, self::sibs($ch), $vid) ?: self::pick($ch, [], $vid)) self::enqueue($ch, $it);
             }
         }
         self::drain();
@@ -297,7 +304,7 @@ class MWC_Esoo {
     }
     static function comment($ch, $it, $j) {
         $L = self::COM[$it['f']] ?? null; if (!$L || self::$w !== 'esoo') return '-';
-        $r = MWC_Social::http('POST', MWC_Social::g($j['pid'] . '/comments'), ['body' => ['message' => $L[((int) $j['turn']) % count($L)], 'access_token' => $ch['auth']['token'] ?? '']]); return $r['id'] ?? 'ok';
+        $r = MWC_Social::http('POST', MWC_Social::gc($ch, $j['pid'] . '/comments'), ['body' => ['message' => $L[((int) $j['turn']) % count($L)], 'access_token' => $ch['auth']['token'] ?? '']]); return $r['id'] ?? 'ok';
     }
     /** علي 2026-12-25: «حرّك الطابور وانشر الجديد». المكرر بيتبدل بالجديد اللي لسه ما نزلش، والمواعيد المتأخرة بتتقرب، و10 صور جديدة بوستات */
     static function refill() {
@@ -438,7 +445,7 @@ class MWC_Esoo {
         $C = array_map(function ($c) { return ['id' => $c['id'], 'p' => $c['p'], 'name' => $c['name'], 'on' => (int) !empty($c['on']), 'per_day' => (int) $c['per_day'], 'vid_day' => (int) $c['vid_day'], 'com_day' => (int) $c['com_day'], 'story' => (int) !empty($c['story']), 'note' => (string) ($c['note'] ?? ''), 'last' => $c['last'] ?? null, 'hold' => max(0, (int) ($c['hold'] ?? 0) - time()) > 0 ? (int) $c['hold'] : 0, 'view' => in_array($c['p'], ['wagroup', 'wastatus'], true) ? '' : ($c['p'] === 'snapchat' ? 'https://www.snapchat.com/add/' . rawurlencode($c['ext']) : MWC_Social::view_url($c))]; }, self::chans());
         $S = []; foreach (self::get(self::SNAP) as $s) if (empty($s['done']) && ($x = self::item($s['it']))) $S[] = ['id' => $s['id'], 'cap' => $s['cap'], 'url' => $b['url'] . '/' . rawurlencode($x['file']), 'vid' => self::is_video($x['file']) ? 1 : 0];
         $W = []; foreach (MWC_Store::accounts() as $x) if (!empty($x['active']) && MWC_WS::of($x['id']) === self::$w) $W[] = ['id' => (int) $x['id'], 'label' => (string) $x['label'], 'phone' => (string) $x['phone'], 'status' => (string) $x['status']];
-        return ['ws' => self::$w, 'title' => MWC_WS::extra()[self::$w]['name'] ?? '', 'wa' => $W, 'channels' => $C, 'folders' => self::folders(), 'items' => $L, 'snap' => $S, 'cfg' => self::cfg(), 'queue' => count(self::get(self::Q)), 'qd' => array_count_values(array_map(function ($j) { return explode('-', $j['ch'])[0] . ':' . $j['fmt'] . (self::is_video(self::item($j['it'])['file'] ?? '') ? ':v' : ''); }, self::get(self::Q))), 'log' => array_slice(self::get(self::LOG), 0, 40), 'apps' => ['meta' => !empty($a['meta']['secret']), 'tiktok' => !empty($a['tiktok']['secret'])]];
+        return ['ws' => self::$w, 'title' => MWC_WS::extra()[self::$w]['name'] ?? '', 'wa' => $W, 'channels' => $C, 'folders' => self::folders(), 'items' => $L, 'snap' => $S, 'cfg' => self::cfg(), 'queue' => count(self::get(self::Q)), 'qd' => array_count_values(array_map(function ($j) { return explode('-', $j['ch'])[0] . ':' . $j['fmt'] . (self::is_video(self::item($j['it'])['file'] ?? '') ? ':v' : ''); }, self::get(self::Q))), 'log' => array_slice(self::get(self::LOG), 0, 40), 'apps' => ['meta' => !empty($a['meta']['secret']), 'instagram' => !empty($a['instagram']['secret']), 'google' => !empty($a['google']['secret']), 'tiktok' => !empty($a['tiktok']['secret'])]];
     }
     /** فحص حي للربط، ولو انستجرام اتوصل بالصفحة من إعدادات فيسبوك بيتضاف لوحده من غير تسجيل دخول تاني */
     static function check() {
@@ -461,7 +468,7 @@ class MWC_Esoo {
             self::add('snapchat', $u, '@' . $u, []); return self::state();
         }
         if ($k === 'wagroup' || $k === 'wastatus') { try { self::wa_link($p); } catch (Exception $e) { return new WP_Error('wa', $e->getMessage(), ['status' => 400]); } return self::state(); }
-        if (!in_array($k, ['meta', 'tiktok', 'google'], true)) return new WP_Error('bad', 'منصة غير معروفة', ['status' => 400]);
+        if (!in_array($k, ['meta', 'instagram', 'tiktok', 'google'], true)) return new WP_Error('bad', 'منصة غير معروفة', ['status' => 400]);
         MWC_Social::$ws = self::$w; return MWC_Social::connect($q);
     }
     static function channel(WP_REST_Request $q) {

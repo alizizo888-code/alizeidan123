@@ -27,7 +27,7 @@ class MWC_Learn {
         $now = time(); $yt = []; $ig = 0;
         foreach ($o['p'] as $k => $x) { $age = $now - $x['at']; if ($age < 20 * 3600 || $age > 14 * 86400 || !isset($C[$x['c']])) continue;
             if ($x['p'] === 'youtube') $yt[$x['c']][$x['i']] = $k;
-            elseif ($ig < 40) { $ig++; try { $r = MWC_Social::http('GET', 'https://graph.facebook.com/' . MWC_Social::GV . '/' . $x['i'] . '?' . http_build_query(['fields' => 'like_count,comments_count', 'access_token' => $C[$x['c']]['auth']['token'] ?? ''])); $o['p'][$k]['v'] = 1 + (int) ($r['like_count'] ?? 0) + 3 * (int) ($r['comments_count'] ?? 0); } catch (Throwable $e) {} } }
+            elseif ($ig < 40) { $ig++; try { $r = MWC_Social::http('GET', MWC_Social::gc($C[$x['c']], $x['i']) . '?' . http_build_query(['fields' => 'like_count,comments_count', 'access_token' => $C[$x['c']]['auth']['token'] ?? ''])); $o['p'][$k]['v'] = 1 + (int) ($r['like_count'] ?? 0) + 3 * (int) ($r['comments_count'] ?? 0); } catch (Throwable $e) {} } }
         foreach ($yt as $c => $ids) foreach (array_chunk($ids, 50, true) as $part) try {
             $r = MWC_Comments::yt('GET', 'videos', ['part' => 'statistics', 'id' => implode(',', array_keys($part)), 'maxResults' => 50], $C[$c]);
             foreach ((array) ($r['items'] ?? []) as $z) if (isset($part[$z['id']])) { $k = $part[$z['id']]; $o['p'][$k]['v'] = (int) ($z['statistics']['viewCount'] ?? 0) + 10 * (int) ($z['statistics']['likeCount'] ?? 0) + 25 * (int) ($z['statistics']['commentCount'] ?? 0); }

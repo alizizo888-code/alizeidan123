@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) exit;
  */
 class MWC_Story {
     /** أنواع ليها أولوية: النوع يرجع ينزل بعد عدد الساعات ده بدل ما يستنى لفة كل الأنواع. حدود النشر اليومية زي ما هي */
-    const PRIO = ['comp' => 20, 'srch' => 5, 'bill' => 6, 'ntf' => 4, 'rate' => 5, 'ring' => 3, 'grp' => 4, 'stop' => 8, 'poem' => 3, 'nsh' => 5, 'rid' => 5, 'dbt' => 6, 'cat' => 3, 'veg' => 3, 'cut' => 4, 'hq' => 6];
+    const PRIO = ['tst' => 4, 'buy' => 6, 'chk' => 5, 'pro' => 6, 'comp' => 20, 'srch' => 5, 'bill' => 6, 'ntf' => 4, 'rate' => 5, 'ring' => 3, 'grp' => 4, 'stop' => 8, 'poem' => 3, 'nsh' => 5, 'rid' => 5, 'dbt' => 6, 'cat' => 3, 'veg' => 3, 'cut' => 4, 'hq' => 6];
     const OPT = 'mwc_story', MAXS = 120, BATCH = 4;   // 120 حكاية في اليوم بالكتير (عشان الرسم على السيرفر)
     /** كل موديل صوت له رصيد مجاني يومي لوحده (حوالي 10 طلبات). 2.5-flash آخر واحد وبحد أقل لأنه بيخدم ردود الواتساب الصوتية. new = صيغة 3.8 (speech_metadata) */
     const MODELS = ['gemini-3.8-flash-tts' => ['max' => 7, 'new' => 1], 'gemini-3.8-flash-lite-tts' => ['max' => 7, 'new' => 1], 'gemini-3.1-flash-tts-preview' => ['max' => 2, 'new' => 0]];
@@ -128,30 +128,46 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
         wp_mkdir_p($dir); if (@file_put_contents($dir . '/' . $n, substr($raw, 0, 4) === 'RIFF' ? $raw : self::wav($raw)) === false) return 'fs'; return $url;
     }
     /** الرسايل الموجهة والحِكم ليها الأولوية في الرسم والنشر (علي 2026-12-22) */
-    static function hot($sk) { return (bool) preg_match('/^(offer|comp|srch|bill|ntf|rate|ring|grp|stop|poem|nsh|dbt|rid|esp|skit|mix|news|court|show|match|life|quiz|hero|cop|dr|class|cook|time|who|hara|info|hq|cut|cat|veg|toy|for|wise)-/', (string) $sk); }
+    static function hot($sk) { return (bool) preg_match('/^(offer|tst|buy|chk|pro|comp|srch|bill|ntf|rate|ring|grp|stop|poem|nsh|dbt|rid|esp|skit|mix|news|court|show|match|life|quiz|hero|cop|dr|class|cook|time|who|hara|info|hq|cut|cat|veg|toy|for|wise)-/', (string) $sk); }
     /** نوعيات الفيديو: skit نصايح غبية، news نشرة أخبار، court محكمة المكيفات، show لقاء مع المكيف، match المكيف ضد الحر، life يوميات، quiz مسابقة، hero كابتن أكسجين، cop المحقق، dr عيادة، class مدرسة، cook وصفة غلط، time آلة الزمن، who شخصيات الحارة، hara حارة أكسجين، info معلومة مع سعود، hq أكسجين سينما، cut من جوّا، veg حارة الخضار (مسلسل شخصيات)، cat بيت مشمش (عيلة القطط)، ring مكيفك يتصل، grp قروب المكيفات، stop أوقف الشاشة، offer عرض محدود، ntf إشعارات المكيف، rate المكيف يقيّمك، srch بحث الناس، comp تجميعة حلقات، bill فاتورة الإهمال، mix توليفة من الفصائل، toy كوميديا مجسّمة، wise حكمة، for رسالة لكل، talk المكيف يتكلم، chat محادثة، tale/regret/race روايات، myth صح ولا غلط، signs ٣ علامات، std شكوى وحل */
-    static function type($sk) { $p = explode('-', (string) $sk)[0]; return in_array($p, ['offer', 'comp', 'srch', 'bill', 'ntf', 'rate', 'ring', 'grp', 'stop', 'poem', 'nsh', 'dbt', 'rid', 'skit', 'mix', 'news', 'court', 'show', 'match', 'life', 'quiz', 'hero', 'cop', 'dr', 'class', 'cook', 'time', 'who', 'hara', 'info', 'hq', 'cut', 'cat', 'veg', 'toy', 'wise', 'for', 'talk', 'chat', 'tale', 'regret', 'race', 'myth', 'signs'], true) ? $p : 'std'; }
+    static function type($sk) { $p = explode('-', (string) $sk)[0]; return in_array($p, ['offer', 'tst', 'buy', 'chk', 'pro', 'comp', 'srch', 'bill', 'ntf', 'rate', 'ring', 'grp', 'stop', 'poem', 'nsh', 'dbt', 'rid', 'skit', 'mix', 'news', 'court', 'show', 'match', 'life', 'quiz', 'hero', 'cop', 'dr', 'class', 'cook', 'time', 'who', 'hara', 'info', 'hq', 'cut', 'cat', 'veg', 'toy', 'wise', 'for', 'talk', 'chat', 'tale', 'regret', 'race', 'myth', 'signs'], true) ? $p : 'std'; }
     static function enqueue($k, $voice, $vl = null, $vo = 0) {
         $b = self::bank()[$k];
         return MWC_Long::add(['k' => 'illus/story', 'top' => $b['f'], 'vid' => 1, 'story' => $b['l'], 'voice' => $voice, 'vl' => $vl, 'vo' => $vo, 'sk' => $k, 'cap' => $b['cap']]);
     }
     /** أول ما الحكاية تجهز تتنشر على طول (علي 2026-12-22)، زيادة على المعدل اليومي: واحدة كل نص ساعة، وبحد لكل منصة عشان ما تتحظرش */
-    const XCAP = ['facebook' => 12, 'instagram' => 6, 'youtube' => 3, 'threads' => 10, 'tiktok' => 1]; const XWA = 4;
+    const XCAP = ['facebook' => 14, 'instagram' => 8, 'youtube' => 4, 'threads' => 12, 'tiktok' => 2]; const XWA = 4;
+    /** حسابات نفس المنصة بالدور: اللي نشر أقل النهارده ياخد الجديد الأول، والباقي ياخد من المكتبة اللي لسه ما نزلتش عنده */
+    static function turn($c, $x) { foreach ($c as $i => &$y) $y['_i'] = $i; unset($y); usort($c, function ($a, $b) use ($x) { return [(int) ($x[$a['id']] ?? 0), $a['_i']] <=> [(int) ($x[$b['id']] ?? 0), $b['_i']]; }); return $c; }
+    static function unturn($c) { usort($c, function ($a, $b) { return $a['_i'] <=> $b['_i']; }); foreach ($c as &$y) unset($y['_i']); unset($y); return $c; }
+    static function other($ch, $used, $skip) {
+        $u = array_flip(array_merge($used, $skip)); $b = ''; $bw = PHP_INT_MAX; $ba = PHP_INT_MAX;
+        foreach (MWC_Status::metas() as $k => $m) {
+            if (strpos($k, MWC_Status::VF . '/') !== 0 || empty($m['story']) || empty($m['xp']) || $m['xp'] > time() - DAY_IN_SECONDS || ($m['state'] ?? '') === 'archived' || !empty($m['season'])) continue;
+            $n = substr($k, strlen(MWC_Status::VF) + 1); if (isset($u[$n]) || !MWC_Status::goes_to($m, $ch['id']) || (class_exists('MWC_Check') && !MWC_Check::ok($m))) continue;
+            $w = (int) ($ch['xty'][self::type($m['story'])] ?? 0); if ($w < $bw || ($w === $bw && $m['xp'] < $ba)) { $b = $n; $bw = $w; $ba = $m['xp']; }
+        }
+        return $b;
+    }
     static function express() {
         $h = (int) MWC_Store::riyadh('G'); if ($h < 8 || $h >= 23 || !class_exists('MWC_Social')) return; $o = self::o(); if (time() < (int) ($o['xnext'] ?? 0)) return;
         // النوعيات بالدور: الأقدم نشرًا الأول، وجوه كل نوعية الأقدم في المكتبة
         $n = ''; $ty = ''; $best = PHP_INT_MAX; $xt = (array) ($o['xt'] ?? []); foreach (MWC_Status::metas() as $k => $m) if (strpos($k, MWC_Status::VF . '/') === 0 && !empty($m['story']) && empty($m['xp']) && ($m['state'] ?? '') !== 'archived' && (!class_exists('MWC_Check') || MWC_Check::ok($m))) { $y = self::type($m['story']); $w = (int) ($xt[$y] ?? 0); $ph = class_exists('MWC_Learn') ? MWC_Learn::hours($y, self::PRIO[$y] ?? 0) : (self::PRIO[$y] ?? 0); if ($w && $ph && time() - $w >= $ph * 3600) $w = 1; if ($y === 'offer') $w = 0; if ($w < $best) { $best = $w; $ty = $y; $n = substr($k, strlen(MWC_Status::VF) + 1); } }
         if ($n === '') return; $mt = MWC_Status::meta_of(MWC_Status::VF, $n); $day = MWC_Store::riyadh('Y-m-d'); $x = ($o['xday'] ?? '') === $day ? (array) $o['xn'] : []; $c = MWC_Social::chans(); $q = get_option(MWC_Social::Q, []); $q = is_array($q) ? $q : []; $p = 0;
+        $pd = []; $main = 0; $c = self::turn($c, $x);   // الأقل نشرًا النهارده الأول، فكل حساب ييجي عليه دور الفيديو الجديد
         foreach ($c as &$ch) {
-            $cap = (int) ceil((self::XCAP[$ch['p']] ?? 0) * min(1, ($h - 7) / 14)); if (empty($ch['on']) || MWC_Social::held($ch) || !MWC_Social::wants($ch, 'vid') || (int) ($x[$ch['id']] ?? 0) >= $cap) continue;
+            $cap = (int) ceil(MWC_Social::warm($ch, self::XCAP[$ch['p']] ?? 0) * min(1, ($h - 7) / 14)); if (empty($ch['on']) || MWC_Social::held($ch) || !MWC_Social::wants($ch, 'vid') || (int) ($x[$ch['id']] ?? 0) >= $cap) continue;
             if (!MWC_Status::goes_to($mt, $ch['id'])) continue;
-            $u = (array) ($ch['used'][MWC_Status::VF] ?? []); if (in_array($n, $u, true)) continue;
-            $u[] = $n; $ch['used'][MWC_Status::VF] = $u; $x[$ch['id']] = (int) ($x[$ch['id']] ?? 0) + 1; $p += (int) MWC_Social::push($q, $ch, MWC_Status::VF, $n, 'story');
+            $u = (array) ($ch['used'][MWC_Status::VF] ?? []); $v = $n;
+            if (isset($pd[$ch['p']]) && ($a = self::other($ch, $u, $pd[$ch['p']]))) $v = $a;   // حساب تاني على نفس المنصة: فيديو مختلف
+            if (in_array($v, $u, true)) continue; $pd[$ch['p']][] = $v; $ty2 = self::type(MWC_Status::meta_of(MWC_Status::VF, $v)['story'] ?? ''); $ch['xty'][$ty2] = time(); if ($v === $n) $main = 1;
+            $u[] = $v; $ch['used'][MWC_Status::VF] = $u; $x[$ch['id']] = (int) ($x[$ch['id']] ?? 0) + 1; $p += (int) MWC_Social::push($q, $ch, MWC_Status::VF, $v, 'story');
         }
-        unset($ch); if ($p) { MWC_Social::put_chans($c); update_option(MWC_Social::Q, $q, false); }
+        unset($ch); $c = self::unturn($c); if ($p) { MWC_Social::put_chans($c); update_option(MWC_Social::Q, $q, false); }
         $wa = $ty !== 'comp' && (int) ($x['wa'] ?? 0) < (int) ceil(self::XWA * min(1, ($h - 7) / 14));
         if (!$p && !$wa) { self::put(['xnext' => time() + 1200]); return; }   // كل المنصات واصلة حد الساعة: الفيديو يستنى دوره وما يتحسبش إنه نزل
         if ($wa) { $x['wa'] = (int) ($x['wa'] ?? 0) + 1; $v = array_values(array_filter((array) get_option('mwc_vid_now', []), function ($z) { return ($z['ts'] ?? 0) > time() - 86400; })); $v[] = ['n' => $n, 'ts' => time()]; update_option('mwc_vid_now', $v, false); }
+        if ($p && !$main && !$wa) { self::put(['xday' => $day, 'xn' => $x, 'xnext' => time() + 1800]); return; }   // الجديد لسه ما نزلش على أي حساب: يفضل في دوره
         MWC_Status::meta_put(MWC_Status::VF, $n, ['xp' => time()]); $xt[$ty] = time(); self::put(['xday' => $day, 'xn' => $x, 'xnext' => time() + 1800, 'xt' => $xt]); MWC_Design::logx('🚀 حكاية نزلت على طول: ' . $n . ' • ' . $p . ' نشرة');
     }
     /** علي: «مش صور متركبة» — الريلز المعمولة من صور ثابتة بتتأرشف (مش بتتمسح) أول ما يبقى عندنا 6 حكايات جاهزة */

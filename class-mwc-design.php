@@ -251,7 +251,7 @@ class MWC_Design {
         update_option(self::STATS, $St, false);
     }
     static function metric($ch, $p) {
-        $t = $ch['auth']['token'] ?? ''; if (!$t) return null; $g = 'https://graph.facebook.com/' . MWC_Social::GV . '/' . rawurlencode($p['id']) . '?';
+        $t = $ch['auth']['token'] ?? ''; if (!$t) return null; $g = MWC_Social::gc($ch, rawurlencode($p['id'])) . '?';
         try {
             if ($p['p'] === 'facebook') { $r = MWC_Social::http('GET', $g . http_build_query(['fields' => 'reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0),shares', 'access_token' => $t]));
                 return (int) ($r['reactions']['summary']['total_count'] ?? 0) + 2 * (int) ($r['comments']['summary']['total_count'] ?? 0) + 3 * (int) ($r['shares']['count'] ?? 0); }
