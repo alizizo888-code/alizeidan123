@@ -36,6 +36,7 @@ class MWC_Self {
         $t = trim((string) ($m['body'] ?? '')); if (strpos($t, trim(self::MARK)) === 0) return; $med = ['url' => (string) ($m['media_url'] ?? ''), 'mime' => (string) ($m['mime'] ?? '')];
         if (in_array($m['type'] ?? '', ['voice', 'audio'], true)) { self::later((int) $chat['id'], '', '', $med); return; }   // الريكورد بيتسمع (علي 2026-12-29)
         if (($m['type'] ?? '') === 'image') { self::later((int) $chat['id'], $t, '', $med + ['img' => 1]); return; }
+        if (($m['type'] ?? '') === 'document') { self::later((int) $chat['id'], $t, '', $med + ['doc' => (string) ($m['file_name'] ?? '') ?: 'ملف']); return; }   // علي بعت PDF (قالب، سجل، فاتورة)
         if (($m['type'] ?? '') !== 'text' || $t === '' || get_transient('mwc_self_n_' . md5($t))) return;   // الرقم اللي بعتناه للنسخ مش سؤال
         self::later((int) $chat['id'], $t);
     }
@@ -48,6 +49,10 @@ class MWC_Self {
             $head = '';
             self::$chat = (int) $chat_id;
             if ($voice && !empty($voice['img'])) { $d = self::see($voice['url'], $voice['mime']); $text = trim(($text !== '' ? $text : 'شوف الصورة دي') . "\n[علي بعت صورة. اللي فيها: " . ($d !== '' ? $d : 'ما قدرتش أقراها') . ']'); }
+            elseif ($voice && !empty($voice['doc'])) {
+                $d = self::doc_text($voice['url'], $voice['mime']); $x = '[علي بعت ملف «' . $voice['doc'] . '». اللي فيه: ' . ($d !== '' ? $d : 'ما قدرتش أقراه') . ']';
+                if ($text === '') { self::remember('علي', $x); self::send($chat_id, $d !== '' ? '📎 قريت «' . $voice['doc'] . '». قولي أعمل بيه إيه.' : '📎 وصل «' . $voice['doc'] . '» بس ما قدرتش أقراه. ابعته PDF أو صورة أوضح.'); return; } $text .= "\n" . $x;
+            }
             elseif ($voice) {   // الريكورد ← كلام (Whisper على Groq، وبعده جيميناي)، وبعدها نفس الشغل بالظبط
                 $text = self::hear($voice['url'], $voice['mime']);
                 if ($text === '') { self::send($chat_id, 'ما قدرتش أسمع الريكورد ده. ابعته تاني أو اكتبه 🙏'); return; }
@@ -64,7 +69,16 @@ class MWC_Self {
     /** ريكورد المركز (ملف في uploads) ← كلامه */
     static function hear($url, $mime, $wait = 5) {
         if (!class_exists('Mutqan_AI') || !method_exists('Mutqan_AI', 'transcribe') || !($b = self::bytes($url, $wait))) return '';
-        try { return trim((string) Mutqan_AI::transcribe($b, (string) $mime)); } catch (Throwable $e) { return ''; }
+        try { return self::words(trim((string) Mutqan_AI::transcribe($b, (string) $mime))); } catch (Throwable $e) { return ''; }
+    }
+    /** الموديل الاحتياطي ساعات بيرجّع الكلام جوه JSON: ناخد الكلام بس */
+    static function words($t) {
+        $j = $t !== '' && ($t[0] === '{' || $t[0] === '[') ? json_decode($t, true) : null; if (!is_array($j)) return $t; $o = [];
+        array_walk_recursive($j, function ($v) use (&$o) { if (is_string($v) && trim($v) !== '' && trim($v, '- ') !== '') $o[] = trim($v); }); return implode(' ', $o);
+    }
+    static function doc_text($url, $mime) {
+        if (!preg_match('~pdf|image/~', $mime = $mime ?: 'application/pdf') || !class_exists('Mutqan_AI') || !($b = self::bytes($url, 5)) || strlen($b) > 6 * 1024 * 1024) return '';
+        try { return mb_substr(trim((string) (Mutqan_AI::vision(base64_encode($b), preg_replace('/;.*/', '', $mime), 'اكتب محتوى الملف بالحرف: نوعه، الأسماء، الأرقام، التواريخ، البنود والمبالغ، وهل عليه ختم أو لوجو. من غير تخمين.', false)['text'] ?? '')), 0, 3500); } catch (Throwable $e) { return ''; }
     }
     static function see($url, $mime) {
         if (!class_exists('Mutqan_AI') || !($b = self::bytes($url, 5))) return '';
@@ -116,7 +130,7 @@ class MWC_Self {
     const FAST = ['customer_take_list', 'later_add', 'later_list', 'note_add', 'orders_list', 'order_open', 'order_get', 'techs_list', 'intake_get', 'price_band', 'day_plan', 'stats_summary', 'customers_list', 'network_list', 'quote_list', 'invoice_list', 'publish_state'];
     static $model = '', $used = [];
     static function hard($t) {
-        return mb_strlen($t) > 260 || (bool) preg_match('/[اأ]قنع|استلم|تولى|عرض\s*سعر|عروض|فاتور|مشروع|[اأإ]حذف|[اأإ]مسح|[اأإ]لغي|مشكل|عطل|خربان|مش\s*شغال|حلل|تحليل|خط[ةه]|[اأ]عتذر|ابعت|[اأ]رسل|رسال[ةه]\s*ل|[اأ]سند|زو[ّ]?د|زيد|نزل|قلل|[اأإ]بحث|جوجل|تصميم|فيديو|انشر|عد[ّ]?ل|غي[ّ]?ر|[اأ]وقف|شغ[ّ]?ل|احسب|بكسب|[اأ]رباح|ليه|رأيك|ر[اأ]يك|اقترح|هات|رقم|بيانات|عميل|عملاء|زبون|كان\s*فيه?|مين\s|رد[ّ]?ينا|اتفق|خل[ّ]?ي|فرص|[اأ]تابع|متابع|ضايع|سكت|صمم|تقرير|[اأ]صدر|طل[ّ]?ع|داتا|[اإ]كسل|شيت|كشف|محادث|[اأ]فصل|[اأ]قفل|[اأ]فتح|عقد|خطاب|pdf|excel|[اأ]كتب|\[علي بعت صورة/u', $t);
+        return mb_strlen($t) > 260 || (bool) preg_match('/[اأ]قنع|استلم|تولى|عرض\s*سعر|عروض|فاتور|مشروع|[اأإ]حذف|[اأإ]مسح|[اأإ]لغي|مشكل|عطل|خربان|مش\s*شغال|حلل|تحليل|خط[ةه]|[اأ]عتذر|ابعت|[اأ]رسل|رسال[ةه]\s*ل|[اأ]سند|زو[ّ]?د|زيد|نزل|قلل|[اأإ]بحث|جوجل|تصميم|فيديو|انشر|عد[ّ]?ل|غي[ّ]?ر|[اأ]وقف|شغ[ّ]?ل|احسب|بكسب|[اأ]رباح|ليه|رأيك|ر[اأ]يك|اقترح|هات|رقم|بيانات|عميل|عملاء|زبون|كان\s*فيه?|مين\s|رد[ّ]?ينا|اتفق|خل[ّ]?ي|فرص|[اأ]تابع|متابع|ضايع|سكت|صمم|تقرير|[اأ]صدر|طل[ّ]?ع|داتا|[اإ]كسل|شيت|كشف|محادث|[اأ]فصل|[اأ]قفل|[اأ]فتح|عقد|خطاب|pdf|excel|[اأ]كتب|\[علي بعت (?:صورة|ملف)/u', $t);
     }
     /** ضريبية بس لو علي قالها بنفسه (علي 2026-12-30: «اوعى تصدر فاتورة ضريبية، عادية») */
     static $said = '';
@@ -132,7 +146,7 @@ class MWC_Self {
         return '';
     }
     static function work($text) {
-        self::$said = preg_replace(['/\[علي بعت صورة.*$/su', '/(ال)?رقم\s*(ال)?ضريبي/u'], '', (string) $text);   // كلام الصورة و«الرقم الضريبي» مش طلب فاتورة ضريبية
+        self::$said = preg_replace(['/\[علي بعت (?:صورة|ملف).*$/su', '/(ال)?رقم\s*(ال)?ضريبي/u'], '', (string) $text);   // كلام الصورة و«الرقم الضريبي» مش طلب فاتورة ضريبية
         self::$found = []; self::$cards = []; $pend = get_option(self::PEND, []); $drop = ''; self::remember('علي', $text);
         if (is_array($pend) && !empty($pend['items'])) {
             delete_option(self::PEND);
@@ -143,7 +157,7 @@ class MWC_Self {
             }
         }
         $fast = (string) get_option('mwc_self_fast', 'claude-haiku-5-5'); self::$used = []; self::$model = $fast !== '' && $drop === '' && !self::hard($text) ? $fast : '';
-        $log = []; $ask = []; $say = ''; $j = []; $t0 = time(); $told = false; $dirty = mb_strpos($text, '[علي بعت صورة') !== false;   // كلام جوه صورة مش أمر من علي
+        $log = []; $ask = []; $say = ''; $j = []; $t0 = time(); $told = false; $dirty = mb_strpos($text, '[علي بعت صورة') !== false || mb_strpos($text, '[علي بعت ملف') !== false;   // كلام جوه صورة مش أمر من علي
         for ($i = 0; $i < self::STEPS; $i++) {
             if (!$told && $i > 0 && time() - $t0 > 35 && self::$chat) { $told = true; self::send(self::$chat, '⏳ شغال عليها، ثواني.'); }
             $end = $i === self::STEPS - 1 || time() - $t0 > 130; $j = self::think($log, trim($drop . ($end ? "\nالوقت خلص: رد على علي دلوقتي باللي وصلتله من غير أي أدوات، وقول اللي ناقص." : ''))); $say = trim((string) ($j['say'] ?? '')); $T = $end ? [] : self::calls($j);
