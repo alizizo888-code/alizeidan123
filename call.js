@@ -15,13 +15,13 @@ export class Call {
     this.timer = setInterval(() => this.tick(), 20); this.max = setTimeout(() => this.finish('الوقت خلص'), Math.min(9, cfg.max || 8) * 60000);
   }
   tick() { const due = Math.floor((Date.now() - this.t0) / 20); let n = 0; while (this.ticks < due && n++ < 25) { this.ticks++; this.frame(); } if (n >= 25) this.ticks = due; }
-  frame() {
-    let f = null; if (this.outLen >= STEP || (this.outLen && (!this.streaming || this.idle))) { f = this.take(STEP); if (f.length < STEP) f = Buffer.concat([f, Buffer.alloc(STEP - f.length)]); }
+  frame() {   // بقية أقل من 20 مللي بتتكمل سكوت، وإلا الطابور ما بيفضاش والمكالمة تفضل فاكرة إن الموظف بيتكلم
+    let f = null; if (this.outLen >= STEP || (this.outLen && (!this.streaming || this.idle || Date.now() - this.pushAt > 150))) { f = this.take(STEP); if (f.length < STEP) f = Buffer.concat([f, Buffer.alloc(STEP - f.length)]); }
     const o8 = f ? down3(f) : Buffer.alloc(320); if (f) this.io.play(this.io.out === 8000 ? o8 : f); else if (this.io.out === 8000) this.io.play(o8);
     const i8 = this.inq.subarray(0, 320); this.inq = this.inq.subarray(i8.length); if (!this.rec.destroyed) this.rec.write(mix(o8, i8)); if (!this.outLen && this.idle) { const g = this.idle; this.idle = null; g(); }
   }
   take(n) { const o = []; let k = n; while (k > 0 && this.out.length) { const b = this.out[0]; if (b.length <= k) { o.push(b); this.out.shift(); k -= b.length; } else { o.push(b.subarray(0, k)); this.out[0] = b.subarray(k); k = 0; } } const r = Buffer.concat(o); this.outLen -= r.length; return r; }
-  push(b) { if (this.done || !b.length) return; this.out.push(b); this.outLen += b.length; }
+  push(b) { if (this.done || !b.length) return; this.pushAt = Date.now(); this.out.push(b); this.outLen += b.length; }
   flush() { this.out = []; this.outLen = 0; this.io.clear(); }
   /** لحد ما الكلام اللي في الطابور يخلص */
   drained() { return new Promise(r => { if (!this.outLen || this.done) r(); else this.idle = r; }); }
