@@ -304,7 +304,7 @@ class MWC_Comments {
     static function info_todo($c) {
         $done = (array) get_option(self::INFO, []); $o = [];
         foreach (self::info_list($c) as $x) { if (isset($done[$c['p'] . ':' . $x['id']])) continue;
-            if ($c['p'] === 'youtube') { $n = self::yt_desc($x['t'], $x['d'], $x['id']); if ($n === null) continue; }
+            if ($c['p'] === 'youtube') { break;   /* المنشور ما بيتعدلش (علي 2026-12-29) */ $n = self::yt_desc($x['t'], $x['d'], $x['id']); if ($n === null) continue; }
             else { if (!self::missing($x['t'])) continue; $room = $c['p'] === 'instagram' ? 5 - preg_match_all('~#\p{L}~u', $x['t']) : 4; $n = self::info_text($x['t'], $x['id'], $room); }
             $o[] = ['id' => $x['id'], 'url' => $x['url'], 'title' => mb_substr(trim($x['t']), 0, 90), 'new' => $n]; }
         return $o;

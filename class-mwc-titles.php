@@ -31,6 +31,7 @@ class MWC_Titles {
     /* ---------- عناوين يوتيوب اللي نزلت قبل كده: بتتغير بالتدريج، والقديم محفوظ في السجل ---------- */
     static function o() { $o = get_option(self::OPT, []); return array_merge(['done' => [], 'd' => '', 'n' => 0, 'list' => [], 'at' => 0, 'e' => ''], is_array($o) ? $o : []); }
     static function tick() {
+        return;   // علي 2026-12-29: المنشور ما بيتعدلش أبدًا، الشغل جديد بس
         if (get_transient('mwc_titles_w') || !class_exists('MWC_Comments') || !class_exists('MWC_Clean') || substr(MWC_Status::base()['dir'], -19) !== '/uploads/mwc-status') return; set_transient('mwc_titles_w', 1, 1500);
         $h = (int) MWC_Store::riyadh('G'); if ($h < 9 || $h > 22) return; $o = self::o(); $day = MWC_Store::riyadh('Y-m-d'); if ($o['d'] !== $day) { $o['d'] = $day; $o['n'] = 0; } if ($o['n'] >= self::DAY) return;
         if (empty($o['both'])) { $o['both'] = 1; $o['at'] = 0; }   // جولة على كل العناوين: أي عنوان فيه مدينة واحدة يبقى مكة وجدة (علي 2026-12-29)

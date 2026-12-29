@@ -40,10 +40,10 @@ class MWC_Clean {
         if (!self::GO) return; $day = MWC_Store::riyadh('Y-m-d'); if ($o['d'] !== $day) { $o['d'] = $day; $o['n'] = 0; } $k = 0;
         if (($o['wait'] ?? 0) > time()) return;
         foreach ($o['yt'] as $id => &$x) {
-            if (isset($x['done']) || ($x['tr'] ?? 0) >= 3 || $k >= 6 || $o['n'] >= self::DAY) continue; $k++; $o['n']++; $x['tr'] = ($x['tr'] ?? 0) + 1;
+            if ($x['act'] === 'title' || isset($x['done']) || ($x['tr'] ?? 0) >= 3 || $k >= 6 || $o['n'] >= self::DAY) continue; $k++; $o['n']++; $x['tr'] = ($x['tr'] ?? 0) + 1;
             try { $x['done'] = $x['act'] === 'private' ? self::hide($C[$x['c']] ?? self::owner($C, $id), $id) : self::retitle($C[$x['c']], $id, $x['kw']); unset($x['e']); } catch (Throwable $e) { $x['e'] = mb_substr($e->getMessage(), 0, 160); if (stripos($x['e'], 'insufficient') !== false || strpos($x['e'], 'HTTP 401') === 0) { $x['tr'] = 0; $o['n']--; $o['need'] = $x['c']; $o['wait'] = time() + 600; break; } if (stripos($x['e'], 'quota') !== false) { $o['n'] = self::DAY; $x['tr']--; break; } }
         }
-        unset($x); if ($k) { update_option(self::OPT, $o, false); if (!array_filter($o['yt'], function ($x) { return !isset($x['done']); })) MWC_Design::logx('🧹 يوتيوب اتنضف: ' . count(array_filter($o['yt'], function ($x) { return $x['act'] === 'private'; })) . ' خاص • ' . count(array_filter($o['yt'], function ($x) { return $x['act'] === 'title'; })) . ' عنوان اتظبط'); }
+        unset($x); if ($k) { update_option(self::OPT, $o, false); if (!array_filter($o['yt'], function ($x) { return $x['act'] !== 'title' && !isset($x['done']); })) MWC_Design::logx('🧹 يوتيوب اتنضف: ' . count(array_filter($o['yt'], function ($x) { return $x['act'] === 'private'; })) . ' خاص • ' . count(array_filter($o['yt'], function ($x) { return $x['act'] === 'title'; })) . ' عنوان اتظبط'); }
     }
     static function scan($o, $C) {
         $ours = (array) get_option('mwc_yt_titles', []);
