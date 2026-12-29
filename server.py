@@ -17,7 +17,7 @@ TONES = {
     'system':   dict(speed=1.04, k=.99, gap=.32, vary=0, eq='highpass=f=140,equalizer=f=1800:t=q:w=1:g=2,lowpass=f=9000', comp=4),
     'comic':    dict(speed=1.12, k=1.07, gap=.20, vary=.055, eq='equalizer=f=2400:t=q:w=1:g=2.5'),
 }
-LOCK = threading.Lock(); _tts = None
+LOCK, EAR = threading.Lock(), threading.Lock(); _tts = None
 
 
 def tts():
@@ -127,7 +127,7 @@ def stt(raw):
     av_mb = next((int(l.split()[1]) // 1024 for l in open('/proc/meminfo') if l.startswith('MemAvailable')), 9999)
     if av_mb < 1100: raise RuntimeError('busy')
     x = decode(raw, 16000)
-    with LOCK, tempfile.NamedTemporaryFile(suffix='.f32') as f:
+    with EAR, tempfile.NamedTemporaryFile(suffix='.f32') as f:
         x.tofile(f.name); p = subprocess.run([sys.executable, __file__, 'stt', f.name], capture_output=True, timeout=240)
     if p.returncode: raise RuntimeError('stt ' + p.stderr.decode(errors='replace')[-200:])
     return json.loads(p.stdout.decode().strip().splitlines()[-1])['text']
