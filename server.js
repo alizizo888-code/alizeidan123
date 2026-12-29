@@ -78,7 +78,8 @@ function simulate(c, urls) {
 const waiting = new Map();
 http.createServer((q, r) => {
   const u = new URL(q.url, 'http://x'), id = randomUUID(); if (u.pathname !== '/start') { r.writeHead(404); return r.end(); } const d = dials.get(u.searchParams.get('dial') || ''), from = d ? d.to : (u.searchParams.get('from') || '').replace(/[^\d+]/g, '').slice(0, 20);
-  if (!cfg || !cfg.on && !d || active.size >= MAX || !cache.has(d ? 'hello_out' : cfg.open ? 'hello' : 'closed')) { r.end('busy'); return; }   // من غير جملة «المكالمة مسجلة» السنترال ما بيردش waiting.set(id, {from, chan: u.searchParams.get('chan') || '', d}); setTimeout(() => waiting.delete(id), 20000); r.end(id);
+  if (!cfg || !cfg.on && !d || active.size >= MAX || !cache.has(d ? 'hello_out' : cfg.open ? 'hello' : 'closed')) { r.end('busy'); return; }   // من غير جملة «المكالمة مسجلة» السنترال ما بيردش
+  waiting.set(id, {from, chan: u.searchParams.get('chan') || '', d}); setTimeout(() => waiting.delete(id), 20000); r.end(id);
 }).listen(HPORT, process.env.PBX_BIND || '0.0.0.0');
 net.createServer(s => {
   let b = Buffer.alloc(0), c = null; s.setNoDelay(true); const fr = (k, d) => { const h = Buffer.alloc(3); h[0] = k; h.writeUInt16BE(d.length, 1); if (!s.destroyed) s.write(Buffer.concat([h, d])); };
