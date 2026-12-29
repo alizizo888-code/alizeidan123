@@ -4,7 +4,7 @@
  *  بيغذّي: عنوان يوتيوب، اسم الملف، معرض الموقع وخريطة الصور في جوجل، أول سطر في البوست، وعناوين يوتيوب القديمة بالتدريج. */
 if (!defined('ABSPATH')) exit;
 class MWC_Titles {
-    const OPT = 'mwc_titles', DAY = 21;   // عناوين قديمة في اليوم لكل القنوات
+    const OPT = 'mwc_titles_v2', DAY = 21;   // عناوين قديمة في اليوم لكل القنوات
     static $hook = ''; static $q = '';
     static function b($sk) { return $sk !== '' && class_exists('MWC_Story') ? (MWC_Story::bank()[(string) $sk] ?? []) : []; }
     static function clean($t) { return trim((string) preg_replace(['~https?://\S+|#[^\s#]+|[\x{2190}-\x{2BFF}\x{FE0F}\x{20E3}\x{200D}\x{1F000}-\x{1FAFF}]~u', '~\s+~u'], ['', ' '], (string) $t), " \t\n:-–—"); }

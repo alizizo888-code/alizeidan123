@@ -18,7 +18,10 @@ class MWC_Clean {
     static function story($text) {
         static $M = null; if ($M === null) { $M = []; foreach (MWC_Story::bank() as $k => $b) { $s = self::nz(implode(' ', array_slice(explode("\n", (string) $b['cap']), 0, 2))); if (mb_strlen($s) >= 14) $M[$k] = mb_substr($s, 0, 44); } }
         $t = self::nz($text); if (strpos($t, self::nz('حلقات ورا بعض')) !== false) return 'comp'; $best = ''; $l = 0; foreach ($M as $k => $s) if (mb_strlen($s) > $l && strpos($t, $s) !== false) { $best = $k; $l = mb_strlen($s); }
-        if ($best === '') foreach (MWC_Story::bank() as $k => $b) { $s = self::nz($b['hk'] ?? ''); if (mb_strlen($s) >= 14 && mb_strlen($s) > $l && strpos($t, $s) !== false) { $best = $k; $l = mb_strlen($s); } }   // العنوان الخاطف
+        if ($best === '') {   // صياغة قديمة أو عنوان خاطف: أول سطر أو الجملة، في أول الكلام بس (الجمل الثابتة آخر البوست بتتكرر في كله)
+            static $H = null; if ($H === null) { $H = []; foreach (MWC_Story::bank() as $k => $b) foreach ([strtok((string) $b['cap'], "\n"), $b['hk'] ?? ''] as $s) { $s = self::nz($s); if (mb_strlen($s) >= 15) $H[$s] = isset($H[$s]) && $H[$s] !== $k ? '' : $k; } }
+            $t = self::nz(mb_substr((string) $text, 0, 230)); foreach ($H as $s => $k) if ($k !== '' && mb_strlen($s) > $l && strpos($t, (string) $s) !== false) { $best = $k; $l = mb_strlen($s); }
+        }
         return $best;
     }
     const MUTED = ['ntf-1' => 1, 'rate-1' => 1];   // النسخ اللي نزلت قبل ما يتسجلوا بصوت
