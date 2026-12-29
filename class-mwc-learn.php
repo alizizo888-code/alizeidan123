@@ -8,7 +8,7 @@ class MWC_Learn {
     const OPT = 'mwc_learn', KEEP = 1200, MINN = 4;
     static function o() { $o = get_option(self::OPT, []); return array_merge(['p' => [], 'rk' => [], 'day' => '', 'bf' => 0], is_array($o) ? $o : []); }
     static function add(&$o, $ch, $n, $id, $at) {
-        if (!in_array($ch['p'], ['youtube', 'instagram'], true)) return; $sk = (string) (MWC_Status::meta_of(MWC_Status::VF, $n)['story'] ?? ''); if ($sk === '') return;
+        if (!in_array($ch['p'], ['youtube', 'instagram', 'facebook'], true)) return; $sk = (string) (MWC_Status::meta_of(MWC_Status::VF, $n)['story'] ?? ''); if ($sk === '') return;
         $id = (string) $id; if (!preg_match($ch['p'] === 'youtube' ? '~^[\w-]{11}$~' : '~^\d{10,}$~', $id)) return;
         $o['p'][$ch['p'] . $id] = ['p' => $ch['p'], 'c' => $ch['id'], 'i' => $id, 'k' => $sk, 'at' => (int) $at, 'v' => null];
     }
@@ -24,9 +24,13 @@ class MWC_Learn {
             $o['bf'] = 1; $by = []; foreach ($C as $c) $by[$c['name']][] = $c;
             foreach (array_reverse((array) get_option(MWC_Social::LOG, [])) as $l) if (!empty($l['ok']) && ($l['f'] ?? '') === MWC_Status::VF && mb_strpos((string) $l['msg'], 'ستوري') === false) { $w = preg_split('~\s+~', trim((string) $l['msg'])); foreach ($by[$l['ch']] ?? [] as $c) self::add($o, $c, $l['n'], end($w), $l['at']); }
         }
-        $now = time(); $yt = []; $ig = 0;
+        $now = time(); $yt = []; $ig = 0; $fbn = 0;
         foreach ($o['p'] as $k => $x) { $age = $now - $x['at']; if ($age < 20 * 3600 || $age > 14 * 86400 || !isset($C[$x['c']])) continue;
             if ($x['p'] === 'youtube') $yt[$x['c']][$x['i']] = $k;
+            elseif ($x['p'] === 'facebook') { if ($fbn++ >= 40) continue; try {   // مشاهدات ريلز فيسبوك (علي 2026-12-29): بيدخل في ترتيب النوعيات زي يوتيوب
+                $r = MWC_Social::http('GET', 'https://graph.facebook.com/' . MWC_Social::GV . '/' . $x['i'] . '/video_insights?' . http_build_query(['metric' => 'blue_reels_play_count', 'access_token' => $C[$x['c']]['auth']['token'] ?? '']));
+                $v = (int) ($r['data'][0]['values'][0]['value'] ?? -1); if ($v < 0) { $r = MWC_Social::http('GET', 'https://graph.facebook.com/' . MWC_Social::GV . '/' . $x['i'] . '?' . http_build_query(['fields' => 'views', 'access_token' => $C[$x['c']]['auth']['token'] ?? ''])); $v = (int) ($r['views'] ?? 0); }
+                $o['p'][$k]['v'] = $v; } catch (Throwable $e) {} }
             elseif ($ig < 40) { $ig++; try { $r = MWC_Social::http('GET', MWC_Social::gc($C[$x['c']], $x['i']) . '?' . http_build_query(['fields' => 'like_count,comments_count', 'access_token' => $C[$x['c']]['auth']['token'] ?? ''])); $o['p'][$k]['v'] = 1 + (int) ($r['like_count'] ?? 0) + 3 * (int) ($r['comments_count'] ?? 0); } catch (Throwable $e) {} } }
         foreach ($yt as $c => $ids) foreach (array_chunk($ids, 50, true) as $part) try {
             $r = MWC_Comments::yt('GET', 'videos', ['part' => 'statistics', 'id' => implode(',', array_keys($part)), 'maxResults' => 50], $C[$c]);

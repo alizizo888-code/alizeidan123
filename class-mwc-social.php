@@ -703,6 +703,38 @@ class MWC_Social {
     static function held($c) { return (int) ($c['hold'] ?? 0) > time(); }
     /** المحتوى اللي ما اتنشرش يرجع للدور */
     static function unuse(&$c, $f, $n) { if (!empty($c['used'][$f])) $c['used'][$f] = array_values(array_diff((array) $c['used'][$f], [$n])); }
+    /**
+     * 🚦 حد النشر (علي 2026-12-29 «اعتمد كل حاجة انت شايفها صح»): صفحة جديدة بتنزل 50 حاجة في اليوم = سبام عند ميتا، فالوصول كله بيقع والطابور بيتأخر.
+     * لكل حساب فيسبوك/انستجرام: عدد في اليوم لكل نوع، ومسافة بين الريلز، والريلز في أوقات الذروة بس. الزيادة بترجع للمكتبة (ما بتتحرقش)، والستوري الزيادة بتتشال.
+     * «وزّع دلوقتي» اليدوي مش عليه حد. التعديل من option mwc_soc_budget بنفس الشكل.
+     */
+    const BUDGET = [
+        'facebook' => ['reel' => 3, 'post' => 1, 'story' => 1, 'text' => 1, 'gap' => 2.5, 'peak' => [12, 13, 14, 19, 20, 21, 22]],
+        'instagram' => ['reel' => 2, 'post' => 1, 'story' => 1, 'text' => 0, 'gap' => 4, 'peak' => [12, 13, 14, 19, 20, 21, 22]],
+    ];
+    static function budget($p) { $o = get_option('mwc_soc_budget', []); $b = self::BUDGET[$p] ?? null; if (!$b) return null; return is_array($o) && !empty($o[$p]) && is_array($o[$p]) ? array_merge($b, $o[$p]) : $b; }
+    static function gate($ch, &$it, $txt) {
+        if (($it['why'] ?? '') === 'manual' || !($b = self::budget($ch['p'] ?? ''))) return 'go';
+        $k = $txt ? 'text' : (($it['fmt'] ?? 'post') === 'story' ? 'story' : ((($it['fmt'] ?? 'post') === 'reel' || MWC_Status::is_video((string) ($it['n'] ?? ''))) ? 'reel' : 'post'));
+        $now = new DateTime('now', new DateTimeZone('Asia/Riyadh')); $day = $now->format('Y-m-d'); $h = (int) $now->format('G');
+        $g = get_option('mwc_soc_gate', []); if (!is_array($g) || ($g['day'] ?? '') !== $day) $g = ['day' => $day, 'n' => [], 'last' => $g['last'] ?? [], 'drop' => 0];
+        $id = $ch['id']; $done = (int) ($g['n'][$id][$k] ?? 0);
+        if ($done >= (int) $b[$k]) { $g['drop'] = (int) $g['drop'] + 1; update_option('mwc_soc_gate', $g, false); return 'drop'; }
+        if ($k === 'reel') {
+            $peak = (array) $b['peak']; $wait = 0;
+            if (!in_array($h, $peak, true)) { $nx = null; foreach ($peak as $x) if ($x > $h) { $nx = $x; break; } $t = clone $now; if ($nx === null) { $t->modify('+1 day'); $nx = $peak[0]; } $t->setTime($nx, wp_rand(0, 20)); $wait = $t->getTimestamp() - time(); }
+            $last = (int) ($g['last'][$id] ?? 0); $gap = (int) round((float) $b['gap'] * 3600); if ($last && time() - $last < $gap) $wait = max($wait, $last + $gap - time());
+            if ($wait > 0) { $it['due'] = time() + $wait; return 'later'; }
+            $g['last'][$id] = time();
+        }
+        $g['n'][$id][$k] = $done + 1; update_option('mwc_soc_gate', $g, false); return 'go';
+    }
+    static function fb_nolinks($cap) { return trim((string) preg_replace(['~^.*https?://\S+.*$\n?~mu', '~\n{3,}~u'], ['', "\n\n"], (string) $cap)); }
+    /** أول كومنت على بوست/ريلز فيسبوك فيه لينك الاتصال والواتساب (لو الصفحة مش مدية صلاحية الكومنت، النشر نفسه ما بيتأثرش) */
+    static function fb_link_comment($ch, $id) {
+        $id = trim((string) $id); if (!preg_match('~^[\d_]{8,}$~', $id)) return;
+        try { self::http('POST', self::g($id . '/comments'), ['timeout' => 15, 'body' => ['message' => "📞 اتصال مباشر: https://oxygen11.com/call\n💬 واتساب: https://oxygen11.com/wa", 'access_token' => $ch['auth']['token'] ?? '']]); } catch (Throwable $e) {}
+    }
     static function drain($max) {
         $q = get_option(self::Q, []); if (!is_array($q) || !$q) return;
         if (get_transient('mwc_soc_lock')) return; set_transient('mwc_soc_lock', 1, 170);
@@ -727,6 +759,9 @@ class MWC_Social {
             if ($ch['p'] === 'x' && ($it['fmt'] ?? 'post') === 'post' && !MWC_Status::is_video((string) $it['n'])) { $it['fmt'] = 'text'; $it['topic'] = $it['f']; }   // X: نص وهاشتاجات بس (علي 2026-12-21)
             $txt = in_array($it['fmt'] ?? '', ['text', 'headline', 'slogan', 'info', 'promo'], true);
             if (MWC_Season::blocked($txt ? ['season' => $it['season'] ?? ''] : MWC_Status::meta_of($it['f'], $it['n']))) continue;   // المناسبة خلصت والمنشور لسه في الطابور: ما ينزلش
+            $gk = self::gate($ch, $it, $txt);   // حد يومي ومسافة وأوقات ذروة لفيسبوك وانستجرام (علي 2026-12-29)
+            if ($gk === 'later') { $q[] = $it; continue; }
+            if ($gk === 'drop') { if (!$txt && ($it['fmt'] ?? '') !== 'story') { $c[$idx] = $ch; self::unuse($c[$idx], $it['f'], $it['n'] ?? ''); self::put_chans($c); } continue; }
             if (!$txt && !is_file($file)) { self::log($ch['name'], $it['f'], $it['n'], false, 'الملف اتشال من المكتبة'); continue; }
             if (!$txt && self::vonly($ch) && !MWC_Status::is_video($it['n']) && ($it['why'] ?? '') !== 'manual') continue;
             $done++;
@@ -738,6 +773,7 @@ class MWC_Social {
                     if ($id === false) { self::log($ch['name'], $it['f'], $it['n'], false, $tag . ': ' . self::P[$ch['p']] . ' مالوش بوست نص بس'); continue; }
                 } else {
                 MWC_PostLib::$acc = self::nth_of($ch) ? $ch['id'] : ''; $cap = self::caption($it['f'], $it['n'], $ch['p']); MWC_PostLib::$acc = '';
+                if ($ch['p'] === 'facebook') $cap = self::fb_nolinks($cap);   // اللينك في البوست بيقلل وصول فيسبوك: بيروح أول كومنت
                 if ($vid || $fmt !== 'post') {
                     $id = self::media($ch, $it, $file, $url, $cap, $vid, $fmt);
                     if ($id === false) { self::log($ch['name'], $it['f'], $it['n'], false, $tag . ': ' . self::P[$ch['p']] . ' مالوش النوع ده'); continue; }
@@ -756,6 +792,7 @@ class MWC_Social {
                 }
                 else { self::pack($ch, $it['f'], $it['n'], $url, $cap); $id = 'باقة جاهزة'; }
                 }
+                if (!$txt && $ch['p'] === 'facebook' && $fmt !== 'story') self::fb_link_comment($ch, $id);
                 $ch['last'] = ['at' => time(), 'ok' => 1, 'msg' => '']; self::log($ch['name'], $it['f'], $it['n'], true, $tag . ' ' . (string) $id); if (class_exists('MWC_Design')) MWC_Design::published($ch, $it, $id); if (class_exists('MWC_Learn')) MWC_Learn::published($ch, $it, $id);
                 if (!$txt && in_array(MWC_Status::meta_of($it['f'], $it['n'])['state'] ?? 'ready', ['ready', 'scheduled'], true)) MWC_Status::meta_put($it['f'], $it['n'], ['state' => 'published', 'pub_at' => time()]);   // المكتبة تبيّن اللي اتنشر
             } catch (MWC_Later $l) {   // المنصة لسه بتجهّز الفيديو: نرجع له بعد شوية

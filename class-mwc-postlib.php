@@ -300,7 +300,7 @@ class MWC_PostLib {
         $d = self::details($folder, $seed); $lo = self::locale($seed);
         $tags = array_values(array_unique(array_merge($tags, array_slice($lo['tags'], 0, $platform === 'instagram' ? 7 : 4), [self::seeded_pick(self::tags()['deals'], $seed . 'dl', 1)[0] ?? '#عروض'])));
         // (2026-12-22) انستجرام حده الرسمي 5 هاشتاجات وثريدز 1، والحشو بيقلل الوصول: قليل ومحلي — مكة + حي + جدة + الخدمة + عرض
-        $cap_n = ['instagram' => 5, 'facebook' => 7, 'threads' => 1, 'tiktok' => 5, 'youtube' => 5][$platform] ?? 0;
+        $cap_n = ['instagram' => 5, 'facebook' => 5, 'threads' => 1, 'tiktok' => 5, 'youtube' => 5][$platform] ?? 0;
         if ($cap_n) { $svc = self::seeded((array) (self::tags()[self::FMAP[$folder][0] ?? 'maint'] ?? []), $seed . 'svc'); $l3 = array_slice($lo['tags'], 0, 3);
             $home = $folder === 'cold-maint' ? (self::seeded_pick(self::tags()['deals'], $seed . 'dl', 1)[0] ?? '#عروض') : self::seeded_pick(self::HOME, $seed . 'hm', 1)[0];   // آخر هاشتاج لأهل البيت
             if (self::$sz) $tags = array_slice(array_values(array_unique(array_filter([self::$sz['tags'][0], $svc[0] ?? '', $l3[0] ?? '', self::$sz['tags'][1] ?? '', $l3[2] ?? '']))), 0, $cap_n);

@@ -136,7 +136,7 @@ $sc = $x['s'] ?? ''; $md = $x['mode'] ?? ''; $up = $sc === 'hot' || $md === 'bad
         return MWC_Long::add(['k' => 'illus/story', 'top' => $b['f'], 'vid' => 1, 'story' => $b['l'], 'voice' => $voice, 'vl' => $vl, 'vo' => $vo, 'sk' => $k, 'cap' => $b['cap']]);
     }
     /** أول ما الحكاية تجهز تتنشر على طول (علي 2026-12-22)، زيادة على المعدل اليومي: واحدة كل نص ساعة، وبحد لكل منصة عشان ما تتحظرش */
-    const XCAP = ['facebook' => 14, 'instagram' => 8, 'youtube' => 4, 'threads' => 12, 'tiktok' => 2]; const XWA = 4;
+    const XCAP = ['facebook' => 3, 'instagram' => 2, 'youtube' => 4, 'threads' => 12, 'tiktok' => 2]; const XWA = 4;
     /** حسابات نفس المنصة بالدور: اللي نشر أقل النهارده ياخد الجديد الأول، والباقي ياخد من المكتبة اللي لسه ما نزلتش عنده */
     static function turn($c, $x) { foreach ($c as $i => &$y) $y['_i'] = $i; unset($y); usort($c, function ($a, $b) use ($x) { return [(int) ($x[$a['id']] ?? 0), $a['_i']] <=> [(int) ($x[$b['id']] ?? 0), $b['_i']]; }); return $c; }
     static function unturn($c) { usort($c, function ($a, $b) { return $a['_i'] <=> $b['_i']; }); foreach ($c as &$y) unset($y['_i']); unset($y); return $c; }
