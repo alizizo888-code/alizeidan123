@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) exit;
  */
 class MWC_Voice {
     const URL = 'https://vps.oxygen11.com', OPT = 'mwc_voice', DB = 1, MAX = 1500;
-    const DEF = ['on' => 1, 'voice' => 5, 'tone' => 'friendly', 'thick' => 0, 'awe' => 0, 'speed' => 1, 'keep' => 1, 'fallback' => 0, 'learn' => 1];
+    const DEF = ['on' => 1, 'voice' => 5, 'tone' => 'friendly', 'thick' => 3, 'awe' => 0, 'speed' => 1, 'keep' => 1, 'fallback' => 0, 'learn' => 1];
     const VOICES = [5 => ['فهد', 'الأقرب لصوت الواتساب الحالي'], 8 => ['خالد', 'هادي ومتزن'], 6 => ['سالم', 'عميق وثابت'], 9 => ['عبدالعزيز', 'تخين وفخم'], 7 => ['ناصر', 'غليظ وناشف'], 0 => ['سارة', 'نسائي طبيعي'], 1 => ['ريم', 'نسائي خفيف'], 2 => ['نورة', 'نسائي هادي'], 3 => ['هند', 'نسائي نشيط'], 4 => ['منى', 'نسائي رزين']];
     const TONES = ['friendly' => 'ودودة', 'formal' => 'رسمية', 'system' => 'نظامية', 'sharp' => 'حادة', 'comic' => 'كوميدية'];
 
