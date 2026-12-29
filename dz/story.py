@@ -565,7 +565,7 @@ def _ofcard(x):
     d.text((480, 96), q, font=D.F(9, z), fill=(8, 60, 120), anchor='mm', direction='rtl'); n = D.tw(x['p'], D.F(9, 330)); f = D.F(9, 100); X = 480 + 120
     d.text((X, 370), x['p'], font=D.F(9, 330), fill=(220, 38, 38), anchor='mm'); d.text((X - n / 2 - 40, 420), 'ريال', font=f, fill=(220, 38, 38), anchor='rm', direction='rtl')
     o = 'بدل ' + x['old'] + ' ريال'; f = D.F(9, 74); w = D.tw(o, f); d.text((480, 590), o, font=f, fill=(100, 116, 139), anchor='mm', direction='rtl'); d.line((480 - w / 2 - 14, 600, 480 + w / 2 + 14, 580), fill=(220, 38, 38), width=9)
-    d.text((480, 690), 'داخلي وخارجي • ضمان 15 يوم • السعر قبل الضريبة', font=D.F(9, 38), fill=(20, 26, 48), anchor='mm', direction='rtl'); return im
+    d.text((480, 690), x.get('sub') or 'داخلي وخارجي • ضمان 15 يوم • السعر قبل الضريبة', font=D.F(9, 38), fill=(20, 26, 48), anchor='mm', direction='rtl'); return im
 def _ofhead(x):
     im = Image.new('RGBA', (1000, 170), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle((60, 10, 940, 160), 75, fill=(255, 210, 31), outline=(255, 255, 255), width=8); d.text((455, 80), 'عرض محدود', font=D.F(9, 82), fill=(120, 14, 14), anchor='mm', direction='rtl'); im.alpha_composite(D.emo('23f3', 104), (818, 33)); return im
 def _digit(s, l):
@@ -574,7 +574,7 @@ def sc_offer(c, t, T, o):
     """العرض المحدود: بطاقة السعر، أو العدّاد التنازلي الحقيقي لحد نهاية العرض"""
     x = o['of']; _sunburst(c, t); g = ez(t / .3); c.save(); c.translate(540, 420); c.scale(g + .001, g + .001); c.rotate(.02 * math.sin(t * 7)); put(c, cached('ofh', 1000, 170, lambda k: put(k, surf(_ofhead(x)), 0, 0)), -500, -85); c.restore()
     if not o.get('cd'):
-        e = ez((t - .12) / .3); z = e * (1 + .12 * math.sin(min(1, max(0, t - .12) / .5) * math.pi) + .012 * math.sin(t * 6)); c.save(); c.translate(540, 940); c.scale(z + .001, z + .001); put(c, cached('ofc' + x['p'] + x['q'], 960, 760, lambda k: put(k, surf(_ofcard(x)), 0, 0)), -480, -380); c.restore()
+        e = ez((t - .12) / .3); z = e * (1 + .12 * math.sin(min(1, max(0, t - .12) / .5) * math.pi) + .012 * math.sin(t * 6)); c.save(); c.translate(540, 940); c.scale(z + .001, z + .001); put(c, cached('ofc' + x['p'] + x['q'] + str(x.get('sub')), 960, 760, lambda k: put(k, surf(_ofcard(x)), 0, 0)), -480, -380); c.restore()
     else:
         e = ez(t / .3); c.save(); c.translate(540, 720); c.rotate(.16 * math.sin(t * 9) * (1 if t % 1.4 < .8 else .15)); z = e * (1 + .05 * math.sin(t * 6)); c.scale(z + .001, z + .001); put(c, cached('ofg', 330, 330, lambda k: put(k, surf(D.emo('23f3', 330)), 0, 0)), -165, -165); c.restore()
         e = ez((t - .15) / .25); z = e * (1 + .10 * math.sin(min(1, max(0, t - .15) / .4) * math.pi) + .02 * math.sin(t * 7)); c.save(); c.translate(540, 985); c.scale(z + .001, z + .001); tput(c, txt(x['hl'], 116, '#ffffff', 9, '#7f1d1d'), 0, 0); c.restore()
@@ -963,7 +963,7 @@ def sc_bill(c, t, T, o):
     """فاتورة الإهمال: ورقة بتطلع من الطابعة بند بند، وفي الآخر ختم"""
     _sunburst(c, t * .5, '#134e4a', '#0f766e'); it = o['it']; n = len(it); H1 = 250 + n * 128 + (190 if o.get('tot') else 40); g = ez(t / .45)
     def pg(k):
-        box(k, 0, 0, 860, H1, 10, '#fffef5'); [poly(k, [(i * 43, H1 - 1), (i * 43 + 21.5, H1 + 22), (i * 43 + 43, H1 - 1)], '#fffef5') for i in range(20)]; tput(k, txt(o['hd'], 84, '#0f172a'), 430, 82); tput(k, txt('الصندوق: مكيفك العزيز', 42, '#64748b'), 430, 164); [box(k, 40 + i * 27, 212, 15, 5, 2, '#94a3b8') for i in range(29)]
+        box(k, 0, 0, 860, H1, 10, '#fffef5'); [poly(k, [(i * 43, H1 - 1), (i * 43 + 21.5, H1 + 22), (i * 43 + 43, H1 - 1)], '#fffef5') for i in range(20)]; tput(k, txt(o['hd'], 84, '#0f172a'), 430, 82); tput(k, txt(o.get('sub') or 'الصندوق: مكيفك العزيز', 42, '#64748b'), 430, 164); [box(k, 40 + i * 27, 212, 15, 5, 2, '#94a3b8') for i in range(29)]
         for i, (a, b) in enumerate(it):
             y = 286 + i * 128; za = 54
             while D.tw(a, D.F(9, za)) + D.tw(b, D.F(9, 46)) > 740: za -= 2
