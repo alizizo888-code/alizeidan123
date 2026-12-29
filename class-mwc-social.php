@@ -33,7 +33,7 @@ class MWC_Social {
         $r('/social/group', 'POST', [__CLASS__, 'group_save'], $auth);
         $r('/social/now', 'POST', [__CLASS__, 'now'], $auth);
         $r('/social/pack', 'POST', [__CLASS__, 'pack_done'], $auth);
-        $r('/social/cb/(?P<p>meta|x|tiktok|google|threads|instagram)', 'GET', [__CLASS__, 'callback'], '__return_true');
+        $r('/social/cb/(?P<p>meta|x|tiktok|google|threads|instagram|snapchat)', 'GET', [__CLASS__, 'callback'], '__return_true');
         $r('/social/render/jobs', 'GET', [__CLASS__, 'render_jobs'], '__return_true');
         $r('/social/render/done', 'POST', [__CLASS__, 'render_done'], '__return_true');
     }
@@ -53,7 +53,7 @@ class MWC_Social {
     static function state() {
         if ($e = self::guard()) return $e;
         $a = self::apps(); $apps = [];
-        foreach (['meta', 'instagram', 'x', 'tiktok', 'google', 'threads'] as $k) $apps[$k] = ['id' => (string) ($a[$k]['id'] ?? ''), 'config' => (string) ($a[$k]['config'] ?? ''), 'has_secret' => !empty($a[$k]['secret']), 'redirect' => self::redirect($k)];
+        foreach (['meta', 'instagram', 'x', 'tiktok', 'google', 'threads', 'snapchat'] as $k) $apps[$k] = ['id' => (string) ($a[$k]['id'] ?? ''), 'config' => (string) ($a[$k]['config'] ?? ''), 'has_secret' => !empty($a[$k]['secret']), 'redirect' => self::redirect($k)];
         $ch = array_map(function ($c) {
             return ['id' => $c['id'], 'p' => $c['p'], 'pname' => self::P[$c['p']] ?? $c['p'], 'name' => $c['name'], 'src' => self::src_of($c), 'direct' => self::direct($c) ? 1 : 0, 'warm' => self::warm_left($c), 'on' => !empty($c['on']), 'per_day' => (int) ($c['per_day'] ?? 0), 'mode' => $c['mode'] ?? 'all', 'story' => self::wants($c, 'story'), 'vid' => self::wants($c, 'vid'), 'folders' => ($c['mode'] ?? 'all') === 'custom' ? array_values((array) ($c['folders'] ?? [])) : MWC_Status::enabled(),
                 'last' => $c['last'] ?? null, 'note' => trim((self::held($c) ? '😴 الحساب وصل حد المنصة وبيرتاح لحد ' . wp_date('j/n g:i a', (int) $c['hold'], new DateTimeZone('Asia/Riyadh')) . '. ' : '') . ($c['note'] ?? '')), 'hold' => self::held($c) ? (int) $c['hold'] : 0, 'progress' => self::progress($c), 'view' => self::view_url($c), 'last_post' => self::last_post($c)];
@@ -109,7 +109,7 @@ class MWC_Social {
     static function apps_save(WP_REST_Request $req) {
         if ($e = self::guard()) return $e;
         $p = $req->get_json_params() ?: []; $a = self::apps(); $k = (string) ($p['app'] ?? '');
-        if (!in_array($k, ['meta', 'instagram', 'x', 'tiktok', 'google', 'threads'], true)) return new WP_Error('bad', 'منصة غير معروفة', ['status' => 400]);
+        if (!in_array($k, ['meta', 'instagram', 'x', 'tiktok', 'google', 'threads', 'snapchat'], true)) return new WP_Error('bad', 'منصة غير معروفة', ['status' => 400]);
         $a[$k] = $a[$k] ?? [];
         if (isset($p['id'])) $a[$k]['id'] = sanitize_text_field((string) $p['id']);
         if (isset($p['config'])) $a[$k]['config'] = preg_replace('~\D~', '', (string) $p['config']);
@@ -123,10 +123,10 @@ class MWC_Social {
     static function connect(WP_REST_Request $req) {
         if ($e = self::guard()) return $e;
         $p = $req->get_json_params() ?: []; $k = (string) ($p['app'] ?? ''); $a = self::apps()[$k] ?? [];
-        if ($k === 'snapchat') {   // Snap بتفتح النشر الأوتوماتيك بموافقة خاصة على التطبيق: لحد ساعتها باقة جاهزة بتتشارك بضغطة من الموبايل
+        if ($k === 'snapchat' && empty($p['api'])) {   // Snap بتفتح النشر الأوتوماتيك بموافقة خاصة على التطبيق: لحد ساعتها باقة جاهزة بتتشارك بضغطة من الموبايل
             $u = strtolower(preg_replace('~[^A-Za-z0-9._-]~', '', (string) ($p['name'] ?? ''))); if (strlen($u) < 3) return new WP_Error('bad', 'اكتب يوزر سناب شات صح', ['status' => 400]);
             $c = self::chans(); foreach ($c as $x) if ($x['p'] === 'snapchat' && $x['ext'] === $u) return self::state();
-            $c[] = ['id' => 'snapchat-' . $u, 'p' => 'snapchat', 'ext' => $u, 'name' => '@' . $u, 'on' => 1, 'mode' => 'custom', 'per_day' => 2, 'folders' => isset(MWC_Status::all_folders()['designs']) ? ['designs'] : MWC_Status::enabled(), 'used' => [], 'round' => []];
+            $c[] = MWC_Snapman::fresh_acc($u);
             self::put_chans($c); return self::state();
         }
         if ($k === 'haraj') {   // حراج مالوش ربط رسمي: قناة يدوية بباقة يومية جاهزة
@@ -148,6 +148,7 @@ class MWC_Social {
             'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256']);
         elseif ($k === 'instagram') $url = 'https://www.instagram.com/oauth/authorize?' . http_build_query(['force_reauth' => 'true', 'client_id' => $a['id'], 'redirect_uri' => $cb, 'response_type' => 'code', 'state' => $state,   // دخول بيوزر انستجرام نفسه، من غير صفحة فيسبوك (علي 2026-12-29)
             'scope' => 'instagram_business_basic,instagram_business_content_publish,instagram_business_manage_comments,instagram_business_manage_messages'], '', '&', PHP_QUERY_RFC3986);
+        elseif ($k === 'snapchat') $url = MWC_Snapman::url($a, $cb, $state);
         elseif ($k === 'threads') $url = 'https://threads.net/oauth/authorize?' . http_build_query(['client_id' => $a['id'], 'redirect_uri' => $cb, 'scope' => 'threads_basic,threads_content_publish', 'response_type' => 'code', 'state' => $state]);
         else $url = 'https://www.tiktok.com/v2/auth/authorize/?' . http_build_query(['client_key' => $a['id'], 'response_type' => 'code', 'redirect_uri' => $cb, 'state' => $state,
             'scope' => 'user.info.basic,video.publish,video.upload', 'disable_auto_auth' => 1, 'code_challenge' => self::b64u(hash('sha256', $ver, true)), 'code_challenge_method' => 'S256']);
@@ -171,6 +172,7 @@ class MWC_Social {
             elseif ($k === 'google') $n = self::yt_link($a, $code, $cb, $t['ver']);
             elseif ($k === 'threads') $n = self::th_link($a, $code, $cb);
             elseif ($k === 'instagram') $n = self::ig_link($a, $code, $cb);
+            elseif ($k === 'snapchat') $n = MWC_Snapman::link($a, $code, $cb);
             else $n = self::tt_link($a, $code, $cb, $t['ver']);
         } catch (Exception $e) { return self::page('❌ الربط ما كملش', esc_html($e->getMessage())); }
         unset($S[$st]); update_option('mwc_soc_states', $S, false); $done[$st] = time(); $done = array_filter($done, function ($x) { return $x > time() - 3600; }); update_option('mwc_soc_done', $done, false);
@@ -651,7 +653,7 @@ class MWC_Social {
     static function queue_all($why) {
         $c = self::chans(); $q = get_option(self::Q, []); $q = is_array($q) ? $q : []; $n = 0;
         foreach ($c as $k => &$ch) {
-            if (empty($ch['on']) || self::held($ch)) continue;
+            if (empty($ch['on']) || self::held($ch) || $ch['p'] === 'snapchat') continue;   // سناب ليه مهامه: MWC_Snapman
             if ($why === 'daily' && !empty($ch['per_day'])) continue;   // الحساب ده ليه معدل خاص بيتوزع على اليوم
             foreach (self::eff($ch) as $f) {
                 $name = self::pick($ch, $f, $k); if (!$name) continue;
@@ -676,7 +678,7 @@ class MWC_Social {
     static function rate_tick(DateTime $now) {
         $c = self::chans(); $q = get_option(self::Q, []); $q = is_array($q) ? $q : []; $day = $now->format('Y-m-d'); $mins = (int) $now->format('G') * 60 + (int) $now->format('i'); $ch_changed = false;
         foreach ($c as $k => &$ch) {
-            $n = self::warm($ch, $ch['per_day'] ?? 0); if (empty($ch['on']) || $n < 1) continue;
+            $n = self::warm($ch, $ch['per_day'] ?? 0); if (empty($ch['on']) || $n < 1 || $ch['p'] === 'snapchat') continue;
             if (($ch['rate_day'] ?? '') !== $day) { $ch['rate_day'] = $day; $ch['rate_done'] = 0; $ch_changed = true; }
             $start = self::HOUR * 60; $span = 22 * 60 - $start; $step = $n > 1 ? $span / $n : 0;
             $due = $mins < $start ? 0 : min($n, (int) floor(($mins - $start) / max(1, $step)) + 1);

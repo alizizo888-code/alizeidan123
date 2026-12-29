@@ -64,6 +64,8 @@ function home() {
     <button class="tile" data-go="lib"><b>🖼️ مكتبة الصور والفولدرات</b><span class="muted">رفع، تصنيف، فولدرات خاصة، ZIP، نشر فوري على الواتساب</span></button>
     <button class="tile" data-go="vid"><b>🎬 الفيديوهات (ريلز • ستوري • حالات)</b><span class="muted">ارفع الفيديو مرة واحدة: يتنشر ريلز وستوري وبوست على المنصات وحالة على الواتساب — واختار كل فيديو يروح لمين</span></button>
     <button class="tile" data-go="soc"><b>🌐 المنصات والحسابات</b><span class="muted">فيسبوك، انستجرام، يوتيوب، تيك توك، X، حراج — إضافة حسابات، فولدرات ومعدل لكل حساب</span></button>
+    <button class="tile" data-go="hl"><b>📊 حالة المنصات</b><span class="muted">مين بينشر، مين ضعيف، مين واقف، والسبب والحل لكل حساب</span></button>
+    <button class="tile" data-go="sn"><b>👻 إدارة سناب شات</b><span class="muted">مهام اليوم بضغطة، تجهيز البروفايل خطوة بخطوة، والتتبع</span></button>
     <button class="tile" data-go="cm"><b>💬 التعليقات والرد الآلي</b><span class="muted">فيسبوك، انستجرام، يوتيوب، تيك توك، ماسنجر: ردود جاهزة وآلي وذكاء اصطناعي، وبيانات الفيديوهات</span></button>
     <button class="tile" data-go="pl"><b>#️⃣ البوستات والهاشتاجات</b><span class="muted">توليد آلي من فكرة، هاشتاجات لكل منصة ولكل مجموعة</span></button>
     <button class="tile" data-go="wa"><b>📱 أرقام الواتساب</b><span class="muted">«زي الكل» أو فولدرات مخصصة لكل رقم</span></button></div>`;
@@ -71,7 +73,7 @@ function home() {
   if (location.hash === '#comments') { history.replaceState(null, '', location.pathname + location.search); window.MWCCom.open(); }   // جاي من زرار الديسك أو إشعار، حتى لو لسه بيسجل دخول
 }
 async function openLib(go) {
-  if (go === 'cm') return window.MWCCom.open();
+  if (go === 'cm') return window.MWCCom.open(); if (go === 'sn') return window.MWCSnap.open(); if (go === 'hl') return window.MWCSnap.health();
   await window.MWCPub.statusFolders(go === 'vid' ? 'videos' : undefined);
   const want = {soc: '#smsoc', pl: '#smpl', wa: '#smaccf'}[go]; if (!want) return;
   for (let i = 0; i < 40 && !$(want); i++) await new Promise(r => setTimeout(r, 150));
@@ -82,6 +84,7 @@ $('#out').onclick = () => { localStorage.removeItem('mwc_token'); API.tok = ''; 
 <script src="<?php echo esc_url($lib); ?>"></script>
 <script src="<?php echo esc_url(plugins_url('comments.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/comments.js')); ?>"></script>
 <script>API.tok ? home() : login();</script>
+<script src="<?php echo esc_url(plugins_url('snap.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/snap.js')); ?>"></script>
 <script>window.MWC_WS = 'oxygen';</script><script src="<?php echo esc_url(plugins_url('ws.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/ws.js')); ?>"></script>
 </body></html><?php
     exit;
