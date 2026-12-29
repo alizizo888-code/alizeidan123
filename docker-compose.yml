@@ -1,0 +1,55 @@
+# مشروع mq-voice: استوديو الصوت المحلي (نطق وتفريغ) من غير أي API. مفيش أسرار هنا (PUB مفتاح عام، نفس مفتاح mq-pdf)
+services:
+  voice:
+    image: python:3.12-slim
+    restart: unless-stopped
+    init: true
+    environment:
+      - PORT=8791
+      - DATA=/data
+      - PYTHONUNBUFFERED=1
+      - PUB=LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUlJQklqQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUEwYXRyNk5oejNiNExyV1hKTFk1OAp0dHNMaEdRUUF6VUpxalFIYis4ZVh4MWFPUXRXaTZNSWxZOUpoVDdkREhUWG80N1VCZnVQbEM1a2Vqdk8rbzFYClduOFIyMmNOZ3UwMm5tVEEwV29CZ2xvYTNvRFlLMDByN0pZMDZxR0o0dk9jT0Q1NHQ3eEw2amE1YUtSWm03SHYKQWVwU3FoVFpzZWx6WE56M2Fsd0pHeGVNUmdjOVRIYWpJMk9qSkZxazBYNzhIdWFzbmUzd0Q5M1p3RjgwZVoyZQp5RjdGb2hVQ3E1cE1KSk1ZVEZEM3BJcFpIV2EyMGFkTDlxWGFEOGl3TU84U0dwRWd5aEpLTk9IQWdFTW16S3QwCjhPQkRReWxKanQwVmE5M1FyaXh0SHVjUm12bnQvaVZ1Ujh5S1hpdnVOZjlTaEFhUEZJdmo0bjQ0dlAzOG1ndGUKdndJREFRQUIKLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0tCg==
+      - SHA=e574984399156919ab179e165b23b7635d023e19
+    volumes: ["data:/data"]
+    mem_limit: 1500m
+    cpus: 0.85
+    working_dir: /data
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        set -e
+        [ -f v1.ok ] || { pip install -q --no-cache-dir --target /data/lib sherpa-onnx==2.0.4 numpy==2.5.3 av==19.1.0 cryptography; touch v1.ok; }
+        export PYTHONPATH=/data/lib
+        python - <<'P'
+        import os, tarfile, urllib.request as u
+        B = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/'
+        for p, n, skip in (('tts-models/', 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11', ()), ('asr-models/', 'sherpa-onnx-whisper-small', ('small-encoder.onnx', 'small-decoder.onnx', 'test_wavs'))):
+            if os.path.exists(n + '.ok'): continue
+            print('download', n, flush=True)
+            with u.urlopen(B + p + n + '.tar.bz2', timeout=120) as r, tarfile.open(fileobj=r, mode='r|bz2') as t:
+                for m in t:
+                    if m.isfile() and not any(s in m.name for s in skip): t.extract(m, '.', filter='data')
+            open(n + '.ok', 'w').close()
+        os.makedirs('s-' + os.environ['SHA'], exist_ok=True)
+        for f in ('say.py', 'server.py'):
+            d = 's-' + os.environ['SHA'] + '/' + f
+            if not os.path.exists(d):
+                b = u.urlopen('https://raw.githubusercontent.com/alizizo888-code/alizeidan123/' + os.environ['SHA'] + '/' + f, timeout=60).read(); open(d + '.t', 'wb').write(b); os.rename(d + '.t', d)
+        P
+        exec nice -n 10 python "s-$$SHA/server.py"
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=n8n_default
+      - traefik.http.routers.mqvoice.rule=Host(`vps.oxygen11.com`) && PathPrefix(`/studio/`)
+      - traefik.http.routers.mqvoice.entrypoints=websecure
+      - traefik.http.routers.mqvoice.tls=true
+      - traefik.http.routers.mqvoice.tls.certresolver=mytlschallenge
+      - traefik.http.services.mqvoice.loadbalancer.server.port=8791
+    networks: [default, edge]
+    logging:
+      driver: json-file
+      options: { max-size: "2m", max-file: "2" }
+volumes:
+  data: {}
+networks:
+  edge: { external: true, name: n8n_default }
