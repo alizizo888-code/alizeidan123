@@ -95,6 +95,14 @@ class MWC_Calls {
                 $cards[] = ['n' => self::local($t), 'title' => ($x['dir'] === 'miss' ? 'مكالمة فايتة: ' : 'مكالمة: ') . $p['label'], 'text' => implode(' · ', array_filter([$p['basis'], $p['src'] !== '' ? 'جاي من ' . $p['src'] : '', $p['topic']])) ?: 'رقم جديد. المكالمة كانت عن إيه؟', 'ask' => $p['kind'] === '']; } }
         return ['ok' => true, 'saved' => $n, 'got' => count($C), 'lines' => self::line_list(), 'rec' => class_exists('MWC_Rec') ? MWC_Rec::cfg() : null, 'folders' => class_exists('MWC_Photos') ? MWC_Photos::folders() : [], 'cards' => $cards];
     }
+    /** والتليفون بيرن: مين ده. من التليفون المربوط بس، وبحد في الساعة عشان ما يتحولش لأداة بحث */
+    static function dev_who($b, $dev) {
+        global $wpdb; self::install(); $t = self::key($b['n'] ?? ''); if (strlen($t) < 7) throw new Exception('رقم مخفي'); $k = 'mwc_who_' . $dev['id']; $c = (int) get_transient($k); if ($c >= 150) throw new Exception('استنى شوية'); set_transient($k, $c + 1, HOUR_IN_SECONDS);
+        $p = self::people([$t], self::match_clicks(time() - 7 * DAY_IN_SECONDS, time()))[$t]; if ($p['kind'] === 'private') return ['ok' => true, 'title' => '', 'text' => '', 'known' => false];
+        $L = $wpdb->get_row($wpdb->prepare('SELECT name, ts FROM ' . self::t('calls') . " WHERE tail=%s ORDER BY (name<>'') DESC, ts DESC LIMIT 1", $t), ARRAY_A); $o = $p['orders'][0] ?? null; $title = $p['label']; if ($p['name'] === '' && $L && $L['name'] !== '') $title = $L['name'];
+        $x = array_filter([$p['ban'] ? 'ممنوع التعامل' : '', $o ? 'طلب ' . $o['no'] . ($o['service'] !== '' ? ': ' . $o['service'] : '') : $p['basis'], $p['src'] !== '' ? 'جاي من ' . $p['src'] : '', $p['topic'], $L ? 'آخر مكالمة ' . MWC_Store::riyadh('d/m H:i', (int) $L['ts']) : 'أول مرة يتصل']);
+        return ['ok' => true, 'title' => $title, 'text' => implode(' · ', $x), 'known' => $p['name'] !== '' || $p['kind'] !== ''];
+    }
     /** من إشعار التليفون: على رقم كلّم التليفون ده بس */
     static function dev_tag($b, $dev) {
         global $wpdb; $t = self::key($b['n'] ?? ''); if ($t === '' || !$wpdb->get_var($wpdb->prepare('SELECT id FROM ' . self::t('calls') . ' WHERE dev=%d AND tail=%s LIMIT 1', $dev['id'], $t))) throw new Exception('الرقم ده مش في مكالمات التليفون ده');
@@ -151,13 +159,14 @@ class MWC_Calls {
         $all = array_values(array_unique(array_merge($tails, array_values($main)))); $N += self::nums(array_values($main)); $K = []; $O = self::orders(); $ours = class_exists('MWC_Num') ? MWC_Num::ours() : []; $num = class_exists('MWC_Num') && get_option('mwc_num_db');
         foreach (array_chunk(array_filter($all, function ($t) { return strlen($t) >= 9; }), 300) as $T) { $in = []; foreach ($T as $t) { if (strlen($t) === 9) $in[] = "'966" . esc_sql($t) . "'"; $in[] = "'" . esc_sql($t) . "'"; }
             foreach ($wpdb->get_results('SELECT k.id, k.wa_id, k.name, k.push_name, k.source, MAX(c.last_in_ts) lin' . ($num ? ', n.no, n.skip_no, n.flags' : ', NULL no, 0 skip_no, \'\' flags') . ' FROM ' . self::t('contacts') . ' k LEFT JOIN ' . self::t('chats') . ' c ON c.contact_id=k.id' . ($num ? ' LEFT JOIN ' . self::t('num') . ' n ON n.contact_id=k.id' : '') . ' WHERE k.wa_id IN (' . implode(',', $in) . ') GROUP BY k.id', ARRAY_A) ?: [] as $r) $K[self::key($r['wa_id'])] = $r; }
+        $D = []; foreach (array_chunk(array_filter($all, function ($t) use ($K) { return strlen($t) >= 9 && empty($K[$t]['name']); }), 300) as $T) { $in = []; foreach ($T as $t) $in[] = $wpdb->prepare('%s', strlen($t) === 9 ? '966' . $t : $t); foreach ($wpdb->get_results('SELECT phone, name, category, city FROM ' . self::t('leads') . ' WHERE phone IN (' . implode(',', $in) . ')', ARRAY_A) ?: [] as $r) $D[self::key($r['phone'])] = $r; }   // دليل المحلات اللي اتسحب من الخرائط
         $o = [];
         foreach ($tails as $t) {
             $m = $main[$t]; $a = $N[$t] ?? []; $b = $N[$m] ?? []; $k = $K[$m] ?? ($K[$t] ?? null); $g = function ($f) use ($a, $b) { return (string) (($b[$f] ?? '') !== '' ? $b[$f] : ($a[$f] ?? '')); };
             $ord = $O['t'][$m] ?? []; if ($m !== $t) $ord = array_merge($ord, $O['t'][$t] ?? []); if (($x = $g('ord')) !== '' && isset($O['n'][$x]) && !in_array($x, array_column($ord, 'no'), true)) array_unshift($ord, $O['n'][$x]);
             $kind = $g('kind'); $basis = $kind !== '' ? 'متعلّم بالإيد: ' . (self::KINDS[$kind] ?? $kind) : ''; $wrote = $k && (int) $k['lin'] > 0 && empty($k['skip_no']);
             if ($kind === '') { if (isset($ours[$m]) || isset($ours[$t])) { $kind = 'staff'; $basis = 'رقم من أرقامنا'; } elseif ($ord) { $kind = 'work'; $basis = 'ليه طلب ' . $ord[0]['no']; } elseif ($wrote) { $kind = 'work'; $basis = 'كلّمنا واتساب'; } }
-            $nm = $g('name'); if ($nm === '' && $k) $nm = trim((string) ($k['name'] ?: $k['push_name'])); if ($nm === '' && $ord) $nm = $ord[0]['name']; $no = $k ? (int) $k['no'] : 0;
+            $nm = $g('name'); if ($nm === '' && $k) $nm = trim((string) ($k['name'] ?: $k['push_name'])); if ($nm === '' && $ord) $nm = $ord[0]['name']; $d = $D[$m] ?? ($D[$t] ?? null); if ($d && trim($d['name']) !== '') { if ($nm === '') $nm = trim($d['name']); if ($basis === '') $basis = 'من دليل الخرائط' . (($x = implode('، ', array_filter([trim($d['category']), trim($d['city'])]))) !== '' ? ': ' . $x : ''); } $no = $k ? (int) $k['no'] : 0;
             $src = $g('src'); $conf = $src !== '' ? 'sure' : ''; if ($src === '') foreach (array_reverse($ord) as $x) if ($x['src'] !== '') { $src = $x['src']; $conf = 'sure'; break; } if ($src === '' && $k && ($src = self::wa_src($k['source'])) !== '') $conf = 'sure'; if ($src === '' && ($c = $clicks[$t] ?? ($clicks[$m] ?? null))) { $src = $c['src']; $conf = $c['conf']; }
             $ph = self::local($m); $o[$t] = ['id' => $m, 'phone' => $ph, 'no' => $no, 'name' => $nm, 'label' => ($no ? 'عميل ' . $no . ($nm !== '' ? ' · ' . $nm : '') : ($nm !== '' ? $nm : ($ph !== '' ? $ph : 'رقم مخفي'))), 'kind' => $kind, 'basis' => $basis, 'manual' => $g('kind') !== '', 'topic' => $g('topic'), 'src' => $src, 'conf' => $conf, 'ban' => $k && strpos((string) $k['flags'], 'ban') !== false, 'orders' => array_slice($ord, 0, 5), 'wa' => $k && (int) $k['lin'] > 0];
         }
@@ -282,7 +291,7 @@ class MWC_Calls {
         if (class_exists('MWC_Pay')) register_rest_route(MWC_NS, '/calls/money_undo', ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $wrap(function ($q) { return MWC_Pay::rest_money_undo($q->get_json_params() ?: []); })]);
         foreach (['money', 'money_link'] as $p) register_rest_route(MWC_NS, '/calls/' . $p, ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $wrap(function ($q) use ($p) { return call_user_func(['MWC_Money', 'rest_' . $p], $q->get_json_params() ?: []); })]);
         register_rest_route(MWC_NS, '/calls/dev_money', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $wrap(function ($q) { $d = self::dev($q); if (!$d) throw new Exception('التليفون ده مش مربوط، أو اتفصل من السيستم', 401); return MWC_Money::push($q->get_json_params() ?: [], $d); })]);
-        foreach (['push', 'dev_tag'] as $p) register_rest_route(MWC_NS, '/calls/' . $p, ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $wrap(function ($q) use ($p) { $d = self::dev($q); if (!$d) throw new Exception('التليفون ده مش مربوط، أو اتفصل من السيستم', 401); return call_user_func([__CLASS__, $p], $q->get_json_params() ?: [], $d); })]);
+        foreach (['push', 'dev_tag', 'dev_who'] as $p) register_rest_route(MWC_NS, '/calls/' . $p, ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $wrap(function ($q) use ($p) { $d = self::dev($q); if (!$d) throw new Exception('التليفون ده مش مربوط، أو اتفصل من السيستم', 401); return call_user_func([__CLASS__, $p], $q->get_json_params() ?: [], $d); })]);
     }
 }
 add_action('rest_api_init', ['MWC_Calls', 'routes']);
