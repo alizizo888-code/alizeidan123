@@ -7,6 +7,7 @@ import {WebSocketServer} from 'ws';
 import {Call, upload} from './call.js';
 import {decode, down3} from './audio.js';
 import {writeLine, Ami} from './pbx.js';
+import {openLive} from './live.js';
 
 const API = process.env.SITE_API || 'https://oxygen11.com/wp-json/mwc/v1', DATA = process.env.DATA_DIR || '/data', PBX = process.env.PBX_DIR || '/pbx', PORT = +(process.env.PORT || 8790), APORT = +(process.env.AUDIO_PORT || 9092), HPORT = +(process.env.PBX_HTTP || 9093), MAX = 3;
 fs.mkdirSync(DATA + '/calls', {recursive: true}); fs.mkdirSync(PBX, {recursive: true});
@@ -18,7 +19,7 @@ async function site(path, body, tries = 1) {
   for (let i = 1; ; i++) { try { const r = await fetch(API + path, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CC-Key': KEY, 'User-Agent': 'OxygenCallCenter/1.0'}, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(60000)}); const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.message || 'site ' + r.status); e.code = r.status; throw e; } return j; } catch (e) { if (i >= tries || (e.code && e.code < 500)) throw e; await new Promise(r => setTimeout(r, 4000 * i)); } }
 }
 async function refresh() {
-  try { cfg = await site('/cc/cfg', {active: active.size, line: ami ? ami.state : ''}); await line(); for (const k of Object.keys(cfg.clips || {})) clip(k).catch(e => log('clip', k, e.message)); }
+  try { cfg = await site('/cc/cfg', {active: active.size, line: ami ? ami.state : '', clips: have()}); await line(); warm(); }
   catch (e) { if (e.code === 401) { cfg = null; try { await site('/cc/hello', {key: KEY}); } catch (x) { log('hello', x.message); } log('مستني الموافقة من صفحة السنترال. الكود:', CODE); } else log('cfg', e.message); }
 }
 async function line() {
@@ -26,7 +27,17 @@ async function line() {
   if (on && !ami) { ami = new Ami(PBX, ev => { if (ev.Event === 'DTMFEnd' && ev.Direction === 'Received') for (const c of active) if (c.chan === ev.Channel) c.key(ev.Digit); }); ami.start(); } if (!on && ami) { ami.stop(); ami = null; }
 }
 const cache = new Map();
-async function clip(k) { const u = cfg?.clips?.[k]; if (!u) return null; if (cache.get(k)?.u === u) return cache.get(k).b; const f = DATA + '/clip-' + createHash('md5').update(u).digest('hex') + '.pcm'; let b; if (fs.existsSync(f)) b = fs.readFileSync(f); else { const r = await fetch(u, {signal: AbortSignal.timeout(20000)}); if (!r.ok) throw new Error('clip ' + r.status); b = await decode(Buffer.from(await r.arrayBuffer())); fs.writeFileSync(f, b); } cache.set(k, {u, b}); return b; }
+const tf = (t, v) => DATA + '/say-' + createHash('md5').update(v + '|' + t).digest('hex') + '.pcm', norm = s => String(s).replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
+const have = () => Object.keys(cfg?.texts || {}).filter(k => cache.has(k) || (cfg.clips?.[k] ? false : fs.existsSync(tf(cfg.texts[k], cfg.voice)))).length;
+/** جملة بصوت الموظف من خدمة الصوت اللحظي، بتتعمل مرة وتتحفظ. لو قال كلام غير المكتوب ما بتتحفظش */
+async function speak(t, v = cfg.voice) {
+  const f = tf(t, v); if (fs.existsSync(f)) return fs.readFileSync(f); if (!cfg.key) return null; const A = []; let said = '', L, end; const over = new Promise((ok, no) => { end = ok; setTimeout(() => no(new Error('speak timeout')), 45000).unref(); });
+  L = await openLive({url: cfg.liveUrl, key: cfg.key, models: cfg.models, voice: v, tools: false, prompt: 'أنت قارئ نصوص. كل رسالة بتوصلك هي نص عربي. اقراه بصوتك بالحرف وبهدوء، من أوله لآخره، من غير ما ترد عليه ولا تزود ولا تنقص كلمة.', on: {audio: b => A.push(b), interrupted: () => {}, said: (w, x) => { if (w === 'bot') said += x; }, turn: () => end(), closed: () => end(), tool: () => ({})}});
+  try { L.text(t); await over; } finally { L.close(); } const b = Buffer.concat(A), x = norm(t).split(' '), y = new Set(norm(said).split(' ')), hit = x.filter(w => y.has(w)).length / x.length; if (b.length < 24000) throw new Error('مفيش صوت'); if (hit < 0.6) throw new Error('قال كلام مختلف: ' + said.slice(0, 80)); fs.writeFileSync(f, b); log('صوت جاهز', Math.round(hit * 100) + '%', t.slice(0, 30)); return b;
+}
+let warming = false, coolUntil = 0; async function warm() { if (warming || !cfg || Date.now() < coolUntil) return; warming = true; try { for (const k of Object.keys(cfg.texts || {})) if (!cache.has(k) || cache.get(k).u !== src(k)) await clip(k); } catch (e) { log('الأصوات:', e.message); coolUntil = Date.now() + 5 * 60000; } warming = false; }
+const src = k => cfg?.clips?.[k] || 'say:' + (cfg?.texts?.[k] || '');
+async function clip(k) { const u = src(k); if (u === 'say:') return null; if (cache.get(k)?.u === u) return cache.get(k).b; if (u.startsWith('say:')) { const b = await speak(u.slice(4)); if (b) cache.set(k, {u, b}); return b; } if (cache.get(k)?.u === u) return cache.get(k).b; const f = DATA + '/clip-' + createHash('md5').update(u).digest('hex') + '.pcm'; let b; if (fs.existsSync(f)) b = fs.readFileSync(f); else { const r = await fetch(u, {signal: AbortSignal.timeout(20000)}); if (!r.ok) throw new Error('clip ' + r.status); b = await decode(Buffer.from(await r.arrayBuffer())); fs.writeFileSync(f, b); } cache.set(k, {u, b}); return b; }
 
 function begin(o) {
   const c = new Call({cfg, site, clips: clip, data: DATA + '/calls', ...o}); active.add(c);
@@ -60,14 +71,14 @@ function web(w) {
 }
 /** عميل تجريبي: جمل صوتية جاهزة بتتقال لما الموظف يسكت، بنفس طريق صوت العميل */
 function simulate(c, urls) {
-  let q = [], buf = Buffer.alloc(0), quiet = 0; (async () => { for (const u of urls.slice(0, 6)) { try { if (/^key:/.test(u)) { q.push(u); continue; } const r = await fetch(u); const b = await decode(Buffer.from(await r.arrayBuffer())); const n = Math.floor(b.length / 6), o = Buffer.alloc(n * 4); for (let i = 0; i < n; i++) { const a = b.readInt16LE(i * 6), d = b.readInt16LE(i * 6 + 2), e = b.readInt16LE(i * 6 + 4); o.writeInt16LE(a, i * 4); o.writeInt16LE((d + e) >> 1, i * 4 + 2); } q.push(o); } catch (e) { log('sim', e.message); } } })();
+  let q = [], buf = Buffer.alloc(0), quiet = 0; (async () => { for (const u of urls.slice(0, 6)) { try { if (/^key:/.test(u)) { q.push(u); continue; } const b = /^say:/.test(u) ? await speak(u.slice(4), 'Puck') : await decode(Buffer.from(await (await fetch(u)).arrayBuffer())); if (!b) continue; const n = Math.floor(b.length / 6), o = Buffer.alloc(n * 4); for (let i = 0; i < n; i++) { const a = b.readInt16LE(i * 6), d = b.readInt16LE(i * 6 + 2), e = b.readInt16LE(i * 6 + 4); o.writeInt16LE(a, i * 4); o.writeInt16LE((d + e) >> 1, i * 4 + 2); } q.push(o); } catch (e) { log('sim', e.message); } } })();
   return setInterval(() => { if (c.done) return; if (!buf.length) { quiet = c.outLen ? 0 : quiet + 1; const ready = c.mode === 'closed' ? true : c.listen; if (q.length && ready && quiet > 75) { const x = q.shift(); if (typeof x === 'string') c.key(x.slice(4)); else buf = x; quiet = 0; } } const f = buf.subarray(0, 640); buf = buf.subarray(f.length); c.audio(f.length === 640 ? Buffer.from(f) : Buffer.concat([f, Buffer.alloc(640 - f.length)])); }, 20);
 }
 /* ---------- السنترال (Asterisk): بيسجل المكالمة، وبعدها يفتح الصوت ---------- */
 const waiting = new Map();
 http.createServer((q, r) => {
   const u = new URL(q.url, 'http://x'), id = randomUUID(); if (u.pathname !== '/start') { r.writeHead(404); return r.end(); } const d = dials.get(u.searchParams.get('dial') || ''), from = d ? d.to : (u.searchParams.get('from') || '').replace(/[^\d+]/g, '').slice(0, 20);
-  if (!cfg || !cfg.on && !d || active.size >= MAX) { r.end('busy'); return; } waiting.set(id, {from, chan: u.searchParams.get('chan') || '', d}); setTimeout(() => waiting.delete(id), 20000); r.end(id);
+  if (!cfg || !cfg.on && !d || active.size >= MAX || !cache.has(d ? 'hello_out' : cfg.open ? 'hello' : 'closed')) { r.end('busy'); return; }   // من غير جملة «المكالمة مسجلة» السنترال ما بيردش waiting.set(id, {from, chan: u.searchParams.get('chan') || '', d}); setTimeout(() => waiting.delete(id), 20000); r.end(id);
 }).listen(HPORT, process.env.PBX_BIND || '0.0.0.0');
 net.createServer(s => {
   let b = Buffer.alloc(0), c = null; s.setNoDelay(true); const fr = (k, d) => { const h = Buffer.alloc(3); h[0] = k; h.writeUInt16BE(d.length, 1); if (!s.destroyed) s.write(Buffer.concat([h, d])); };

@@ -25,7 +25,7 @@ export class Call {
   flush() { this.out = []; this.outLen = 0; this.io.clear(); }
   /** لحد ما الكلام اللي في الطابور يخلص */
   drained() { return new Promise(r => { if (!this.outLen || this.done) r(); else this.idle = r; }); }
-  async say(k) { const b = await this.clips(k); if (!b) return false; const t = this.cfg.texts?.[k]; if (t) this.said('bot', t, true); this.push(b); await this.drained(); return true; }
+  async say(k) { let b = null; try { b = await Promise.race([this.clips(k), new Promise(r => setTimeout(() => r(null), 6000))]); } catch (e) { console.log('[clip]', k, e.message); } if (!b) return false; if (['hello', 'closed', 'hello_out'].includes(k)) this.told = true; const t = this.cfg.texts?.[k]; if (t) this.said('bot', t, true); this.push(b); await this.drained(); return true; }
 
   audio(b) {
     if (this.done) return; const b8 = this.io.rate === 16000 ? down2(b) : b; this.inq = Buffer.concat([this.inq, b8]); if (this.inq.length > 8000) this.inq = this.inq.subarray(this.inq.length - 3200);
@@ -76,12 +76,12 @@ export class Call {
   async finish(why) {
     if (this.done) return; this.done = true; clearInterval(this.timer); clearTimeout(this.max); if (this.stopWait) this.stopWait(); if (this.idle) { const g = this.idle; this.idle = null; g(); } if (this.live) { this.live.close(); this.live = null; }
     this.io.event({ev: 'end'}); this.io.hangup(); await new Promise(r => this.rec.end(r)); const dur = Math.round((Date.now() - this.at) / 1000);
-    const o = {uid: this.uid, kind: this.kind, dir: this.dir, from: this.from, test: this.test, who: this.who, mode: this.mode, model: this.model || '', at: Math.floor(this.at / 1000), dur, turns: this.turns.filter(t => t.t.trim()).map(({w, t, s}) => ({w, t: t.trim(), s})), left: !!(this.left && this.heard > 600), leave: [this.leaveAt || 0, this.leaveEnd || Date.now() - this.at], human: this.human, wa: this.wa, about: this.about, err: this.err || why || ''}; this.result = o;
+    const o = {uid: this.uid, kind: this.kind, dir: this.dir, from: this.from, test: this.test, who: this.who, mode: this.mode, model: this.model || '', at: Math.floor(this.at / 1000), dur, turns: this.turns.filter(t => t.t.trim()).map(({w, t, s}) => ({w, t: t.trim(), s})), left: !!(this.left && this.heard > 600), leave: [this.leaveAt || 0, this.leaveEnd || Date.now() - this.at], human: this.human, wa: this.wa, about: this.about, err: this.err || why || '', told: !!this.told}; this.result = o;
     if (this.after) await this.after(o, this.file); return o;
   }
 }
 export async function upload(site, o, file) {
-  await site('/cc/end', o); const s = fs.statSync(file).size; if (s < 16000) { fs.unlinkSync(file); return; }
+  await site('/cc/end', o); const s = fs.statSync(file).size; if (s < 16000 || (!o.told && !o.test)) { fs.unlinkSync(file); return; }
   const b = await mp3(file), P = 1200000, n = Math.ceil(b.length / P); const {createHash} = await import('node:crypto'), sha = createHash('sha256').update(b).digest('hex');
   for (let i = 0; i < n; i++) await site('/cc/rec', {uid: o.uid, i, n, off: i * P, sha, b: b.subarray(i * P, (i + 1) * P).toString('base64')}); fs.unlinkSync(file);
 }
