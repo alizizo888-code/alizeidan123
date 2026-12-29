@@ -28,7 +28,7 @@ class MWC_EsooPoem {
     static function store($x, $kind, $part) {
         return MWC_Esoo::on('esoo', function () use ($x, $kind, $part) {
             $h = (string) file_get_contents($part, false, null, 0, 12); if ($kind === 'vid' ? substr($h, 4, 4) !== 'ftyp' : substr($h, 0, 2) !== "\xff\xd8") return false;
-            $b = MWC_Esoo::base(); wp_mkdir_p($b['dir']); $src = 'poem:' . $x['sk'] . ':' . $kind; $id = 'p' . substr(md5($src), 0, 9); $n = $id . ($kind === 'vid' ? '.mp4' : '.jpg');
+            $b = MWC_Esoo::base(); wp_mkdir_p($b['dir']); $src = 'poem:' . $x['sk'] . ':' . $kind; $id = 'p' . substr(md5($src), 0, 9); $sl = class_exists('MWC_Titles') ? MWC_Titles::slug((string) ($x['story'][0]['ti'] ?? '') . ' ' . MWC_Esoo::ykw((string) $x['cap']), 44) : ''; $n = $id . ($sl !== '' ? '-' . $sl : '') . ($kind === 'vid' ? '.mp4' : '.jpg');
             if (!@rename($part, $b['dir'] . '/' . $n)) { if (!@copy($part, $b['dir'] . '/' . $n)) return false; @unlink($part); }
             $L = MWC_Esoo::get(MWC_Esoo::LIB); if (!in_array($src, array_column($L, 'src'), true)) { $L[] = ['id' => $id, 'file' => $n, 'f' => $x['esf'] ?? 'tips', 'cap' => (string) $x['cap'], 'src' => $src, 'at' => time(), 'used' => [], 'top' => 1] + ($kind === 'vid' ? ['v' => 1] : []); MWC_Esoo::put(MWC_Esoo::LIB, $L); }
             if ($kind === 'vid') MWC_Esoo::log('', '📖 قصيدة جديدة في المكتبة', true, (string) ($x['story'][0]['ti'] ?? '')); return $n;

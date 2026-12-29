@@ -104,7 +104,7 @@ class MWC_Identity {
             if (MWC_Status::nopub($m)) continue;
             $t = self::title_of($f['name']);
             $dz = ($m['src'] ?? '') === 'design' && class_exists('MWC_Design'); if ($dz) $t = MWC_Design::gtitle($m, $f['name']);
-            $alt = $dz ? $t . ' — ' . $brand : trim(($t ? $t . ' — ' : '') . $label . ' — ' . $brand . ' مكة وجدة');
+            $sq = $dz && class_exists('MWC_Titles') ? MWC_Titles::search($m) : ''; $alt = $dz ? $t . ($sq !== '' ? ' — ' . $sq : '') . ' — ' . $brand : trim(($t ? $t . ' — ' : '') . $label . ' — ' . $brand . ' مكة وجدة');
             $out[] = ['url' => $f['url'], 'name' => $f['name'], 'alt' => $alt, 'title' => $t ?: $label, 'cap' => self::cap_of($folder, $f['name']) ?: $c['name'], 'ts' => $f['ts'], 'w' => (int) ($m['w'] ?? 0), 'h' => (int) ($m['h'] ?? 0)];
         }
         usort($out, function ($a, $b) { return $b['ts'] <=> $a['ts']; });

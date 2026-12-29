@@ -375,6 +375,11 @@ class MWC_Esoo {
         $id = MWC_Social::media($ch, $j, $file, $url, $cap, $v, $j['fmt']); if ($id === false) throw new Exception('المنصة دي مالهاش النوع ده'); return $id;
     }
 
+    /** كلمة البحث المناسبة لموضوع الفيديو (بعد الجملة الخاطفة في عنوان يوتيوب) */
+    static function ykw($cap) {
+        if (self::$w !== 'esoo') return ''; $x = strtok($cap, "\n") . ' ' . mb_substr($cap, 0, 260);
+        foreach (['قشرة|قشور' => 'علاج قشرة الشعر', 'تساقط|بيقع' => 'تساقط الشعر', 'عروسة|فرحي|فرحها' => 'تجهيز العروسة', 'فرد' => 'فرد الشعر', 'بروتين|بيض ومايونيز|خلطة' => 'وصفات الشعر التالف', 'صبغ|حنة' => 'العناية بالشعر المصبوغ', 'مقص|قصّت|قصة أطراف|تقصف|بيقصف' => 'علاج تقصف الشعر', 'عقدة|مشط' => 'فك تشابك الشعر', 'شامبو|غسيل|غسلة' => 'طريقة غسل الشعر', 'زيت|ناشف|جفاف|ترطيب|رطبي|هايش' => 'ترطيب الشعر الجاف', 'بقع|ليمون|اسمرار' => 'بقع الوجه', 'واقي' => 'واقي شمس للوجه', 'رؤوس السودا|الرؤوس' => 'الرؤوس السوداء', 'حب|عصر' => 'حبوب الوجه', 'مسام|فلتر' => 'المسام الواسعة', 'بشر|وش' => 'العناية بالبشرة'] as $r => $k) if (preg_match('~' . $r . '~u', $x)) return $k; return 'العناية بالشعر والبشرة';
+    }
     /** يوتيوب (Shorts) بعنوان وكلمات الحساب نفسه: MWC_Social::yt_upload بيكتب كلمات أكسجين، فما بيتنادَاش من هنا */
     static function yt(&$c, $file, $cap, $v) {
         if (!$v) throw new Exception('يوتيوب بياخد فيديوهات بس');
@@ -386,6 +391,7 @@ class MWC_Esoo {
         preg_match_all('~#([^\s#]+)~u', $cap, $m); $tags = array_values(array_unique(array_map(function ($x) { return str_replace('_', ' ', $x); }, $m[1])));
         $t = trim((string) preg_replace('~\s+~u', ' ', preg_replace('~https?://\S+|#[^\s#]+|[<>]|[\x{2190}-\x{2BFF}\x{FE0F}\x{1F000}-\x{1FAFF}]~u', '', strtok($cap, "\n"))));
         if (mb_strlen($t) > 88) { $q = mb_substr($t, 0, 88); $sp = (int) mb_strrpos($q, ' '); $t = $sp > 20 ? mb_substr($q, 0, $sp) : $q; }
+        $kw = self::ykw($cap); if ($kw !== '') { $t = class_exists('MWC_Titles') ? MWC_Titles::join($t, $kw, 88) : $t; array_unshift($tags, $kw); }
         $h = ['Authorization' => 'Bearer ' . $c['auth']['token']]; $mime = strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'mov' ? 'video/quicktime' : 'video/mp4';
         $r = wp_remote_post('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', ['timeout' => 60, 'headers' => $h + ['Content-Type' => 'application/json; charset=UTF-8', 'X-Upload-Content-Type' => $mime, 'X-Upload-Content-Length' => (string) filesize($file)],
             'body' => wp_json_encode(['snippet' => ['title' => ($t !== '' ? $t : self::cfg()['name']) . ' #Shorts', 'description' => str_replace(['<', '>'], '', $cap), 'tags' => array_slice($tags, 0, 12), 'categoryId' => '26', 'defaultLanguage' => 'ar', 'defaultAudioLanguage' => 'ar'], 'status' => ['privacyStatus' => 'public', 'selfDeclaredMadeForKids' => false]])]);

@@ -208,7 +208,8 @@ class MWC_Design {
         if ($bad = self::torn($part, $bin, $i, $cnt, $p)) return $bad;
         if ($i < $cnt - 1) return ['ok' => 1];
         $stem = mb_substr(preg_replace('~^\d{8}-\d{6}-[a-f0-9]{6}-~', '', pathinfo($n, PATHINFO_FILENAME)), 0, 24) . '-' . $x['v']['lay'];
-        $stem = str_replace(' ', '-', self::kw(self::topic($f), $id, !empty($x['story']) ? ($x['sk'] ?? '') : '')) . '-' . substr($id, 0, 4);   // اسم الملف كلمة بحث: صور جوجل بتقراه
+        $hk = class_exists('MWC_Titles') ? MWC_Titles::slug(MWC_Titles::hook(['story' => !empty($x['story']) ? ($x['sk'] ?? '') : '', 'v' => $x['v'], 'caption' => $x['cap'] ?? ''])) : '';
+        $stem = str_replace(' ', '-', self::kw(self::topic($f), $id, !empty($x['story']) ? ($x['sk'] ?? '') : '')) . ($hk !== '' ? '-' . $hk : '') . '-' . substr($id, 0, 4);   // اسم الملف كلمة بحث: صور جوجل بتقراه
         $meta = ['src' => 'design', 'of' => $x['k'], 'topic' => $f, 'v' => $x['v'], 'to' => ['all'], 'state' => 'ready'];
         if (!empty($x['cap'])) $meta['caption'] = $x['cap']; if (!empty($x['long'])) $meta += ['first' => 1, 'long' => 1]; if (!empty($x['story'])) $meta += ['first' => 1, 'story' => (string) ($x['sk'] ?? '1')];
         if (!empty($x['comp']) && class_exists('MWC_Comp')) $meta['to'] = MWC_Comp::to();
@@ -312,7 +313,7 @@ class MWC_Design {
     /** كلمة البحث اللي مطابقة لجوه الفيديو: كل حكاية ليها كلمتها في البنك (tools/story/kw.py). علي 2026-12-26 «خلي الحاجة متناسقة» */
     static function kwm($sk) { $sk = (string) $sk; if ($sk === '') return ''; if (strpos($sk, 'offer-') === 0) return 'غسيل مكيفات سبليت'; if (strpos($sk, 'comp-') === 0) return 'صيانة مكيفات'; return (string) (MWC_Story::bank()[$sk]['kw'] ?? ''); }
     static function kw($topic, $seed, $sk = '') { $L = self::KW[$topic] ?? self::KW['brand']; $h = crc32((string) $seed); return ((class_exists('MWC_Story') ? self::kwm($sk) : '') ?: $L[$h % count($L)]) . ' ' . (intdiv($h, 7) % 2 ? 'جدة' : 'مكة'); }
-    static function gtitle($m, $name) { $t = trim(strtok(self::lead($m), "\n") ?: ''); return self::kw(self::topic((string) ($m['topic'] ?? 'brand')), $name, $m['story'] ?? '') . ($t !== '' ? ' — ' . $t : ''); }
+    static function gtitle($m, $name) { if (class_exists('MWC_Titles') && ($h = MWC_Titles::hook($m)) !== '') return MWC_Titles::join($h, self::kw(self::topic((string) ($m['topic'] ?? 'brand')), $name, $m['story'] ?? ''), 95); $t = trim(strtok(self::lead($m), "\n") ?: ''); return self::kw(self::topic((string) ($m['topic'] ?? 'brand')), $name, $m['story'] ?? '') . ($t !== '' ? ' — ' . $t : ''); }
     static function lead($m) {
         $id = (string) ($m['v']['h'] ?? ''); foreach (self::heads() as $h) if ($h['id'] === $id) return $h['l1'] . ' ' . $h['l2'] . "\n" . $h['sub'] . ' — أكسجين للصيانة في مكة وجدة';
         return '';

@@ -413,6 +413,7 @@ class MWC_Social {
         $len = filesize($file);
         // العنوان = أول سطرين كلام بس (من غير فواصل ━ ولا إيموجي زيادة) + المدينة، عشان بحث يوتيوب
         $hl = trim(preg_replace('~\s+~u', ' ', preg_replace('~https?://\S+|#[^\s#]+|[\x{2190}-\x{2BFF}\x{FE0F}\x{1F000}-\x{1FAFF}]~u', '', explode('━', $cap)[0])));
+        $ck = class_exists('MWC_Titles') ? MWC_Titles::of_cap($cap) : ''; if ($ck !== '') self::$kw = $ck;
         $Y = self::yt_meta($hl, self::$topic, $c['id'] . '|' . $file . '|' . $cap, self::$kw);
         $meta = ['snippet' => ['title' => $Y['title'], 'description' => $Y['kw'] . "\n\n" . $cap . "\n\n🖼️ أعمالنا: " . home_url('/oxygen-gallery/'), 'tags' => $Y['tags'], 'categoryId' => '26', 'defaultLanguage' => 'ar', 'defaultAudioLanguage' => 'ar'], 'status' => ['privacyStatus' => 'public', 'selfDeclaredMadeForKids' => false]];
         $r = wp_remote_post('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', ['timeout' => 60, 'headers' => ['Authorization' => 'Bearer ' . $c['auth']['token'],
@@ -430,10 +431,10 @@ class MWC_Social {
         $KW = class_exists('MWC_Design') ? MWC_Design::KW : ['brand' => ['شركة صيانة مكيفات']]; $L = $KW[$topic] ?? $KW['brand']; $h = crc32((string) $seed);
         $city = $h % 2 ? 'جدة' : 'مكة'; $D = MWC_PostLib::DISTRICTS[$city]; $d = $D[intdiv($h, 3) % count($D)]; $k = $own !== '' ? $own : $L[intdiv($h, 5) % count($L)];
         $loc = in_array($topic, ['tips-general', 'tips-guide'], true) ? $city : (strpos($d, 'حي ') === 0 ? $d : 'حي ' . $d) . ' ' . $city;
-        $kw = $k . ' ' . $loc; $room = 90 - mb_strlen($kw) - 3; $t = trim((string) preg_replace('~^[\s\-|—.،]+|[\s\-|—.،]+$~u', '', $hl));
+        $kw = $k . ' ' . $loc; $hk = class_exists('MWC_Titles') ? MWC_Titles::$hook : ''; $q = $hk !== '' ? MWC_Titles::$q : ''; $room = 90 - mb_strlen($kw) - 3; $t = trim((string) preg_replace('~^[\s\-|—.،]+|[\s\-|—.،]+$~u', '', $hl));
         if (mb_strlen($t) > $room) { $t = mb_substr($t, 0, $room); $sp = mb_strrpos($t, ' '); if ($sp > 12) $t = mb_substr($t, 0, $sp); }
-        $tags = []; $n = 0; foreach (array_merge([$kw], array_map(function ($x) { return $x . ' مكة'; }, $L), array_map(function ($x) { return $x . ' جدة'; }, $L), ['أكسجين للصيانة', 'صيانة مكيفات', 'غسيل مكيفات', 'فني مكيفات', 'مكيفات ' . $d]) as $x) { $n += mb_strlen($x) + 3; if ($n > 420) break; $tags[$x] = $x; }
-        return ['title' => $kw . ($t !== '' ? ' | ' . $t : '') . ' #Shorts', 'kw' => $kw . ' — أكسجين للصيانة', 'tags' => array_values($tags)];
+        $tags = []; $n = 0; foreach (array_merge(array_filter([$kw, $q]), array_map(function ($x) { return $x . ' مكة'; }, $L), array_map(function ($x) { return $x . ' جدة'; }, $L), ['أكسجين للصيانة', 'صيانة مكيفات', 'غسيل مكيفات', 'فني مكيفات', 'مكيفات ' . $d]) as $x) { $n += mb_strlen($x) + 3; if ($n > 420) break; $tags[$x] = $x; }
+        return ['title' => (class_exists('MWC_Titles') ? MWC_Titles::join($hk !== '' ? $hk : $t, $kw, 90) : $kw . ($t !== '' ? ' | ' . $t : '')) . ' #Shorts', 'kw' => $kw . ' — أكسجين للصيانة' . ($q !== '' ? "\n🔎 " . $q : ''), 'tags' => array_values($tags)];
     }
 
     /* ---------- 🎬 فيديو / ريلز / ستوري (علي 2026-12-17): كل حاجة بتتنشر بوست وستوري وريلز في نفس الوقت ---------- */
@@ -566,7 +567,7 @@ class MWC_Social {
     static $topic = 'brand';   // قسم آخر كابشن (يوتيوب بيبني منه العنوان والكلمات)
     static function caption($f, $n, $platform = 'facebook') {
         $m = MWC_Status::meta_of($f, $n); $own = (string) ($m['caption'] ?? '');
-        if (($m['src'] ?? '') === 'design' && trim($own) === '' && class_exists('MWC_Design')) $own = MWC_Design::lead($m);   // التصميم: عنوانه هو أول سطر في البوست
+        if (($m['src'] ?? '') === 'design' && trim($own) === '' && class_exists('MWC_Design')) $own = MWC_Design::lead($m); if (class_exists('MWC_Titles')) { $own = MWC_Titles::first($m, $own); }   // التصميم: عنوانه هو أول سطر في البوست
         if ($f === MWC_Status::VF || $f === 'designs' || (!empty($m['topic']) && isset(MWC_Status::custom()[$f]))) $f = (string) ($m['topic'] ?? 'brand'); self::$topic = (string) $f; self::$kw = class_exists('MWC_Design') ? MWC_Design::kwm($m['story'] ?? '') : ''; $fd = MWC_Status::feed(new WP_REST_Request()); $fb = $fd['captions'][$f] ?? 'أكسجين للصيانة — مكة وجدة';
         if (!class_exists('MWC_PostLib')) return trim($own) ?: $fb;
         MWC_PostLib::$sz = !empty($m['season']) ? MWC_Season::pack($m['season'], $n . $platform) : null; $r = MWC_PostLib::compose($platform, $f, $n, $own, $fb); MWC_PostLib::$sz = null;
