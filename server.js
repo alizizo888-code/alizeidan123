@@ -1,0 +1,81 @@
+// سيرفر الاتصالات (أكسجين): بيربط السنترال والمتصفح بالموظف الصوتي، والسيستم على oxygen11.com هو المتحكم.
+import fs from 'node:fs';
+import http from 'node:http';
+import net from 'node:net';
+import {createHash, createHmac, randomBytes, randomUUID, timingSafeEqual} from 'node:crypto';
+import {WebSocketServer} from 'ws';
+import {Call, upload} from './call.js';
+import {decode, down3} from './audio.js';
+import {writeLine, Ami} from './pbx.js';
+
+const API = process.env.SITE_API || 'https://oxygen11.com/wp-json/mwc/v1', DATA = process.env.DATA_DIR || '/data', PBX = process.env.PBX_DIR || '/pbx', PORT = +(process.env.PORT || 8790), APORT = +(process.env.AUDIO_PORT || 9092), HPORT = +(process.env.PBX_HTTP || 9093), MAX = 3;
+fs.mkdirSync(DATA + '/calls', {recursive: true}); fs.mkdirSync(PBX, {recursive: true});
+const KF = DATA + '/key'; if (!fs.existsSync(KF)) fs.writeFileSync(KF, randomBytes(32).toString('hex'), {mode: 0o600}); const KEY = fs.readFileSync(KF, 'utf8').trim(), CODE = createHash('sha256').update('code|' + KEY).digest('hex').slice(0, 6).toUpperCase();
+const log = (...a) => console.log(new Date().toISOString().slice(0, 19), ...a);
+let cfg = null, active = new Set(), ami = null, lineSig = '';
+
+async function site(path, body, tries = 1) {
+  for (let i = 1; ; i++) { try { const r = await fetch(API + path, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CC-Key': KEY, 'User-Agent': 'OxygenCallCenter/1.0'}, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(60000)}); const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.message || 'site ' + r.status); e.code = r.status; throw e; } return j; } catch (e) { if (i >= tries || (e.code && e.code < 500)) throw e; await new Promise(r => setTimeout(r, 4000 * i)); } }
+}
+async function refresh() {
+  try { cfg = await site('/cc/cfg', {active: active.size, line: ami ? ami.state : ''}); await line(); for (const k of Object.keys(cfg.clips || {})) clip(k).catch(e => log('clip', k, e.message)); }
+  catch (e) { if (e.code === 401) { cfg = null; try { await site('/cc/hello', {key: KEY}); } catch (x) { log('hello', x.message); } log('مستني الموافقة من صفحة السنترال. الكود:', CODE); } else log('cfg', e.message); }
+}
+async function line() {
+  const sig = JSON.stringify(cfg.line || null); if (sig === lineSig) return; lineSig = sig; const on = writeLine(PBX, cfg.line, {audio: APORT, http: HPORT}); log('الخط:', on ? 'اتكتبت إعداداته' : 'مفيش خط متوصل');
+  if (on && !ami) { ami = new Ami(PBX, ev => { if (ev.Event === 'DTMFEnd' && ev.Direction === 'Received') for (const c of active) if (c.chan === ev.Channel) c.key(ev.Digit); }); ami.start(); } if (!on && ami) { ami.stop(); ami = null; }
+}
+const cache = new Map();
+async function clip(k) { const u = cfg?.clips?.[k]; if (!u) return null; if (cache.get(k)?.u === u) return cache.get(k).b; const f = DATA + '/clip-' + createHash('md5').update(u).digest('hex') + '.pcm'; let b; if (fs.existsSync(f)) b = fs.readFileSync(f); else { const r = await fetch(u, {signal: AbortSignal.timeout(20000)}); if (!r.ok) throw new Error('clip ' + r.status); b = await decode(Buffer.from(await r.arrayBuffer())); fs.writeFileSync(f, b); } cache.set(k, {u, b}); return b; }
+
+function begin(o) {
+  const c = new Call({cfg, site, clips: clip, data: DATA + '/calls', ...o}); active.add(c);
+  c.after = async (r, f) => { active.delete(c); log('خلصت', r.uid.slice(0, 6), r.kind, r.mode, r.dur + 'ث', r.err); fs.writeFileSync(f + '.json', JSON.stringify(r)); try { await upload((p, b) => site(p, b, 3), r, f); fs.unlinkSync(f + '.json'); } catch (e) { log('upload', e.message); } }; log('مكالمة', c.uid.slice(0, 6), c.kind, c.mode); return c;
+}
+/** اللي ما اترفعش وقتها بيترفع بعدين */
+async function retry() { if (!cfg) return; for (const j of fs.readdirSync(DATA + '/calls').filter(x => x.endsWith('.json'))) { const f = DATA + '/calls/' + j; if (Date.now() - fs.statSync(f).mtimeMs < 60000) continue; const raw = f.slice(0, -5); try { if (fs.existsSync(raw)) await upload(site, JSON.parse(fs.readFileSync(f)), raw); fs.unlinkSync(f); } catch (e) { if (Date.now() - fs.statSync(f).mtimeMs > 3 * 864e5) { fs.rmSync(raw, {force: true}); fs.unlinkSync(f); } } } }
+
+/* ---------- تصريح من السيستم: base64url(json).hmac ---------- */
+const used = new Map();
+function ticket(s) { const [p, h] = String(s || '').split('.'); if (!p || !h) return null; const x = createHmac('sha256', KEY).update(p).digest(), y = Buffer.from(h, 'hex'); if (x.length !== y.length || !timingSafeEqual(x, y)) return null; let j; try { j = JSON.parse(Buffer.from(p, 'base64url')); } catch { return null; } const now = Date.now() / 1000; for (const [k, e] of used) if (e < now) used.delete(k); if (!(j.exp > now) || !j.id || used.has(j.id)) return null; used.set(j.id, j.exp); return j; }
+
+const srv = http.createServer(async (q, r) => {
+  const end = (c, o) => { r.writeHead(c, {'Content-Type': 'application/json; charset=utf-8'}); r.end(JSON.stringify(o)); };
+  if (q.method === 'GET' && q.url === '/health') return end(200, {ok: true, ready: !!cfg, calls: active.size});
+  if (q.method === 'POST' && q.url === '/dial') { let b = ''; for await (const d of q) { b += d; if (b.length > 5000) return end(413, {}); } let t; try { t = ticket(JSON.parse(b).ticket); } catch { t = null; } if (!t || t.t !== 'dial' || !cfg) return end(403, {message: 'مش مسموح'}); if (!ami || !ami.ok) return end(409, {message: 'مفيش خط تليفون متوصل بالسنترال'}); if (active.size >= MAX) return end(429, {message: 'كل الخطوط مشغولة'}); const id = randomBytes(8).toString('hex'); dials.set(id, t); setTimeout(() => dials.delete(id), 120000); ami.dial(t.to, id); return end(200, {ok: true}); }
+  end(404, {});
+});
+const dials = new Map(), wss = new WebSocketServer({noServer: true, maxPayload: 64 * 1024});
+srv.on('upgrade', (q, s, h) => { if (q.url !== '/ws') return s.destroy(); wss.handleUpgrade(q, s, h, w => web(w)); });
+function web(w) {
+  let c = null, sim = null; const T = setTimeout(() => { if (!c) w.close(); }, 8000), ev = o => { if (w.readyState === 1) w.send(JSON.stringify(o)); };
+  w.on('message', async (d, bin) => {
+    if (bin) { if (c && !sim && d.length % 2 === 0) c.audio(Buffer.from(d)); return; } let j; try { j = JSON.parse(d.toString()); } catch { return; }
+    if (c) { if (typeof j.key === 'string' && /^[0-9*#]$/.test(j.key)) c.key(j.key); if (j.bye) c.finish('العميل قفل'); return; }
+    const t = ticket(j.ticket); if (!t || t.t !== 'web') { ev({ev: 'no', m: 'التصريح انتهى، افتح المكالمة تاني'}); return w.close(); } if (!cfg) { ev({ev: 'no', m: 'السيرفر لسه ما اتربطش'}); return w.close(); } if (active.size >= MAX) { ev({ev: 'no', m: 'كل الخطوط مشغولة'}); return w.close(); } clearTimeout(T);
+    c = begin({io: {rate: 16000, out: 24000, play: b => { if (w.readyState === 1) w.send(b); }, clear: () => ev({ev: 'clear'}), hangup: () => setTimeout(() => w.close(), 300), event: ev}, from: t.from || '', kind: 'web', test: t.test !== false, mode: t.mode || '', who: t.who || ''});
+    if (t.sim) sim = simulate(c, t.sim); c.run();
+  });
+  w.on('close', () => { clearTimeout(T); if (sim) clearInterval(sim); if (c) c.finish('العميل قفل'); }); w.on('error', () => {});
+}
+/** عميل تجريبي: جمل صوتية جاهزة بتتقال لما الموظف يسكت، بنفس طريق صوت العميل */
+function simulate(c, urls) {
+  let q = [], buf = Buffer.alloc(0), quiet = 0; (async () => { for (const u of urls.slice(0, 6)) { try { if (/^key:/.test(u)) { q.push(u); continue; } const r = await fetch(u); const b = await decode(Buffer.from(await r.arrayBuffer())); const n = Math.floor(b.length / 6), o = Buffer.alloc(n * 4); for (let i = 0; i < n; i++) { const a = b.readInt16LE(i * 6), d = b.readInt16LE(i * 6 + 2), e = b.readInt16LE(i * 6 + 4); o.writeInt16LE(a, i * 4); o.writeInt16LE((d + e) >> 1, i * 4 + 2); } q.push(o); } catch (e) { log('sim', e.message); } } })();
+  return setInterval(() => { if (c.done) return; if (!buf.length) { quiet = c.outLen ? 0 : quiet + 1; const ready = c.mode === 'closed' ? true : c.listen; if (q.length && ready && quiet > 75) { const x = q.shift(); if (typeof x === 'string') c.key(x.slice(4)); else buf = x; quiet = 0; } } const f = buf.subarray(0, 640); buf = buf.subarray(f.length); c.audio(f.length === 640 ? Buffer.from(f) : Buffer.concat([f, Buffer.alloc(640 - f.length)])); }, 20);
+}
+/* ---------- السنترال (Asterisk): بيسجل المكالمة، وبعدها يفتح الصوت ---------- */
+const waiting = new Map();
+http.createServer((q, r) => {
+  const u = new URL(q.url, 'http://x'), id = randomUUID(); if (u.pathname !== '/start') { r.writeHead(404); return r.end(); } const d = dials.get(u.searchParams.get('dial') || ''), from = d ? d.to : (u.searchParams.get('from') || '').replace(/[^\d+]/g, '').slice(0, 20);
+  if (!cfg || !cfg.on && !d || active.size >= MAX) { r.end('busy'); return; } waiting.set(id, {from, chan: u.searchParams.get('chan') || '', d}); setTimeout(() => waiting.delete(id), 20000); r.end(id);
+}).listen(HPORT, process.env.PBX_BIND || '0.0.0.0');
+net.createServer(s => {
+  let b = Buffer.alloc(0), c = null; s.setNoDelay(true); const fr = (k, d) => { const h = Buffer.alloc(3); h[0] = k; h.writeUInt16BE(d.length, 1); if (!s.destroyed) s.write(Buffer.concat([h, d])); };
+  s.on('data', d => { b = Buffer.concat([b, d]); while (b.length >= 3) { const n = b.readUInt16BE(1); if (b.length < 3 + n) break; const k = b[0], p = b.subarray(3, 3 + n); b = b.subarray(3 + n);
+    if (k === 1 && !c) { const x = p.toString('hex'), id = [x.slice(0, 8), x.slice(8, 12), x.slice(12, 16), x.slice(16, 20), x.slice(20)].join('-'), w = waiting.get(id); waiting.delete(id); if (!w || !cfg) return s.destroy(); c = begin({io: {rate: 8000, out: 8000, play: a => fr(0x10, a), clear: () => {}, hangup: () => { fr(0, Buffer.alloc(0)); setTimeout(() => s.end(), 200); }, event: () => {}}, from: w.from, kind: 'sip', dir: w.d ? 'out' : 'in', mode: w.d ? 'ai' : '', about: w.d?.about || '', who: w.d?.who || ''}); c.chan = w.chan; c.run(); }
+    else if (k === 0x10 && c) c.audio(Buffer.from(p)); else if (k === 3 && c) c.key(p.toString()); else if (k === 0 && c) c.finish('العميل قفل'); } });
+  s.on('close', () => { if (c) c.finish('العميل قفل'); }); s.on('error', () => {});
+}).listen(APORT, process.env.PBX_BIND || '0.0.0.0');
+
+srv.listen(PORT, () => log('شغال على', PORT)); await refresh(); setInterval(refresh, 30000); setInterval(retry, 60000);
+process.on('SIGTERM', async () => { for (const c of [...active]) await c.finish('السيرفر بيعيد التشغيل'); process.exit(0); });
