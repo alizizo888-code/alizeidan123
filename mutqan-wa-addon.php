@@ -2,12 +2,12 @@
 /**
  * Plugin Name: مركز الواتساب — إضافات (ردود جاهزة بالصوت + فولدرات الستوري)
  * Description: «🤖 مساعد الواتساب» بينفّذ أوامر جوه المركز بس (بحث، إرسال، جماعي، إيقاف/تشغيل الرد الآلي)؛ «🎙️ ردود جاهزة» نص + صوت لكل الحالات، تتبعت في المحادثة أو لرقم تاني؛ و«🖼️ فولدرات الستوري» رفع/تنزيل صور حالات الواتساب اللي بتتنشر 3 مرات في اليوم. بيشتغل فوق «مركز الواتساب» من غير ما يعدّل ملفاته — قفل الإضافة دي = رجوع كامل.
- * Version: 1.69.0
+ * Version: 1.70.0
  * Author: Oxygen / Mutqan
  * Requires PHP: 7.4
  */
 if (!defined('ABSPATH')) exit;
-define('MWCA_VER', '1.69.0');
+define('MWCA_VER', '1.70.0');
 
 add_action('plugins_loaded', function () {
     if (!defined('MWC_NS') || !class_exists('MWC_Users')) return;   // مركز الواتساب لازم يكون شغال
@@ -44,6 +44,7 @@ add_action('plugins_loaded', function () {
     require_once __DIR__ . '/class-mwc-snapman.php';   // إدارة سناب شات: مهام يومية، بروفايل، تتبع، ونشر رسمي بعد الموافقة
     require_once __DIR__ . '/class-mwc-health.php';   // حالة المنصات
     if (is_file(__DIR__ . '/class-mwc-self.php')) require_once __DIR__ . '/class-mwc-self.php';   // «كلّم نفسك» على خط المكتب: المساعد بيرد   // صور سناب شات أكسجين
+    if (is_file(__DIR__ . '/class-mwc-calls.php')) { require_once __DIR__ . '/class-mwc-calls.php'; require_once __DIR__ . '/page-calls.php'; }   // 📞 سجل المكالمات: /calls/ + تطبيق التليفونات
     if (is_file(__DIR__ . '/class-mwc-partners.php')) require_once __DIR__ . '/class-mwc-partners.php';   // حملة شركاء التعاون الأوتوماتيك (2026-12-26)
     // عميل الإعلان الممول: ملف اتضاف على السيرفر مباشرة من جلسة تانية (2026-12-22)، ومش في المستودع لسه
     if (is_file(__DIR__ . '/class-mwc-adflow.php')) require_once __DIR__ . '/class-mwc-adflow.php';
@@ -53,6 +54,8 @@ add_action('plugins_loaded', function () {
 add_action('init', function () {
     $path = rtrim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), '/');
     if ($path === '/publish' && function_exists('mwca_publish_page')) mwca_publish_page();
+    if ($path === '/calls' && function_exists('mwca_calls_page')) mwca_calls_page();
+    if ($path === '/calls/app.apk' && function_exists('mwca_calls_apk')) mwca_calls_apk();
 }, 1);
 
 /* حقن السكربت في صفحة المركز (/wa-center/) — بنفس طريقة زرار 🤖: من العنوان، buffer بيتحقن قبل </body> */

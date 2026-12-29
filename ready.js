@@ -181,7 +181,8 @@
     const b2 = document.createElement('button'); b2.className = 'ibtn'; b2.id = 'btnSM'; b2.title = 'فولدرات الستوري'; b2.textContent = '🖼️'; b2.style.fontSize = '19px';
     b2.onclick = e => { e.stopPropagation(); statusFolders(); };
     const n = document.getElementById('btnNew'); const b3 = document.createElement('button'); b3.className = 'ibtn'; b3.id = 'btnCM'; b3.title = 'التعليقات والرد الآلي'; b3.setAttribute('aria-label', b3.title); b3.textContent = '💬'; b3.style.fontSize = '19px'; b3.onclick = e => { e.stopPropagation(); window.MWCCom && window.MWCCom.open(); };
-    n ? n.before(b1, b2, b3) : side.append(b1, b2, b3);
+    const b4 = document.createElement('a'); b4.className = 'ibtn'; b4.id = 'btnCL'; b4.href = '/calls/'; b4.title = 'سجل المكالمات'; b4.setAttribute('aria-label', b4.title); b4.textContent = '📞'; b4.style.cssText = 'font-size:19px;text-decoration:none';
+    n ? n.before(b1, b2, b3, b4) : side.append(b1, b2, b3, b4);
     const gate = () => { b2.style.display = can('settings') || can('campaigns') ? '' : 'none'; b1.style.display = can('chat_send') ? '' : 'none'; b3.style.display = window.MWCCom && can('settings') ? '' : 'none'; };
     gate(); setInterval(gate, 5000);
   }

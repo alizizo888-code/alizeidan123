@@ -20,7 +20,7 @@ if (is_file(__DIR__ . '/class-mwc-do.php')) require_once __DIR__ . '/class-mwc-d
 class MWC_Self {
     const MARK = '🤖 ', MEM = 'mwc_self_mem', PEND = 'mwc_self_pend', STEPS = 10;
     /** أدوات بترجع كلام ناس بره */
-    const TAINT = ['customer_find', 'customers_today', 'wa_inbox', 'wa_recent', 'wa_chats', 'web_search', 'blogger_posts', 'wp_get'];
+    const TAINT = ['customer_find', 'customers_today', 'calls_report', 'money_report', 'wa_inbox', 'wa_recent', 'wa_chats', 'web_search', 'blogger_posts', 'wp_get'];
     const ASK = ['wa_send', 'wa_pdf_link', 'customer_notify', 'invoice_create', 'expense_add', 'orders_delete', 'prices_adjust', 'prices_revert', 'tech_create', 'tech_update', 'tech_role', 'dns_set', 'settings_set', 'ai_engine_set', 'sales_brain_set'];
     /** شغل داخلي بيغيّر وبيرجع */
     const WRITE = ['order_create', 'order_update', 'order_assign', 'order_hold', 'order_edit', 'tech_notify', 'tech_account', 'price_band_set', 'intake_set', 'quote_create', 'quote_delete', 'sales_teach', 'kit_video', 'kit_part', 'kit_strategy', 'trainer_lesson', 'wp_draft', 'wp_update', 'bot_all', 'bot_one', 'later_add', 'later_cancel', 'note_add', 'note_del', 'customer_take_stop', 'cache_clear', 'dev_task'];
@@ -188,8 +188,14 @@ class MWC_Self {
     static function tool($tool, $in) {
         try {
             if (MWC_Do::has($tool)) { $r = MWC_Do::run($tool, $in); if (in_array($tool, ['customer_find', 'customers_today'], true)) foreach ($r['customers'] ?? [] as $c) self::$found[(int) $c['chat']] = 1; return ['ok' => true, 'result' => $r]; }
-            return self::as_owner(function () use ($tool, $in) { $r = Mutqan_GPT::run(['tool' => $tool, 'input' => $in]); return !empty($r['needs_confirmation']) ? Mutqan_GPT::run(['tool' => $tool, 'input' => $in, 'confirm_token' => $r['confirm_token']]) : $r; });
+            return self::as_owner(function () use ($tool, $in) { $r = Mutqan_GPT::run(['tool' => $tool, 'input' => $in]); return !empty($r['needs_confirmation']) ? self::pass($tool, $in, (string) $r['confirm_token']) : $r; });
         } catch (Throwable $e) { return ['ok' => false, 'error' => mb_substr($e->getMessage(), 0, 300)]; }
+    }
+    /** علي وافق. إضافة الموقع القديمة بتشيل الحروف الكبيرة من الرمز قبل المقارنة، فكل أمر بتأكيد كان بيرجع «خطأ» (29 ديسمبر): الرمز بيتسجل بالشكلين */
+    static function pass($tool, $in, $tok) {
+        $low = preg_replace('/[^a-z0-9]/', '', $tok); $v = get_transient('mq_gpt_c_' . $tok); if ($low !== $tok && $v !== false) set_transient('mq_gpt_c_' . $low, $v, 60);
+        try { $r = Mutqan_GPT::run(['tool' => $tool, 'input' => $in, 'confirm_token' => $tok]); } finally { delete_transient('mq_gpt_c_' . $low); delete_transient('mq_gpt_c_' . $tok); }
+        if (!empty($r['needs_confirmation'])) { delete_transient('mq_gpt_c_' . $r['confirm_token']); return ['ok' => false, 'error' => 'السيستم ما قبلش التأكيد، وما اتنفذش حاجة']; } return $r;
     }
     static function brief($res) {
         $L = []; foreach (['text' => 'النتيجة', 'number' => 'رقم', 'viewUrl' => 'الرابط', 'open' => 'افتح', 'to' => 'إلى', 'line' => 'من', 'chat' => 'المحادثة', 'note' => 'ملحوظة'] as $k => $lbl) if (!empty($res[$k]) && is_scalar($res[$k])) $L[] = $lbl . ': ' . $res[$k];
