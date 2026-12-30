@@ -7,8 +7,8 @@ if (!defined('ABSPATH')) exit;
  */
 class MWC_Voice {
     const URL = 'https://vps.oxygen11.com', OPT = 'mwc_voice', DB = 1, MAX = 1500;
-    const DEF = ['on' => 1, 'voice' => 5, 'tone' => 'friendly', 'thick' => 3, 'awe' => 0, 'speed' => 1, 'keep' => 1, 'fallback' => 0, 'learn' => 1];
-    const VOICES = [5 => ['فهد', 'الأقرب لصوت الواتساب الحالي'], 8 => ['خالد', 'هادي ومتزن'], 6 => ['سالم', 'عميق وثابت'], 9 => ['عبدالعزيز', 'تخين وفخم'], 7 => ['ناصر', 'غليظ وناشف'], 0 => ['سارة', 'نسائي طبيعي'], 1 => ['ريم', 'نسائي خفيف'], 2 => ['نورة', 'نسائي هادي'], 3 => ['هند', 'نسائي نشيط'], 4 => ['منى', 'نسائي رزين']];
+    const DEF = ['on' => 1, 'voice' => 9, 'tone' => 'friendly', 'thick' => 2, 'awe' => 0, 'speed' => 1, 'keep' => 1, 'fallback' => 0, 'learn' => 1];
+    const VOICES = [9 => ['عبدالعزيز', 'تخين وفخم'], 6 => ['سالم', 'عميق وثابت'], 7 => ['ناصر', 'غليظ ومتصل'], 8 => ['خالد', 'هادي ومتزن']], ENG = 2;   // رجالي بس. ENG بيزيد مع كل تعديل في المحرك عشان الجمل القديمة تتعمل من جديد
     const TONES = ['friendly' => 'ودودة', 'formal' => 'رسمية', 'system' => 'نظامية', 'sharp' => 'حادة', 'comic' => 'كوميدية'];
 
     /* ---------- الإعدادات ---------- */
@@ -18,7 +18,7 @@ class MWC_Voice {
     static function clean($p, $base = null) {
         $b = $base ?: self::cfg(); $n = function ($k, $a, $z) use ($p, $b) { $v = isset($p[$k]) && is_numeric($p[$k]) ? (float) $p[$k] : (float) $b[$k]; return round(max($a, min($z, $v)), 2); };
         $v = isset($p['voice']) ? (int) $p['voice'] : (int) $b['voice']; $t = (string) ($p['tone'] ?? $b['tone']);
-        return ['voice' => isset(self::VOICES[$v]) ? $v : 5, 'tone' => isset(self::TONES[$t]) ? $t : 'friendly', 'thick' => $n('thick', -10, 10), 'awe' => $n('awe', 0, 10), 'speed' => $n('speed', .7, 1.4)];
+        return ['voice' => isset(self::VOICES[$v]) ? $v : 9, 'tone' => isset(self::TONES[$t]) ? $t : 'friendly', 'thick' => $n('thick', 0, 10), 'awe' => $n('awe', 0, 10), 'speed' => $n('speed', .7, 1.4)];
     }
 
     /* ---------- الكلام مع السيرفر ---------- */
@@ -46,7 +46,7 @@ class MWC_Voice {
     }
     static function say($t) { $t = class_exists('Mutqan_VoiceReply') ? Mutqan_VoiceReply::speakable($t) : $t; return trim(mb_substr(preg_replace('/[*_#`]/u', '', (string) $t), 0, self::MAX)); }
     /** اسم الملف من الكلام والإعدادات: نفس الجملة بنفس الإعدادات = نفس الملف */
-    static function name($say, $o) { return substr(hash_hmac('sha256', $say . '|' . wp_json_encode($o), wp_salt()), 0, 32) . '.wav'; }
+    static function name($say, $o) { return substr(hash_hmac('sha256', self::ENG . '|' . $say . '|' . wp_json_encode($o), wp_salt()), 0, 32) . '.wav'; }
     static function have($say, $o) { [$d, $u] = self::dir(); $n = self::name($say, $o); return is_readable("$d/$n") ? ['url' => "$u/$n", 'dur' => self::wav_dur("$d/$n")] : null; }
     static function make($text, $o = null, $timeout = 60) {
         $o = self::clean((array) $o); $say = self::say($text); if ($say === '') throw new Exception('اكتب كلام يتقال'); if ($f = self::have($say, $o)) return $f + ['cached' => true];

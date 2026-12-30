@@ -19,7 +19,7 @@
   const post = b => API.req('POST', '/studio', b), sec = d => { d = Math.max(1, Math.round(d)); return d < 60 ? d + ' ث' : Math.floor(d / 60) + ':' + String(d % 60).padStart(2, '0'); };
   const hush = () => { if (au) au.pause(); au = null; if (auB) auB.innerHTML = PLAY; auB = null; };
   function play(url, b) { const same = auB === b; hush(); if (same) return; au = new Audio(url); auB = b; b.innerHTML = STOP; au.onended = hush; au.play().catch(() => { hush(); toast('الصوت ما اشتغلش على الجهاز'); }); }
-  const word = {thick: v => v > 6 ? 'تخين جدًا' : v > 1 ? 'تخين' : v < -6 ? 'رفيع جدًا' : v < -1 ? 'رفيع' : 'طبيعي', awe: v => v > 7 ? 'هيبة عالية' : v > 3 ? 'واضحة' : v > 0 ? 'خفيفة' : 'من غير', speed: v => v > 1.12 ? 'سريع' : v > 1.02 ? 'أسرع شوية' : v < .88 ? 'بطيء' : v < .98 ? 'أهدى شوية' : 'طبيعي'};
+  const word = {thick: v => v > 6 ? 'تخين جدًا' : v > 2 ? 'تخين' : 'طبيعي', awe: v => v > 7 ? 'هيبة عالية' : v > 3 ? 'واضحة' : v > 0 ? 'خفيفة' : 'من غير', speed: v => v > 1.12 ? 'سريع' : v > 1.02 ? 'أسرع شوية' : v < .88 ? 'بطيء' : v < .98 ? 'أهدى شوية' : 'طبيعي'};
   const pickO = c => ({voice: c.voice, tone: c.tone, thick: c.thick, awe: c.awe, speed: c.speed});
   const vname = o => o ? ((D.voices.find(v => v.id === o.voice) || {}).name || '') + ' · ' + (D.tones[o.tone] || '') : '';
 
@@ -38,7 +38,7 @@
   }
   const knobs = () => { const o = F.opts, sl = (k, n, a, b, s) => `<label class="sl"><span>${n}</span><input type="range" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${o[k]}" aria-label="${n}" aria-valuetext="${word[k](o[k])}"><output>${word[k](o[k])}</output></label>`;
     return `<h3>النبرة</h3><div class="r">${Object.entries(D.tones).map(t => `<button class="c" data-tone="${t[0]}" aria-pressed="${o.tone === t[0]}">${t[1]}</button>`).join('')}</div>
-      <h3>الصوت</h3><select data-voice aria-label="الصوت">${D.voices.map(v => `<option value="${v.id}" ${v.id === o.voice ? 'selected' : ''}>${esc(v.name)}: ${esc(v.about)}</option>`).join('')}</select><div style="margin-top:10px">${sl('thick', 'التخن', -10, 10, 1)}${sl('awe', 'الهيبة', 0, 10, 1)}${sl('speed', 'السرعة', .7, 1.4, .05)}</div>`; };
+      <h3>الصوت</h3><select data-voice aria-label="الصوت">${D.voices.map(v => `<option value="${v.id}" ${v.id === o.voice ? 'selected' : ''}>${esc(v.name)}: ${esc(v.about)}</option>`).join('')}</select><div style="margin-top:10px">${sl('thick', 'التخن', 0, 10, 1)}${sl('awe', 'الهيبة', 0, 10, 1)}${sl('speed', 'السرعة', .7, 1.4, .05)}</div>`; };
   function vNew() {
     const b = F.busy, dis = b ? 'disabled' : '';
     return (D.up ? '' : '<p class="er">سيرفر الصوت مش بيرد دلوقتي. جرّب بعد دقيقة.</p>') + (F.clip
