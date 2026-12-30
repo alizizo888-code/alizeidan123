@@ -54,18 +54,17 @@ def prepare(t):
     return re.sub(r'\n{2,}', '\n', t).strip()
 
 
-def sentences(t, cap=170):
-    """جمل قصيرة: كل جملة بنفسها، والطويلة بتتقسم عند الفاصلة"""
+def sentences(t, cap=260):
+    """مقاطع طويلة: الجمل بتتولّد مع بعضها عشان النغمة تفضل متصلة، والتقسيم بس لما الكلام يطول"""
     out = []
     for s in re.split(r'(?<=[.!؟?؛])\s+|\n+', t):
         s = s.strip()
         while len(s) > cap:
-            k = max(s.rfind('،', 0, cap), s.rfind(',', 0, cap)); k = k + 1 if k > 40 else (s.rfind(' ', 0, cap) if s.rfind(' ', 0, cap) > 40 else cap)
+            k = max(s.rfind('،', 0, cap), s.rfind(',', 0, cap)); k = k + 1 if k > 60 else (s.rfind(' ', 0, cap) if s.rfind(' ', 0, cap) > 60 else cap)
             out.append(s[:k].strip()); s = s[k:].strip()
         if re.search(r'\w', s): out.append(s if s[-1] in '.!؟?؛،' else s + '.')
-    # جملة من كلمة واحدة بتطلع مقطوعة، فبتلزق في اللي بعدها
     m = []
     for s in out:
-        if m and (len(m[-1]) < 14 or len(s) < 8) and len(m[-1]) + len(s) < cap: m[-1] += ' ' + s
+        if m and len(m[-1]) + len(s) < cap: m[-1] += ' ' + s
         else: m.append(s)
     return m

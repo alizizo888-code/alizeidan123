@@ -1,6 +1,6 @@
 """استوديو الصوت: نص ← صوت، تسجيل ← صوت، تسجيل ← نص. كله على السيرفر، من غير أي API ولا توكن.
 الموديلات: Supertonic 3 (نطق) وWhisper small (تفريغ). الطلبات موقّعة RSA من oxygen11.com، والمفتاح العام هنا بس."""
-import base64, collections, hashlib, io, json, os, re, subprocess, sys, tempfile, threading, time, wave
+import base64, collections, io, json, os, re, subprocess, sys, tempfile, threading, time, wave
 from fractions import Fraction
 import numpy as np
 import say
@@ -8,14 +8,14 @@ import say
 DATA = os.environ.get('DATA', '/data'); T3 = f'{DATA}/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/'; WH = f'{DATA}/sherpa-onnx-whisper-small/small-'
 MAXTEXT, MAXSEC, SR = 1500, 120, 44100
 # الأصوات: رقم الموديل، والاسم، والوصف
-VOICES = {5: ('فهد', 'الأقرب لصوت الواتساب الحالي'), 8: ('خالد', 'هادي ومتزن'), 6: ('سالم', 'عميق وثابت'), 9: ('عبدالعزيز', 'تخين وفخم'), 7: ('ناصر', 'غليظ وناشف'), 0: ('سارة', 'نسائي طبيعي'), 1: ('ريم', 'نسائي خفيف'), 2: ('نورة', 'نسائي هادي'), 3: ('هند', 'نسائي نشيط'), 4: ('منى', 'نسائي رزين')}
+VOICES = {9: ('عبدالعزيز', 'تخين وفخم'), 6: ('سالم', 'عميق وثابت'), 7: ('ناصر', 'غليظ ومتصل'), 8: ('خالد', 'هادي ومتزن')}   # رجالي بس (علي 2026-12-30)
 # النبرات: سرعة، سماكة (أقل = أتخن)، وقفة بين الجمل، تنويع بين الجمل، وفلاتر
 TONES = {
-    'friendly': dict(speed=1.00, k=1.00, gap=.26, vary=.02, eq='equalizer=f=220:t=q:w=1:g=1.5,equalizer=f=3200:t=q:w=1:g=1'),
-    'formal':   dict(speed=.97, k=.975, gap=.38, vary=0, eq='equalizer=f=300:t=q:w=1:g=-1,equalizer=f=2800:t=q:w=1:g=1.5'),
-    'sharp':    dict(speed=1.13, k=1.01, gap=.14, vary=0, eq='equalizer=f=250:t=q:w=1:g=-2.5,equalizer=f=3000:t=q:w=1.2:g=4', comp=5),
-    'system':   dict(speed=1.04, k=.99, gap=.32, vary=0, eq='highpass=f=140,equalizer=f=1800:t=q:w=1:g=2,lowpass=f=9000', comp=4),
-    'comic':    dict(speed=1.12, k=1.07, gap=.20, vary=.055, eq='equalizer=f=2400:t=q:w=1:g=2.5'),
+    'friendly': dict(speed=1.10, k=1.00, gap=.24, eq='equalizer=f=200:t=q:w=1:g=1.5,equalizer=f=3000:t=q:w=1:g=1'),
+    'formal':   dict(speed=1.05, k=.985, gap=.30, eq='equalizer=f=180:t=q:w=1:g=1.5,equalizer=f=2800:t=q:w=1:g=1.5'),
+    'sharp':    dict(speed=1.18, k=1.00, gap=.16, eq='equalizer=f=180:t=q:w=1:g=1,equalizer=f=2800:t=q:w=1.2:g=3.5', comp=4.5),
+    'system':   dict(speed=1.10, k=.99, gap=.26, eq='equalizer=f=170:t=q:w=1:g=2,equalizer=f=2400:t=q:w=1:g=2', comp=3.5),
+    'comic':    dict(speed=1.20, k=1.03, gap=.18, eq='equalizer=f=2400:t=q:w=1:g=2'),
 }
 LOCK, EAR = threading.Lock(), threading.Lock(); _tts = None
 
@@ -36,8 +36,8 @@ def clamp(v, a, b, d=0):
 
 def knobs(o):
     """النبرة + التخن (-10..10) + الهيبة (0..10) + السرعة ← أرقام"""
-    t = TONES.get(o.get('tone'), TONES['friendly']); th, aw, sp = clamp(o.get('thick'), -10, 10), clamp(o.get('awe'), 0, 10), clamp(o.get('speed'), .7, 1.4, 1)
-    return t, dict(k=max(.8, min(1.22, t['k'] * (1 - .013 * th) * (1 - .005 * aw))), speed=t['speed'] * sp * (1 - .013 * aw), gap=t['gap'] * (1 + .07 * aw), th=th, aw=aw)
+    t = TONES.get(o.get('tone'), TONES['friendly']); th, aw, sp = clamp(o.get('thick'), 0, 10), clamp(o.get('awe'), 0, 10), clamp(o.get('speed'), .7, 1.4, 1)
+    return t, dict(k=max(.84, min(1.03, t['k'] * (1 - .010 * th) * (1 - .004 * aw))), speed=t['speed'] * sp * (1 - .010 * aw), gap=t['gap'] * (1 + .05 * aw), th=th, aw=aw)
 
 
 def chain(t, q):
@@ -75,6 +75,22 @@ def shift(x, sr, k):
     return run_filters(x, sr, f'asetrate={int(sr * k)}', sr)
 
 
+def flow(x, sr, comma, stop):
+    """كلام متصل: السكتات الطويلة بتقصر (فاصلة / آخر جملة)، والوقفات الطبيعية جوه الكلمة ما بتتلمسش. والقص بتلاشي ناعم من غير تكّة"""
+    n = int(sr * .01); e = np.array([np.sqrt((x[i:i + n] ** 2).mean()) for i in range(0, len(x), n)]); q = e < max(.0015, np.percentile(e, 95) * .02); out = []; i = 0; f = int(sr * .012); last = 0
+    while i < len(q):
+        if not q[i]: i += 1; continue
+        j = i
+        while j < len(q) and q[j]: j += 1
+        w = (j - i) * .01; keep = 0.03 if i == 0 or j == len(q) else (stop if w > .45 else comma)
+        if w > keep + .05:
+            a = i * n + (0 if i == 0 else int(sr * keep / 2)); b = min(len(x), j * n) - (0 if j == len(q) else int(sr * keep / 2)); y = x[last:a].copy()
+            if len(y) > f: y[-f:] *= np.linspace(1, 0, f, dtype=np.float32)
+            out.append(y); last = b; x[b:b + f] *= np.linspace(0, 1, len(x[b:b + f]), dtype=np.float32)
+        i = j
+    out.append(x[last:]); return np.concatenate(out)
+
+
 def trim(x, sr, keep=.05):
     e = np.convolve(np.abs(x), np.ones(int(sr * .01)) / int(sr * .01), 'same'); i = np.where(e > max(.004, e.max() * .02))[0]
     return x if not len(i) else x[max(0, i[0] - int(sr * keep)):i[-1] + int(sr * (keep + .04))]
@@ -92,15 +108,14 @@ def speak(o):
     text = str(o.get('text') or '').strip()
     if not text or len(text) > MAXTEXT: raise ValueError('text')
     import sherpa_onnx as s
-    t, q = knobs(o); sid = int(clamp(o.get('voice', 5), 0, 9, 5)); ar = bool(re.search('[\u0600-\u06ff]', text)); parts = say.sentences(say.prepare(text) if ar else re.sub(r'https?://\S+|[^\x20-\x7e]', ' ', text)); out = []
+    t, q = knobs(o); sid = int(clamp(o.get('voice', 9), 0, 9, 9)); ar = bool(re.search('[\u0600-\u06ff]', text)); parts = say.sentences(say.prepare(text) if ar else re.sub(r'https?://\S+|[^\x20-\x7e]', ' ', text)); out = []
     if not parts: raise ValueError('text')
-    seed = int(hashlib.md5(text.encode()).hexdigest(), 16)
     with LOCK:
-        for i, p in enumerate(parts):
-            j = t['vary'] * (((seed >> (i * 3)) & 7) / 3.5 - 1); k = q['k'] * (1 + j); c = s.GenerationConfig(); c.sid = sid; c.num_steps = int(clamp(o.get('steps', 8), 4, 16, 8)); c.speed = float(max(.6, min(1.8, q['speed'] * (1 + j * .6) / k))); c.extra = {'lang': 'ar' if ar else 'en'}
-            a = tts().generate(p, c); x = np.asarray(a.samples, np.float32)
+        for p in parts:
+            c = s.GenerationConfig(); c.sid = sid; c.num_steps = int(clamp(o.get('steps', 12), 4, 16, 12)); c.speed = float(max(.7, min(1.7, q['speed'] / q['k']))); c.silence_scale = 1.0; c.extra = {'lang': 'ar' if ar else 'en'}
+            a = tts().generate(p, c); x = np.array(a.samples, np.float32); sr = a.sample_rate
             if not len(x): raise RuntimeError('no audio')
-            x = shift(trim(x, a.sample_rate), a.sample_rate, k); out += [x, np.zeros(int(a.sample_rate * q['gap']), np.float32)]; sr = a.sample_rate
+            out += [flow(shift(x, sr, q['k']), sr, q['gap'] * .6, q['gap']), np.zeros(int(sr * q['gap']), np.float32)]
     return level(run_filters(np.concatenate(out[:-1]), sr, chain(t, q)))
 
 
