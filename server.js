@@ -41,7 +41,7 @@ async function clip(k) { const u = src(k); if (u === 'say:') return null; if (ca
 
 function begin(o) {
   const c = new Call({move: why => { refresh(); return site('/cc/need', {uid: c.uid, kind: c.kind, from: c.from, test: c.test, sid: c.sid || '', why}, 2); }, cfg, site, clips: clip, data: DATA + '/calls', ...o}); active.add(c); setTimeout(refresh, 50);
-  c.after = async (r, f) => { active.delete(c); log('خلصت', r.uid.slice(0, 6), r.kind, r.mode, r.dur + 'ث', r.err); fs.writeFileSync(f + '.json', JSON.stringify(r)); try { await upload((p, b) => site(p, b, 3), r, f); fs.unlinkSync(f + '.json'); } catch (e) { log('upload', e.message); } }; log('مكالمة', c.uid.slice(0, 6), c.kind, c.mode); return c;
+  c.after = async (r, f) => { active.delete(c); refresh(); log('خلصت', r.uid.slice(0, 6), r.kind, r.mode, r.dur + 'ث', r.err); fs.writeFileSync(f + '.json', JSON.stringify(r)); try { await upload((p, b) => site(p, b, 3), r, f); fs.unlinkSync(f + '.json'); } catch (e) { log('upload', e.message); } }; log('مكالمة', c.uid.slice(0, 6), c.kind, c.mode); return c;
 }
 /** اللي ما اترفعش وقتها بيترفع بعدين */
 async function retry() { if (!cfg) return; for (const j of fs.readdirSync(DATA + '/calls').filter(x => x.endsWith('.json'))) { const f = DATA + '/calls/' + j; if (Date.now() - fs.statSync(f).mtimeMs < 60000) continue; const raw = f.slice(0, -5); try { if (fs.existsSync(raw)) await upload(site, JSON.parse(fs.readFileSync(f)), raw); fs.unlinkSync(f); } catch (e) { if (Date.now() - fs.statSync(f).mtimeMs > 3 * 864e5) { fs.rmSync(raw, {force: true}); fs.unlinkSync(f); } } } }
