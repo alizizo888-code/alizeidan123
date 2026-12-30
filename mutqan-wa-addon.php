@@ -2,12 +2,12 @@
 /**
  * Plugin Name: مركز الواتساب — إضافات (ردود جاهزة بالصوت + فولدرات الستوري)
  * Description: «🤖 مساعد الواتساب» بينفّذ أوامر جوه المركز بس (بحث، إرسال، جماعي، إيقاف/تشغيل الرد الآلي)؛ «🎙️ ردود جاهزة» نص + صوت لكل الحالات، تتبعت في المحادثة أو لرقم تاني؛ و«🖼️ فولدرات الستوري» رفع/تنزيل صور حالات الواتساب اللي بتتنشر 3 مرات في اليوم. بيشتغل فوق «مركز الواتساب» من غير ما يعدّل ملفاته — قفل الإضافة دي = رجوع كامل.
- * Version: 1.77.2
+ * Version: 1.78.0
  * Author: Oxygen / Mutqan
  * Requires PHP: 7.4
  */
 if (!defined('ABSPATH')) exit;
-define('MWCA_VER', '1.77.2');
+define('MWCA_VER', '1.78.0');
 
 add_action('plugins_loaded', function () {
     if (!defined('MWC_NS') || !class_exists('MWC_Users')) return;   // مركز الواتساب لازم يكون شغال
@@ -59,7 +59,7 @@ add_action('init', function () {
     // نفس الخط جوه الموقع: زرار عائم، والخط الساخن، والمساعد الذكي
     if (class_exists('MWC_CC') && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && !is_admin() && !wp_doing_ajax() && strpos((string) ($_SERVER['HTTP_HOST'] ?? ''), 'desk.') !== 0 && !preg_match('~^/(wp-|calls|publish|wa-center|desk|esoo|feed)|\.\w{2,5}$~', $path) && !isset($_GET['mwc_app']) && !isset($_GET['rest_route']))
         ob_start(function ($h) { $p = strripos($h, '</body>'); return $p === false || strpos($h, 'voice-site.js') !== false || stripos(substr($h, 0, 300), '<html') === false ? $h : substr($h, 0, $p) . MWC_CC::site_tag() . substr($h, $p); });
-    if ($path === '/calls/app.apk' && function_exists('mwca_calls_apk')) mwca_calls_apk();
+    if (preg_match('~^/calls/app(-[\d.]+)?\.apk$~', $path) && function_exists('mwca_calls_apk')) mwca_calls_apk();
 }, 1);
 
 /* حقن السكربت في صفحة المركز (/wa-center/) — بنفس طريقة زرار 🤖: من العنوان، buffer بيتحقن قبل </body> */

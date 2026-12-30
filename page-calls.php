@@ -2,9 +2,9 @@
 /** 📞 «سجل المكالمات»: /calls/ — الشاشة بتاعة class-mwc-calls.php. نفس دخول مركز الواتساب. */
 if (!defined('ABSPATH')) exit;
 function mwca_calls_apk() {
-    $f = __DIR__ . '/calls-app.apk'; nocache_headers(); header('X-LiteSpeed-Cache-Control: no-cache');
+    $f = __DIR__ . '/calls-app.apk'; nocache_headers(); if (strpos((string) $_SERVER['REQUEST_URI'], '/calls/app.apk') !== false) { header('Cache-Control: no-store'); wp_safe_redirect(home_url('/calls/app-' . MWC_Calls::APP . '.apk'), 302); exit; } header('X-LiteSpeed-Cache-Control: no-cache');
     if (!is_file($f)) { status_header(404); exit('app not found'); }
-    status_header(200); header('Content-Type: application/vnd.android.package-archive'); header('Content-Disposition: attachment; filename="oxygen-calls.apk"'); header('Content-Length: ' . filesize($f)); readfile($f); exit;
+    status_header(200); header('Content-Type: application/vnd.android.package-archive'); header('Content-Disposition: attachment; filename="oxygen-' . MWC_Calls::APP . '.apk"'); header('Content-Length: ' . filesize($f)); readfile($f); exit;
 }
 function mwca_calls_page() {
     $js = plugins_url('calls.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/calls.js');

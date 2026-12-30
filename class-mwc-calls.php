@@ -15,6 +15,7 @@ if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mw
  *  - «شخصي»: مكالمات الرقم بتتمسح وما بتتسجلش تاني.
  */
 class MWC_Calls {
+    const APP = '2.5';   // نسخة التطبيق اللي على اللينك (Sync.VER)
     const DB = '1', BEFORE = 90, AFTER = 15;
     const KINDS = ['work' => 'شغل', 'other' => 'مش شغل', 'staff' => 'من الفريق', 'private' => 'شخصي'];
     const SRCS = ['إعلان ممول', 'خرائط جوجل', 'مقالات وبحث جوجل', 'تيك توك', 'سناب شات', 'فيسبوك وإنستجرام', 'حراج', 'ترشيح من عميل', 'عميل قديم', 'ترويج واتساب'];
@@ -80,6 +81,8 @@ class MWC_Calls {
 
     /* ---------------- استقبال المكالمات ---------------- */
     const DIR = [1 => 'in', 2 => 'out', 3 => 'miss', 5 => 'miss', 6 => 'miss', 7 => 'in'];   // 5 مرفوضة و6 محظورة = ما اترديش عليها
+    /** تليفون عليه نسخة قديمة: إشعار واحد للمالك فيه لينك النسخة الجديدة */
+    static function old_app($v, $dev) { if ($v === '' || version_compare((string) $v, self::APP, '>=') || !class_exists('Mutqan_Store')) return; $k = 'mwc_app_told'; $o = (array) get_option($k, []); if (($o[$dev['id']] ?? '') === self::APP) return; $o[$dev['id']] = self::APP; update_option($k, $o, false); try { Mutqan_Store::insert('_push', ['target' => ['role' => 'owner'], 'title' => '⬇️ حدّث تطبيق «' . $dev['name'] . '» لنسخة ' . self::APP, 'body' => 'عليه نسخة ' . self::s($v, 8) . '. افتح الإشعار من التليفون نفسه ونزّل النسخة الجديدة، من غيرها الرد الآلي مش هيشتغل صح.', 'url' => home_url('/calls/app-' . self::APP . '.apk'), 'sound' => 'bell', 'priority' => 'high', 'event' => 'app_update', 'from' => 'system']); } catch (\Throwable $e) { error_log('[calls] ' . $e->getMessage()); } }
     static function push($b, $dev) {
         global $wpdb; $now = time(); $skew = $now - (int) floor((float) ($b['now'] ?? 0) / 1000); if (abs($skew) <= 30 || empty($b['now'])) $skew = 0; $L = self::lines(); $new = []; $n = 0;
         $C = array_slice((array) ($b['calls'] ?? []), 0, 200); $K = self::nums(array_map(function ($c) { return self::key($c['n'] ?? ''); }, $C));
@@ -90,10 +93,10 @@ class MWC_Calls {
             if ($r) { $n++; if ($tail !== '' && $ts + $dur > $now - 900) $new[$tail] = ['ts' => $ts, 'dir' => $d]; }
         }
         $wpdb->update(self::t('call_devs'), ['seen' => $now, 'ver' => self::s($b['ver'] ?? '', 12), 'sims' => self::s($b['sims'] ?? '', 500)], ['id' => $dev['id']]); if (!empty($b['odd']) && $b['odd'] !== '[]') update_option('mwc_call_odd', self::s($b['odd'], 300), false);
-        $cards = []; if ($new) { uasort($new, function ($x, $y) { return $y['ts'] <=> $x['ts']; }); $new = array_slice($new, 0, 3, true); $P = self::people(array_map('strval', array_keys($new)));
+        self::old_app($b['ver'] ?? '', $dev); $cards = []; if ($new) { uasort($new, function ($x, $y) { return $y['ts'] <=> $x['ts']; }); $new = array_slice($new, 0, 3, true); $P = self::people(array_map('strval', array_keys($new)));
             foreach ($new as $t => $x) { $p = $P[$t]; if (in_array($p['kind'], ['staff', 'other'], true)) continue;
                 $cards[] = ['n' => self::local($t), 'title' => ($x['dir'] === 'miss' ? 'مكالمة فايتة: ' : 'مكالمة: ') . $p['label'], 'text' => implode(' · ', array_filter([$p['basis'], $p['src'] !== '' ? 'جاي من ' . $p['src'] : '', $p['topic']])) ?: 'رقم جديد. المكالمة كانت عن إيه؟', 'ask' => $p['kind'] === '']; } }
-        return ['ok' => true, 'saved' => $n, 'got' => count($C), 'lines' => self::line_list(), 'rec' => class_exists('MWC_Rec') ? MWC_Rec::cfg() : null, 'folders' => class_exists('MWC_Photos') ? MWC_Photos::folders() : [], 'cards' => $cards];
+        return ['ok' => true, 'app' => self::APP, 'saved' => $n, 'got' => count($C), 'lines' => self::line_list(), 'rec' => class_exists('MWC_Rec') ? MWC_Rec::cfg() : null, 'folders' => class_exists('MWC_Photos') ? MWC_Photos::folders() : [], 'cards' => $cards];
     }
     /** والتليفون بيرن: مين ده. من التليفون المربوط بس، وبحد في الساعة عشان ما يتحولش لأداة بحث */
     static function dev_who($b, $dev) {
