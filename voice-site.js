@@ -13,7 +13,7 @@
   const st = document.createElement('style'); st.textContent = css; document.head.append(st);   // الزرار العائم. الشاشة نفسها في shadow عشان تصميم الموقع ما يلمسهاش
   const PH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><path d="M21 15.5a2 2 0 0 1-2 2h-1.5v-6H21zM3 15.5a2 2 0 0 0 2 2h1.5v-6H3zM19 17.5c0 2.2-2 3.5-5 3.5"/></svg>';
   const MIC = "registerProcessor('m',class extends AudioWorkletProcessor{constructor(){super();this.b=[]}process(i){const c=i[0][0];if(c){for(const x of c)this.b.push(Math.max(-1,Math.min(1,x))*32767);while(this.b.length>=320)this.port.postMessage(new Int16Array(this.b.splice(0,320)).buffer)}return true}})";
-  const mem = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) {} return ''; }; let box = null, up = false;
+  const mem = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) {} return ''; }; let box = null, up = C.on === 1;
   const vid = () => { let v = mem('oxv_id'); if (!/^[a-f0-9]{32}$/.test(v)) { v = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); mem('oxv_id', v); } return v; };
 
   function open(auto) {
@@ -59,9 +59,9 @@
   const place = () => {
     const ai = isAi(), rail = (document.querySelector('a[aria-label^="تواصل على واتساب"]') || {}).parentElement; let on = up && !document.hidden && !box; if (ai && !was && up && !box) { was = true; open(true); return; } if (!ai) was = false;   // المساعد الذكي بيبدأ بالكلام، والكتابة خيار تاني
     if (ai) { if (!f.classList.contains('w')) { f.classList.add('w'); f.innerHTML = PH + '<span>كلّمني صوت</span>'; } f.style.left = '16px'; const i = [...document.querySelectorAll('textarea,input')].filter(x => x.offsetParent).pop(); if (i) f.style.top = Math.round(i.getBoundingClientRect().top - 66) + 'px'; on = on && !!i && document.activeElement !== i; }
-    else { if (f.classList.contains('w')) { f.classList.remove('w'); f.innerHTML = PH; } const r = rail && rail.getBoundingClientRect(); on = on && !!r && r.height > 0 && rail.getAttribute('aria-hidden') !== 'true' && !rail.querySelector('button[aria-label^="خط ساخن"]'); if (on) { f.style.left = Math.round(r.left + (r.width - 44) / 2) + 'px'; f.style.top = Math.round(r.top - 54) + 'px'; } }
+    else { if (f.classList.contains('w')) { f.classList.remove('w'); f.innerHTML = PH; } const r = rail && rail.getBoundingClientRect(); on = on && !!r && r.height > 0 && rail.getAttribute('aria-hidden') !== 'true' && !(h => h && h.getBoundingClientRect().height > 0)(rail.querySelector('button[aria-label^="خط ساخن"]')); if (on) { f.style.left = Math.round(r.left + (r.width - 44) / 2) + 'px'; f.style.top = Math.round(r.top - 54) + 'px'; } }
     f.style.display = on ? '' : 'none';
   };
   const ask = async () => { if (document.hidden) return; try { const r = await fetch(C.api + '/cc/site_on', {credentials: 'omit', cache: 'no-store'}); up = r.ok && (await r.json()).on === 1; } catch (e) { up = false; } place(); };
-  ask(); setInterval(place, 400); addEventListener('hashchange', () => setTimeout(place, 0));
+  if (C.on === undefined) ask(); setInterval(place, 400); addEventListener('hashchange', () => setTimeout(place, 0));
 })();

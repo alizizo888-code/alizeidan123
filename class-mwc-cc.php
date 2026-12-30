@@ -222,7 +222,7 @@ class MWC_CC {
         return ['url' => 'wss' . substr(self::URL, 5) . '/ws', 'ticket' => self::ticket(['t' => 'web', 'site' => 1, 'test' => false, 'mode' => 'ai', 'from' => $t, 'vid' => self::vid($b)])];
     }
     static function site_js() { return plugins_url('voice-site.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/voice-site.js'); }
-    static function site_tag() { return '<script>window.OXVOICE=' . wp_json_encode(['api' => rtrim(rest_url(MWC_NS), '/'), 'wa' => '966536554731']) . ';</script><script defer src="' . esc_url(self::site_js()) . '"></script>'; }
+    static function site_tag() { return '<script>window.OXVOICE=' . wp_json_encode(['api' => rtrim(rest_url(MWC_NS), '/'), 'wa' => '966536554731', 'on' => self::site_ok() ? 1 : 0]) . ';</script><script defer src="' . esc_url(self::site_js()) . '"></script>'; }
     static function site_page() {
         header('Content-Type: text/html; charset=utf-8'); header('X-LiteSpeed-Cache-Control: no-cache'); nocache_headers();
         echo '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>كلّم أكسجين للصيانة صوتيًا</title><meta name="description" content="اضغط واتكلم مع مساعد أكسجين الصوتي: أسعار وحجز صيانة وغسيل وتركيب المكيفات في مكة وجدة."><meta name="theme-color" content="#0b3b8c"></head><body data-oxv="page" style="margin:0;background:#eef5fc"><noscript>فعّل الجافاسكربت، أو كلّمنا على 0536554731</noscript>' . self::site_tag() . '</body></html>'; exit;
