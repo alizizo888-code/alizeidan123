@@ -16,3 +16,6 @@ function ff(args, input) {
 export const decode = buf => ff(['-i', 'pipe:0', '-f', 's16le', '-ac', '1', '-ar', '24000', 'pipe:1'], buf);
 /** تسجيل المكالمة: ملف 8k خام → mp3 */
 export const mp3 = file => ff(['-f', 's16le', '-ar', '8000', '-ac', '1', '-i', file, '-b:a', '32k', '-f', 'mp3', 'pipe:1'], Buffer.alloc(0));
+
+/** 16k → 24k */
+export function up24(b) { const n = b.length >> 1, m = Math.floor(n * 3 / 2), o = Buffer.alloc(m * 2); for (let i = 0; i < m; i++) { const x = i * 2 / 3, k = Math.floor(x), a = b.readInt16LE(k * 2), c = k + 1 < n ? b.readInt16LE(k * 2 + 2) : a; o.writeInt16LE(Math.round(a + (c - a) * (x - k)), i * 2); } return o; }
