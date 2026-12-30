@@ -15,7 +15,7 @@ if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mw
  *  - «شخصي»: مكالمات الرقم بتتمسح وما بتتسجلش تاني.
  */
 class MWC_Calls {
-    const APP = '2.5';   // نسخة التطبيق اللي على اللينك (Sync.VER)
+    const APP = '2.6';   // نسخة التطبيق اللي على اللينك (Sync.VER)
     const DB = '1', BEFORE = 90, AFTER = 15;
     const KINDS = ['work' => 'شغل', 'other' => 'مش شغل', 'staff' => 'من الفريق', 'private' => 'شخصي'];
     const SRCS = ['إعلان ممول', 'خرائط جوجل', 'مقالات وبحث جوجل', 'تيك توك', 'سناب شات', 'فيسبوك وإنستجرام', 'حراج', 'ترشيح من عميل', 'عميل قديم', 'ترويج واتساب'];
@@ -251,7 +251,7 @@ class MWC_Calls {
     static function rest_tag($b) { if (!MWC_Users::can('contacts_edit')) throw new Exception('مالكش صلاحية'); if (($b['kind'] ?? '') === 'private' && !MWC_Users::is_owner()) throw new Exception('«شخصي» للمالك بس، عشان بيمسح المكالمات'); self::rest_one($b); return ['ok' => true] + self::tag(self::key($b['id'] ?? ''), $b); }
     static function rest_devs($b) {
         if (!MWC_Users::is_owner()) throw new Exception('للمالك بس'); global $wpdb; self::install(); if ($i = (int) ($b['off'] ?? 0)) { $wpdb->update(self::t('call_devs'), ['active' => 0], ['id' => $i]); if (class_exists('MWC_Photos')) MWC_Photos::dev_off($i); MWC_Store::log('calls', 'اتفصل تليفون من سجل المكالمات (' . $i . ')'); }
-        return ['list' => array_map(function ($d) { return ['id' => (int) $d['id'], 'name' => $d['name'], 'model' => $d['model'], 'ver' => $d['ver'], 'sims' => $d['sims'], 'seen' => MWC_Store::riyadh('d/m H:i', (int) $d['seen']), 'late' => time() - (int) $d['seen'] > 6 * HOUR_IN_SECONDS]; }, $wpdb->get_results('SELECT * FROM ' . self::t('call_devs') . ' WHERE active=1 ORDER BY id', ARRAY_A) ?: [])];
+        return ['list' => array_map(function ($d) { return ['id' => (int) $d['id'], 'name' => $d['name'], 'model' => $d['model'], 'ver' => $d['ver'], 'sims' => $d['sims'], 'seen' => MWC_Store::riyadh('d/m H:i', (int) $d['seen']), 'late' => time() - (int) $d['seen'] > (version_compare($d['ver'], '2.6', '>=') ? 900 : 6 * HOUR_IN_SECONDS)]; }, $wpdb->get_results('SELECT * FROM ' . self::t('call_devs') . ' WHERE active=1 ORDER BY id', ARRAY_A) ?: [])];
     }
     static function rest_export($b) {
         if (!MWC_Users::is_owner()) throw new Exception('التصدير للمالك بس'); $r = self::report($b); $R = [['الاسم', 'الجوال', 'أرقام تانية', 'النوع', 'السبب', 'جاي منين', 'التأكيد', 'كلّمنا عن', 'جاية', 'منها فايتة', 'طالعة', 'محتاج نرجع عليه', 'الطلب', 'الخط', 'آخر مكالمة']]; $cf = ['sure' => 'مؤكد', 'likely' => 'على الأغلب', 'maybe' => 'احتمال', '' => ''];
@@ -294,7 +294,7 @@ class MWC_Calls {
         if (class_exists('MWC_Pay')) register_rest_route(MWC_NS, '/calls/money_undo', ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $wrap(function ($q) { return MWC_Pay::rest_money_undo($q->get_json_params() ?: []); })]);
         foreach (['money', 'money_link'] as $p) register_rest_route(MWC_NS, '/calls/' . $p, ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $wrap(function ($q) use ($p) { return call_user_func(['MWC_Money', 'rest_' . $p], $q->get_json_params() ?: []); })]);
         register_rest_route(MWC_NS, '/calls/dev_money', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $wrap(function ($q) { $d = self::dev($q); if (!$d) throw new Exception('التليفون ده مش مربوط، أو اتفصل من السيستم', 401); return MWC_Money::push($q->get_json_params() ?: [], $d); })]);
-        if (class_exists('MWC_CC')) foreach (['dev_ring', 'dev_sim', 'dev_log'] as $p) register_rest_route(MWC_NS, '/calls/' . $p, ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $wrap(function ($q) use ($p) { $d = self::dev($q); if (!$d) throw new Exception('التليفون ده مش مربوط، أو اتفصل من السيستم', 401); return call_user_func(['MWC_CC', $p], $q->get_json_params() ?: [], $d); })]);
+        if (class_exists('MWC_CC')) foreach (['dev_ring', 'dev_sim', 'dev_log', 'dev_beat'] as $p) register_rest_route(MWC_NS, '/calls/' . $p, ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $wrap(function ($q) use ($p) { $d = self::dev($q); if (!$d) throw new Exception('التليفون ده مش مربوط، أو اتفصل من السيستم', 401); return call_user_func(['MWC_CC', $p], $q->get_json_params() ?: [], $d); })]);
         foreach (['push', 'dev_tag', 'dev_who'] as $p) register_rest_route(MWC_NS, '/calls/' . $p, ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $wrap(function ($q) use ($p) { $d = self::dev($q); if (!$d) throw new Exception('التليفون ده مش مربوط، أو اتفصل من السيستم', 401); return call_user_func([__CLASS__, $p], $q->get_json_params() ?: [], $d); })]);
     }
 }
