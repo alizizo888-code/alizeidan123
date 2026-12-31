@@ -41,7 +41,6 @@ add_action('plugins_loaded', function () {
     if (is_file(__DIR__ . '/class-mwc-cold.php')) require_once __DIR__ . '/class-mwc-cold.php';   // أسئلة وسعر غرف التبريد
     require_once __DIR__ . '/class-mwc-num.php';   // «عميل رقم» والعلامات وقرار البوت والتحويل لطلب
     require_once __DIR__ . '/class-mwc-snap.php';
-    require_once __DIR__ . '/oxy-fields.php';   // مجالات مكة الجديدة: خزانات، تنظيف، تخريم خرسانة (متقن بيحمّل نفس الملف)
     require_once __DIR__ . '/class-mwc-snapman.php';   // إدارة سناب شات: مهام يومية، بروفايل، تتبع، ونشر رسمي بعد الموافقة
     require_once __DIR__ . '/class-mwc-health.php';   // حالة المنصات
     if (is_file(__DIR__ . '/class-mwc-self.php')) require_once __DIR__ . '/class-mwc-self.php';   // «كلّم نفسك» على خط المكتب: المساعد بيرد   // صور سناب شات أكسجين
