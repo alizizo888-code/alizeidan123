@@ -2,12 +2,12 @@
 /**
  * Plugin Name: مركز الواتساب — إضافات (ردود جاهزة بالصوت + فولدرات الستوري)
  * Description: «🤖 مساعد الواتساب» بينفّذ أوامر جوه المركز بس (بحث، إرسال، جماعي، إيقاف/تشغيل الرد الآلي)؛ «🎙️ ردود جاهزة» نص + صوت لكل الحالات، تتبعت في المحادثة أو لرقم تاني؛ و«🖼️ فولدرات الستوري» رفع/تنزيل صور حالات الواتساب اللي بتتنشر 3 مرات في اليوم. بيشتغل فوق «مركز الواتساب» من غير ما يعدّل ملفاته — قفل الإضافة دي = رجوع كامل.
- * Version: 1.83.0
+ * Version: 1.83.1
  * Author: Oxygen / Mutqan
  * Requires PHP: 7.4
  */
 if (!defined('ABSPATH')) exit;
-define('MWCA_VER', '1.83.0');
+define('MWCA_VER', '1.83.1');
 
 add_action('plugins_loaded', function () {
     if (!defined('MWC_NS') || !class_exists('MWC_Users')) return;   // مركز الواتساب لازم يكون شغال
@@ -41,6 +41,7 @@ add_action('plugins_loaded', function () {
     if (is_file(__DIR__ . '/class-mwc-cold.php')) require_once __DIR__ . '/class-mwc-cold.php';   // أسئلة وسعر غرف التبريد
     require_once __DIR__ . '/class-mwc-num.php';   // «عميل رقم» والعلامات وقرار البوت والتحويل لطلب
     require_once __DIR__ . '/class-mwc-snap.php';
+    require_once __DIR__ . '/oxy-fields.php';   // مجالات مكة الجديدة: خزانات، تنظيف، تخريم خرسانة (متقن بيحمّل نفس الملف)
     require_once __DIR__ . '/class-mwc-snapman.php';   // إدارة سناب شات: مهام يومية، بروفايل، تتبع، ونشر رسمي بعد الموافقة
     require_once __DIR__ . '/class-mwc-health.php';   // حالة المنصات
     if (is_file(__DIR__ . '/class-mwc-self.php')) require_once __DIR__ . '/class-mwc-self.php';   // «كلّم نفسك» على خط المكتب: المساعد بيرد   // صور سناب شات أكسجين
