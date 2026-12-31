@@ -1,8 +1,7 @@
 # مكتبة qimma
 
-المنشور: 121 · المعاد تدويره: 0
+المنشور: 122 · المعاد تدويره: 0
 
-- 107. [فرق درجات الحرارة بين أرفف الغرفة الواحدة في المطاعم | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_354.html) — 1647 كلمة — claude-code — compare — 2026-12-28
 - 108. [سلسلة التبريد وسلامة الغذاء أثناء الأعطال في المطاعم | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_28.html) — 1614 كلمة — claude-code — story — 2026-12-29
 - 109. [استهلاك الكهرباء في غرف التبريد وكيف يخف في المطاعم | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_57.html) — 1518 كلمة — claude-code — compare — 2026-12-29
 - 110. [مروحة المبخر وأعطالها الشائعة في المطاعم | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_702.html) — 1733 كلمة — claude-code — checklist — 2026-12-29
@@ -17,9 +16,9 @@
 - 119. [انقطعت الكهرباء عن غرفة التجميد! كيف تحمي بضاعتك؟ | غرف التبريد في المحلات والسوبرماركت | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_475.html) — 1273 كلمة — claude-code — story — 2026-12-31
 - 120. [قبل تركيب غرفة تبريد جديدة: أسئلة توفر عليك الندم | غرف التبريد في المحلات والسوبرماركت | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_999.html) — 1619 كلمة — claude-code — story — 2026-12-31
 - 121. [قبل الزحمة: جدول صيانة يحمي غرفة التبريد | غرف التبريد في المحلات والسوبرماركت | مكة المكرمة](https://blog-qimma.oxygen11.com/2026/12/blog-post_816.html) — 1631 كلمة — claude-code — compare — 2026-12-31
+- 122. [تصلح غرفة التبريد أم تستبدل وحدتها؟ كيف تقرر | غرف التبريد في المحلات والسوبرماركت | جدة](https://blog-qimma.oxygen11.com/2026/12/blog-post_471.html) — 1649 كلمة — claude-code — mistakes — 2026-12-31
 
 ## آخر الأحداث
-- 2026-12-29 05:37 published 110: https://blog-qimma.oxygen11.com/2026/12/blog-post_702.html
 - 2026-12-29 07:19 published 111: https://blog-qimma.oxygen11.com/2026/12/blog-post_5284.html
 - 2026-12-29 10:19 published 112: https://blog-qimma.oxygen11.com/2026/12/blog-post_2347.html
 - 2026-12-30 01:29 published 113: https://blog-qimma.oxygen11.com/2026/12/blog-post_29.html
@@ -31,3 +30,4 @@
 - 2026-12-31 03:24 published 119: https://blog-qimma.oxygen11.com/2026/12/blog-post_475.html
 - 2026-12-31 05:24 published 120: https://blog-qimma.oxygen11.com/2026/12/blog-post_999.html
 - 2026-12-31 07:19 published 121: https://blog-qimma.oxygen11.com/2026/12/blog-post_816.html
+- 2026-12-31 09:18 published 122: https://blog-qimma.oxygen11.com/2026/12/blog-post_471.html
