@@ -5,7 +5,7 @@ import net from 'node:net';
 import {createHash, createHmac, randomBytes, randomUUID, timingSafeEqual} from 'node:crypto';
 import {WebSocketServer} from 'ws';
 import {Call, upload} from './call.js';
-import {decode, down3, up24} from './audio.js';
+import {decode, up24} from './audio.js';
 import {writeLine, Ami} from './pbx.js';
 import {openLive} from './live.js';
 

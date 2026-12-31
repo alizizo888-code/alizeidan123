@@ -1,7 +1,7 @@
 // مكالمة واحدة: الترحيب، خارج الدوام، الصفارة، الموظف الصوتي، والتسجيل. مش بتفرق جاية من التليفون ولا من المتصفح.
 import fs from 'node:fs';
 import {randomBytes} from 'node:crypto';
-import {beep, down2, down3, mix, mp3, rms} from './audio.js';
+import {beep, down2, mix, mp3, Phone, rms} from './audio.js';
 import {openLive} from './live.js';
 
 const STEP = 480 * 2;   // 20 مللي على 24k
@@ -13,18 +13,18 @@ export const money = t => [...digits(t).replace(/(\d)[,٬](?=\d{3})/g, '$1').mat
 export class Call {
   /** io: {rate: 8000|16000, out: 8000|24000, play(buf), clear(), hangup(), event(o)} */
   constructor({cfg, site, clips, io, from = '', kind = 'web', dir = 'in', test = false, mode = '', about = '', who = '', move = null, data = '/tmp'}) {
-    Object.assign(this, {cfg, site, clips, io, from, kind, dir, test, about, who, move}); this.sim = kind === 'sim'; this.uid = randomBytes(16).toString('hex'); this.at = Date.now(); this.mode = mode || (cfg.open ? 'ai' : 'closed');
+    Object.assign(this, {cfg, site, clips, io, from, kind, dir, test, about, who, move}); this.tel = new Phone(); this.sim = kind === 'sim'; this.uid = randomBytes(16).toString('hex'); this.at = Date.now(); this.mode = mode || (cfg.open ? 'ai' : 'closed');
     this.out = []; this.outLen = 0; this.inq = Buffer.alloc(0); this.turns = []; this.file = `${data}/${this.uid}.raw`; this.rec = fs.createWriteStream(this.file); this.keys = []; this.lastVoice = Date.now(); this.done = false; this.wa = false; this.order = null; this.known = new Set(); this.ears = new Set(); this.custAt = 0; this.owner = new Set(nums(String(cfg.prompt || '').split('معلومات').slice(1).join(' ') + ' ' + (String(cfg.prompt || '').split('أسعار الخدمات التانية')[1] || '')).filter(x => x >= 10)); this.human = ''; this.heard = 0; this.t0 = Date.now(); this.ticks = 0;
     this.timer = setInterval(() => this.tick(), 20); this.max = setTimeout(() => this.finish('الوقت خلص'), Math.min(9, cfg.max || 8) * 60000);
   }
   tick() { const due = Math.floor((Date.now() - this.t0) / 20); let n = 0; while (this.ticks < due && n++ < 25) { this.ticks++; this.frame(); } if (n >= 25) this.ticks = due; }
   frame() {   // بقية أقل من 20 مللي بتتكمل سكوت، وإلا الطابور ما بيفضاش والمكالمة تفضل فاكرة إن الموظف بيتكلم
     let f = null; if (this.outLen >= STEP || (this.outLen && (!this.streaming || this.idle || Date.now() - this.pushAt > 150))) { f = this.take(STEP); if (f.length < STEP) f = Buffer.concat([f, Buffer.alloc(STEP - f.length)]); }
-    const o8 = f ? down3(f) : Buffer.alloc(320); if (f) this.io.play(this.io.out === 8000 ? o8 : f); else if (this.io.out === 8000) this.io.play(o8);
+    const o8 = this.tel.run(f || Buffer.alloc(STEP)); if (f && this.pure) { /* اتبعت كله أول ما وصل */ } else if (f) this.io.play(this.io.out === 8000 ? o8 : f); else if (this.io.out === 8000) this.io.play(o8);
     const i8 = this.inq.subarray(0, 320); this.inq = this.inq.subarray(i8.length); const both = mix(o8, i8); if (!this.rec.destroyed) this.rec.write(both); if (this.ears.size) for (const e of this.ears) e(both); if (!this.outLen && this.idle) { const g = this.idle; this.idle = null; g(); }
   }
   take(n) { const o = []; let k = n; while (k > 0 && this.out.length) { const b = this.out[0]; if (b.length <= k) { o.push(b); this.out.shift(); k -= b.length; } else { o.push(b.subarray(0, k)); this.out[0] = b.subarray(k); k = 0; } } const r = Buffer.concat(o); this.outLen -= r.length; return r; }
-  push(b) { if (this.done || !b.length) return; this.pushAt = Date.now(); this.out.push(b); this.outLen += b.length; }
+  push(b) { if (this.done || !b.length) return; this.pushAt = Date.now(); this.out.push(b); this.outLen += b.length; if (this.pure) for (let i = 0; i < b.length; i += 9600) this.io.play(b.subarray(i, i + 9600)); }   // خط التليفون: الجملة بتتبعت كلها مرة واحدة وتستنى هناك، فتأخير النت ما يقطعش الكلمة
   flush() { this.out = []; this.outLen = 0; this.io.clear(); }
   /** لحد ما الكلام اللي في الطابور يخلص */
   drained() { return new Promise(r => { if (!this.outLen || this.done) r(); else this.idle = r; }); }
