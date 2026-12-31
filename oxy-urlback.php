@@ -19,16 +19,21 @@ class Oxy_UrlBack {
     static function tick() {
         if (get_option(self::DONE) || get_transient('oxy_urlback_lock') || preg_replace('#^www\.#', '', (string) wp_parse_url(home_url('/'), PHP_URL_HOST)) !== 'oxygen11.com') return;
         set_transient('oxy_urlback_lock', 1, 240); global $wpdb; $t = $wpdb->prefix . 'oxy_url_backup'; $wpdb->query("CREATE TABLE IF NOT EXISTS $t (id BIGINT UNSIGNED NOT NULL PRIMARY KEY, was VARCHAR(200) NOT NULL, now VARCHAR(200) NOT NULL, at DATETIME NOT NULL) " . $wpdb->get_charset_collate());
-        if (!get_option('oxy_urlback_go')) {   // تجربة على 5 الأول
-            if (!(int) $wpdb->get_var("SELECT COUNT(*) FROM $t")) foreach (self::rows(5) as $r) { $to = preg_replace('/-d\d+$/', '', $r['post_name']); if ($wpdb->replace($t, ['id' => $r['ID'], 'was' => $r['post_name'], 'now' => $to, 'at' => current_time('mysql', true)])) self::move((int) $r['ID'], $r['post_name'], $to); }
-            delete_transient('oxy_urlback_lock'); return;
-        }
         $end = microtime(true) + 45; $err = '';
         while (microtime(true) < $end) { $R = self::rows(100); if (!$R) { update_option(self::DONE, ['at' => time(), 'n' => (int) $wpdb->get_var("SELECT COUNT(*) FROM $t")], false); do_action('litespeed_purge_all'); break; }
             $ok = 0; foreach ($R as $r) { $to = preg_replace('/-d\d+$/', '', $r['post_name']); if ($wpdb->replace($t, ['id' => $r['ID'], 'was' => $r['post_name'], 'now' => $to, 'at' => current_time('mysql', true)]) === false) { $err = $wpdb->last_error; break 2; } if (self::move((int) $r['ID'], $r['post_name'], $to)) $ok++; }
             if (!$ok) { $err = 'ولا رابط اتغير'; break; } }
         if ($err) { update_option(self::DONE, ['at' => time(), 'err' => $err], false); } delete_transient('oxy_urlback_lock');
     }
+    /** الروابط الداخلية جوه المقالات: وقت العرض بس، المخزّن ما بيتغيرش. */
+    static function links($c) {
+        if (is_admin() || strpos((string) $c, '-d') === false || !get_option(self::DONE) || preg_replace('#^www\.#', '', (string) wp_parse_url(home_url('/'), PHP_URL_HOST)) !== 'oxygen11.com') return $c;
+        $re = '#(https?://(?:www\.)?oxygen11\.com/)([^"\'\s<>/?\#]+?)-d\d+(?=[/"\'?\#])#i'; if (!preg_match_all($re, $c, $m)) return $c;
+        $norm = function ($x) { return strtolower(preg_match('/[^\x00-\x7f]/', $x) ? rawurlencode($x) : $x); };
+        global $wpdb; $S = array_values(array_unique(array_map($norm, $m[2]))); $ok = array_flip((array) $wpdb->get_col($wpdb->prepare("SELECT now FROM {$wpdb->prefix}oxy_url_backup WHERE now IN (" . implode(',', array_fill(0, count($S), '%s')) . ")", $S)));
+        $r = preg_replace_callback($re, function ($x) use ($ok, $norm) { return isset($ok[$norm($x[2])]) ? $x[1] . $x[2] : $x[0]; }, $c); return $r === null ? $c : $r;
+    }
     static function undo() { global $wpdb; foreach ($wpdb->get_results("SELECT * FROM {$wpdb->prefix}oxy_url_backup", ARRAY_A) as $r) self::move((int) $r['id'], $r['now'], $r['was']); do_action('litespeed_purge_all'); }
 }
 add_action('mwc_tick', ['Oxy_UrlBack', 'tick'], 30);
+add_filter('the_content', ['Oxy_UrlBack', 'links'], 99);
