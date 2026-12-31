@@ -1,8 +1,7 @@
 # مكتبة sahab
 
-المنشور: 78 · المعاد تدويره: 0
+المنشور: 79 · المعاد تدويره: 0
 
-- 64. [تنظيف دكت المكيفات: تجمد ملف التبريد وخروج الثلج في المستودعات والورش | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_671.html) — 1719 كلمة — claude-code — compare — 2026-12-28
 - 65. [تنظيف دكت المكيفات: المكيف يفصل ويشتغل كل بضع دقائق في المستودعات والورش | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_238.html) — 1647 كلمة — claude-code — story — 2026-12-28
 - 66. [تنظيف دكت المكيفات: غسيل المكيف، كل كم شهراً وما الذي يتغير بعده؟ في المستودعات والورش | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_28.html) — 1786 كلمة — claude-code — guide — 2026-12-28
 - 67. [تنظيف دكت المكيفات: الريموت والحساسات ومشاكل التحكم في المستودعات والورش | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_670.html) — 1595 كلمة — claude-code — mistakes — 2026-12-29
@@ -17,9 +16,9 @@
 - 76. [تعطل المكيف في عز الظهر؟ تصرف هكذا حتى يصل الفني | تنظيف دكت المكيفات في المستودعات والورش | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_30.html) — 1520 كلمة — claude-code — story — 2026-12-30
 - 77. [مكيفك محتاج فنياً أم مجرد تنظيف؟ علامات تكشف لك الفرق | تنظيف دكت المكيفات في الاستراحات والمخيمات | جدة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_569.html) — 1664 كلمة — claude-code — compare — 2026-12-31
 - 78. [ماء ينزل من المكيف! من أين يأتي التسريب وكيف توقفه؟ | تنظيف دكت المكيفات في الاستراحات والمخيمات | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_656.html) — 1677 كلمة — claude-code — mistakes — 2026-12-31
+- 79. [الفريون أم الكمبروسر؟ كيف تعرف المتهم الحقيقي | تنظيف دكت المكيفات في الاستراحات والمخيمات | مكة المكرمة](https://alsahab-ac-care.blogspot.com/2026/12/blog-post_357.html) — 2004 كلمة — claude-code — guide — 2026-12-31
 
 ## آخر الأحداث
-- 2026-12-29 00:20 published 67: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_670.html
 - 2026-12-29 04:20 published 68: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_119.html
 - 2026-12-29 06:17 published 69: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_56.html
 - 2026-12-29 10:17 published 70: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_5838.html
@@ -31,3 +30,4 @@
 - 2026-12-30 11:19 published 76: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_30.html
 - 2026-12-31 00:20 published 77: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_569.html
 - 2026-12-31 04:19 published 78: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_656.html
+- 2026-12-31 06:17 published 79: https://alsahab-ac-care.blogspot.com/2026/12/blog-post_357.html
