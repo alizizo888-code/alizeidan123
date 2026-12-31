@@ -6,8 +6,6 @@
 - 2. [مكيفات الكاسيت والدولابي: متى يكون الاستبدال أوفر من الإصلاح؟ مع الأجواء الرطبة قرب البحر | مكة المكرمة](https://alsafir-cooling.blogspot.com/2026/12/blog-post_09.html) — 2375 كلمة — gemini — checklist — 2026-12-09
 
 ## آخر الأحداث
-- 2026-12-09 10:29 published 1: https://alsafir-cooling.blogspot.com/2026/12/blog-post.html
-- 2026-12-09 13:27 published 2: https://alsafir-cooling.blogspot.com/2026/12/blog-post_09.html
 - 2026-12-09 20:46 plan 3: no article (rejected answer)
 - 2026-12-09 21:48 plan 3: no article (rejected answer)
 - 2026-12-09 22:44 plan 3 rejected: short: 1184 words
@@ -18,3 +16,5 @@
 - 2026-12-17 09:28 403 from Google: this blog and its whole Gmail account are paused for 7 days (policy block risk)
 - 2026-12-24 10:28 publish failed, draft kept: 403 The caller does not have permission [keys listing this blog: 1, forbidden]
 - 2026-12-24 10:28 403 from Google: this blog and its whole Gmail account are paused for 7 days (policy block risk)
+- 2026-12-31 11:21 publish failed, draft kept: 403 The caller does not have permission [keys listing this blog: 1, forbidden]
+- 2026-12-31 11:21 403 from Google: this blog and its whole Gmail account are paused for 7 days (policy block risk)

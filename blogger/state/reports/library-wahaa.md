@@ -13,3 +13,5 @@
 - 2026-12-10 04:45 publish failed, draft kept for next hour: 403 The caller does not have permission
 - 2026-12-10 05:46 publish failed, draft kept for next hour: 403 The caller does not have permission
 - 2026-12-10 06:17 publish failed, draft kept for next hour: 403 The caller does not have permission
+- 2026-12-31 11:22 publish failed, draft kept: 403 The caller does not have permission [keys listing this blog: 1, forbidden]
+- 2026-12-31 11:22 403 from Google: this blog and its whole Gmail account are paused for 7 days (policy block risk)
