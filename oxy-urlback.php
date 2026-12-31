@@ -1,0 +1,34 @@
+<?php
+/**
+ * علي 2027-01-01 «رجع»: يوم 10 ديسمبر Oxygen_Domain_Guard غيّر روابط 2912 مقال بلاحقة -dN من غير ما الدومين يتغير.
+ * بيرجّع كل مقال لرابطه الأصلي لو الرابط ده كان بتاعه فعلًا (_wp_old_slug) ومش مستخدم. الحالي بيبقى تحويل. الكلام والعنوان والتاريخ ما بيتلمسوش.
+ * النسخة الاحتياطية: جدول oxy_url_backup. الرجوع عنه: Oxy_UrlBack::undo(). أكسجين بس.
+ */
+if (!defined('ABSPATH')) exit;
+class Oxy_UrlBack {
+    const DONE = 'oxy_urlback_done';
+    static function rows($n) { global $wpdb; return $wpdb->get_results($wpdb->prepare("SELECT p.ID, p.post_name FROM {$wpdb->posts} p WHERE p.post_type='post' AND p.post_status='publish' AND p.post_name REGEXP '-d[0-9]+$' AND EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id=p.ID AND m.meta_key='_wp_old_slug' AND m.meta_value=REGEXP_REPLACE(p.post_name,'-d[0-9]+$','')) AND NOT EXISTS (SELECT 1 FROM {$wpdb->posts} q WHERE q.post_name=REGEXP_REPLACE(p.post_name,'-d[0-9]+$','') AND q.ID<>p.ID AND q.post_status NOT IN ('trash','auto-draft')) ORDER BY p.ID LIMIT %d", $n), ARRAY_A); }
+    static function move($id, $from, $to) {
+        global $wpdb; $old = get_permalink($id);
+        if ($wpdb->update($wpdb->posts, ['post_name' => $to], ['ID' => $id, 'post_name' => $from]) !== 1) return false;
+        $wpdb->delete($wpdb->postmeta, ['post_id' => $id, 'meta_key' => '_wp_old_slug', 'meta_value' => $to]); $wpdb->delete($wpdb->postmeta, ['post_id' => $id, 'meta_key' => '_wp_old_slug', 'meta_value' => $from]);
+        $wpdb->insert($wpdb->postmeta, ['post_id' => $id, 'meta_key' => '_wp_old_slug', 'meta_value' => $from]); clean_post_cache($id); $new = get_permalink($id);
+        $wpdb->update($wpdb->prefix . 'yoast_indexable', ['permalink' => $new, 'permalink_hash' => strlen($new) . ':' . md5($new)], ['object_id' => $id, 'object_type' => 'post']);   // الـcanonical وخريطة الموقع
+        $wpdb->query($wpdb->prepare("UPDATE IGNORE {$wpdb->prefix}mutqan_fp SET url=%s WHERE url=%s", mb_substr($new, 0, 255), mb_substr($old, 0, 255))); return true;
+    }
+    static function tick() {
+        if (get_option(self::DONE) || get_transient('oxy_urlback_lock') || preg_replace('#^www\.#', '', (string) wp_parse_url(home_url('/'), PHP_URL_HOST)) !== 'oxygen11.com') return;
+        set_transient('oxy_urlback_lock', 1, 240); global $wpdb; $t = $wpdb->prefix . 'oxy_url_backup'; $wpdb->query("CREATE TABLE IF NOT EXISTS $t (id BIGINT UNSIGNED NOT NULL PRIMARY KEY, was VARCHAR(200) NOT NULL, now VARCHAR(200) NOT NULL, at DATETIME NOT NULL) " . $wpdb->get_charset_collate());
+        if (!get_option('oxy_urlback_go')) {   // تجربة على 5 الأول
+            if (!(int) $wpdb->get_var("SELECT COUNT(*) FROM $t")) foreach (self::rows(5) as $r) { $to = preg_replace('/-d\d+$/', '', $r['post_name']); if ($wpdb->replace($t, ['id' => $r['ID'], 'was' => $r['post_name'], 'now' => $to, 'at' => current_time('mysql', true)])) self::move((int) $r['ID'], $r['post_name'], $to); }
+            delete_transient('oxy_urlback_lock'); return;
+        }
+        $end = microtime(true) + 45; $err = '';
+        while (microtime(true) < $end) { $R = self::rows(100); if (!$R) { update_option(self::DONE, ['at' => time(), 'n' => (int) $wpdb->get_var("SELECT COUNT(*) FROM $t")], false); do_action('litespeed_purge_all'); break; }
+            $ok = 0; foreach ($R as $r) { $to = preg_replace('/-d\d+$/', '', $r['post_name']); if ($wpdb->replace($t, ['id' => $r['ID'], 'was' => $r['post_name'], 'now' => $to, 'at' => current_time('mysql', true)]) === false) { $err = $wpdb->last_error; break 2; } if (self::move((int) $r['ID'], $r['post_name'], $to)) $ok++; }
+            if (!$ok) { $err = 'ولا رابط اتغير'; break; } }
+        if ($err) { update_option(self::DONE, ['at' => time(), 'err' => $err], false); } delete_transient('oxy_urlback_lock');
+    }
+    static function undo() { global $wpdb; foreach ($wpdb->get_results("SELECT * FROM {$wpdb->prefix}oxy_url_backup", ARRAY_A) as $r) self::move((int) $r['id'], $r['now'], $r['was']); do_action('litespeed_purge_all'); }
+}
+add_action('mwc_tick', ['Oxy_UrlBack', 'tick'], 30);
