@@ -1,8 +1,7 @@
 # مكتبة marwa
 
-المنشور: 116 · المعاد تدويره: 0
+المنشور: 117 · المعاد تدويره: 0
 
-- 102. [صيانة مكيفات جدة: كم تتوقع أن تدفع وما الذي يرفع تكلفة الخدمة؟ في الفنادق والشقق المفروشة | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_28.html) — 1649 كلمة — claude-code — compare — 2026-12-29
 - 103. [صيانة مكيفات جدة: رائحة كريهة أو صوت غريب من المكيف في الفنادق والشقق المفروشة | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_945.html) — 1776 كلمة — claude-code — story — 2026-12-29
 - 104. [صيانة مكيفات جدة: أخطاء شائعة في التشغيل تقصر عمر المكيف في الفنادق والشقق المفروشة | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_866.html) — 1644 كلمة — claude-code — checklist — 2026-12-29
 - 105. [صيانة مكيفات جدة: اختيار الفني وأسئلة تطرحها قبل الاتفاق في الفنادق والشقق المفروشة | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_864.html) — 1459 كلمة — claude-code — qa — 2026-12-29
@@ -17,9 +16,9 @@
 - 114. [مكيف جديد وتركيب خاطئ: أخطاء مكان الوحدة الخارجية | صيانة مكيفات جدة في الفنادق والشقق المفروشة | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_1984.html) — 1839 كلمة — claude-code — qa — 2026-12-31
 - 115. [الوحدة الخارجية تهتز وتزعج الجيران؟ ابحث هنا أولاً | صيانة مكيفات جدة في الفنادق والشقق المفروشة | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_257.html) — 1718 كلمة — claude-code — checklist — 2026-12-31
 - 116. [الغبار والرطوبة: عدوان صامتان لمكيفك | صيانة مكيفات جدة في الفنادق والشقق المفروشة | جدة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_5605.html) — 1308 كلمة — claude-code — story — 2026-12-31
+- 117. [تصلحه أم تستبدله؟ متى يكون المكيف الجديد أوفر | صيانة مكيفات جدة في الفنادق والشقق المفروشة | مكة المكرمة](https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_31.html) — 1594 كلمة — claude-code — compare — 2027-01-01
 
 ## آخر الأحداث
-- 2026-12-29 05:43 published 105: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_864.html
 - 2026-12-29 08:29 published 106: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_49.html
 - 2026-12-30 00:19 published 107: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_29.html
 - 2026-12-30 01:34 published 108: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_2357.html
@@ -31,3 +30,4 @@
 - 2026-12-31 03:32 published 114: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_1984.html
 - 2026-12-31 05:30 published 115: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_257.html
 - 2026-12-31 08:30 published 116: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_5605.html
+- 2027-01-01 00:20 published 117: https://marwa-ac-jeddah.blogspot.com/2026/12/blog-post_31.html
