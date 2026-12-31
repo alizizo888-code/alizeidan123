@@ -84,7 +84,7 @@ once() {
     NP=0   # pages are written once per hour, only the first Gmail pays for them
   done
   # 2 old posts an hour get «&src=<title>» on their app links (the order then names the article it came from)
-  [ "$RC" = 0 ] && node blogger/api/daily.js retag 2 > /dev/null 2>&1
+  # off since 2027-01-01 (Ali: nothing already published is edited): node blogger/api/daily.js retag 2
   cp "$APP/blogger/state/published.json" "$DATA/published.json"
   node blogger/api/report.js > /dev/null 2>&1 && cp -r "$APP/blogger/state/reports/." "$DATA/reports/" 2>/dev/null
   node blogger/api/hourly-report.js "$(TZ=Asia/Riyadh date +%F)" > "$DATA/reports/hourly-$(TZ=Asia/Riyadh date +%F).md" 2>/dev/null

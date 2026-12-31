@@ -90,7 +90,7 @@ async function countGmails() { const o = await ownersMap(); return { linked: o.l
 function load(blogId) {
   const s = Object.assign({ done: [], events: [], draft: null, next: 1 }, read(stateFile(blogId), {}))
   for (const d of s.done) if (d.html) { writeHtml(blogId, d.n, d.html); delete d.html }   // old format: the text was inside the json
-  if (s.next === 1 && s.done.length) s.next = Math.max(...s.done.map((d) => d.n), ...Object.keys(s.failed || {}).map(Number)) + 1
+  if (s.next === 1 && s.done.length) s.next = Math.max(0, ...s.done.map((d) => +d.n || 0), ...Object.keys(s.failed || {}).map((x) => +x || 0)) + 1
   return s
 }
 const countOn = (s, date) => s.done.filter((d) => d.date === date).length + ((s.recycled || {})[date] || 0)
@@ -197,4 +197,4 @@ async function tick(deps = {}) {
     try { await tickOne(blog.id, deps) } catch (e) { console.log(`library ${blog.id}: ${String(e.message).slice(0, 160)}`) }
   }
 }
-module.exports = { tick, tickOne, countGmails, ownersMap, contact, countOn, dueForRecycle }
+module.exports = { tick, tickOne, countGmails, ownersMap, contact, countOn, dueForRecycle, load, stateFile, writeHtml, recentHtml, report, insertAsOwner, FP, LEDGER }

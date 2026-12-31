@@ -4,7 +4,7 @@
   "perGmail": 10,
   "minWords": 1200,
   "maxSimilarity": {
-    "blogger": 0.38,
+    "blogger": 0.3,
     "wordpress": 0.3
   },
   "blogs": [
@@ -37,5 +37,14 @@
   },
   "perBlog": 5,
   "perAccountMax": 15,
-  "blockDays": 7
+  "blockDays": 7,
+  "mode": "day30",
+  "day": {
+    "write": 40,
+    "publish": 30,
+    "perHour": 7,
+    "maxTries": 70,
+    "from": 9,
+    "perBlog": 2
+  }
 }
