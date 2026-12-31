@@ -84,14 +84,15 @@ class MWC_Calls {
     /** تليفون عليه نسخة قديمة: إشعار واحد للمالك فيه لينك النسخة الجديدة */
     static function old_app($v, $dev) { if ($v === '' || version_compare((string) $v, self::APP, '>=') || !class_exists('Mutqan_Store')) return; $k = 'mwc_app_told'; $o = (array) get_option($k, []); if (($o[$dev['id']] ?? '') === self::APP) return; $o[$dev['id']] = self::APP; update_option($k, $o, false); try { Mutqan_Store::insert('_push', ['target' => ['role' => 'owner'], 'title' => '⬇️ حدّث تطبيق «' . $dev['name'] . '» لنسخة ' . self::APP, 'body' => 'عليه نسخة ' . self::s($v, 8) . '. افتح الإشعار من التليفون نفسه ونزّل النسخة الجديدة، من غيرها الرد الآلي مش هيشتغل صح.', 'url' => home_url('/calls/app-' . self::APP . '.apk'), 'sound' => 'bell', 'priority' => 'high', 'event' => 'app_update', 'from' => 'system']); } catch (\Throwable $e) { error_log('[calls] ' . $e->getMessage()); } }
     static function push($b, $dev) {
-        global $wpdb; $now = time(); $skew = $now - (int) floor((float) ($b['now'] ?? 0) / 1000); if (abs($skew) <= 30 || empty($b['now'])) $skew = 0; $L = self::lines(); $new = []; $n = 0;
+        global $wpdb; $now = time(); $skew = $now - (int) floor((float) ($b['now'] ?? 0) / 1000); if (abs($skew) <= 30 || empty($b['now'])) $skew = 0; $L = self::lines(); $new = []; $miss = []; $n = 0;
         $C = array_slice((array) ($b['calls'] ?? []), 0, 200); $K = self::nums(array_map(function ($c) { return self::key($c['n'] ?? ''); }, $C));
         foreach ($C as $c) {
             $d = self::DIR[(int) ($c['k'] ?? 0)] ?? ''; $ms = (int) ($c['t'] ?? 0); $a = (int) ($c['line'] ?? 0); $ts = intdiv($ms, 1000) + $skew; $tail = self::key($c['n'] ?? '');
             if ($d === '' || !isset($L[$a]) || $ts < $now - 400 * DAY_IN_SECONDS || $ts > $now + 300 || ($K[$tail]['kind'] ?? '') === 'private') continue; $dur = max(0, min(86400, (int) ($c['d'] ?? 0)));
             $r = $wpdb->query($wpdb->prepare('INSERT IGNORE INTO ' . self::t('calls') . ' (dev, account_id, tail, phone, dir, ts, ms, dur, name) VALUES (%d,%d,%s,%s,%s,%d,%s,%d,%s)', $dev['id'], $a, $tail, self::s($c['n'] ?? '', 32), $d, $ts, (string) $ms, $dur, self::s($c['nm'] ?? '', 120)));
-            if ($r) { $n++; if ($tail !== '' && $ts + $dur > $now - 900) $new[$tail] = ['ts' => $ts, 'dir' => $d]; }
+            if ($r) { $n++; if ($tail !== '' && $ts + $dur > $now - 900) $new[$tail] = ['ts' => $ts, 'dir' => $d]; if ($d === 'miss' && $tail !== '') $miss[$tail] = [$a, $ts]; }
         }
+        if ($miss && class_exists('MWC_CC')) foreach ($miss as $t => $x) try { MWC_CC::missed((string) $t, $x[0], $x[1]); } catch (\Throwable $e) { error_log('[calls] ' . $e->getMessage()); }
         $wpdb->update(self::t('call_devs'), ['seen' => $now, 'ver' => self::s($b['ver'] ?? '', 12), 'sims' => self::s($b['sims'] ?? '', 500)], ['id' => $dev['id']]); if (!empty($b['odd']) && $b['odd'] !== '[]') update_option('mwc_call_odd', self::s($b['odd'], 300), false);
         self::old_app($b['ver'] ?? '', $dev); $cards = []; if ($new) { uasort($new, function ($x, $y) { return $y['ts'] <=> $x['ts']; }); $new = array_slice($new, 0, 3, true); $P = self::people(array_map('strval', array_keys($new)));
             foreach ($new as $t => $x) { $p = $P[$t]; if (in_array($p['kind'], ['staff', 'other'], true)) continue;
