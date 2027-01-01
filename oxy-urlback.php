@@ -25,6 +25,18 @@ class Oxy_UrlBack {
             if (!$ok) { $err = 'ولا رابط اتغير'; break; } }
         if ($err) { update_option(self::DONE, ['at' => time(), 'err' => $err], false); } delete_transient('oxy_urlback_lock');
     }
+    /** مقالات كان رابطها الأصلي نفسه آخره -dNNN: الأصل = أقدم _wp_old_slug بنفس الاسم. مرة واحدة. */
+    static function rest() {
+        if (!get_option(self::DONE) || get_option('oxy_urlback_rest') !== false || preg_replace('#^www\.#', '', (string) wp_parse_url(home_url('/'), PHP_URL_HOST)) !== 'oxygen11.com') return;
+        global $wpdb; $n = 0; update_option('oxy_urlback_rest', 0, false);
+        foreach ($wpdb->get_results("SELECT ID, post_name FROM {$wpdb->posts} WHERE post_type='post' AND post_status='publish' AND post_name REGEXP '-d[1-9]$'", ARRAY_A) as $r) {
+            $to = (string) $wpdb->get_var($wpdb->prepare("SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id=%d AND meta_key='_wp_old_slug' ORDER BY meta_id LIMIT 1", $r['ID']));
+            if (!preg_match('/-d\d{2,}$/', $to) || preg_replace('/-d\d+$/', '', $to) !== preg_replace('/-d\d+$/', '', $r['post_name'])) continue;
+            if ($wpdb->get_var($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_name=%s AND ID<>%d AND post_status NOT IN ('trash','auto-draft') LIMIT 1", $to, $r['ID']))) continue;
+            if ($wpdb->replace($wpdb->prefix . 'oxy_url_backup', ['id' => $r['ID'], 'was' => $r['post_name'], 'now' => $to, 'at' => current_time('mysql', true)]) && self::move((int) $r['ID'], $r['post_name'], $to)) $n++;
+        }
+        update_option('oxy_urlback_rest', $n, false); do_action('litespeed_purge_all');
+    }
     /** الروابط الداخلية جوه المقالات: وقت العرض بس، المخزّن ما بيتغيرش. */
     static function links($c) {
         if (is_admin() || strpos((string) $c, '-d') === false || !get_option(self::DONE) || preg_replace('#^www\.#', '', (string) wp_parse_url(home_url('/'), PHP_URL_HOST)) !== 'oxygen11.com') return $c;
@@ -37,3 +49,4 @@ class Oxy_UrlBack {
 }
 add_action('mwc_tick', ['Oxy_UrlBack', 'tick'], 30);
 add_filter('the_content', ['Oxy_UrlBack', 'links'], 99);
+add_action('mwc_tick', ['Oxy_UrlBack', 'rest'], 31);
