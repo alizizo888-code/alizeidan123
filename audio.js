@@ -37,16 +37,25 @@ export const mp3 = file => ff(['-f', 's16le', '-ar', '8000', '-ac', '1', '-i', f
 /** 16k → 24k */
 export function up24(b) { const n = b.length >> 1, m = Math.floor(n * 3 / 2), o = Buffer.alloc(m * 2); for (let i = 0; i < m; i++) { const x = i * 2 / 3, k = Math.floor(x), a = b.readInt16LE(k * 2), c = k + 1 < n ? b.readInt16LE(k * 2 + 2) : a; o.writeInt16LE(Math.round(a + (c - a) * (x - k)), i * 2); } return o; }
 
-/** ضغطات الأرقام من صوت المكالمة نفسه (8k): نغمتين واضحتين لقطعتين ورا بعض = ضغطة واحدة */
-const LO = [697, 770, 852, 941], HI = [1209, 1336, 1477], PAD = ['123', '456', '789', '*0#'];
+/**
+ * ضغطات الأرقام من صوت المكالمة نفسه (8k). الضغطة على شبكة الجوال بتوصل قصيرة وواطية ونغمة منها أضعف من التانية، وأحيانًا فوقها كلام
+ * (مقاسة من مكالمة علي 2027-01-01)، فبنقيس كل 10 مللي على شباك 25 مللي، والرقم بيتاخد بالأغلبية، والكلام بيتعرف من نغماته المضاعفة.
+ */
+const LO = [697, 770, 852, 941], HI = [1209, 1336, 1477], PAD = ['123', '456', '789', '*0#'], WIN = 205, HOP = 80;
+const pw = (f, hz) => { const k = 2 * Math.cos(2 * Math.PI * hz / 8000); let a = 0, c = 0; for (let i = 0; i < WIN; i++) { const x = f[i] + k * a - c; c = a; a = x; } return (a * a + c * c - k * a * c) * 2 / WIN; };
 export class Tones {
-  constructor() { this.b = Buffer.alloc(0); this.last = ''; this.n = 0; this.on = ''; }
+  constructor() { this.b = Buffer.alloc(0); this.h = []; this.on = ''; this.off = 0; this.near = 0; }
+  /** رقم الشباك ده، أو '' */
+  one(f) {
+    let e = 0; for (const v of f) e += v * v; if (e / WIN < 1200) return ''; const l = LO.map(z => pw(f, z)), h = HI.map(z => pw(f, z)), i = l.indexOf(Math.max(...l)), j = h.indexOf(Math.max(...h)), a = l[i] / e, b = h[j] / e;
+    if (a + b > 0.35 && a > 0.05 && b > 0.05) this.near = Date.now(); if (a + b < 0.5 || a < 0.045 || b < 0.045) return ''; if (l.some((x, k) => k !== i && x > l[i] * 0.5) || h.some((x, k) => k !== j && x > h[j] * 0.5)) return '';
+    if (pw(f, LO[i] * 2) > l[i] * 0.3 || pw(f, HI[j] * 2) > h[j] * 0.3) return ''; return PAD[i][j] + (a + b > 0.72 ? '!' : '');
+  }
   run(b) {
-    this.b = Buffer.concat([this.b, b]); const o = [], N = 205; while (this.b.length >= N * 2) {
-      const f = this.b.subarray(0, N * 2); this.b = this.b.subarray(N * 2); let e = 0; for (let i = 0; i < N; i++) { const v = f.readInt16LE(i * 2); e += v * v; }
-      const P = hz => { const k = 2 * Math.cos(2 * Math.PI * hz / 8000); let a = 0, c = 0; for (let i = 0; i < N; i++) { const x = f.readInt16LE(i * 2) + k * a - c; c = a; a = x; } return (a * a + c * c - k * a * c) * 2 / N; }, l = LO.map(P), h = HI.map(P), i = l.indexOf(Math.max(...l)), j = h.indexOf(Math.max(...h));
-      const good = e / N > 4e4 && l[i] + h[j] > e * 0.75 && l[i] < h[j] * 8 && h[j] < l[i] * 8 && l.every((x, k) => k === i || x < l[i] / 5) && h.every((x, k) => k === j || x < h[j] / 5), d = good ? PAD[i][j] : '';
-      if (d && d === this.last) { if (++this.n >= 2 && this.on !== d) { this.on = d; o.push(d); } } else { this.n = d ? 1 : 0; if (!d && !this.last) this.on = ''; } this.last = d;
+    this.b = Buffer.concat([this.b, b]); const o = []; while (this.b.length >= WIN * 2) {
+      const f = new Float64Array(WIN); for (let i = 0; i < WIN; i++) f[i] = this.b.readInt16LE(i * 2); this.b = this.b.subarray(HOP * 2); const d = this.one(f); this.h.push(d); if (this.h.length > 7) this.h.shift();
+      const n = {}; for (const x of this.h) if (x) n[x[0]] = (n[x[0]] || 0) + (x[1] ? 1.5 : 1); const t = Object.entries(n).sort((x, y) => y[1] - x[1]), w = t[0] && t[0][1] >= 4 && (!t[1] || t[1][1] <= 1) ? t[0][0] : '';
+      if (this.on) { if (d && d[0] === this.on) this.off = 0; else if (++this.off >= 7) { this.on = ''; this.off = 0; this.h = []; } } else if (w) { this.on = w; this.off = 0; o.push(w); }
     } return o;
   }
 }

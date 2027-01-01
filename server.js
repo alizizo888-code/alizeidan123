@@ -158,10 +158,8 @@ net.createServer(s => {
 srv.listen(PORT, () => log('شغال على', PORT)); await refresh(); setInterval(refresh, 30000); setInterval(retry, 60000);
 process.on('unhandledRejection', e => log('خطأ', String(e && e.stack || e).slice(0, 400)));
 process.on('SIGTERM', async () => { for (const c of [...active]) await c.finish('السيرفر بيعيد التشغيل'); process.exit(0); });
-/* فحص مؤقت: هل ضغطات الأرقام موجودة في صوت العميل؟ */
-setTimeout(async () => { try {
-  const F = [697, 770, 852, 941, 1209, 1336, 1477], PAD = ['123', '456', '789', '*0#'], {ids} = await site('/cc/dbg', {}); log('dbg ids', ids.join());
-  for (const id of ids) { const {b} = await site('/cc/dbg', {id}); if (!b) continue; const p = await decode(Buffer.from(b, 'base64')), n = Math.floor(p.length / 6), x = new Float64Array(n); for (let i = 0; i < n; i++) x[i] = (p.readInt16LE(i * 6) + p.readInt16LE(i * 6 + 2) + p.readInt16LE(i * 6 + 4)) / 3; const N = 400, H = [];
-    for (let s = 0; s + N < n; s += 200) { let e = 0; for (let i = 0; i < N; i++) e += x[s + i] ** 2; const q = F.map(hz => { const k = 2 * Math.cos(2 * Math.PI * hz / 8000); let a = 0, c = 0; for (let i = 0; i < N; i++) { const v = x[s + i] + k * a - c; c = a; a = v; } return (a * a + c * c - k * a * c) * 2 / N / (e || 1); }); const l = q.slice(0, 4), h = q.slice(4), i = l.indexOf(Math.max(...l)), j = h.indexOf(Math.max(...h)); if (e / N > 400 && l[i] > 0.12 && h[j] > 0.12 && l[i] + h[j] > 0.45) H.push((s / 8000).toFixed(2) + ':' + PAD[i][j] + ':' + l[i].toFixed(2) + '+' + h[j].toFixed(2) + ':' + Math.round(Math.sqrt(e / N))); }
-    site('/cc/dbg', {log: [id, (n / 8000).toFixed(0) + 's', H.length, H.slice(0, 220).join(' ')].join(' ')}); }
+/* فحص مؤقت: كاشف الضغطات الجديد على التسجيلات الحقيقية */
+setTimeout(async () => { try { const {Tones} = await import('./audio.js');
+  const {ids} = await site('/cc/dbg', {}); for (const id of ids) { const {b} = await site('/cc/dbg', {id}); if (!b) continue; const p = await decode(Buffer.from(b, 'base64')), n = Math.floor(p.length / 6), x = Buffer.alloc(n * 2); for (let i = 0; i < n; i++) x.writeInt16LE(Math.round((p.readInt16LE(i * 6) + p.readInt16LE(i * 6 + 2) + p.readInt16LE(i * 6 + 4)) / 3), i * 2);
+    const t = new Tones(), H = []; for (let i = 0; i + 320 <= x.length; i += 320) for (const d of t.run(x.subarray(i, i + 320))) H.push((i / 16000).toFixed(1) + ':' + d); await site('/cc/dbg', {log: ['NEW', id, (n / 8000).toFixed(0) + 's', H.length, H.join(' ')].join(' ')}); }
 } catch (e) { site('/cc/dbg', {log: 'err ' + e.message}).catch(() => {}); } }, 25000);
