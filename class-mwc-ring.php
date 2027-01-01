@@ -77,6 +77,12 @@ class MWC_Ring {
         foreach (['https://oxygen11.com/?p=12440', 'https://mutqan.oxygen11.com/?p=9791', 'https://khabeer-maintenance-general-contracting.oxygen11.com/?p=4290', 'https://itqan.oxygen11.com/', 'https://oxygen11.com/', 'https://oxygen11.com/wp-json/mwc/v1/cc/site_on'] as $u) { $r = wp_remote_get(add_query_arg('chk', time(), $u), ['timeout' => 15, 'sslverify' => false]); $h = is_wp_error($r) ? '' : (string) wp_remote_retrieve_body($r); $o[] = $u . ' ' . (is_wp_error($r) ? 'ERR' : wp_remote_retrieve_response_code($r)) . ' tags=' . substr_count($h, 'voice-site.js') . ' ' . (preg_match('/OXVOICE=\{[^}]*"brand":"([^"]*)"/', $h, $m) ? json_decode('"' . $m[1] . '"') : mb_substr($h, 0, 40)); }
         $n = is_callable(['Mutqan_WebPush', 'targets']) ? count((array) Mutqan_WebPush::targets(['role' => 'owner'])) : -1; error_log('[mwc-ring] check ' . MWCA_VER . ' | owner push devices=' . $n . ' | ' . implode(' | ', $o));
     }
+    static function diag() {   // مؤقت: سجل مكالمات التليفون لقراية الأعطال، من غير أرقام
+        if (get_option('mwc_ring_dg') === '1') return; update_option('mwc_ring_dg', '1', false); global $wpdb; $m = function ($s) { return preg_replace('/\d{5,}/', '#', (string) $s); }; $o = [];
+        foreach (array_slice((array) get_option('mwc_cc_log', []), -30) as $l) $o[] = gmdate('d H:i:s', (int) $l['at']) . ' ' . $l['v'] . ' ' . $m($l['m']) . ' / ' . mb_substr($m($l['x']), 0, 260); foreach (array_chunk($o, 6) as $c) error_log('[dg] ' . implode(' || ', $c));
+        $o = []; foreach ($wpdb->get_results('SELECT id, kind, ts, dur, mode, model, err, human, st, ord, turns FROM ' . MWC_CC::t() . ' ORDER BY id DESC LIMIT 12', ARRAY_A) ?: [] as $r) $o[] = $r['id'] . ' ' . $r['kind'] . ' ' . gmdate('d H:i', (int) $r['ts']) . ' ' . $r['dur'] . 's ' . $r['model'] . ' err=' . $m($r['err']) . ' human=' . $m($r['human']) . ' st=' . $r['st'] . ' ord=' . $r['ord'] . ' turns=' . count(json_decode((string) $r['turns'], true) ?: []); error_log('[dg] ' . implode(' || ', $o));
+        error_log('[dg] devs ' . $m(wp_json_encode(get_option('mwc_dev_st', []), JSON_UNESCAPED_UNICODE)) . ' staff=' . count(MWC_Users::all()) . ' help=' . (MWC_CC::cfg()['help'] !== '' ? 1 : 0) . ' ring=' . self::mode() . ' max=' . MWC_CC::cfg()['site_max']);
+    }
     static function js() { return '<script src="' . esc_url(plugins_url('ring.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/ring.js')) . '"></script>'; }
     static function routes() {
         $w = function ($f) { return function ($q) use ($f) { nocache_headers(); header('X-LiteSpeed-Cache-Control: no-cache'); try { return $f($q); } catch (\Throwable $e) { $c = (int) $e->getCode(); return new WP_Error('cc', $e->getMessage(), ['status' => $c >= 400 && $c < 500 ? $c : 400]); } }; };
@@ -87,4 +93,4 @@ class MWC_Ring {
         register_rest_route(MWC_NS, '/calls/cc_watch', ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $w(function ($q) { return self::rest_watch($q->get_json_params() ?: []); })]);
     }
 }
-add_action('rest_api_init', ['MWC_Ring', 'routes']); add_action('mwc_tick', ['MWC_Ring', 'check'], 90);
+add_action('rest_api_init', ['MWC_Ring', 'routes']); add_action('mwc_tick', ['MWC_Ring', 'check'], 90); add_action('mwc_tick', ['MWC_Ring', 'diag'], 91);
