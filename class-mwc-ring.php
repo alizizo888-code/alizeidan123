@@ -1,6 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 /**
+ * 🧭 جاي منين (علي 2027-01-01): via() = جملة واحدة في الرنة والقايمة والواتساب والطلب: جوجل، بلوجر، تيك توك، يوتيوب… والموقع والصفحة.
  * 🔔 الرن على علي من زرار «كلّمنا الآن» (علي 2027-01-01): المقالات والمواقع والصفحات.
  *  - السيرفر (call-center/server.js) بيقول هنا: مكالمة جديدة (new)، أو العميل طلب المسؤول (need، لحد 4 رنات). هنا بيطلع إشعار «مكالمة» على تطبيقات المالك.
  *  - شاشة /calls/ بترن رن تليفون (ring.js) عن طريق تذكرة watch على نفس السيرفر.
@@ -16,13 +17,43 @@ class MWC_Ring {
     /** من السيرفر */
     static function srv($b) {
         $r = MWC_CC::touch($b); if ($r['test']) return ['ok' => true]; global $wpdb; $need = ($b['st'] ?? '') === 'need'; $n = max(1, (int) ($b['n'] ?? 1)); $a = self::ask($r);
-        if (empty($a['src']) && $r['vid'] !== '' && ($s = get_transient('mwc_cc_src_' . $r['vid']))) { $a['src'] = (string) $s; $wpdb->update(MWC_CC::t(), ['ask' => wp_json_encode($a, JSON_UNESCAPED_UNICODE)], ['id' => $r['id']]); }
+        if (empty($a['src']) && $r['vid'] !== '' && is_array($s = get_transient('mwc_cc_src_' . $r['vid']))) { $a += $s; $r['ask'] = wp_json_encode($a, JSON_UNESCAPED_UNICODE); $wpdb->update(MWC_CC::t(), ['ask' => wp_json_encode($a, JSON_UNESCAPED_UNICODE)], ['id' => $r['id']]); }
         if (!$need && self::mode() !== 'all') return ['ok' => true]; if ($need && $n === 1) return ['ok' => true];   // أول رنة بتطلع من need نفسها
-        self::push($need ? '📞 العميل مستنيك على الخط' : '📞 عميل بيتصل من الموقع', implode(' · ', array_filter([$a['name'] ?? '', $r['tail'] !== '' ? MWC_Calls::local($r['tail']) : '', $need ? MWC_Calls::s($b['why'] ?? '', 200) : 'الموظف الآلي معاه. افتح لو عايز ترد إنت', isset($a['src']) ? 'من: ' . $a['src'] : ''])), $r['uid']); return ['ok' => true];
+        self::push($need ? '📞 العميل مستنيك على الخط' : '📞 عميل بيتصل من الموقع', implode(' · ', array_filter([$a['name'] ?? '', $r['tail'] !== '' ? MWC_Calls::local($r['tail']) : '', $need ? MWC_Calls::s($b['why'] ?? '', 200) : 'الموظف الآلي معاه. افتح لو عايز ترد إنت', '🧭 ' . self::via($r)])), $r['uid']); return ['ok' => true];
     }
     static function push($t, $s, $uid) { if (!class_exists('Mutqan_Store')) return; try { Mutqan_Store::insert('_push', ['target' => ['role' => 'owner'], 'title' => $t, 'body' => mb_substr($s, 0, 300), 'url' => self::url($uid), 'sound' => 'call', 'priority' => 'high', 'event' => 'call_ring', 'from' => 'system'], null, ['expiresAt' => gmdate('c', time() + 90)], ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user']); } catch (\Throwable $e) { error_log('[mwc-ring] ' . $e->getMessage()); } }
     static function url($uid) { return home_url('/calls/?join=' . $uid . '&ans=1#cc'); }
     static function ask($r) { $a = json_decode((string) $r['ask'], true); return is_array($a) ? $a : []; }
+
+    /* ---------------- 🧭 العميل جاي منين ---------------- */
+    const CH = ['google_ads' => 'إعلان جوجل الممول', 'google' => 'بحث جوجل', 'maps' => 'خرائط جوجل', 'bing' => 'بحث بينج', 'youtube' => 'يوتيوب', 'tiktok' => 'تيك توك', 'facebook' => 'فيسبوك', 'instagram' => 'إنستجرام', 'snapchat' => 'سناب شات', 'x' => 'إكس (تويتر)', 'threads' => 'ثريدز', 'whatsapp' => 'واتساب', 'telegram' => 'تليجرام', 'haraj' => 'حراج', 'blogger' => 'بلوجر', 'ai' => 'مساعد ذكاء اصطناعي (شات جي بي تي وأمثاله)', 'network' => 'موقع تاني من مواقعنا', 'other' => 'موقع خارجي', 'direct' => 'دخل الموقع مباشرة (مفيش مصدر ظاهر)'];
+    /** من الزرار: القناة من قايمة ثابتة، والباقي نص متنضف */
+    static function origin($b) {
+        $s = is_array($b['from'] ?? null) ? $b['from'] : []; $h = function ($v) { $v = strtolower((string) (is_scalar($v) ? $v : '')); return preg_match('/^[a-z0-9.-]{3,80}$/', $v) ? $v : ''; }; $c = (string) ($s['c'] ?? ''); if (!isset(self::CH[$c])) $c = 'direct';
+        return ['org' => array_filter(['channel' => $c, 'refHost' => $h($s['r'] ?? ''), 'host' => $h($s['h'] ?? ''), 'page' => 'call', 'utm' => array_filter(['source' => MWC_Calls::s($s['us'] ?? '', 40), 'campaign' => MWC_Calls::s($s['uc'] ?? '', 60)])]), 'brand' => trim(preg_replace('/[^\p{L}\p{N} ]/u', '', MWC_Calls::s($b['brand'] ?? '', 30)))];
+    }
+    static function via($r, $p = null) {
+        $a = is_array($r) ? self::ask($r) : []; $o = is_array($a['org'] ?? null) ? $a['org'] : []; $said = trim((string) ($a['heard'] ?? '')); $x = [];
+        if ($o) { $c = (string) ($o['channel'] ?? 'direct'); $t = self::CH[$c] ?? self::CH['direct']; if (in_array($c, ['blogger', 'other', 'network'], true) && !empty($o['refHost'])) $t .= ' (' . $o['refHost'] . ')'; if (!empty($o['utm']['campaign'])) $t .= ' (حملة ' . $o['utm']['campaign'] . ')'; if ($c === 'direct' && $said !== '') $t = ''; if ($t !== '') $x[] = $t; $x[] = 'موقع ' . (($a['brand'] ?? '') !== '' ? $a['brand'] : 'أكسجين') . ' (ووردبريس)'; if (!empty($a['src'])) $x[] = 'صفحة: ' . $a['src']; }
+        elseif (($r['kind'] ?? '') === 'site') $x[] = 'زرار الموقع أو التطبيق';
+        elseif (($r['tail'] ?? '') !== '') { $p = $p ?: MWC_Calls::people([$r['tail']])[$r['tail']]; if (($p['src'] ?? '') !== '') $x[] = (($p['conf'] ?? '') === 'sure' ? '' : 'غالبًا ') . $p['src']; }
+        if ($said !== '') array_unshift($x, 'العميل قال: ' . $said); return $x ? implode(' ← ', $x) : 'اتصل على الرقم مباشرة (المصدر مش معروف)';
+    }
+    /** الموظف سأله «كيف وصلت لنا؟» */
+    static function heard($b) { global $wpdb; $r = MWC_CC::touch($b); $t = MWC_Calls::s($b['place'] ?? '', 60); if ($t === '') throw new Exception('المصدر فاضي'); $a = self::ask($r); $a['heard'] = $t; $wpdb->update(MWC_CC::t(), ['ask' => wp_json_encode($a, JSON_UNESCAPED_UNICODE)], ['id' => $r['id']]); return ['ok' => true]; }
+
+    /* ---------------- 📍 لينك تحديد الموقع بضغطة (في رسالة الواتساب) ---------------- */
+    static function loc_link($r) { if (!empty(self::ask($r)['loc'])) return ''; $k = strtolower(wp_generate_password(14, false)); set_transient('mwc_loc_' . $k, (int) $r['id'], 7 * DAY_IN_SECONDS); return home_url('/call/?loc=' . $k); }
+    static function loc_save($q) {
+        global $wpdb; $b = $q->get_json_params() ?: []; $k = (string) ($b['k'] ?? ''); $i = preg_match('/^[a-z0-9]{14}$/', $k) ? (int) get_transient('mwc_loc_' . $k) : 0; $r = $i ? $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . MWC_CC::t() . ' WHERE id=%d', $i), ARRAY_A) : null; if (!$r) throw new Exception('اللينك انتهى. أرسل موقعك في الواتساب');
+        $l = self::geo($b); if ($l === '') throw new Exception('ما وصل الموقع. جرّب مرة ثانية'); $a = self::ask($r); $a['loc'] = $l; $wpdb->update(MWC_CC::t(), ['ask' => wp_json_encode($a, JSON_UNESCAPED_UNICODE)], ['id' => $i]); if (preg_match('/^\d+$/', $r['ord'])) self::to_order($r['ord'], $a);
+        if (!get_transient('mwc_locn_' . $i)) { set_transient('mwc_locn_' . $i, 1, HOUR_IN_SECONDS); MWC_CC::ring('العميل بعت موقعه' . ($r['ord'] !== '' ? ' لطلب ' . $r['ord'] : ''), $r['tail'], 'https://maps.google.com/?q=' . $l); } return ['ok' => true];
+    }
+    static function loc_page() {
+        header('Content-Type: text/html; charset=utf-8'); header('X-LiteSpeed-Cache-Control: no-cache'); header('X-Robots-Tag: noindex'); nocache_headers();
+        echo '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>تحديد موقعك</title><style>body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#eef5fc;font-family:Tajawal,Cairo,system-ui,Tahoma,sans-serif;color:#10264a}main{background:#fff;border-radius:24px;padding:28px 22px;width:min(420px,92vw);text-align:center;box-shadow:0 18px 50px #0b3b8c22}h1{font-size:22px;margin:6px 0}p{line-height:1.8;color:#42587c}button{width:100%;min-height:64px;border:0;border-radius:18px;background:#1666d8;color:#fff;font:800 20px inherit;font-family:inherit}button:disabled{background:#0c6b41}</style></head><body><main><div style="font-size:52px">📍</div><h1>حدّد موقعك بضغطة واحدة</h1><p id="t" role="status">اضغط الزر واسمح بالموقع، ويوصل للفني تلقائيًا.</p><button id="b">تحديد موقعي وإرساله</button></main><script>var b=document.getElementById("b"),t=document.getElementById("t");b.onclick=function(){if(!navigator.geolocation){t.textContent="المتصفح لا يدعم الموقع. أرسله في الواتساب.";return}b.disabled=true;b.textContent="جارٍ تحديد موقعك…";var f=function(m){b.disabled=false;b.textContent="حاول مرة ثانية";t.textContent=m};navigator.geolocation.getCurrentPosition(function(p){fetch(' . wp_json_encode(rest_url(MWC_NS . '/cc/loc')) . ',{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:new URLSearchParams(location.search).get("loc"),lat:p.coords.latitude,lng:p.coords.longitude})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message);b.textContent="وصل موقعك ✓";t.textContent="شكرًا لك. الفني يقدر يوصلك بسهولة."})}).catch(function(e){f(e.message||"تعذّر الإرسال")})},function(e){f(e.code===1?"اسمح بالموقع من إعدادات المتصفح ثم اضغط مرة ثانية":"تعذّر تحديد الموقع. شغّل الـGPS وجرّب مرة ثانية")},{enableHighAccuracy:true,timeout:20000,maximumAge:60000})}</script></body></html>'; exit;
+    }
+    static function geo($b) { if (!is_numeric($b['lat'] ?? null) || !is_numeric($b['lng'] ?? null)) return ''; $la = round((float) $b['lat'], 6); $ln = round((float) $b['lng'], 6); if ($la < 15 || $la > 33 || $ln < 34 || $ln > 56) throw new Exception('الموقع خارج السعودية'); return $la . ',' . $ln; }
 
     /** الاسم والجوال والموقع من شاشة العميل، أثناء المكالمة أو بعدها بساعتين */
     static function site_info($q) {
@@ -30,7 +61,7 @@ class MWC_Ring {
         $k = 'mwc_cc_l_' . md5('inf|' . $r['uid']); if (($n = (int) get_transient($k)) >= 12) throw new Exception('وصلت الحد المسموح'); set_transient($k, $n + 1, 7200); $a = self::ask($r); $f = []; $o = ['ok' => true];
         $nm = trim(preg_replace('/[^\p{L}\p{N} ]/u', '', MWC_Calls::s($b['name'] ?? '', 40))); if ($nm !== '') $a['name'] = $nm;
         if (trim((string) ($b['phone'] ?? '')) !== '') { $t = MWC_Calls::intl($b['phone']); if (!preg_match('/^9665\d{8}$/', $t)) throw new Exception('اكتب رقم جوال سعودي صحيح، مثل 05xxxxxxxx'); $t = MWC_Calls::key($t); if (MWC_Calls::people([$t])[$t]['ban']) throw new Exception('تعذّر التسجيل. راسلنا واتساب'); if ($r['ord'] === '') { $f['tail'] = $r['tail'] = $t; } $o['phone'] = 1; }
-        if (is_numeric($b['lat'] ?? null) && is_numeric($b['lng'] ?? null)) { $la = round((float) $b['lat'], 6); $ln = round((float) $b['lng'], 6); if ($la < 15 || $la > 33 || $ln < 34 || $ln > 56) throw new Exception('الموقع خارج السعودية'); $a['loc'] = $la . ',' . $ln; $o['loc'] = 1; }
+        if (($l = self::geo($b)) !== '') { $a['loc'] = $l; $o['loc'] = 1; }
         $f['ask'] = wp_json_encode($a, JSON_UNESCAPED_UNICODE); $wpdb->update(MWC_CC::t(), $f, ['id' => $r['id']]); if (preg_match('/^\d+$/', $r['ord'])) self::to_order($r['ord'], $a); return $o;
     }
     static function loc($a) { return preg_match('/^(-?[\d.]+),(-?[\d.]+)$/', (string) ($a['loc'] ?? ''), $m) ? ['lat' => (float) $m[1], 'lng' => (float) $m[2]] : []; }
@@ -50,6 +81,8 @@ class MWC_Ring {
     static function routes() {
         $w = function ($f) { return function ($q) use ($f) { nocache_headers(); header('X-LiteSpeed-Cache-Control: no-cache'); try { return $f($q); } catch (\Throwable $e) { $c = (int) $e->getCode(); return new WP_Error('cc', $e->getMessage(), ['status' => $c >= 400 && $c < 500 ? $c : 400]); } }; };
         register_rest_route(MWC_NS, '/cc/ring', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $w(function ($q) { MWC_CC::srv($q); return self::srv($q->get_json_params() ?: []); })]);
+        register_rest_route(MWC_NS, '/cc/from', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $w(function ($q) { MWC_CC::srv($q); return self::heard($q->get_json_params() ?: []); })]);
+        register_rest_route(MWC_NS, '/cc/loc', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $w(function ($q) { return self::loc_save($q); })]);
         register_rest_route(MWC_NS, '/cc/site_info', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $w(function ($q) { return self::site_info($q); })]);
         register_rest_route(MWC_NS, '/calls/cc_watch', ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $w(function ($q) { return self::rest_watch($q->get_json_params() ?: []); })]);
     }

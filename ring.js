@@ -9,8 +9,8 @@
   function ring(c) {
     if (window.MWCCC_BUSY || (cur && cur.uid !== c.uid && !(c.need && !cur.need))) return; if (!c.need && (mode !== 'all' || seen[c.uid])) return; seen[c.uid] = 1;
     const more = cur && cur.uid === c.uid; cur = c; if (!more) quietBox(); clearInterval(iv); beep(); iv = setInterval(beep, 2200); clearTimeout(stopT); stopT = setTimeout(quiet, c.need ? 16000 : 25000);
-    if (!box) { box = document.createElement('div'); box.id = 'rg'; box.setAttribute('role', 'alertdialog'); box.innerHTML = '<div><div class="p">📞</div><h2></h2><p data-s></p><p data-w></p></div><div class="a"><button class="y">رد</button><button class="n">سيبه للرد الآلي</button></div>'; document.body.append(box); box.querySelector('.y').onclick = () => { const u = cur.uid; audio(); quiet(); window.MWCCC.join(u, true); }; box.querySelector('.n').onclick = quiet; box.querySelector('.y').focus(); }
-    box.querySelector('h2').textContent = c.need ? 'العميل مستنيك على الخط' : 'عميل بيتصل'; box.querySelector('[data-s]').textContent = [c.name, c.from, c.brand ? 'من موقع ' + c.brand : ''].filter(Boolean).join(' · '); box.querySelector('[data-w]').textContent = c.need ? c.why : c.src;
+    if (!box) { box = document.createElement('div'); box.id = 'rg'; box.setAttribute('role', 'alertdialog'); box.innerHTML = '<div><div class="p">📞</div><h2></h2><p data-s></p><p data-v style="color:#e9edef;font-weight:700"></p><p data-w></p></div><div class="a"><button class="y">رد</button><button class="n">سيبه للرد الآلي</button></div>'; document.body.append(box); box.querySelector('.y').onclick = () => { const u = cur.uid; audio(); quiet(); window.MWCCC.join(u, true); }; box.querySelector('.n').onclick = quiet; box.querySelector('.y').focus(); }
+    box.querySelector('h2').textContent = c.need ? 'العميل مستنيك على الخط' : 'عميل بيتصل'; box.querySelector('[data-s]').textContent = [c.name, c.from].filter(Boolean).join(' · '); box.querySelector('[data-w]').textContent = c.need ? c.why : ''; box.querySelector('[data-v]').textContent = c.via ? '🧭 جاي من: ' + c.via : '';
   }
   const quietBox = () => { if (box) box.remove(); box = null; };
   async function go(m) {
