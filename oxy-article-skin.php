@@ -51,6 +51,8 @@ final class Oxy_Article_Skin {
         $o = preg_replace_callback('#<p class="oxt2-h">(.*?)</p>#su', function ($m) use ($e, $title) { return '<h1 class="oxt2-h">' . $e($title) . '</h1><p class="oxt2-sub">' . $m[1] . '</p>'; }, $o, 1);
         $o = preg_replace('#(id="oxt-art">.*?<h2 class="oxt2-st">).*?</h2>#su', '$1تفاصيل الخدمة</h2>', $o, 1);
         $o = preg_replace('#<section class="oxt2-faq oxt2-pfaq".*?</section>#su', '', $o);   // علي: الأسئلة قليلة — أسئلة المقال نفسه بس
+        // التصميم النحيف كان أوله من غير أزرار طلب: نحط نفس الأزرار تحت المقدمة
+        if (strpos($o, '<section class="oxt2-slim">') !== false && preg_match('#<div class="oxt2-btns">.*?</div>#su', $o, $B)) { $o = preg_replace_callback('#(<section class="oxt2-slim">.*?<p class="oxt2-lead">.*?</p>)#su', function ($m) use ($B) { return $m[1] . $B[0]; }, $o, 1); }
         // رقم المقال من نفس جدول الأرقام بتاع باقي القوالب
         if (preg_match('#href="tel:(\d+)"#', $page, $a) && preg_match('#wa\.me/(\d+)#', $page, $b)) { $N = Oxy_Article_Tpl2::nums($p->ID); $o = str_replace([$N['wa'] . '?', 'data-wa="' . $N['wa'] . '"', 'tel:' . $N['phone'] . '"', '>' . $N['phone'] . '<', '</svg>' . $N['phone'] . '</a>'], [$b[1] . '?', 'data-wa="' . $b[1] . '"', 'tel:' . $a[1] . '"', '>' . $a[1] . '<', '</svg>' . $a[1] . '</a>'], $o); }
         if (!$ox) {   // باقي المواقع: اسم الموقع وتطبيقه، ومشهد مرسوم بدل البانر (البانرات عليها اسم أكسجين)
