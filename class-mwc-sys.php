@@ -68,7 +68,27 @@ class MWC_Sys {
 
     /* ---------------- صوت القايمة وكلام العميل ---------------- */
     static function say($b) { $t = trim(MWC_Calls::s($b['t'] ?? '', 500)); if ($t === '' || !is_callable(['MWC_Status', 'tts_file'])) return ['url' => '']; if ($f = MWC_Status::tts_file($t)) return ['url' => $f['url']]; $r = class_exists('MWC_Voice') && is_callable(['MWC_Voice', 'quick']) ? MWC_Voice::quick($t) : null; return ['url' => !empty($r['ok']) ? $r['url'] : '']; }
-    static function hear($b) { $x = base64_decode((string) ($b['b'] ?? ''), true); if (!$x || strlen($x) > 2000000) throw new Exception('صوت غير صالح'); return ['text' => MWC_Calls::s(Mutqan_AI::transcribe($x, 'audio/mpeg'), 500)]; }
+    /* ---------------- 🪜 سلّم البدايل: كل مفاتيح Gemini، وبعدها باقي الـAPI، وبعدها كلود (الحسابين)، وبعدها الشات بوت (call-center/brain.js) ---------------- */
+    /** المفتاح الأساسي، وكل مفاتيح Gemini المتسجلة على حسابات جوجل في الديسك */
+    static function keys() {
+        $o = []; $k = MWC_CC::gem(); if ($k !== '') $o[] = $k; if (class_exists('Mutqan_GAccounts')) foreach ((array) get_option('mutqan_gaccounts_ai', []) as $x) { if (!is_array($x) || ($x['provider'] ?? '') !== 'gemini') continue; try { $v = (string) Mutqan_GAccounts::dec($x['key'] ?? ''); if ($v !== '') $o[] = $v; } catch (\Throwable $e) { /* مفتاح تالف */ } } return array_slice(array_values(array_unique($o)), 0, 12);
+    }
+    /** رد واحد من باقي الـAPI المجانية، ولو كلها واقفة من كلود. القلب بيختار ويعدّي على اللي حصته خلصت */
+    static function think($b) {
+        $p = mb_substr((string) ($b['prompt'] ?? ''), -29000); if (trim($p) === '') throw new Exception('فاضي');
+        $r = Mutqan_AI::run($p, ['json' => true, 'tier' => 'low', 'feature' => 'voice_call', 'budget' => 8, 'temperature' => 0.4, 'max_tokens' => 600], ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user']); $o = $r['json'] ?? null; if (!is_array($o)) throw new Exception('رد مش مفهوم');
+        return ['o' => ['say' => MWC_Calls::s(is_scalar($o['say'] ?? '') ? $o['say'] : '', 600), 'act' => MWC_Calls::s(is_scalar($o['act'] ?? '') ? $o['act'] : '', 20), 'args' => (object) (is_array($o['args'] ?? null) ? $o['args'] : [])], 'by' => (string) ($r['provider'] ?? '')];
+    }
+    /** للشاشة: كل درجة جاهزة ولا لأ */
+    static function ladder() {
+        $c = get_transient('mwc_ladder'); if (is_array($c)) return $c; $seen = (array) get_option('mwc_cc_seen', []); $b = (array) ($seen['brain'] ?? []); $L = []; try { $L = array_values(array_diff(Mutqan_AI::live_providers(), ['gemini', 'claude_sub', 'anthropic'])); } catch (\Throwable $e) { $L = []; } $all = 0; $u = ''; try { foreach ((array) (Mutqan_AI::runtime()['providers'] ?? []) as $id => $x) if (!in_array($id, ['gemini', 'claude_sub', 'anthropic'], true) && !empty($x['key'])) $all++; $u = (string) (Mutqan_AI::settings()['providers']['claude_sub']['url'] ?? ''); } catch (\Throwable $e) { error_log('[mwc-sys] ' . $e->getMessage()); }
+        $cl = []; if (preg_match('#^https://#', $u)) { $h = wp_remote_get(rtrim($u, '/') . '/health', ['timeout' => 5]); $j = is_wp_error($h) ? null : json_decode((string) wp_remote_retrieve_body($h), true); foreach ((array) ($j['accounts'] ?? []) as $a) $cl[] = ['n' => (int) $a['n'], 'ok' => !empty($a['ready'])]; }
+        $s = false; try { $s = class_exists('MWC_Voice') && MWC_Voice::on(); } catch (\Throwable $e) { $s = false; }
+        $o = ['gem' => [max(0, count(self::keys()) - (int) ($b['rest'] ?? 0)), count(self::keys())], 'api' => [count($L), $all, $L], 'claude' => [count(array_filter(array_column($cl, 'ok'))), count($cl)], 'studio' => $s ? 1 : 0]; set_transient('mwc_ladder', $o, 120); return $o;
+    }
+    static function note_ladder() { if (get_option('mwc_ladder_log') === MWCA_VER) return; update_option('mwc_ladder_log', MWCA_VER, false); $o = self::ladder(); $t = microtime(true); try { $r = self::think(['prompt' => 'رجّع JSON بس: {"say":"تمام","act":"","args":{}}']); $x = $r['by'] . ' ' . round(microtime(true) - $t, 1) . 'ث'; } catch (\Throwable $e) { $x = 'وقف: ' . $e->getMessage(); } $t = microtime(true); $v = self::say(['t' => 'تجربة صوت رقم ' . wp_rand(100, 999)]); error_log('[mwc-sys] السلّم: ' . wp_json_encode($o, JSON_UNESCAPED_UNICODE) . ' | تفكير: ' . $x . ' | نطق: ' . ($v['url'] !== '' ? round(microtime(true) - $t, 1) . 'ث' : 'وقف')); }
+    /** كلام العميل: Groq أو Gemini، ولو الاتنين وقفوا التفريغ اللي على سيرفرنا */
+    static function hear($b) { $x = base64_decode((string) ($b['b'] ?? ''), true); if (!$x || strlen($x) > 2000000) throw new Exception('صوت غير صالح'); $t = ''; try { $t = trim((string) Mutqan_AI::transcribe($x, 'audio/mpeg')); } catch (\Throwable $e) { error_log('[mwc-sys] سمع: ' . $e->getMessage()); } if ($t === '' && class_exists('MWC_Voice') && MWC_Voice::on()) try { $t = trim((string) (MWC_Voice::call('stt', ['audio' => base64_encode($x)], 22)['text'] ?? '')); } catch (\Throwable $e) { error_log('[mwc-sys] سمع محلي: ' . $e->getMessage()); } return ['text' => MWC_Calls::s($t, 500)]; }
 
     /* ---------------- 🌐 الرن على متصفح العميل وهو لسه فاتح الصفحة ---------------- */
     static function back_poll($q) { $b = $q->get_json_params() ?: []; $v = MWC_CC::vid($b); $r = MWC_CC::row($b['uid'] ?? ''); if ($v === '' || !$r || $r['vid'] !== $v || $r['ts'] < time() - 7200) return ['stop' => 1]; set_transient('mwc_on_' . $v, 1, 25); $k = get_transient('mwc_bk_' . $v); return ['ring' => is_array($k) && empty($k['uid']) ? 1 : 0]; }
@@ -90,10 +110,10 @@ class MWC_Sys {
     }
     static function routes() {
         $w = function ($f) { return function ($q) use ($f) { nocache_headers(); header('X-LiteSpeed-Cache-Control: no-cache'); try { return $f($q); } catch (\Throwable $e) { $c = (int) $e->getCode(); return new WP_Error('cc', $e->getMessage(), ['status' => $c >= 400 && $c < 500 ? $c : 400]); } }; };
-        foreach (['say' => 'say', 'hear' => 'hear', 'rate' => 'rated'] as $p => $m) register_rest_route(MWC_NS, '/cc/' . $p, ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $w(function ($q) use ($m) { MWC_CC::srv($q); return call_user_func([__CLASS__, $m], $q->get_json_params() ?: []); })]);
+        foreach (['say' => 'say', 'hear' => 'hear', 'think' => 'think', 'rate' => 'rated'] as $p => $m) register_rest_route(MWC_NS, '/cc/' . $p, ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $w(function ($q) use ($m) { MWC_CC::srv($q); return call_user_func([__CLASS__, $m], $q->get_json_params() ?: []); })]);
         register_rest_route(MWC_NS, '/cc/site_back', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $w(function ($q) { return self::back_poll($q); })]);
         register_rest_route(MWC_NS, '/calls/cc_back', ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $w(function ($q) { return self::rest_back($q->get_json_params() ?: []); })]);
         register_rest_route(MWC_NS, '/calls/dev_job', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $w(function ($q) { $d = MWC_Calls::dev($q); if (!$d) throw new Exception('التليفون ده مش مربوط، أو اتفصل من السيستم', 401); return self::dev_job($q->get_json_params() ?: [], $d); })]);
     }
 }
-add_action('rest_api_init', ['MWC_Sys', 'routes']); add_action('mwc_tick', ['MWC_Sys', 'tick'], 92); add_action('mwc_tick', ['MWC_Sys', 'desk_fix'], 93);
+add_action('rest_api_init', ['MWC_Sys', 'routes']); add_action('mwc_tick', ['MWC_Sys', 'tick'], 92); add_action('mwc_tick', ['MWC_Sys', 'desk_fix'], 93); add_action('mwc_tick', ['MWC_Sys', 'note_ladder'], 94);
