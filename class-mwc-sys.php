@@ -116,4 +116,4 @@ class MWC_Sys {
         register_rest_route(MWC_NS, '/calls/dev_job', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $w(function ($q) { $d = MWC_Calls::dev($q); if (!$d) throw new Exception('التليفون ده مش مربوط، أو اتفصل من السيستم', 401); return self::dev_job($q->get_json_params() ?: [], $d); })]);
     }
 }
-add_action('rest_api_init', ['MWC_Sys', 'routes']); add_action('mwc_tick', ['MWC_Sys', 'tick'], 92); add_action('mwc_tick', ['MWC_Sys', 'desk_fix'], 93); add_action('mwc_tick', ['MWC_Sys', 'note_ladder'], 94);
+add_action('rest_api_init', ['MWC_Sys', 'routes']); add_action('mwc_tick', ['MWC_Sys', 'tick'], 92); add_action('mwc_tick', ['MWC_Sys', 'desk_fix'], 93); add_action('mwc_tick', ['MWC_Sys', 'note_ladder'], 94); add_action('mwc_tick', function () { if (class_exists('MWC_Calls')) try { MWC_Calls::app_check(); } catch (\Throwable $e) { error_log('[calls] ' . $e->getMessage()); } }, 95);
