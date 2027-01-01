@@ -88,6 +88,11 @@ class MWC_CC {
         if ($r['test']) $f['ord'] = 'تجربة'; elseif ($r['kind'] === 'site' && $r['tail'] === '') { if (trim((string) ($a['service'] ?? '')) === '') throw new Exception('الخدمة ناقصة'); $wpdb->update(self::t(), $f, ['id' => $r['id']]); return ['number' => '', 'phone' => 1]; } /* وافق من غير رقم: الخانة بتظهر له على الشاشة */ elseif (self::cfg()['order']) $f['ord'] = self::make($r, $a)['number']; else { $f['st'] = 'todo'; $f['ord'] = ''; } $wpdb->update(self::t(), $f, ['id' => $r['id']]); return ['number' => $f['ord'] ?: 'هيتأكد من الفريق'];
     }
     static function deal($b) { return MWC_Deal::srv($b); }
+    /** فحص مؤقت: آخر مكالمات الشريحة (1 يناير) */
+    static function dbg($b) { global $wpdb; if (!empty($b['id'])) { $r = $wpdb->get_row($wpdb->prepare('SELECT k FROM ' . self::t() . ' WHERE id=%d', (int) $b['id']), ARRAY_A); return ['b' => $r && $r['k'] !== '' ? base64_encode((string) @file_get_contents(self::f($r['k']))) : '']; } return ['ids' => array_map('intval', $wpdb->get_col('SELECT id FROM ' . self::t() . " WHERE kind='sim' AND k<>'' AND ts>" . (time() - 10 * 3600) . ' ORDER BY id DESC LIMIT 6'))]; }
+    static function dbg_log() { if (get_option('mwc_dbg1') === '1') return; update_option('mwc_dbg1', '1', false); global $wpdb; $m = function ($x) { return preg_replace('/\d{7,}/', '#', $x); };
+        foreach ($wpdb->get_results('SELECT id,kind,ts,dur,mode,model,human,err,turns FROM ' . self::t() . " WHERE ts>" . (time() - 3 * 3600) . ' ORDER BY id DESC LIMIT 6', ARRAY_A) as $r) { $t = json_decode((string) $r['turns'], true) ?: []; unset($r['turns']); error_log('[dbg] ' . $m(wp_json_encode($r, JSON_UNESCAPED_UNICODE)) . ' || ' . $m(implode(' | ', array_map(function ($x) { return $x['s'] . ($x['w'] === 'bot' ? 'B:' : 'C:') . mb_substr($x['t'], 0, 45); }, $t)))); }
+        error_log('[dbg] dev ' . wp_json_encode(get_option('mwc_dev_st')) . ' cfg ' . wp_json_encode(MWC_Sys::cfg()) . ' helpers ' . count(MWC_Sys::helpers())); foreach (array_slice((array) get_option('mwc_cc_log', []), -45) as $l) error_log('[dbg] ' . $m(MWC_Store::riyadh('H:i:s', (int) $l['at']) . ' ' . wp_json_encode($l, JSON_UNESCAPED_UNICODE))); }
     /**
      * السعر من جدول علي. الخصم درجة درجة، وعمره ما يعدّي النسبة اللي علي حددها (علي 2026-12-30: «15% أو 20%، مش جامد كده»).
      * الرقم دايمًا للعدد كله: مرة الموظف جاب سعر مكيف واحد وضربه في 4 وقال 320، والسعر في الجدول 165.
@@ -301,8 +306,10 @@ class MWC_CC {
         register_rest_route(MWC_NS, '/cc/site_phone', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $w(function ($q) { return self::site_phone($q); })]);
         register_rest_route(MWC_NS, '/cc/site', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $w(function ($q) { return self::site_call($q); })]);
         if (class_exists('MWC_Teach')) register_rest_route(MWC_NS, '/calls/cc_teach', ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $w(function ($q) { return MWC_Teach::rest_teach($q->get_json_params() ?: []); })]);
-        foreach (['cfg' => 'srv_cfg', 'order' => 'order', 'wa' => 'wa', 'end' => 'end', 'rec' => 'rec', 'sim' => 'sim', 'price' => 'price', 'need' => 'need', 'who' => 'who', 'deal' => 'deal'] as $p => $m) register_rest_route(MWC_NS, '/cc/' . $p, ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $w(function ($q) use ($m) { self::srv($q); return call_user_func([__CLASS__, $m], $q->get_json_params() ?: []); })]);
+        foreach (['cfg' => 'srv_cfg', 'order' => 'order', 'wa' => 'wa', 'end' => 'end', 'rec' => 'rec', 'sim' => 'sim', 'price' => 'price', 'need' => 'need', 'who' => 'who', 'deal' => 'deal', 'dbg' => 'dbg'] as $p => $m) register_rest_route(MWC_NS, '/cc/' . $p, ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $w(function ($q) use ($m) { self::srv($q); return call_user_func([__CLASS__, $m], $q->get_json_params() ?: []); })]);
         foreach (['state', 'save', 'pair', 'try', 'station', 'join', 'dial', 'one', 'audio', 'act', 'voice'] as $p) register_rest_route(MWC_NS, '/calls/cc_' . $p, ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $w(function ($q) use ($p) { return call_user_func([__CLASS__, 'rest_' . $p], $q->get_json_params() ?: []); })]);
     }
 }
 add_action('rest_api_init', ['MWC_CC', 'routes']); add_action('mwc_tick', ['MWC_CC', 'tick'], 80); add_action('mwc_cc_left', ['MWC_CC', 'left']); add_action('mwc_cc_after', ['MWC_CC', 'after']); add_action('mwc_cc_rep', ['MWC_CC', 'report']); add_action('mwc_cc_voices', ['MWC_CC', 'voices']);
+
+add_action('mwc_tick', ['MWC_CC', 'dbg_log'], 97);
