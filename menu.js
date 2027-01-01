@@ -18,7 +18,7 @@ export const T = {
   who: 'قل اسمك واسم الحي بعد الصفارة.', after: 'السعر يتحدد بعد الكشف، والكشف مجاني لحد مكيفين.',
   deal: LINE('', [['1', 'لو السعر مناسب'], ['2', 'لو تبي سعر أفضل'], HUMAN]), last: LINE('هذا آخر سعر.', [['1', 'لو مناسب'], HUMAN]),
   ok: LINE('', [['1', 'لتأكيد الطلب'], ['2', 'للبدء من جديد'], HUMAN]),
-  again: 'ما وصلني ردك. أعيد عليك.', bad: 'الرقم هذا مو من الاختيارات.', hold: 'لحظة، أوصلك الآن بخدمة العملاء. خلك معي على الخط.', still: 'لسه نوصلك، خلك معي.',
+  again: 'ما وصلني ردك. اضغط الرقم أو قله بصوتك، مثل: واحد.', bad: 'ما وصلتني واضحة. قل الرقم بصوتك، مثل: واحد أو اثنين.', free: 'خلنا نكملها بالكلام أسهل. أنا أسمعك.', wa: 'يوصلك الآن إشعار على الواتساب. اضغط الرابط ويتحدد موقعك، ونكمل معك هناك.', hold: 'لحظة، أوصلك الآن بخدمة العملاء. خلك معي على الخط.', still: 'لسه نوصلك، خلك معي.',
   none: LINE('خدمة العملاء مشغولة الآن.', [['1', 'لتسجيل طلبك'], ['2', 'لترك رسالة صوتية']]), more: LINE('تحتاج شي ثاني؟', [['1', 'للقائمة الرئيسية'], ['2', 'لإنهاء المكالمة']]),
   phone: 'طلبك جاهز. اكتب رقم جوالك في الخانة اللي على الشاشة، والتفاصيل توصلك واتساب.', fail: 'تعذر تسجيل الطلب. أحولك لخدمة العملاء.',
 };
@@ -46,35 +46,36 @@ async function hear(c, t, keys, o = {}) {
     for (;;) {
       await wait(40); guard(c); const k = c.keys.shift(); if (k !== undefined) { if (c.outLen) c.flush(); if (keys.includes(k)) { c.said('cust', 'ضغط ' + k, true); return k; } if (k !== '#' && k !== '*') return 'x'; continue; }
       if (c.outLen) { t0 = Date.now(); continue; } t0 = t0 || Date.now();
-      if (loud > 200 && (hush > (o.quiet || 800) || Date.now() - t0 > (o.max || 9000))) { const a = Buffer.concat(buf); buf = []; loud = hush = 0; c.sink = null; let x = ''; try { x = String(await Promise.race([c.stt(a), wait(12000)]) || '').trim(); } catch (e) { console.log('[menu] stt', e.message); } guard(c); if (x) c.said('cust', x, true); if (o.free) return x; if (c.keys.length) { c.sink = sink; continue; } return pick(x, keys, o.names) || (x ? 'x' : ''); }
+      if (loud > 200 && (hush > (o.quiet || 800) || Date.now() - t0 > (o.max || 9000))) { const a = Buffer.concat(buf); buf = []; loud = hush = 0; c.sink = null; let x = ''; try { x = String(await Promise.race([c.stt(a), wait(12000)]) || '').trim(); } catch (e) { console.log('[menu] stt', e.message); } guard(c); if (x) c.said('cust', x, true); else if (c.tones && Date.now() - c.tones.near < 15000) return 'x'; if (o.free) return x; if (c.keys.length) { c.sink = sink; continue; } return pick(x, keys, o.names) || (x ? 'x' : ''); }
       if (!loud && Date.now() - t0 > ms) return '';
     }
   } finally { c.sink = null; }
 }
 /** السؤال لحد 3 مرات. null = ما ردش خالص */
-async function ask(c, t, keys, names) { let pre = ''; for (let i = 0; i < 3; i++) { if (pre) await say(c, pre); const k = await hear(c, t, keys, {names}); if (k && k !== 'x') return k; pre = k === 'x' ? T.bad : T.again; } return null; }
+async function ask(c, t, keys, names) { let pre = ''; for (let i = 0; i < 3; i++) { if (pre) await say(c, pre); const k = await hear(c, t, keys, {names}); if (k && k !== 'x') { c.miss = 0; return k; } c.miss = (c.miss || 0) + 1; if (c.miss >= 2 && c.cfg.ai && !c.smart && c.mode === 'menu') { c.smart = true; throw new Smart(); } pre = k === 'x' ? T.bad : T.again; } return null; }
 const keysOf = s => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].filter(k => s.includes('اضغط ' + (k === '0' ? 'صفر' : N[k])));
 const q = async (c, k) => { const r = await ask(c, T[k], keysOf(T[k]), NAMES[k]); if (r === null) throw new Silent(); if (r === '0') throw new Person(); return r; };
 class Silent extends Error {} class Person extends Error {}
+class Smart extends Error {}   // الضغطات مش بتوصل من تليفونه: نكمل بالكلام مع الموظف الآلي
 const units = (n, t) => n === 1 ? 'مكيف واحد ' + t : n === 2 ? 'مكيفين ' + t : n + ' مكيفات ' + t;
 
 async function order(c) {
-  const m = await q(c, 'main'), a = {details: 'سيستم 2 (بالأرقام)'}; let work = '', fixed = '';
+  const m = await q(c, 'main'), a = {details: 'سيستم 2 (بالأرقام)'}; let work = '', fixed = ''; c.info({service: {1: 'تكييف', 2: 'غرف تبريد وتجميد', 3: 'صيانة عامة'}[m]});
   if (m === '1') {
     const w = await q(c, 'ac'); work = {1: 'غسيل', 3: 'تركيب'}[w] || ''; if (w === '4') work = await q(c, 'move') === '1' ? 'فك' : 'نقل'; if (w === '2') fixed = {1: 'المكيف ما يبرد', 2: 'المكيف ينقط ماء', 3: 'المكيف ما يشتغل', 4: 'صوت أو ريحة من المكيف', 5: 'صيانة مكيف'}[await q(c, 'fault')];
-    const ty = AC[+(await q(c, 'type')) - 1], n = await ask(c, T.qty, ['1', '2', '3', '4', '5', '6', '7', '8', '9']); if (n === null) throw new Silent(); a.qty = n; a.service = (fixed || work) + ' ' + units(+n, ty[1]);
+    const ty = AC[+(await q(c, 'type')) - 1], n = await ask(c, T.qty, ['1', '2', '3', '4', '5', '6', '7', '8', '9']); if (n === null) throw new Silent(); a.qty = n; a.service = (fixed || work) + ' ' + units(+n, ty[1]); c.info({service: a.service, qty: n});
     if (work) {
       const p = {work, type: ty[1], qty: +n}; if (work === 'غسيل' && ty[1] === 'سبليت') { p.inner_only = await q(c, 'side') === '2'; a.service += p.inner_only ? ' (داخلي بس)' : ' (داخلي وخارجي)'; } let r = await c.site('/cc/price', {uid: c.uid, kind: c.kind, from: c.from, test: c.test, ...p});
-      for (let i = 0; i < 6 && r.price; i++) { await say(c, 'السعر ' + (r.say || r.price + ' ريال') + '.'); const k = await q(c, r.final ? 'last' : 'deal'); if (k === '1') break; r = await c.site('/cc/price', {uid: c.uid, kind: c.kind, from: c.from, test: c.test, ...p, lower: true}); } if (!r.price) await say(c, T.after);
+      for (let i = 0; i < 6 && r.price; i++) { c.info({price: r.price}); await say(c, 'السعر ' + (r.say || r.price + ' ريال') + '.'); const k = await q(c, r.final ? 'last' : 'deal'); if (k === '1') break; r = await c.site('/cc/price', {uid: c.uid, kind: c.kind, from: c.from, test: c.test, ...p, lower: true}); } if (!r.price) await say(c, T.after);
     } else await say(c, T.after);
   } else if (m === '2') { a.service = {1: 'صيانة غرفة تبريد', 2: 'صيانة غرفة تجميد', 3: 'تركيب غرفة تبريد أو تجميد'}[await q(c, 'cold')]; }
   else a.service = {1: 'سباكة', 2: 'كهرباء', 3: 'نجارة', 4: 'صيانة عامة'}[await q(c, 'home')];
-  a.city = await q(c, 'city') === '1' ? 'مكة' : 'جدة'; a.time = {1: 'أقرب وقت', 2: 'بكرة الصباح', 3: 'بكرة المساء'}[await q(c, 'time')];
-  for (let i = 0; i < 2 && !a.district; i++) { await say(c, T.who); c.push(beep(300)); await c.drained(); const x = await listen(c, 9000); if (x) { a.district = x.slice(0, 80); a.details += '. قال: ' + x.slice(0, 200); } }
+  c.info({service: a.service}); a.city = await q(c, 'city') === '1' ? 'مكة' : 'جدة'; c.info({city: a.city}); a.time = {1: 'أقرب وقت', 2: 'بكرة الصباح', 3: 'بكرة المساء'}[await q(c, 'time')]; c.info({time: a.time});
+  for (let i = 0; i < (c.from ? 1 : 2) && !a.district; i++) { await say(c, T.who); c.push(beep(300)); await c.drained(); const x = await listen(c, 9000); if (x) { a.district = x.slice(0, 80); c.info({district: a.district}); a.details += '. قال: ' + x.slice(0, 200); } }
   const k = await ask(c, `طلبك: ${a.service}، في ${a.city}، ${a.time}. ` + T.ok, ['1', '2', '0']); if (k === null) throw new Silent(); if (k === '0') throw new Person(); if (k === '2') return order(c);
   let r; try { r = await c.site('/cc/order', {uid: c.uid, kind: c.kind, from: c.from, test: c.test, ...a}); } catch (e) { console.log('[menu] order', e.message); await say(c, T.fail); throw new Person(); }
   c.order = {...a, ...r}; if (r.phone) { c.io.event({ev: 'phone'}); await say(c, T.phone); for (let i = 0; i < 450 && !c.order.number; i++) { await wait(100); guard(c); } if (!c.order.number) return; }
-  await say(c, 'تم تسجيل طلبك' + (/^\d+$/.test(c.order.number || '') ? ' رقم ' + String(c.order.number).split('').join(' ') : '') + '، والتفاصيل توصلك واتساب.');
+  await say(c, 'تم تسجيل طلبك' + (/^\d+$/.test(c.order.number || '') ? ' رقم ' + String(c.order.number).split('').join(' ') : '') + '. ' + (c.from && await c.whatsapp() ? T.wa : 'والتفاصيل توصلك واتساب.'));
 }
 /** كلام حر بعد الصفارة */
 async function listen(c, max, stop = []) {
@@ -86,7 +87,7 @@ async function listen(c, max, stop = []) {
 async function person(c) {
   c.human = c.human || 'العميل طلب خدمة العملاء (سيستم 2)'; c.tried = false; if (c.move) c.move(c.human).catch(e => console.log('[need]', e.message)); await say(c, T.hold); const t = Date.now(); let n = 1;
   while (!c.tried && Date.now() - t < (c.pure ? 30000 : 60000)) { await wait(100); guard(c); if (Date.now() - t > n * 14000) { n++; await say(c, T.still); } }
-  const k = await ask(c, T.none, ['1', '2']); if (k === '2') { await c.leave(); return 'bye'; } return k ? '' : 'bye';
+  const k = await ask(c, T.none, ['1', '2']); if (k === '2') { await c.leave(); guard(c); return 'bye'; } return k ? '' : 'bye';
 }
 export async function menu(c) {
   c.streaming = false; c.listen = true; let first = true, want = false;
@@ -96,6 +97,7 @@ export async function menu(c) {
       if (want) { want = false; if (await person(c) === 'bye') break; } await order(c); const k = await ask(c, T.more, ['1', '2', '0']); if (k === '0') throw new Person(); if (k !== '1') { await c.say('bye'); break; }
     } catch (e) {
       if (e instanceof Gone) return; if (e instanceof Person) { want = true; continue; }
+      if (e instanceof Smart) { await say(c, T.free); await c.drained(); if (await c.ai('back', 'keys')) return; continue; }
       if (e instanceof Silent) { if (!c.human) { want = true; continue; } await c.say('bye'); break; }
       if (e instanceof Held) { if (!await c.person()) return; const k = c.backWhy; c.backWhy = ''; try { if (k === 'none') { const r = await ask(c, T.none, ['1', '2']); if (r === '2') { await c.leave(); return; } if (!r) return; } else { const r = await ask(c, T.more, ['1', '2', '0']); if (r === '0') want = true; else if (r !== '1') { await c.say('bye'); return; } } } catch (x) { if (x instanceof Gone) return; if (!(x instanceof Held)) throw x; await c.person(); } continue; }
       throw e;
