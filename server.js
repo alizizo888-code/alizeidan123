@@ -41,7 +41,7 @@ async function clip(k) { const u = src(k); if (u === 'say:') return null; if (ca
 
 /* ---------- 🔔 الرن على علي: أي مكالمة من زرار الموقع بترن، ولو العميل طلبه بترن تاني لحد ما حد يرد ---------- */
 const watchers = new Set(), cast = o => { const s = JSON.stringify(o); for (const w of watchers) if (w.readyState === 1) w.send(s); };
-const card = c => ({ev: 'ring', uid: c.uid, from: c.from || c.phone || '', name: c.cname || '', brand: c.brand || '', src: c.src || '', need: c.human ? 1 : 0, why: c.human || '', sec: Math.round((Date.now() - c.at) / 1000)});
+const card = c => ({ev: 'ring', uid: c.uid, from: c.from || c.phone || '', name: c.cname || '', brand: c.brand || '', src: c.src || '', via: c.via || '', need: c.human ? 1 : 0, why: c.human || '', sec: Math.round((Date.now() - c.at) / 1000)});
 const hush = c => { clearInterval(c.rt); c.rt = null; cast({ev: 'stop', uid: c.uid}); };
 function ringNew(c) { cast(card(c)); site('/cc/ring', {uid: c.uid, kind: c.kind, vid: c.vid || '', test: c.test, from: c.from, st: 'new'}).catch(e => log('ring', e.message)); }
 function ringNeed(c) {
@@ -103,7 +103,7 @@ function web(w) {
       c.run(); return;
     }
     if (!t || t.t !== 'web') { ev({ev: 'no', m: 'التصريح انتهى، افتح المكالمة تاني'}); return w.close(); } if (!cfg) { ev({ev: 'no', m: 'السيرفر لسه ما اتربطش'}); return w.close(); } if (active.size >= MAX) { ev({ev: 'no', m: 'كل الخطوط مشغولة'}); return w.close(); } clearTimeout(T);
-    c = begin({io: {rate: 16000, out: 24000, play: b => { if (w.readyState === 1) w.send(b); }, clear: () => ev({ev: 'clear'}), hangup: () => setTimeout(() => w.close(), 300), event: ev}, from: t.from || '', kind: t.site ? 'site' : 'web', test: t.test !== false, mode: t.mode || '', who: t.who || ''}); c.vid = t.vid || ''; c.brand = String(t.brand || '').slice(0, 30); c.src = String(t.src || '').slice(0, 90); if (c.kind === 'site' && !c.test) ringNew(c);
+    c = begin({io: {rate: 16000, out: 24000, play: b => { if (w.readyState === 1) w.send(b); }, clear: () => ev({ev: 'clear'}), hangup: () => setTimeout(() => w.close(), 300), event: ev}, from: t.from || '', kind: t.site ? 'site' : 'web', test: t.test !== false, mode: t.mode || '', who: t.who || ''}); c.vid = t.vid || ''; c.brand = String(t.brand || '').slice(0, 30); c.src = String(t.src || '').slice(0, 90); c.via = String(t.via || '').slice(0, 200); if (c.kind === 'site' && !c.test) ringNew(c);
     if (t.sim) sim = simulate(c, t.sim); c.run();
   });
   w.on('close', () => { clearTimeout(T); if (wt) { clearInterval(w.iv); watchers.delete(w); return; } if (jn) { jn.ears.delete(ear); if (jn.joiner === mine) { jn.joiner = null; if (!jn.done) jn.give(); } return; } if (st) { clearInterval(st.iv); if (st.c && !st.c.done) st.c.finish('وحدة الاستقبال اتقفلت'); if (station === st) { station = null; log('وحدة الاستقبال قفلت'); refresh(); } return; } if (sim) clearInterval(sim); if (c && c.link) { if (c.link.w === w && !c.done) { clearTimeout(c.lost); c.lost = setTimeout(() => c.finish('نت التليفون قطع'), 25000); } return; } if (c) c.finish('العميل قفل'); }); w.on('error', () => {});

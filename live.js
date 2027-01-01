@@ -6,6 +6,7 @@ const TOOLS = [
   {name: 'save_order', description: 'سجّل طلب العميل. استعملها مرة واحدة، بعد ما تعرف الخدمة والمكان وتعيد الكلام على العميل ويوافق.', parameters: {type: 'OBJECT', properties: {service: {type: 'STRING', description: 'الخدمة أو العطل زي ما قاله العميل'}, name: {type: 'STRING'}, city: {type: 'STRING'}, district: {type: 'STRING', description: 'الحي'}, qty: {type: 'INTEGER', description: 'العدد لو قاله'}, time: {type: 'STRING', description: 'الموعد اللي العميل طلبه'}, details: {type: 'STRING'}, phone: {type: 'STRING', description: 'رقم تاني لو العميل قال اتصلوا عليه'}}, required: ['service']}},
   {name: 'send_whatsapp', description: 'ابعت للعميل رسالة واتساب على رقمه عشان يبعت اللوكيشن أو الصور. بعد موافقته بس.', parameters: {type: 'OBJECT', properties: {}}},
   {name: 'need_human', description: 'نادِ مسؤول من الفريق يدخل المكالمة: العميل طلب فني أو موظف، أو عنده شكوى، أو الموضوع محتاج قرار. بيوصله إشعار ورسالة فيها لينك الدخول. كمّل إنت مع العميل لحد ما يدخل.', parameters: {type: 'OBJECT', properties: {why: {type: 'STRING', description: 'العميل مين وعايز إيه في جملة'}}, required: ['why']}},
+  {name: 'came_from', description: 'سجّل العميل عرفنا منين، لما يقول هو. ممنوع التخمين.', parameters: {type: 'OBJECT', properties: {place: {type: 'STRING', description: 'المكان زي ما قاله العميل: جوجل، تيك توك، يوتيوب، صديق…'}}, required: ['place']}},
   {name: 'end_call', description: 'اقفل المكالمة بعد ما تودّع العميل.', parameters: {type: 'OBJECT', properties: {}}},
 ];
 
