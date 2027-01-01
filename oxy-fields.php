@@ -5,6 +5,8 @@
  * كل مقالة موضوع مختلف، وما بتنزلش لو تشابهها 30% أو أكتر. بتتحسب جوه حصة اليوم في محرك الأحياء. الإيقاف: امسح الملف.
  */
 if (!defined('ABSPATH')) { exit; }
+require_once __DIR__ . '/oxy-titles.php';
+require_once __DIR__ . '/oxy-article-skin.php';   // متقن بيقرا الملف ده من هنا
 final class Oxy_Fields {
     const OPT = 'oxy_fields', CRON = 'oxy_fields_tick', MAX = 0.30, MAPS = [['oxygen11.com', [9, 13, 17], 0], ['mutqan.oxygen11.com', [11, 15, 19], 1]];
     const ANG = ['في الفلل والبيوت المستقلة', 'في العمائر والشقق السكنية', 'في الفنادق والمطاعم والمنشآت'];
@@ -60,7 +62,7 @@ final class Oxy_Fields {
     static function c($t) { return trim(preg_replace('/\s+/u', ' ', wp_strip_all_tags((string) $t))); }
     static function rules($k, $d = '') {
         $f = self::F[$k];
-        return "اكتب بالعربية الفصحى المبسطة المفهومة لأهل مكة. الموضوع: {$f['n']} في مكة المكرمة فقط" . ($d ? "، واذكر حي {$d} مرة واحدة كمثال داخل النص (ليس في العنوان)" : '') . ". لا تذكر جدة ولا أي مدينة أخرى.\nاسم الشركة: " . get_bloginfo('name') . ".\n"
+        return "اكتب بالعربية الفصحى المبسطة المفهومة لأهل مكة. الموضوع: {$f['n']} في مكة المكرمة فقط" . ($d ? "، واذكر حي {$d} داخل النص" : '') . ". لا تذكر جدة ولا أي مدينة أخرى.\nاسم الشركة: " . get_bloginfo('name') . ".\n"
             . "ممنوع: الأسعار والأرقام المالية والنسب، أرقام الهواتف، الوعود الزمنية، الادعاءات (خبرة سنوات، تراخيص، ضمانات، تقييمات)، قصص عملاء حقيقية، اختراع شوارع أو معالم، الحشو وتكرار الكلمات، والحديث عن المكيفات إلا إذا كان صلب الموضوع.\nمطلوب: معلومات فنية صحيحة، وتحذيرات السلامة عند وجود خطر. لا تنسب ملاحظات أو آراء إلى سكان أي حي.\n" . self::SAFE[$k];
     }
     static function ok($a, $title, $min, $k) {
@@ -92,8 +94,9 @@ final class Oxy_Fields {
         if ($lap >= count(self::ANG)) { $o['done'][$k] = 1; array_unshift($o['log'], [time(), 'end', "مواضيع {$f['n']} خلصت"]); self::save($o); return; }
         $q = $f['q'][($n % $half) * 2 + $m[2]]; $all = array_values(array_diff(Oxy_Districts::districts('mk'), ['المشاعر', 'منى', 'عرفات', 'مزدلفة'])); $d = $all[($n * 7 + $m[2] * 11 + strlen($k)) % count($all)]; $ang = self::ANG[($n + $lap) % 3];
         try {
-            $a = Oxy_Districts::ai(self::rules($k, $d) . "موضوع المقالة: «{$q}»، وركز على الحالة: {$ang}.\nالعنوان من 35 إلى 62 حرفاً، صادق وواضح، يبدأ بالمشكلة أو السؤال، وفيه كلمة «مكة» وكلمة «{$f['word']}»، بدون «|» وبدون اسم الشركة.\nالطول 650 إلى 900 كلمة، كل قسم فقرة من 90 إلى 130 كلمة ثم نقاط.\nأعد JSON فقط: {\"title\":\"\",\"excerpt\":\"وصف 140-155 حرفاً\",\"lead\":\"\",\"sections\":[{\"h\":\"\",\"p\":\"\",\"bullets\":[\"\"]}],\"faq\":[{\"q\":\"\",\"a\":\"\"}]} — من 4 إلى 6 أقسام، و3 أسئلة.");
-            $t = self::c($a['title'] ?? ''); $l = mb_strlen($t); if ($l < 20 || $l > 75 || mb_strpos($t, 'مكة') === false) { throw new RuntimeException("عنوان مش مظبوط: $t"); }
+            $have = array_map('get_the_title', get_posts(['post_type' => 'post', 'numberposts' => 60, 'meta_key' => '_oxyf', 'meta_value' => $k, 'fields' => 'ids'])); $x = Oxy_Titles::field($k, $d, $n, array_filter($have, function ($h) use ($d) { return mb_strpos((string) $h, $d) !== false; }));
+            $a = Oxy_Districts::ai(self::rules($k, $d) . ($x ? Oxy_Titles::prompt($x, $d, 'بمكة') . "اجعل قسماً واحداً يجيب عن: «{$q}»، وركز على الحالة: {$ang}." : "موضوع المقالة: «{$q}»، وركز على الحالة: {$ang}.\nالعنوان من 35 إلى 62 حرفاً، صادق وواضح، يبدأ بالمشكلة أو السؤال، وفيه كلمة «مكة» وكلمة «{$f['word']}»، بدون «|» وبدون اسم الشركة.") . "\nالطول 650 إلى 900 كلمة، كل قسم فقرة من 90 إلى 130 كلمة ثم نقاط.\nأعد JSON فقط: {\"title\":\"\",\"excerpt\":\"وصف 140-155 حرفاً\",\"lead\":\"\",\"sections\":[{\"h\":\"\",\"p\":\"\",\"bullets\":[\"\"]}],\"faq\":[{\"q\":\"\",\"a\":\"\"}]} — من 4 إلى 6 أقسام، و3 أسئلة.");
+            if ($x) { $a['title'] = $x['t']; } $t = self::c($a['title'] ?? ''); $l = mb_strlen($t); if ($l < 20 || $l > 75 || mb_strpos($t, 'مكة') === false) { throw new RuntimeException("عنوان مش مظبوط: $t"); }
             self::ok($a, $t, 380, $k); global $wpdb; if ($wpdb->get_var($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_title=%s AND post_status='publish' LIMIT 1", $t))) { throw new RuntimeException('عنوان مكرر'); }
             $h = self::body($a, $k, ($n + $m[2]) % 4, (int) $o['page'][$k]); if (($s = self::sim($h)) >= self::MAX) { throw new RuntimeException("متشابهة $s"); }
         } catch (Oxy_Dist_Wait $e) { return; }   // الذكاء مشغول: الساعة الجاية
