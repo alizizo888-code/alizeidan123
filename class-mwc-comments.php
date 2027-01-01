@@ -112,7 +112,7 @@ class MWC_Comments {
             if ($a && $a['reply'] !== '') { $r = $a['reply']; $src = 'ai'; }
         }
         if ($r === '') return [$auto ? 'human' : 'wait', '', ''];
-        return [$auto ? 'send' : 'wait', $r, $src];
+        return [$auto ? 'send' : 'wait', class_exists('MWC_Hot') ? MWC_Hot::dm($r, $it['p'], $k) : $r, $src];
     }
 
     /* ---------- سحب ---------- */

@@ -255,7 +255,7 @@ class MWC_CC {
     static function site_page() {
         if (isset($_GET['loc'])) MWC_Ring::loc_page(); if (isset($_GET['in'])) MWC_Ring::guest_page();
         header('Content-Type: text/html; charset=utf-8'); header('X-LiteSpeed-Cache-Control: no-cache'); nocache_headers();
-        echo '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>كلّم أكسجين للصيانة صوتيًا</title><meta name="description" content="اضغط واتكلم مع مساعد أكسجين الصوتي: أسعار وحجز صيانة وغسيل وتركيب المكيفات في مكة وجدة."><meta name="theme-color" content="#0b3b8c"></head><body data-oxv="page" style="margin:0;background:#eef5fc"><noscript>فعّل الجافاسكربت، أو كلّمنا على 0536554731</noscript>' . self::site_tag() . '</body></html>'; exit;
+        echo '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الخط الساخن: كلّم أكسجين للصيانة</title><meta name="description" content="اضغط واتكلم مع مساعد أكسجين الصوتي: أسعار وحجز صيانة وغسيل وتركيب المكيفات في مكة وجدة."><meta name="theme-color" content="#0b3b8c"></head><body data-oxv="page" style="margin:0;background:#eef5fc"><noscript>فعّل الجافاسكربت، أو كلّمنا على 0536554731</noscript>' . self::site_tag() . MWC_Hot::page() . '</body></html>'; exit;
     }
 
     /* ---------------- وحدة الاستقبال المجانية (شريحة في تليفون + جهاز جنبه) ---------------- */

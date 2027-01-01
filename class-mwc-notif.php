@@ -21,6 +21,13 @@ class MWC_Notif {
     static function all() { $o = get_option(self::OPT, []); return is_array($o) ? $o : []; }
     /** إشعار يخص الواتساب: لتطبيق الواتساب بس */
     static function wa($chat, $t, $s, $url) { $c = MWC_Store::chat((int) $chat); if ($c && class_exists('MWC_Push')) try { MWC_Push::notify_account((int) $c['account_id'], ['title' => $t, 'body' => mb_substr($s, 0, 300), 'tag' => 'need' . (int) $chat, 'url' => $url]); } catch (\Throwable $e) { error_log('[mwc-notif] ' . $e->getMessage()); } }
+    /** المالك شغّل إشعارات تطبيق الواتساب = رسايل الواتساب ما ترنش في تطبيق المالك. العلامة دي بتقول لمقسّم متقن (app_wants) إن عنده تطبيق واتساب، وما بيتبعتلهاش حاجة (من غير مفاتيح) */
+    static function split() {
+        if (get_transient('mwc_notif_sp') || !is_callable(['Mutqan_WebPush', 'targets'])) return; set_transient('mwc_notif_sp', 1, 600); global $wpdb; $own = array_column(array_filter((array) MWC_Users::all(), function ($u) { return ($u['role'] ?? '') === 'owner'; }), 'id'); $on = false; foreach ($wpdb->get_col('SELECT user_id FROM ' . MWC_Store::t('push')) ?: [] as $u) if (in_array((string) $u, array_map('strval', $own), true)) $on = true;
+        $ids = []; $have = []; foreach ((array) Mutqan_WebPush::targets(['role' => 'owner']) as $s) { $u = (string) ($s['userId'] ?? ''); if ($u === '') continue; if (($s['endpoint'] ?? '') === 'wa-center') $have[$u] = 1; else $ids[$u] = 1; }
+        foreach ($on ? array_keys(array_diff_key($ids, $have)) : [] as $u) try { Mutqan_Store::insert(Mutqan_WebPush::SUBS, ['endpoint' => 'wa-center', 'p256dh' => '', 'auth' => '', 'userId' => (string) $u, 'role' => 'owner', 'admin' => true, 'app' => 'wa', 'ua' => 'wa-center', 'at' => gmdate('c')], 'ps:wac-' . substr(md5((string) $u), 0, 20), [], self::sys(), true); delete_transient('mq_apps_' . md5((string) $u)); } catch (\Throwable $e) { error_log('[mwc-notif] ' . $e->getMessage()); }
+        if (!$on) foreach (array_keys($have) as $u) try { Mutqan_Store::delete(Mutqan_WebPush::SUBS, 'ps:wac-' . substr(md5((string) $u), 0, 20), self::sys(), true); delete_transient('mq_apps_' . md5((string) $u)); } catch (\Throwable $e) {}
+    }
     /** تحويل وصل ولسه ما اتربطش بطلب: لتطبيق المالك */
     static function money() {
         if (!get_option('mwc_money_db') || !class_exists('MWC_Pay')) return; global $wpdb; $t = MWC_Store::t('money'); $c = get_option('mwc_money_cur', null); $m = (int) $wpdb->get_var("SELECT MAX(id) FROM $t"); if ($c === null || $c === false) { update_option('mwc_money_cur', $m, false); return; } if ($m <= (int) $c) return; update_option('mwc_money_cur', $m, false);
@@ -33,4 +40,4 @@ class MWC_Notif {
         error_log('[mwc-notif] ' . MWCA_VER . ' أحداث ' . wp_json_encode($E) . ' | أجهزة المالك ' . wp_json_encode($S) . ' | أجهزة الواتساب ' . (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . MWC_Store::t('push')) . ' | تطبيق المكالمات سأل من ' . (($a = (int) get_option(self::AT, 0)) ? time() - $a . 'ث' : 'أبدًا') . ' | مكالمات شغالة ' . (int) (((array) get_option('mwc_cc_seen', []))['active'] ?? 0));
     }
 }
-add_action('mwc_tick', ['MWC_Notif', 'check'], 98); add_action('mwc_tick', ['MWC_Notif', 'money'], 97);
+add_action('mwc_tick', ['MWC_Notif', 'check'], 98); add_action('mwc_tick', ['MWC_Notif', 'money'], 97); add_action('mwc_tick', ['MWC_Notif', 'split'], 96);

@@ -92,7 +92,7 @@ class MWC_PostLib {
         return ['line' => '🔧 ' . $ti[0] . ' في مكة • ' . $ti[1] . ' في جدة • ' . $ti[2] . "\n📍 نخدم كل أحياء مكة (" . implode('، ', $mk) . ') وجدة (' . implode('، ', $jd) . ')' . "\n🏷️ كل الماركات: " . implode('، ', $br) . ' وغيرها'
             . "\n❄️ صيانة • إصلاح • غسيل • تنظيف • تركيب: " . implode('، ', self::SPEC_AC) . "\n🧊 صيانة • إصلاح • تركيب: " . implode('، ', self::SPEC_COLD), 'tags' => $tags];
     }
-    static function contact() { return "📞 للتواصل والحجز اتصل مباشرة:\n📲 " . implode(' — ', self::PHONES) . "\n👆 للاتصال المباشر: https://oxygen11.com/call\n💬 واتساب: https://oxygen11.com/wa"; }
+    static function contact() { return "📞 للتواصل والحجز اتصل مباشرة:\n📲 " . implode(' — ', self::PHONES) . "\n☎️ الخط الساخن (رد آلي فوري): https://oxygen11.com/call\n💬 واتساب: https://oxygen11.com/wa"; }
     /* ---------- 📣 نظام الدعاية (علي 2026-12-21): عروض بعد تنازلي + باقات برونزي/فضي/ذهبي — المالك بيعدّلها من «📝 بوستات النص» ---------- */
     const PROMOS = 'mwc_promos';
     static function promo_defaults() {
