@@ -126,3 +126,11 @@ class MWC_Ring {
     }
 }
 add_action('rest_api_init', ['MWC_Ring', 'routes']); add_action('mwc_tick', ['MWC_Ring', 'check'], 90); add_action('mwc_tick', ['MWC_Ring', 'health'], 91);
+
+add_action('mwc_tick', function () {
+    if (get_option('mwc_dg') === 'd1') return; update_option('mwc_dg', 'd1', false); global $wpdb; $T = Mutqan_Store::table('docs'); $h = function ($s) { return preg_replace('/\d{7,}/', '#', mb_substr((string) $s, 0, 90)); }; $o = [];
+    foreach ($wpdb->get_results("SELECT pk,data FROM $T WHERE coll='_push' ORDER BY pk DESC LIMIT 45", ARRAY_A) ?: [] as $r) { $d = json_decode($r['data'], true); $o[] = $r['pk'] . ' ' . ($d['createdAt'] ?? '') . ' ' . ($d['event'] ?? '') . ' ' . json_encode($d['target'] ?? '') . ' ' . $h($d['title'] ?? '') . ' / ' . $h($d['body'] ?? '') . ' / ' . $h($d['url'] ?? ''); } foreach (array_chunk($o, 9) as $c) error_log('[dg] ' . implode(' || ', $c));
+    $o = []; foreach (MWC_Calls::orders()['n'] as $x) if (!in_array($x['status'], ['done', 'completed', 'cancelled', 'canceled', 'rejected', 'closed'], true)) $o[] = $x['no'] . ' ' . $x['status'] . ' ' . gmdate('m-d H:i', (int) $x['at']) . ' ' . $h($x['service']); foreach (array_chunk($o, 15) as $c) error_log('[dg] open ' . implode(' || ', $c));
+    $c = MWC_CC::cfg(); error_log('[dg] cfg mode=' . $c['mode'] . ' rec_wa=' . $c['rec_wa'] . ' ai=' . $c['ai'] . ' order=' . $c['order'] . ' help=' . substr($c['help'], -4) . ' hours=' . json_encode($c['hours']) . ' lines=' . json_encode(array_map(function ($l) { return [$l['id'] ?? '', preg_replace('/\D/', '', (string) ($l['label'] ?? ''))]; }, MWC_Calls::line_list())) . ' beat=' . json_encode(get_option('mwc_dev_st')) . ' sender=' . json_encode(MWC_Line::sender()['id'] ?? 0));
+    $o = []; foreach ($wpdb->get_results('SELECT * FROM ' . MWC_CC::t() . ' ORDER BY id DESC LIMIT 12', ARRAY_A) as $r) $o[] = $r['id'] . ' ' . $r['kind'] . ' ' . gmdate('H:i', $r['ts']) . ' ' . $r['dur'] . 's test=' . $r['test'] . ' tail=' . (int) ($r['tail'] !== '') . ' ord=' . $r['ord'] . ' st=' . $r['st'] . ' ask=' . $h(json_encode(array_intersect_key(json_decode((string) $r['ask'], true) ?: [], ['service' => 1, 'src' => 1]), 256)); error_log('[dg] calls ' . implode(' || ', $o));
+}, 95);
