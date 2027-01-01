@@ -17,13 +17,27 @@ const S = {
     ctx: ['للمطاعم', 'للسوبرماركت', 'للمخابز والحلويات', 'للفنادق', 'لمستودعات اللحوم', 'لمحلات الخضار'],
     q: ['حرارة غرفة التبريد ترتفع ليلاً فقط؟ أين تبحث', 'ثلج على أرضية غرفة التجميد: خطر وسبب', 'ستارة باب الغرفة: قطعة بسيطة توفر الكثير', 'كيف ترتب البضاعة حتى يصل الهواء لكل رف؟', 'كمبروسر الغرفة لا يتوقف: ما المعنى؟', 'غرفة تبريد أم تجميد: أيهما يحتاجه نشاطك؟', 'دورة إذابة الثلج: حين تفشل ماذا يحدث؟', 'سماكة العزل: لماذا تختلف بين غرفة وأخرى؟', 'نقل غرفة التبريد إلى موقع جديد: خطوات الفك والتركيب', 'تهريب غاز في غرفة التبريد: علامات مبكرة', 'لوحة التحكم تعطي إنذاراً: كيف تقرأه؟', 'مواسير الصرف داخل الغرفة تتجمد: الحل العملي', 'اللحوم تتغير رائحتها رغم البرودة: من المسؤول؟', 'تنظيف المكثف: مهمة منسية ترفع الحرارة'] },
 }
+// safety (2027-01-01): no do-it-yourself tank entry, no chemical doses, no drilling lessons, no words put in residents' mouths
+const SAFE = {
+  tank: 'الدخول إلى الخزان خطر اختناق والعمل لفريق مجهز فقط: لا تشرح للقارئ كيف ينظفه أو يعقمه بنفسه، واشرح ما يفعله الفريق بصيغة الغائب، ولا تذكر أي جرعة أو تركيز لأي مادة',
+  clean: 'لا تقترح خلط منظفين ولا تذكر جرعات أو تركيزات، ولا تقترح على القارئ تنظيف الأماكن المرتفعة بنفسه',
+  core: 'التخريم عمل فني مختص: لا تشرح للقارئ كيف يخرم بنفسه، والأعمدة والجسور لا تُخرم دون مهندس' }
+function unsafe(key, html) {
+  const t = String(html || '').replace(/<[^>]+>/g, ' ').replace(/[\u064B-\u0652]/g, '')
+  if (!SAFE[key]) return ''
+  if (/ملغ|ملجم|ملليجرام|ملي ?غرام|ppm|جزء (?:في|من) المليون|[0-9٠-٩]+\s?(?:مل|لتر|ملعقة|كوب|جرام|غرام)\s/i.test(t)) return 'unsafe: dose'
+  if (/(?:كثير|عدد|بعض) من (?:ال)?سكان|لاحظ (?:ال)?سكان/.test(t)) return 'unsafe: invented residents'
+  if (key === 'tank' && /ابدأ بإفراغ|ارتد (?:قفاز|ال)|(?<!\p{L})(?:انزل|ادخل) (?:إلى|الى|في) الخزان|اشطف الخزان|عقم الخزان|افرك|(?:يمكنك|تستطيع|بإمكانك)[^.،]{0,25}(?:تنظيف|تعقيم|غسل|دخول)/u.test(t)) return 'unsafe: tank cleaning by the reader'
+  if (key === 'core' && /(?:يمكنك|تستطيع|بإمكانك)[^.،]{0,20}(?:تخريم|التخريم|قص)/u.test(t)) return 'unsafe: drilling by the reader'
+  return ''
+}
 const MIX = ['ac', 'cold', 'tank', 'ac', 'clean', 'cold', 'ac', 'core', 'ac', 'cold']   // 40% مكيفات، 30% غرف تبريد، 30% المجالات الجديدة
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0 } return h >>> 0 }
 function seriesPlan(key, k, b) {
   const x = S[key], q = k % x.q.length, r = Math.floor(k / x.q.length), ctx = x.ctx[(q + r) % x.ctx.length]
   const city = x.both && k % 2 ? 'جدة' : 'مكة المكرمة', d = MK[(k * 7 + r) % MK.length], style = STYLES[(q + r) % STYLES.length]
-  return { n: `${key}-${k}`, series: key, k, blog: b.id, kind: x.both ? 'fridge' : key, spec: x.spec, city, where: x.both ? city : `مكة المكرمة، مع مثال واحد من حي ${d}`, brand: b.name, style, styleHint: HINT[style],
+  return { n: `${key}-${k}`, series: key, k, blog: b.id, kind: x.both ? 'fridge' : key, spec: x.spec + (SAFE[key] ? `. ${SAFE[key]}` : ''), city, where: x.both ? city : `مكة المكرمة، مع مثال واحد من حي ${d}`, brand: b.name, style, styleHint: HINT[style],
     title: `${x.q[q]} | ${x.head} ${ctx}` + (x.both ? ` ${city}` : ''), labels: x.labels, cta: x.cta, outline: STRUCT[style].map((v, i) => v[(k + i) % 3]), variant: hash(key + k) % 4 }
 }
 const total = (key) => S[key].q.length * S[key].ctx.length * (S[key].both ? 2 : 1)
-module.exports = { seriesPlan, MIX, S, total }
+module.exports = { unsafe, seriesPlan, MIX, S, total }

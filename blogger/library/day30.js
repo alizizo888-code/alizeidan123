@@ -2,7 +2,7 @@
 // the other 10 are checked again next day against everything published since, and dropped if they lose again.
 // Nothing already published is edited (no recycling here).
 const fs = require('fs'), path = require('path')
-const cfg = require('./config.json'), R = require('./run'), F = require('./filter'), { planAt } = require('./plan'), { seriesPlan, MIX, total } = require('./series')
+const cfg = require('./config.json'), R = require('./run'), F = require('./filter'), { planAt } = require('./plan'), { seriesPlan, MIX, total, unsafe } = require('./series')
 const DATA = process.env.DATA || '/data', FILE = () => path.join(DATA, 'library-day.json')
 const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch { return d } }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -30,7 +30,7 @@ async function tick(deps = {}) {
   const paused = new Set(blogs.filter((b) => (St[b.id].blockedUntil || 0) > now).map((b) => b.acc)), live = blogs.filter((b) => !paused.has(b.acc))
   const today = (id) => R.countOn(St[id], date), out = () => blogs.reduce((n, b) => n + today(b.id), 0)
   const recheck = async (c, seen) => { const p = planOf(c, NET), others = [...R.recentHtml(c.blog, St[c.blog]), ...D.pool.filter((x) => x !== c).map((x) => x.html)]
-    const r = F.check({ title: p.title, html: c.html }, { others, seen, network: await sim(c.html) }); c.sim = r.network === null ? null : Math.max(r.local, r.network); return r }
+    const r = F.check({ title: p.title, html: c.html }, { others, seen, network: await sim(c.html) }); c.sim = r.network === null ? null : Math.max(r.local, r.network); const u = c.series ? unsafe(c.series, c.html) : ''; if (u) { r.ok = false; r.reasons.push(u) } return r }
 
   if (D.date !== date) {   // new day: the leftovers are filtered again, harder; yesterday's twice-losers go
     const seen = usedTitles(), keep = []; let gone = 0
