@@ -167,7 +167,7 @@
   function headBtn() {
     const h = document.getElementById('chead'); if (!h || !S.curChat || h.querySelector('#hRR') || !can('chat_send')) return;
     const b = document.createElement('button'); b.className = 'ibtn'; b.id = 'hRR'; b.title = 'ردود جاهزة (نص + صوت)'; b.textContent = '🎙️'; b.style.fontSize = '19px';
-    b.onclick = e => { e.stopPropagation(); openRR(b, S.curChat); };
+    b.onclick = e => { e.stopPropagation(); window.mwcVoiceLib ? window.mwcVoiceLib() : openRR(b, S.curChat); };   // مكتبة واحدة (2027-01-01)
     const ai = h.querySelector('#hAi') || h.querySelector('#hTr') || h.querySelector('#hCall');
     ai ? ai.before(b) : h.append(b);
   }
@@ -177,7 +177,7 @@
   const side = document.querySelector('#side .head');
   if (side && !document.getElementById('btnRR')) {
     const b1 = document.createElement('button'); b1.className = 'ibtn'; b1.id = 'btnRR'; b1.title = 'رسالة جاهزة لرقم جديد (نص + صوت)'; b1.textContent = '🎙️'; b1.style.fontSize = '19px';
-    b1.onclick = e => { e.stopPropagation(); openRR(b1, 0); };
+    b1.onclick = e => { e.stopPropagation(); window.mwcStudio ? window.mwcStudio() : openRR(b1, 0); };
     const b2 = document.createElement('button'); b2.className = 'ibtn'; b2.id = 'btnSM'; b2.title = 'فولدرات الستوري'; b2.textContent = '🖼️'; b2.style.fontSize = '19px';
     b2.onclick = e => { e.stopPropagation(); statusFolders(); };
     const n = document.getElementById('btnNew'); const b3 = document.createElement('button'); b3.className = 'ibtn'; b3.id = 'btnCM'; b3.title = 'التعليقات والرد الآلي'; b3.setAttribute('aria-label', b3.title); b3.textContent = '💬'; b3.style.fontSize = '19px'; b3.onclick = e => { e.stopPropagation(); window.MWCCom && window.MWCCom.open(); };
@@ -191,8 +191,8 @@
     const f = document.createElement('button'); f.id = 'fabRR'; f.title = 'ردود جاهزة (نص + صوت)'; f.textContent = '🎙️';
     f.style.cssText = 'position:fixed;left:12px;bottom:146px;z-index:99998;width:48px;height:48px;border-radius:50%;border:0;background:#00a884;color:#111b21;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer';
     f.onclick = e => { e.stopPropagation();
-      if (S.curChat && document.body.classList.contains('inchat') || (S.curChat && innerWidth > 760)) return openRR(f, S.curChat);
-      menu([['🎙️ رسالة جاهزة لرقم جديد', () => openRR(f, 0)], (can('settings') || can('campaigns')) ? ['🖼️ فولدرات الستوري', () => statusFolders()] : null, can('settings') ? ['⚙️ تعديل الردود الجاهزة', () => editReplies()] : null].filter(Boolean), e); };
+      if (S.curChat && document.body.classList.contains('inchat') || (S.curChat && innerWidth > 760)) return window.mwcVoiceLib ? window.mwcVoiceLib() : openRR(f, S.curChat);
+      menu([['🎙️ رسالة صوتية لأي رقم', () => window.mwcStudio ? window.mwcStudio() : openRR(f, 0)], (can('settings') || can('campaigns')) ? ['🖼️ فولدرات الستوري', () => statusFolders()] : null, can('settings') ? ['⚙️ تعديل الردود الجاهزة', () => editReplies()] : null].filter(Boolean), e); };
     document.body.append(f);
   }
 
