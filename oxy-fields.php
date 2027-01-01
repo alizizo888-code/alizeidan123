@@ -19,6 +19,24 @@ final class Oxy_Fields {
             'svc' => 'فتحات مواسير التكييف، فتحات الصرف والسباكة، فتحات الدكت والشفاط، تمديدات الكهرباء، قص الجدران الخرسانية',
             'q' => ['تحتاج فتحة في جدار خرساني: لماذا لا يكفي الدريل', 'كيف يُحدد مكان الفتحة قبل تشغيل الكور', 'فتحة ماسورة التكييف: القطر والميول الصحيحان', 'تخريم سقف الحمام للصرف: فحوصات قبل البدء', 'أسياخ الحديد داخل الجدار: كيف تُكتشف', 'الكور المائي والكور الجاف: متى يُختار كل واحد', 'تكسير يدوي أم تخريم كور: أثر كل منهما على المبنى', 'فتحات الدكت الكبيرة: كيف تُنفذ على مراحل', 'الأعمدة والجسور: لماذا يُمنع التخريم فيها دون مهندس', 'إغلاق الفتحة حول الماسورة ومنع التسريب', 'تخريم في بيت مسكون: كيف تحمي الأثاث', 'فتحة خاطئة في الخرسانة: هل يمكن معالجتها', 'سماكة الجدار ونوعه: معلومات يحتاجها الفني', 'تخريم خرسانة الأرضيات: ما الذي قد يمر تحتها', 'قص فتحة باب أو نافذة في جدار خرساني', 'ترتيب أعمال التخريم مع السباك وفني التكييف']],
     ];
+    // سلامة (2027-01-01): المقال ما يعلّمش الناس ينزلوا خزان أو يخلطوا كيماويات أو يخرموا خرسانة، وما يخترعش جرعات ولا كلام سكان
+    const SAFE = [
+        'tank' => "السلامة أولاً: الدخول إلى الخزان خطر اختناق قد يقتل، والعمل لفريق مجهز فقط. ممنوع تماماً أن تشرح للقارئ كيف ينظف الخزان أو يعقمه أو يدخله بنفسه، أو أن تقول إن ذلك ممكن. اشرح ما يفعله الفريق بصيغة الغائب. ممنوع ذكر أي جرعة أو كمية أو تركيز للكلور أو لأي مادة. لا تقل إن الماء صالح للشرب بعد فحص منزلي.\n",
+        'clean' => "السلامة أولاً: لا تقترح خلط أي منظفين معاً، ونبّه أن الكلور لا يُخلط مع الأحماض أو الأمونيا. ممنوع ذكر جرعات أو تركيزات؛ قل: حسب تعليمات العبوة. لا تقترح تنظيف الواجهات أو الأماكن المرتفعة أو فك الأجهزة للقارئ بنفسه.\n",
+        'core' => "السلامة أولاً: التخريم والقص عمل فني مختص. ممنوع أن تشرح للقارئ كيف يخرم بنفسه. نبّه أن الأعمدة والجسور لا تُخرم دون مهندس، وأن الكهرباء والمواسير تُكشف قبل العمل.\n",
+    ];
+    static function unsafe($b, $k) {
+        $b = preg_replace('/[\x{064B}-\x{0652}]/u', '', $b);
+        if (preg_match('/ملغ|ملجم|ملليجرام|ملي ?غرام|ppm|جزء (?:في|من) المليون|[0-9٠-٩]+\s?(?:مل|لتر|ملعقة|كوب|جرام|غرام)\s/ui', $b, $m)) { return 'جرعة: ' . $m[0]; }
+        if (preg_match('/(?:كثير|عدد|بعض) من (?:ال)?سكان|لاحظ (?:ال)?سكان|سكان[^.]{0,30}لاحظوا/u', $b)) { return 'كلام منسوب لسكان'; }
+        if ($k === 'tank' && preg_match('/ابدأ بإفراغ|ارتد (?:قفاز|ال)|(?<!\p{L})(?:انزل|ادخل) (?:إلى|الى|في) الخزان|اشطف الخزان|عقم الخزان|افرك|(?:يمكنك|تستطيع|بإمكانك)[^.،]{0,25}(?:تنظيف|تعقيم|غسل|دخول)/u', $b, $m)) { return 'شرح تنظيف خزان للقارئ: ' . $m[0]; }
+        if ($k === 'core' && preg_match('/(?:يمكنك|تستطيع|بإمكانك)[^.،]{0,20}(?:تخريم|التخريم|قص)/u', $b)) { return 'شرح تخريم للقارئ'; }
+        return '';
+    }
+    static function mem($id) {   // بصمة المقال في ذاكرة التشابه، عشان اللي بعده يتقارن بيه
+        if (!class_exists('Mutqan_Fp') || get_post_meta($id, '_oxyf_fp', true)) { return; } $p = get_post($id); if (!$p || $p->post_status !== 'publish') { return; }
+        $r = Mutqan_Fp::call('add', ['site' => self::me()[2] ? 'mutqan' : 'oxygen', 'url' => (string) get_permalink($id), 'key' => 'field:' . $id, 'text' => $p->post_content, 'at' => $p->post_date_gmt]); if (is_array($r)) { update_post_meta($id, '_oxyf_fp', 1); }
+    }
     static function me() { $h = preg_replace('#^www\.#', '', (string) wp_parse_url(home_url('/'), PHP_URL_HOST)); foreach (self::MAPS as $m) { if ($m[0] === $h) { return $m; } } return null; }
     static function boot() {
         if (!self::me()) { return; }
@@ -33,7 +51,7 @@ final class Oxy_Fields {
         if (!class_exists('Oxy_Districts') || get_transient('oxy_fields_lock')) { return; } set_transient('oxy_fields_lock', 1, 900);
         try {
             $o = self::o(); $m = self::me(); $d = wp_date('Y-m-d'); $h = (int) wp_date('G'); if ($o['day'] !== $d) { $o['day'] = $d; $o['done'] = []; self::save($o); }
-            $ks = array_keys(self::F);
+            $ks = array_keys(self::F); foreach (array_merge(array_values($o['page']), get_posts(['post_type' => 'post', 'numberposts' => 5, 'meta_key' => '_oxyf', 'fields' => 'ids'])) as $x) { self::mem((int) $x); }
             foreach ($ks as $k) { if (empty($o['page'][$k]) || get_post_status($o['page'][$k]) !== 'publish') { self::page($k); return; } }   // صفحات الخدمات الأول، واحدة في الساعة
             foreach ($ks as $i => $k) { if ($h >= $m[1][$i] && empty($o['done'][$k])) { self::article($k); return; } }
         } catch (Throwable $e) { $o = self::o(); array_unshift($o['log'], [time(), 'err', mb_substr($e->getMessage(), 0, 160)]); self::save($o); }
@@ -43,12 +61,12 @@ final class Oxy_Fields {
     static function rules($k, $d = '') {
         $f = self::F[$k];
         return "اكتب بالعربية الفصحى المبسطة المفهومة لأهل مكة. الموضوع: {$f['n']} في مكة المكرمة فقط" . ($d ? "، واذكر حي {$d} مرة واحدة كمثال داخل النص (ليس في العنوان)" : '') . ". لا تذكر جدة ولا أي مدينة أخرى.\nاسم الشركة: " . get_bloginfo('name') . ".\n"
-            . "ممنوع: الأسعار والأرقام المالية والنسب، أرقام الهواتف، الوعود الزمنية، الادعاءات (خبرة سنوات، تراخيص، ضمانات، تقييمات)، قصص عملاء حقيقية، اختراع شوارع أو معالم، الحشو وتكرار الكلمات، والحديث عن المكيفات إلا إذا كان صلب الموضوع.\nمطلوب: معلومات فنية صحيحة، وتحذيرات السلامة عند وجود خطر.\n";
+            . "ممنوع: الأسعار والأرقام المالية والنسب، أرقام الهواتف، الوعود الزمنية، الادعاءات (خبرة سنوات، تراخيص، ضمانات، تقييمات)، قصص عملاء حقيقية، اختراع شوارع أو معالم، الحشو وتكرار الكلمات، والحديث عن المكيفات إلا إذا كان صلب الموضوع.\nمطلوب: معلومات فنية صحيحة، وتحذيرات السلامة عند وجود خطر. لا تنسب ملاحظات أو آراء إلى سكان أي حي.\n" . self::SAFE[$k];
     }
     static function ok($a, $title, $min, $k) {
         $b = self::c(($a['lead'] ?? '') . ' ' . wp_json_encode([$a['sections'] ?? [], $a['services'] ?? [], $a['faq'] ?? []], JSON_UNESCAPED_UNICODE)); $w = count(preg_split('/\s+/u', $b, -1, PREG_SPLIT_NO_EMPTY));
         if ($w < $min) { throw new RuntimeException("قصيرة $w"); } if (mb_strpos($title . $b, self::F[$k]['word']) === false) { throw new RuntimeException('بره الموضوع'); }
-        if (preg_match('/ريال|ر\.س|[0-9٠-٩]+\s?(%|٪)|(?:\+?966|05)[0-9٠-٩\s-]{8,}|مرخص|ترخيص|ضمان\s+[0-9٠-٩]|سنوات\s+(?:من\s+)?الخبرة|جدة/u', $b)) { throw new RuntimeException('كلام ممنوع'); }
+        if (preg_match('/ريال|ر\.س|[0-9٠-٩]+\s?(%|٪)|(?:\+?966|05)[0-9٠-٩\s-]{8,}|مرخص|ترخيص|ضمان\s+[0-9٠-٩]|سنوات\s+(?:من\s+)?الخبرة|جدة/u', $b)) { throw new RuntimeException('كلام ممنوع'); } if (self::c($a['lead'] ?? '') === '') { throw new RuntimeException('من غير مقدمة'); } $bl = array_filter(array_map(function ($x) { return wp_json_encode($x['bullets'] ?? []); }, (array) ($a['sections'] ?? [])), function ($x) { return strlen($x) > 4; }); if (count($bl) !== count(array_unique($bl))) { throw new RuntimeException('نقاط مكررة بين الأقسام'); } if ($u = self::unsafe($b, $k)) { throw new RuntimeException('خطر: ' . $u); }
     }
     static function sim($html) { if (!class_exists('Mutqan_Fp')) { throw new RuntimeException('فحص التشابه مش متاح'); } $r = Mutqan_Fp::call('check', ['text' => $html]); if (!is_array($r) || !isset($r['sim'])) { throw new RuntimeException('فحص التشابه ما ردش'); } return (float) $r['sim']; }
     static function li($b) { $b = array_filter(array_map([__CLASS__, 'c'], (array) $b)); return $b ? '<ul><li>' . implode('</li><li>', array_map('esc_html', $b)) . '</li></ul>' : ''; }
