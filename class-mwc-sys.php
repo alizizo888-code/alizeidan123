@@ -38,7 +38,7 @@ class MWC_Sys {
         foreach ($L as $i => $j) { if ($j['st'] !== 'new') continue; if ($j['kind'] === 'rate' && (!self::cfg()['on3'] || !self::hour())) continue; $L[$i]['st'] = 'sent'; $L[$i]['exp'] = time() + 900; update_option(self::JOBS, $L, false); $sid = bin2hex(random_bytes(12));
             $t = ['t' => 'solo', 'line' => 1, 'sid' => $sid, 'exp' => time() + 300] + ($j['kind'] === 'bridge' ? ['bridge' => $j['uid'], 'who' => 'الدعم الفني'] : ['from' => $j['to'][0][0], 'mode' => 'rate', 'about' => $j['no']]);
             return ['id' => $j['id'], 'kind' => $j['kind'], 'label' => $j['label'], 'to' => $j['to'], 'url' => 'wss' . substr(MWC_CC::URL, 5) . '/ws', 'ticket' => MWC_CC::ticket($t)]; }
-        return ['ok' => true];
+        return ['ok' => true] + (MWC_Calls::up_due((int) $dev['id'], $b['ver'] ?? '') ? ['up' => 1] : []);
     }
     static function result($j, $r) {
         if ($j['kind'] !== 'rate') return; $T = (array) get_option('mwc_rate_try', []); $k = (string) $j['no']; $T[$k] = ['n' => (int) ($T[$k]['n'] ?? 0) + ($r === 'busy' || $r === 'line' ? 0 : 1), 'at' => time(), 'r' => $r]; update_option('mwc_rate_try', array_slice($T, -400, null, true), false);
