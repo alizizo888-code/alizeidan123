@@ -44,7 +44,7 @@ h2{font-size:15px;margin:20px 0 8px}.src{padding:6px 14px}.src button{display:gr
 </style></head><body>
 <header><h1>المكالمات</h1><button id="devs" hidden>التليفونات</button><a href="<?php echo esc_url(home_url('/wa-center/')); ?>">الواتساب</a></header>
 <main id="main"></main><div id="toast" role="status"></div>
-<script>window.MWC_API = <?php echo wp_json_encode(rtrim(rest_url(MWC_NS), '/')); ?>;</script><script src="<?php echo esc_url(plugins_url('cc.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/cc.js')); ?>"></script><script src="<?php echo esc_url($js); ?>"></script>
+<script>window.MWC_API = <?php echo wp_json_encode(rtrim(rest_url(MWC_NS), '/')); ?>;</script><script src="<?php echo esc_url(plugins_url('cc.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/cc.js')); ?>"></script><script src="<?php echo esc_url($js); ?>"></script><?php if (class_exists('MWC_Ring')) echo MWC_Ring::js(); ?>
 </body></html><?php
     exit;
 }

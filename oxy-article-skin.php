@@ -85,3 +85,4 @@ final class Oxy_Article_Skin {
 }
 Oxy_Article_Skin::boot();
 }
+if (is_readable(__DIR__ . '/oxy-call.php')) { require_once __DIR__ . '/oxy-call.php'; }   // زرار «كلّمنا الآن» على كل المواقع
