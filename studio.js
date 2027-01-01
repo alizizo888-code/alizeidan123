@@ -30,7 +30,7 @@
     try { D = await API.req('GET', '/studio'); if (!F.opts) F.opts = pickO(D.cfg); draw(); } catch (e) { if (W) $('.in', W).innerHTML = `<p class="er">${esc(e.message)}</p>`; }
   }
   const esc1 = e => { if (e.key === 'Escape') shut(); };
-  function shut() { hush(); if (rec) rec.cancel(); if (W) W.remove(); W = null; document.removeEventListener('keydown', esc1); }
+  function shut() { hush(); if (ear) ear.abort(); if (rec) rec.cancel(); if (W) W.remove(); W = null; document.removeEventListener('keydown', esc1); }
 
   function draw() {
     if (!W || !D) return; const T = [['new', 'جديد'], ['ready', 'الجاهزة'], ['lib', 'تسجيلاتي'], ...(D.own ? [['learn', 'اتعلمها' + (D.drafts.length ? ' (' + D.drafts.length + ')' : '')], ['set', 'الإعدادات']] : [])];
@@ -44,7 +44,7 @@
     return (D.up ? '' : '<p class="er">سيرفر الصوت مش بيرد دلوقتي. جرّب بعد دقيقة.</p>') + (F.clip
       ? `<div class="res" style="margin-top:0"><div class="p"><button class="pl" data-play="${esc(F.clip.url)}" aria-label="اسمع التسجيل">${PLAY}</button><div style="flex:1;min-width:0"><b>${esc(F.clip.name)}</b><p class="mu" style="margin:0">يطلع إزاي؟</p></div><button class="ic" data-drop aria-label="شيل التسجيل">${X}</button></div><div class="r"><button class="b go" data-stt ${dis}>بصوت الشركة</button><button class="b" data-mine ${dis}>بصوتي بعد التظبيط</button></div></div>` : '')
       + `<div style="margin-top:${F.clip ? 14 : 0}px"><textarea data-text maxlength="1500" aria-label="الكلام اللي هيتقال" placeholder="اكتب الكلام اللي العميل هيسمعه">${esc(F.text)}</textarea></div>
-      <div class="r" style="margin-top:8px"><button class="b" data-rec ${dis}>${MIC}<span>سجّل</span></button><button class="b" data-file ${dis}>ارفع تسجيل</button><button class="b" data-dress ${dis}>ظبط الكلام على النبرة</button></div>${knobs()}
+      <div class="r" style="margin-top:8px">${SR ? `<button class="b" data-say ${dis}>${MIC}<span>${ear ? 'وقّف الإملاء' : 'اتكلم واكتب'}</span></button>` : ''}<button class="b" data-rec ${dis}>${SR ? '' : MIC}<span>سجّل صوتك</span></button><button class="b" data-file ${dis}>ارفع تسجيل</button><button class="b" data-dress ${dis}>ظبط الكلام على النبرة</button></div>${knobs()}
       <button class="b go wide" data-make ${dis}>${b ? esc(b) : 'جهّز الصوت'}</button><p class="er" role="alert">${esc(F.err)}</p>` + (F.item ? result(F.item) : '');
   }
   const result = x => `<div class="res" data-res><div class="p"><button class="pl" data-play="${esc(x.url)}" aria-label="اسمع">${PLAY}</button><div style="flex:1;min-width:0"><b>${sec(x.dur)}</b><p class="mu" style="margin:0">${esc(vname(x.opts))}. اتحفظ في المكتبة.</p></div></div><div class="r"><button class="b go" data-send="${x.id}">${S.curChat ? 'ابعته للعميل' : 'ابعته لرقم'}</button><a class="b" style="text-decoration:none;color:inherit" href="${esc(x.url)}" download="voice-${x.id}.wav">نزّله</a>${D.own ? '<button class="b" data-adopt>اعتمده صوت الشركة</button>' : ''}</div></div>`;
@@ -54,13 +54,22 @@
   const vReady = () => !D.ready ? '<p class="mu">بيحمّل…</p>' : D.ready.map((x, i) => `<div class="it">${x.url ? `<button class="ic on" data-play="${esc(x.url)}" aria-label="اسمع">${PLAY}</button>` : ''}<button class="x" style="text-align:start" data-use="${i}"><b>${esc(x.title)}</b><small>${esc(x.text.replace(/\{name\}\s*/g, '').replace(/\{(\w+)\}/g, '……'))}</small></button>${x.url ? `<button class="b" data-rsend="${i}">ابعت</button>` : ''}</div>`).join('');
   const vLearn = () => `<p class="mu">ردود الفريق اللي اتكررت مع أكتر من عميل. اعتمد اللي يعجبك، ويدخل الردود الجاهزة بصوته.</p><button class="b" data-learn ${F.busy ? 'disabled' : ''}>${F.busy ? esc(F.busy) : 'دوّر على ردود جديدة'}</button>` + (D.drafts.map(x => `<div class="dr" data-id="${x.id}"><div class="p" style="display:flex;align-items:center;gap:8px"><b style="flex:1">${esc(x.title)} <small class="mu">اتكرر مع ${x.hits} من العملاء</small></b>${x.url ? `<button class="ic" data-play="${esc(x.url)}" aria-label="اسمع">${PLAY}</button>` : '<small class="mu">الصوت بيتجهّز</small>'}</div><textarea aria-label="نص الرد">${esc(x.text)}</textarea><div class="r"><button class="b go" data-yes>اعتمده</button><button class="b" data-no>مش مناسب</button></div></div>`).join('') || '<p class="mu" style="padding:18px 0">مفيش ردود جديدة دلوقتي. بيدوّر لوحده كل ليلة.</p>');
   const vSet = () => { const c = D.cfg, sw = (k, t, s) => `<label class="sw"><span>${t}<small>${s}</small></span><input type="checkbox" data-c="${k}" ${+c[k] ? 'checked' : ''}></label>`;
-    return `<p class="mu">الصوت المعتمد دلوقتي: <b style="color:var(--text)">${esc(vname(pickO(c)))}</b>. بيتقال بيه أي رد صوتي جديد في النظام.</p>${sw('on', 'الاستوديو هو صوت النظام كله', 'لو قفلته، الصوت يرجع لـGemini وحصته اليومية')}${sw('keep', 'سيب التسجيلات القديمة زي ما هي', 'لو قفلته، الردود الجاهزة القديمة تتسجل من جديد بالصوت المعتمد')}${sw('fallback', 'استعمل Gemini لو سيرفرنا وقع', 'مقفولة: من غير أي API خالص')}${sw('learn', 'اتعلم من المحادثات كل ليلة', 'وما بيبعتش حاجة لعميل لوحده')}${sw('auto', 'دخّل الردود المتكررة لوحدها', 'أي رد كتبه الفريق لـ3 عملاء أو أكتر يدخل الردود الجاهزة بصوته')}${sw('hear', 'فرّغ تسجيلات الفريق من الجوال', 'بالليل على سيرفرنا، والكلام يتكتب تحت التسجيل ويدخل في التعلم')}`; };
+    return `<p class="mu">الصوت المعتمد دلوقتي: <b style="color:var(--text)">${esc(vname(pickO(c)))}</b>. بيتقال بيه أي رد صوتي جديد في النظام.</p>${sw('on', 'الاستوديو هو صوت النظام كله', 'لو قفلته، الصوت يرجع لـGemini وحصته اليومية')}${sw('keep', 'سيب التسجيلات القديمة زي ما هي', 'لو قفلته، الردود الجاهزة القديمة تتسجل من جديد بالصوت المعتمد')}${sw('fallback', 'استعمل Gemini لو سيرفرنا وقع', 'مقفولة: من غير أي API خالص')}${sw('learn', 'اتعلم من المحادثات كل ليلة', 'وما بيبعتش حاجة لعميل لوحده')}${sw('auto', 'دخّل الردود المتكررة لوحدها', 'أي رد كتبه الفريق لـ3 عملاء أو أكتر يدخل الردود الجاهزة بصوته')}`; };
 
   async function busy(t, f) { F.busy = t; F.err = ''; draw(); try { await f(); } catch (e) { F.err = e.message; if (tab !== 'new') toast(e.message, 5000); } F.busy = ''; draw(); }
   const add = x => { window.mwcVoiceRecs && window.mwcVoiceRecs(); F.item = x; D.items = [x, ...D.items.filter(y => y.id !== x.id)]; setTimeout(() => { const r = W && $('[data-res]', W); if (r) r.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }, 60); };
-  const make = () => { if (!F.text.trim()) { F.err = 'اكتب الكلام الأول'; draw(); $('[data-text]', W).focus(); return; } F.item = null; return busy('بيجهّز الصوت…', async () => add((await post({op: 'make', text: F.text, opts: F.opts})).item)); };
+  const make = () => { if (!F.text.trim()) { F.err = 'اكتب الكلام الأول'; draw(); $('[data-text]', W).focus(); return; } F.item = null; if (ear) ear.abort(); return busy('بيجهّز الصوت…', async () => add((await post({op: 'make', text: F.text, opts: F.opts})).item)); };
   const b64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(new Error('الملف ما اتقراش')); r.readAsDataURL(b); });
   async function clip(b, name) { if (b.size > 9e6) { F.err = 'التسجيل كبير. لحد دقيقتين و9 ميجا.'; return draw(); } if (F.clip) URL.revokeObjectURL(F.clip.url); F.clip = {b64: await b64(b), url: URL.createObjectURL(b), name}; F.err = ''; F.item = null; draw(); }
+
+  /* إملاء: الكلام بيتكتب وإنت بتتكلم (خدمة الكتابة بالصوت بتاعة المتصفح نفسه، من غير مفتاح ولا حصة) */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let ear = null;
+  function dictate() {
+    if (ear) { ear.stop(); return; } const r = new SR(), b0 = F.text.trim(); let fin = ''; r.lang = 'ar-SA'; r.continuous = true; r.interimResults = true;
+    r.onresult = e => { let mid = ''; fin = ''; for (const x of e.results) x.isFinal ? fin += x[0].transcript + ' ' : mid += x[0].transcript; F.text = [b0, (fin + mid).replace(/\s+/g, ' ').trim()].filter(Boolean).join(' ').slice(0, 1500); const t = W && $('[data-text]', W); if (t) { t.value = F.text; t.scrollTop = t.scrollHeight; } };
+    r.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') toast(e.error === 'not-allowed' ? 'اسمح باستخدام المايك' : 'الإملاء مش شغال هنا. استعمل مايك الكيبورد.', 4500); }; r.onend = () => { ear = null; if (W && tab === 'new') draw(); };
+    try { r.start(); ear = r; draw(); const b = $('[data-say]', W); if (b) b.classList.add('rec'); } catch (e) { ear = null; toast('الإملاء مش شغال هنا. استعمل مايك الكيبورد.', 4500); }
+  }
 
   async function record(btn) {
     if (rec) return rec.stop(); if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return toast('التسجيل مش مدعوم هنا. استعمل «ارفع تسجيل».');
@@ -82,17 +91,18 @@
   async function click(e) {
     const b = e.target.closest('button'); if (!b || !W.contains(b)) return; const d = b.dataset, host = b.closest('[data-id]'), id = host ? +host.dataset.id : 0;
     try {
-      if (d.tab) { if (rec) rec.cancel(); tab = d.tab; draw(); $('main', W).scrollTop = 0; if (tab === 'ready' && !D.ready) { D.ready = (await API.req('GET', '/ready')).replies || []; if (tab === 'ready') draw(); } }
+      if (d.tab) { if (ear) ear.abort(); if (rec) rec.cancel(); tab = d.tab; draw(); $('main', W).scrollTop = 0; if (tab === 'ready' && !D.ready) { D.ready = (await API.req('GET', '/ready')).replies || []; if (tab === 'ready') draw(); } }
       else if (d.use) { const x = D.ready[+d.use]; F.text = x.text.replace(/\{name\}\s*/g, '').replace('{brand}', 'أكسجين للصيانة').replace(/\{(\w+)\}/g, '……'); F.item = null; tab = 'new'; draw(); if (F.text.includes('……')) toast('كمّل مكان النقط قبل ما تجهّز الصوت', 4000); }
       else if (d.rsend) { const x = D.ready[+d.rsend]; send({url: x.url, dur: x.dur, text: x.say || x.text}); }
       else if (d.play !== undefined) play(d.play, b);
       else if (d.tone) { F.opts.tone = d.tone; $$('[data-tone]', W).forEach(x => x.setAttribute('aria-pressed', x === b)); }
       else if (d.rec !== undefined) await record(b);
+      else if (d.say !== undefined) { hush(); dictate(); }
       else if (d.file !== undefined) { const i = document.createElement('input'); i.type = 'file'; i.accept = 'audio/*,video/mp4'; i.onchange = () => i.files[0] && clip(i.files[0], i.files[0].name); i.click(); }
       else if (d.drop !== undefined) { F.clip = null; draw(); }
       else if (d.dress !== undefined) { if (!F.text.trim()) return toast('اكتب الكلام الأول'); F.text = (await post({op: 'dress', text: F.text, opts: F.opts})).text; const t = $('[data-text]', W); if (t) t.value = F.text; }
       else if (d.make !== undefined) await make();
-      else if (d.stt !== undefined) { let ok = false; await busy('بيسمع التسجيل…', async () => { F.text = (await post({op: 'stt', audio: F.clip.b64})).text; ok = true; }); if (ok && W) { toast('راجع الكلام المكتوب، والصوت بيتجهّز', 4000); await make(); } }
+      else if (d.stt !== undefined) { let ok = false; await busy('بيسمع التسجيل…', async () => { F.text = (await post({op: 'stt', audio: F.clip.b64})).text; ok = true; }); if (ok && W) { F.err = 'راجع الكلام المكتوب وصلّحه، وبعدها اضغط «جهّز الصوت».'; draw(); $('[data-text]', W).focus(); } }
       else if (d.mine !== undefined) await busy('بيظبط صوتك…', async () => { F.item = null; add((await post({op: 'recolor', audio: F.clip.b64, title: F.clip.name, opts: F.opts})).item); });
       else if (d.send) { const x = D.items.find(y => y.id === +d.send) || F.item; if (x) send(x); }
       else if (d.adopt !== undefined) { D.cfg = (await post({op: 'cfg', opts: F.item.opts})).cfg; toast('بقى الصوت المعتمد للنظام كله ✅', 4000); }

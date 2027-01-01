@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) exit;
  */
 class MWC_Voice {
     const URL = 'https://vps.oxygen11.com', OPT = 'mwc_voice', DB = 1, MAX = 1500;
-    const DEF = ['on' => 1, 'voice' => 9, 'tone' => 'friendly', 'thick' => 2, 'awe' => 0, 'speed' => 1, 'keep' => 1, 'fallback' => 0, 'learn' => 1, 'auto' => 1, 'hear' => 1];
+    const DEF = ['on' => 1, 'voice' => 9, 'tone' => 'friendly', 'thick' => 2, 'awe' => 0, 'speed' => 1, 'keep' => 1, 'fallback' => 0, 'learn' => 1, 'auto' => 1, 'hear' => 0];
     const VOICES = [9 => ['عبدالعزيز', 'تخين وفخم'], 6 => ['سالم', 'عميق وثابت'], 7 => ['ناصر', 'غليظ ومتصل'], 8 => ['خالد', 'هادي ومتزن']], ENG = 2;   // رجالي بس. ENG بيزيد مع كل تعديل في المحرك عشان الجمل القديمة تتعمل من جديد
     const TONES = ['friendly' => 'ودودة', 'formal' => 'رسمية', 'system' => 'نظامية', 'sharp' => 'حادة', 'comic' => 'كوميدية'];
 
@@ -157,7 +157,7 @@ class MWC_Voice {
         return $n;
     }
     const EAR = '🎧 ';
-    /** تسجيلات الفريق من الجوال بتتفرّغ على سيرفرنا بالليل (1 لـ9 الصبح، واحد كل دقيقة)، والكلام بيتكتب تحت التسجيل وبيدخل في البحث والتعلم */
+    /** مقفول (2027-01-01): Whisper small بيغلط كتير في كلام الفريق باللهجة. ما يتفتحش غير مع موديل أدق. تسجيلات الفريق من الجوال بتتفرّغ على سيرفرنا بالليل (1 لـ9 الصبح، واحد كل دقيقة)، والكلام بيتكتب تحت التسجيل وبيدخل في البحث والتعلم */
     static function hear() {
         global $wpdb; $M = MWC_Store::t('messages'); $q = 'SELECT id, media_url, duration FROM ' . $M . " WHERE direction='out' AND type='voice' AND body='' AND sender='' AND media_url<>'' AND deleted_at=0 AND id>%d AND ts>%d AND duration BETWEEN 2 AND 60 ORDER BY id LIMIT 1";
         $r = $wpdb->get_row($wpdb->prepare($q, (int) get_option('mwc_voice_ear', 0), time() - 45 * 86400), ARRAY_A); if (!$r) return false;
@@ -199,7 +199,7 @@ class MWC_Voice {
                 case 'yes': case 'no': global $wpdb; if (!$own) return $no('الاعتماد للمالك والإدارة'); $x = self::get($id); if (!$x || $x['kind'] !== 'learn') return $no('مش موجود', 404);
                     if ($p['op'] === 'yes') { $r = MWC_Status::ready_one(['put' => ['title' => (string) ($p['title'] ?? ''), 'text' => (string) (($p['text'] ?? '') ?: $x['text'])]]); if (is_wp_error($r)) return $r; delete_transient('mwc_voice_rest'); } $wpdb->update(self::tb(), ['kind' => 'no'], ['id' => $id]); return ['ok' => 1];
                 case 'learn': if (!$own) return $no('للمالك والإدارة'); $n = self::learn(); delete_transient('mwc_voice_rest'); return ['n' => $n, 'drafts' => self::items(['learn'], 60)];
-                case 'cfg': if (!$own) return $no('الصوت المعتمد بيغيّره المالك والإدارة'); $c = self::cfg(); foreach (['on', 'keep', 'fallback', 'learn', 'auto', 'hear'] as $k) if (isset($p[$k])) $c[$k] = $p[$k] ? 1 : 0; if (isset($p['opts'])) $c = self::clean((array) $p['opts'], $c) + $c; update_option(self::OPT, $c, false); delete_transient('mwc_voice_rest'); return ['cfg' => self::cfg()];
+                case 'cfg': if (!$own) return $no('الصوت المعتمد بيغيّره المالك والإدارة'); $c = self::cfg(); foreach (['on', 'keep', 'fallback', 'learn', 'auto'] as $k) if (isset($p[$k])) $c[$k] = $p[$k] ? 1 : 0; if (isset($p['opts'])) $c = self::clean((array) $p['opts'], $c) + $c; update_option(self::OPT, $c, false); delete_transient('mwc_voice_rest'); return ['cfg' => self::cfg()];
             }
         } catch (\Throwable $e) { return $no($e->getMessage(), 503); }
         return $no('طلب مش معروف', 400);
