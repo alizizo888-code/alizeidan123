@@ -22,7 +22,7 @@ class MWC_Ring {
         if (!$need && self::mode() !== 'all') return ['ok' => true]; if ($need && $n === 1) return ['ok' => true];   // أول رنة بتطلع من need نفسها
         self::push($need ? '📞 العميل مستنيك على الخط' : '📞 عميل بيتصل من الموقع', implode(' · ', array_filter([$a['name'] ?? '', $r['tail'] !== '' ? MWC_Calls::local($r['tail']) : '', $need ? MWC_Calls::s($b['why'] ?? '', 200) : 'الموظف الآلي معاه. افتح لو عايز ترد إنت', '🧭 ' . self::via($r)])), $r['uid']); return ['ok' => true];
     }
-    static function push($t, $s, $uid) { if (!class_exists('Mutqan_Store')) return; try { Mutqan_Store::insert('_push', ['target' => ['role' => 'owner'], 'title' => $t, 'body' => mb_substr($s, 0, 300), 'url' => self::url($uid), 'sound' => 'call', 'priority' => 'high', 'event' => 'call_ring', 'rt' => time(), 'from' => 'system'], null, ['expiresAt' => gmdate('c', time() + 90)], ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user']); } catch (\Throwable $e) { error_log('[mwc-ring] ' . $e->getMessage()); } }
+    static function push($t, $s, $uid) { MWC_Notif::call('call_ring', $t, $s, self::url($uid), 90, ['sound' => 'call', 'rt' => time()]); }
     static function url($uid) { return home_url('/calls/?join=' . $uid . '&ans=1#cc'); }
     static function ask($r) { $a = json_decode((string) $r['ask'], true); return is_array($a) ? $a : []; }
 
@@ -78,7 +78,7 @@ class MWC_Ring {
         $o = get_option('mwc_ring_bad', []); $o = is_array($o) ? $o : []; $was = (string) ($o['m'] ?? ''); $n = $bad !== '' ? (int) ($o['n'] ?? 0) + 1 : 0; $told = !empty($o['told']);
         if ($bad !== '' && $n >= 2 && (!$told || $was !== $bad)) { self::note('⚠️ الرد الآلي على التليفون واقف', $bad . ' لحد ما يرجع، المكالمات بترن عليك عادي.'); $told = true; } elseif ($bad === '' && $told) { self::note('✅ الرد الآلي على التليفون رجع شغال', 'المكالمات الجاية الموظف الآلي هيرد عليها.'); $told = false; } if ($bad !== $was || $n || $told !== !empty($o['told'])) update_option('mwc_ring_bad', ['m' => $bad, 'n' => min(99, $n), 'told' => $told], false);
     }
-    static function note($t, $s) { if (!class_exists('Mutqan_Store')) return; try { Mutqan_Store::insert('_push', ['target' => ['role' => 'owner'], 'title' => $t, 'body' => $s, 'url' => home_url('/calls/#cc'), 'sound' => 'bell', 'priority' => 'high', 'event' => 'phone_health', 'from' => 'system'], null, ['expiresAt' => gmdate('c', time() + DAY_IN_SECONDS)], ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user']); } catch (\Throwable $e) { error_log('[mwc-ring] ' . $e->getMessage()); } }
+    static function note($t, $s) { MWC_Notif::call('phone_health', $t, $s, home_url('/calls/#cc')); }
 
     /* ---------------- 📍 لينك تحديد الموقع بضغطة (في رسالة الواتساب) ---------------- */
     static function loc_link($r) { if (!empty(self::ask($r)['loc'])) return ''; $k = strtolower(wp_generate_password(14, false)); set_transient('mwc_loc_' . $k, (int) $r['id'], 7 * DAY_IN_SECONDS); return home_url('/call/?loc=' . $k); }

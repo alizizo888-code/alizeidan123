@@ -60,7 +60,7 @@ class MWC_Health {
         unset($x);
         if ($probe) { $f = MWC_Social::chans(); foreach ($f as &$y) foreach ($c as $x) if ($x['id'] === $y['id'] && !empty($x['auth'])) { $y['auth'] = $x['auth']; if (isset($x['tt_priv'])) $y['tt_priv'] = $x['tt_priv']; } unset($y); MWC_Social::put_chans($f); }   // التصاريح اللي اتجددت وقت الفحص
         $have = array_column($R['ch'], 'p'); $apps = MWC_Social::apps(); foreach (self::WANT as $p) if (!in_array($p, $have, true)) $R['miss'][$p] = !empty($apps[self::CONNECT[$p]]['secret']) || $p === 'snapchat' ? 1 : 0;
-        foreach ($R['ch'] as $id => $x) { $bad = $x['st'] === 'down'; if ($bad && empty($R['told'][$id])) { $R['told'][$id] = time(); if (class_exists('MWC_Watch') && !empty($o)) MWC_Watch::push(['tag' => 'soc' . crc32($id), 'title' => '⚠️ ' . (MWC_Social::P[$x['p']] ?? '') . ' واقف', 'body' => $x['name'] . ': ' . $x['why'] . '. ' . $x['fix'], 'url' => home_url('/publish/?health=1')]); } if (!$bad) unset($R['told'][$id]); }
+        foreach ($R['ch'] as $id => $x) { $bad = $x['st'] === 'down'; if ($bad && empty($R['told'][$id])) { $R['told'][$id] = time(); if (class_exists('MWC_Watch') && !empty($o)) MWC_Watch::push(['app' => 'owner', 'tag' => 'soc' . crc32($id), 'title' => '⚠️ ' . (MWC_Social::P[$x['p']] ?? '') . ' واقف', 'body' => $x['name'] . ': ' . $x['why'] . '. ' . $x['fix'], 'url' => home_url('/publish/?health=1')]); } if (!$bad) unset($R['told'][$id]); }
         $R['hist'] = array_intersect_key($H, $R['ch']); $R['full'] = $probe ? time() : (int) ($o['full'] ?? 0); update_option(self::OPT, $R, false); return $R;
     }
     static function tick() {

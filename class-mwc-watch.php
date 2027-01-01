@@ -53,6 +53,7 @@ class MWC_Watch {
     }
 
     static function push($m) {
+        if (($m['app'] ?? '') === 'owner' && class_exists('MWC_Notif')) { MWC_Notif::owner('social_alert', $m['title'], $m['body'], $m['url'] ?? home_url('/publish/')); $l = (array) get_option('mwc_watch_log', []); array_unshift($l, ['at' => time(), 't' => $m['title'] . ' — ' . $m['body']]); update_option('mwc_watch_log', array_slice($l, 0, 40), false); return; }   // النشر والتعليقات لتطبيق المالك، والأرقام والسيرفر للواتساب
         global $wpdb; if (!class_exists('MWC_Push')) return;
         foreach ((array) $wpdb->get_results('SELECT * FROM ' . MWC_Store::t('push') . ' ORDER BY id DESC LIMIT 60', ARRAY_A) as $d) {
             $u = MWC_Users::get($d['user_id']); if (!$u || $u['role'] !== 'owner') continue;

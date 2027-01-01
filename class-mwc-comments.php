@@ -215,7 +215,7 @@ class MWC_Comments {
         return mb_substr(preg_replace('~api_key=[^&\s]+~', 'api_key=…', $e), 0, 180);
     }
     const NEED = ['facebook' => ['pages_read_user_content', 'pages_manage_engagement'], 'instagram' => ['instagram_manage_comments'], 'messenger' => ['pages_messaging'], 'igdm' => ['instagram_manage_messages', 'pages_messaging']];
-    static function alert($x) { if (class_exists('MWC_Watch')) MWC_Watch::push(['tag' => 'cm' . md5($x['id']), 'title' => '⚠️ شكوى على ' . self::P[$x['p']], 'body' => $x['who'] . ': ' . mb_substr($x['text'], 0, 90), 'url' => home_url('/publish/#comments')]); }
+    static function alert($x) { if (class_exists('MWC_Watch')) MWC_Watch::push(['app' => 'owner', 'tag' => 'cm' . md5($x['id']), 'title' => '⚠️ شكوى على ' . self::P[$x['p']], 'body' => $x['who'] . ': ' . mb_substr($x['text'], 0, 90), 'url' => home_url('/publish/#comments')]); }
 
     /* ---------- إرسال ---------- */
     static function send($it, $text) {

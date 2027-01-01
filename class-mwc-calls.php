@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) exit;
 if (is_file(__DIR__ . '/class-mwc-money.php')) require_once __DIR__ . '/class-mwc-money.php';   // 💵 التحويلات من إشعارات البنك
 if (is_file(__DIR__ . '/class-mwc-pay.php')) require_once __DIR__ . '/class-mwc-pay.php';   // 🧾 الإيصال + البنك + الطلب
 if (is_file(__DIR__ . '/class-mwc-photos.php')) require_once __DIR__ . '/class-mwc-photos.php';   // 🖼️ صور التليفون
-if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mwc-phone.php'; if (is_file(__DIR__ . '/class-mwc-cc.php')) { require_once __DIR__ . '/class-mwc-cc.php'; require_once __DIR__ . '/class-mwc-sys.php'; require_once __DIR__ . '/class-mwc-deal.php'; require_once __DIR__ . '/class-mwc-cont.php'; } if (is_file(__DIR__ . '/class-mwc-ring.php')) require_once __DIR__ . '/class-mwc-ring.php';   // 🔔 الرن من زرار الموقع
+require_once __DIR__ . '/class-mwc-notif.php'; if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mwc-phone.php'; if (is_file(__DIR__ . '/class-mwc-cc.php')) { require_once __DIR__ . '/class-mwc-cc.php'; require_once __DIR__ . '/class-mwc-sys.php'; require_once __DIR__ . '/class-mwc-deal.php'; require_once __DIR__ . '/class-mwc-cont.php'; } if (is_file(__DIR__ . '/class-mwc-ring.php')) require_once __DIR__ . '/class-mwc-ring.php';   // 🔔 الرن من زرار الموقع
 // 📱 الوسيط والمساعد والتسجيلات
 /**
  * 📞 سجل المكالمات (علي 2026-12-29): مكالمات الخطوط بتوصل من تطبيق «مكالمات أكسجين» (calls-app/) اللي على تليفونات الشغل،
@@ -16,7 +16,7 @@ if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mw
  *  - «شخصي»: مكالمات الرقم بتتمسح وما بتتسجلش تاني.
  */
 class MWC_Calls {
-    const APP = '3.9';   // نسخة التطبيق اللي على اللينك (Sync.VER)
+    const APP = '4.0';   // نسخة التطبيق اللي على اللينك (Sync.VER)
     const DB = '1', BEFORE = 90, AFTER = 15;
     const KINDS = ['work' => 'شغل', 'other' => 'مش شغل', 'staff' => 'من الفريق', 'private' => 'شخصي'];
     const SRCS = ['إعلان ممول', 'خرائط جوجل', 'مقالات وبحث جوجل', 'تيك توك', 'سناب شات', 'فيسبوك وإنستجرام', 'حراج', 'ترشيح من عميل', 'عميل قديم', 'ترويج واتساب'];
@@ -91,7 +91,7 @@ class MWC_Calls {
     /** المالك داس «حدّثه» في الموقع: التليفون بياخد الأمر مع أول سؤال منه، ويتعاد 3 مرات لو كان في مكالمة */
     static function up_ask($id) { global $wpdb; $v = (string) $wpdb->get_var($wpdb->prepare('SELECT ver FROM ' . self::t('call_devs') . ' WHERE id=%d AND active=1', $id)); if (!self::self_up($v)) throw new Exception('النسخة اللي عليه قديمة. حمّل آخر نسخة من التليفون نفسه المرة دي بس'); $o = (array) get_option('mwc_app_go', []); $o[$id] = ['v' => self::APP, 'n' => 0, 'at' => 0, 'exp' => time() + DAY_IN_SECONDS]; update_option('mwc_app_go', $o, false); }
     static function up_due($id, $v) { $o = (array) get_option('mwc_app_go', []); $g = $o[$id] ?? null; if (!$g) return 0; if ($g['n'] >= 3 || $g['exp'] < time() || version_compare((string) $v, self::APP, '>=')) { unset($o[$id]); update_option('mwc_app_go', $o, false); return 0; } if ($g['at'] > time() - 600) return 0; $o[$id]['n']++; $o[$id]['at'] = time(); update_option('mwc_app_go', $o, false); return 1; }
-    static function old_app($v, $dev) { if ($v === '' || version_compare((string) $v, self::APP, '>=') || !class_exists('Mutqan_Store')) return; $k = 'mwc_app_told'; $o = (array) get_option($k, []); if (($o[$dev['id']] ?? '') === self::APP) return; $o[$dev['id']] = self::APP; update_option($k, $o, false); try { Mutqan_Store::insert('_push', ['target' => ['role' => 'owner'], 'title' => '⬇️ حدّث تطبيق «' . $dev['name'] . '» لنسخة ' . self::APP, 'body' => 'عليه نسخة ' . self::s($v, 8) . '. ' . (self::self_up($v) ? 'افتح تطبيق أكسجين عليه ودوس «تحديث التطبيق».' : 'افتح الإشعار من التليفون نفسه ونزّل النسخة الجديدة. بعدها كل تحديث بزرار من جوه التطبيق.'), 'url' => home_url(self::self_up($v) ? '/calls/?devs=1' : '/calls/app-' . self::APP . '.apk'), 'sound' => 'bell', 'priority' => 'high', 'event' => 'app_update', 'from' => 'system'], null, ['expiresAt' => gmdate('c', time() + 7 * DAY_IN_SECONDS)], ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user']); } catch (\Throwable $e) { error_log('[calls] ' . $e->getMessage()); } }
+    static function old_app($v, $dev) { if ($v === '' || version_compare((string) $v, self::APP, '>=') || !class_exists('Mutqan_Store')) return; $k = 'mwc_app_told'; $o = (array) get_option($k, []); if (($o[$dev['id']] ?? '') === self::APP) return; $o[$dev['id']] = self::APP; update_option($k, $o, false); MWC_Notif::call('app_update', '⬇️ حدّث تطبيق «' . $dev['name'] . '» لنسخة ' . self::APP, 'عليه نسخة ' . self::s($v, 8) . '. ' . (self::self_up($v) ? 'افتح تطبيق أكسجين عليه ودوس «تحديث التطبيق».' : 'افتح الإشعار من التليفون نفسه ونزّل النسخة الجديدة. بعدها كل تحديث بزرار من جوه التطبيق.'), home_url(self::self_up($v) ? '/calls/?devs=1' : '/calls/app-' . self::APP . '.apk'), 7 * DAY_IN_SECONDS); }
     static function push($b, $dev) {
         global $wpdb; $now = time(); $skew = $now - (int) floor((float) ($b['now'] ?? 0) / 1000); if (abs($skew) <= 30 || empty($b['now'])) $skew = 0; $L = self::lines(); $new = []; $miss = []; $n = 0;
         $C = array_slice((array) ($b['calls'] ?? []), 0, 200); $K = self::nums(array_map(function ($c) { return self::key($c['n'] ?? ''); }, $C));

@@ -106,7 +106,7 @@ class MWC_CC {
     static function need($b) {
         $r = self::touch($b); $w = MWC_Calls::s($b['why'] ?? '', 250) ?: 'عايز فني'; if (!empty($b['sid']) && empty($b['inner'])) self::sim(['sid' => $b['sid'], 'st' => 'transfer', 'why' => $w]);   // inner: السيستم بيرن جواه الأول، والتليفون بيتصل بالمهندس لو محدش رد
         $k = 'mwc_cc_nd_' . $r['id']; if (get_transient($k)) return ['ok' => true]; set_transient($k, 1, HOUR_IN_SECONDS); $u = home_url('/calls/?join=' . $r['uid'] . '&ans=1#cc');
-        $p = $r['tail'] !== '' ? MWC_Calls::people([$r['tail']])[$r['tail']] : null; if (!$r['test']) self::ring('العميل عايزك على الخط', $r['tail'], $w . ' · 🧭 ' . MWC_Ring::via($r, $p), $u); if (!$r['test']) { MWC_Ring::engineer($r, $w); if ($r['kind'] === 'site') MWC_Sys::bridge($r, $w); } return ['ok' => true];
+        $p = $r['tail'] !== '' ? MWC_Calls::people([$r['tail']])[$r['tail']] : null; if (!$r['test'] && !($r['kind'] === 'sim' && MWC_Notif::alive()) /* التليفون نفسه بيقولها */) self::ring('العميل عايزك على الخط', $r['tail'], $w . ' · 🧭 ' . MWC_Ring::via($r, $p), $u); if (!$r['test']) { MWC_Ring::engineer($r, $w); if ($r['kind'] === 'site') MWC_Sys::bridge($r, $w); } return ['ok' => true];
     }
     /** التحويل بزرار: التليفون بيتصل بالخط التاني ويدخله (sid = مكالمة شريحة)، أو بيدخله على مكالمة الموقع */
     static function xfer($b) { $r = self::touch($b); if (!empty($b['sid'])) { self::sim(['sid' => $b['sid'], 'st' => 'transfer', 'why' => 'المالك حوّل المكالمة']); return ['ok' => true]; } if (!MWC_Sys::bridge($r, 'المالك حوّل المكالمة')) throw new Exception('مفيش تليفون جاهز يتصل بالخط التاني'); return ['ok' => true]; }
@@ -182,7 +182,7 @@ class MWC_CC {
     }
     /** أول الإشعار: رقمه، أو إنه ما سابش رقم */
     static function line_of($r) { $a = json_decode((string) ($r['ask'] ?? ''), true) ?: []; return (($a['name'] ?? '') !== '' ? $a['name'] . ' · ' : '') . (($r['tail'] ?? '') !== '' ? MWC_Calls::local($r['tail']) . ' · ' : 'ما سابش رقمه · '); }
-    static function ring($t, $tail, $s, $u = '') { if (!class_exists('Mutqan_Store')) return; $n = $tail !== '' ? MWC_Calls::people([$tail])[$tail]['label'] : 'رقم مخفي'; try { Mutqan_Store::insert('_push', ['target' => ['role' => 'owner'], 'title' => '☎️ ' . $t . ': ' . $n, 'body' => mb_substr($s, 0, 300), 'url' => $u ?: home_url('/calls/#cc'), 'sound' => 'bell', 'priority' => 'high', 'event' => 'call_center', 'from' => 'system'], null, ['expiresAt' => gmdate('c', time() + DAY_IN_SECONDS)], ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user']); } catch (\Throwable $e) { error_log('[mwc-cc] ' . $e->getMessage()); } }
+    static function ring($t, $tail, $s, $u = '') { $n = $tail !== '' ? MWC_Calls::people([$tail])[$tail]['label'] : 'رقم مخفي'; MWC_Notif::call('call_center', '☎️ ' . $t . ': ' . $n, $s, $u ?: home_url('/calls/#cc'), DAY_IN_SECONDS, $tail !== '' ? ['tel' => MWC_Calls::local($tail)] : []); }
     static function f($k) { return MWC_Rec::f('cc-' . $k); }
     static function rec($b) {
         global $wpdb; $r = self::row($b['uid'] ?? ''); if (!$r) throw new Exception('المكالمة مش موجودة'); if ($r['k'] !== '') return ['ok' => true, 'dup' => true]; $i = (int) ($b['i'] ?? -1); $n = (int) ($b['n'] ?? 0); $raw = base64_decode((string) ($b['b'] ?? ''), true); $sha = (string) ($b['sha'] ?? ''); if (!$raw || $n < 1 || $n > 40 || $i < 0 || $i >= $n || strlen($raw) > 2097152 || !preg_match('/^[a-f0-9]{64}$/', $sha)) throw new Exception('جزء غير صالح');

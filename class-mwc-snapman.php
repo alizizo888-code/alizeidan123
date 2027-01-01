@@ -82,7 +82,7 @@ class MWC_Snapman {
         foreach (self::SLOTS as $i => $s) {
             if ($h !== $s['h'] || ($o['rem'][$i] ?? '') === $day) continue; $o['rem'][$i] = $day; self::put(['rem' => $o['rem']]); $left = 0;
             foreach (self::packs() as $x) if (($x['day'] ?? '') === $day && (int) ($x['slot'] ?? -1) === $i && empty($x['done'])) { $c = self::chan($x['cid'] ?? ''); if ($c && !empty($c['auth']['token'])) { self::auto($c, $x); continue; } $left++; }
-            if ($left && class_exists('MWC_Watch')) MWC_Watch::push(['tag' => 'snap' . $i, 'title' => '👻 ' . $s['t'] . ' جاهزة', 'body' => $left . ' منشورات. افتح ودوس «انشر الدفعة».', 'url' => home_url('/publish/?snap=1')]);
+            if ($left && class_exists('MWC_Watch')) MWC_Watch::push(['app' => 'owner', 'tag' => 'snap' . $i, 'title' => '👻 ' . $s['t'] . ' جاهزة', 'body' => $left . ' منشورات. افتح ودوس «انشر الدفعة».', 'url' => home_url('/publish/?snap=1')]);
             return;
         }
     }

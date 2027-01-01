@@ -47,7 +47,7 @@ class MWC_Cont {
         $miss = self::miss($r, $a); $new = ''; if ($r['ord'] === '' && $st === '' && !isset($miss['service']) && !isset($miss['time'])) try { $new = (string) MWC_CC::make($r, $a)['number']; if ($new !== '') { $wpdb->update(MWC_CC::t(), ['ord' => $new, 'st' => ''], ['id' => $r['id']]); $r['ord'] = $new; } } catch (\Throwable $e) { error_log('[mwc-cont] طلب: ' . $e->getMessage()); } elseif ($got && preg_match('/^\d+$/', $r['ord'])) self::order($r['ord'], $a, $got);
         if ($say === '' || self::badprice($say, $a)) { $k = array_key_first($miss); $say = ($got ? 'وصلت، شكرًا لك ✅' . "\n" : '') . ($st === 'human' ? 'أبلّغ الفريق الآن ويتواصل معك.' : ($k ? self::ask($k, $r) : 'طلبك كامل عندنا ✅ والفني يتواصل معك.')); } elseif (isset($miss['loc']) && $st === '' && !preg_match('/loc=/', $talk . $say) && ($l = MWC_Ring::loc_link($r)) !== '') $say .= "\n📍 حدّد موقعك بضغطة:\n" . $l;
         if ($new !== '') $say .= "\n📋 رقم طلبك: " . $new; if ((int) $wpdb->get_var($wpdb->prepare("SELECT MAX(id) FROM $mt WHERE chat_id=%d AND direction='in'", $c)) > $id) return; self::send($c, $say); $s = self::all()[$t] ?? null; if (!$s) return; $s['n'] = $n + 1; self::put($t, $s);
-        if ($st === 'human') { self::put($t, null); MWC_CC::ring('العميل محتاجك على الواتساب', $t, mb_substr((string) $last['body'], 0, 200), class_exists('MWC_Line') ? MWC_Line::link($c) : home_url('/wa-center/?chat=' . $c)); }
+        if ($st === 'human') { self::put($t, null); MWC_Notif::wa($c, '🙋 العميل محتاجك: ' . MWC_Calls::people([$t])[$t]['label'], (string) $last['body'], class_exists('MWC_Line') ? MWC_Line::link($c) : home_url('/wa-center/?chat=' . $c)); }
     }
     /** اللي العميل كمّله على الواتساب بينزل على الطلب */
     static function order($no, $a, $got) {

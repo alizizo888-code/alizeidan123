@@ -2,7 +2,7 @@
 if (!defined('ABSPATH')) exit;
 /**
  * 📱 التليفون وسيط (علي 2026-12-29): تطبيق «مكالمات أكسجين» بيبقى بين علي والسيستم والواتساب.
- *  - hub_feed: كل إشعارات المالك في قايمة واحدة (طلبات وعمليات، واتساب، فلوس، مكالمات) + الأوامر المستنية التليفون.
+ *  - hub_feed: إشعارات المكالمات بس + الأوامر المستنية التليفون (MWC_Notif بيقسم الباقي).
  *  - hub_ask: نفس مساعد واتس 31 (MWC_Self) بنفس الأدوات وبنفس «أيوه» قبل أي حاجة بتوصل لعميل. الرد بيتجهز في الخلفية وبيتسحب بـ hub_ans.
  *  - phone_call: المساعد (من التطبيق أو واتس 31) يجهّز المكالمة على التليفون، وعلي بيضغط. مفيش مكالمة بتطلع لوحدها.
  *  - المساعد والإشعارات محتاجين دخول المالك فوق ربط الجهاز، فتليفون موظف مربوط ما يشوفهمش.
@@ -22,28 +22,18 @@ class MWC_Phone {
     }
     /** كل حاجة جديدة، الأقدم الأول. المؤشر رقم لكل مصدر عشان مفيش إشعار يضيع أو يتكرر */
     static function hub_feed($b) {
-        global $wpdb; self::owner(); self::install(); MWC_Calls::install(); $c = is_array($b['cur'] ?? null) ? $b['cur'] : null; $o = []; $n = []; $now = time(); $doc = class_exists('Mutqan_Store') ? Mutqan_Store::table('docs') : '';
-        $src = [
-            'ops' => $doc ? [$doc, 'pk', "coll='_push'"] : null, 'money' => get_option('mwc_money_db') ? [MWC_Store::t('money'), 'id', "dir='in'"] : null, 'call' => [MWC_Store::t('calls'), 'id', "dir='miss' AND tail<>''"], 'do' => [self::t(), 'id', 'done=0'],
-        ];
+        global $wpdb; self::owner(); self::install(); MWC_Calls::install(); $c = is_array($b['cur'] ?? null) ? $b['cur'] : null; $o = []; $n = []; $now = time(); 
+        MWC_Notif::seen(); $src = ['call' => [MWC_Store::t('calls'), 'id', "dir='miss' AND tail<>''"], 'do' => [self::t(), 'id', 'done=0']];   // المكالمات بس: الطلبات والفلوس لتطبيق المالك، والمحادثات لتطبيق الواتساب
         foreach ($src as $k => $s) { if (!$s) continue; [$tb, $id, $w] = $s; if (!isset($c[$k])) { $n[$k] = (int) $wpdb->get_var("SELECT MAX($id) FROM $tb"); continue; }   // أول مرة: من دلوقتي، من غير القديم
             $R = $wpdb->get_results($wpdb->prepare("SELECT * FROM $tb WHERE $w AND $id>%d ORDER BY $id LIMIT 40", (int) $c[$k]), ARRAY_A) ?: []; $n[$k] = $R ? (int) end($R)[$id] : (int) $c[$k];
             $P = in_array($k, ['call'], true) && $R ? MWC_Calls::people(array_column($R, 'tail')) : [];
             foreach ($R as $r) {
-                if ($k === 'ops') { $d = json_decode((string) $r['data'], true); $role = (string) ($d['target']['role'] ?? ''); if (!is_array($d) || !in_array($role, ['owner', 'operations'], true)) continue; $u = (string) ($d['url'] ?? ''); if (($d['event'] ?? '') === 'call_ring' && $now - (int) ($d['rt'] ?? 0) > 75) continue; /* رنة مكالمة خلصت ما تجيش متأخر */ if (($d['event'] ?? '') === 'order_waiting' && !($d = self::waiting($d, $u))) continue; $o[$d['title'] . '|' . ($d['body'] ?? '')] = ['k' => ($d['event'] ?? '') === 'order_pay_match' || ($d['event'] ?? '') === 'order_pay_proof' ? 'money' : 'ops', 'id' => 'o' . $r['pk'], 'ts' => $now, 'title' => (string) $d['title'], 'body' => mb_substr((string) ($d['body'] ?? ''), 0, 400), 'url' => $u === '' ? 'https://desk.oxygen11.com/' : ($u[0] === '#' ? 'https://desk.oxygen11.com/desk.html' . $u : $u)]; }
-                elseif ($k === 'money') $o[] = ['k' => 'money', 'id' => 'm' . $r['id'], 'ts' => (int) $r['ts'], 'title' => 'وصل ' . MWC_Pay::cash($r), 'body' => $r['party'] !== '' ? 'من ' . $r['party'] : $r['bank'], 'url' => home_url('/calls/#money')];
-                elseif ($k === 'call') { $p = $P[$r['tail']]; if (in_array($p['kind'], ['staff', 'other'], true) || $now - (int) $r['ts'] > 7200) continue; $o[] = ['k' => 'call', 'id' => 'c' . $r['id'], 'ts' => (int) $r['ts'], 'title' => 'مكالمة فايتة: ' . $p['label'], 'body' => implode(' · ', array_filter([$p['basis'], $p['topic']])), 'tel' => $p['phone'], 'url' => home_url('/calls/')]; }
+                if ($k === 'call') { $p = $P[$r['tail']]; if (in_array($p['kind'], ['staff', 'other'], true) || $now - (int) $r['ts'] > 7200) continue; $o[] = ['k' => 'call', 'id' => 'c' . $r['id'], 'ts' => (int) $r['ts'], 'title' => 'مكالمة فايتة: ' . $p['label'], 'body' => implode(' · ', array_filter([$p['basis'], $p['topic']])), 'tel' => $p['phone'], 'url' => home_url('/calls/')]; }
                 elseif ($now - (int) $r['at'] < 900) $o[] = ['k' => 'do', 'id' => 'd' . $r['id'], 'ts' => (int) $r['at'], 'title' => 'اتصل: ' . $r['label'], 'body' => 'المكالمة جاهزة، اضغط اتصل', 'tel' => MWC_Calls::local($r['tail']), 'do' => (int) $r['id']];
             }
         }
-        $A = array_filter((array) get_option('mwc_stage_alerts', []), 'is_array'); $max = (int) get_option('mwc_stage_seq', 0); if (isset($c['wa'])) foreach ($A as $a) if ((int) $a['id'] > (int) $c['wa']) $o[] = ['k' => 'wa', 'id' => 'w' . $a['id'], 'ts' => (int) $a['ts'], 'title' => (string) $a['title'], 'body' => mb_substr((string) $a['body'], 0, 400), 'url' => class_exists('MWC_Line') && !empty($a['chat']) ? MWC_Line::link($a['chat']) : home_url('/wa-center/')]; $n['wa'] = max($max, (int) ($c['wa'] ?? 0));
+        $N = MWC_Notif::all(); $n['cc'] = (int) ($N['n'] ?? 0); if (isset($c['cc'])) foreach ((array) ($N['l'] ?? []) as $a) if ($a['id'] > (int) $c['cc'] && $a['x'] > $now) $o[] = ['k' => 'cc', 'id' => 'n' . $a['id'], 'ts' => $a['ts'], 'title' => $a['t'], 'body' => $a['s'], 'url' => $a['u'], 'tel' => $a['tel'] ?? ''];
         $o = array_values($o); usort($o, function ($x, $y) { return $x['ts'] <=> $y['ts']; }); $r = ['items' => $o, 'cur' => $n]; if (!empty($b['sum'])) $r['sum'] = self::sum(); return $r;
-    }
-    /** «طلب منتظر»: برقم الطلب الحقيقي واسم العميل، ومن غير الطلبات اللي اتمسحت أو خلصت (علي 2026-12-30: «إشعارات وهمية») */
-    static function waiting($d, $u) {
-        if (!preg_match('~/order/([\w-]+)~', $u, $m)) return $d; $o = null; foreach (MWC_Calls::orders()['n'] as $x) if ($x['id'] === $m[1]) { $o = $x; break; }
-        if (!$o || in_array($o['status'], ['done', 'completed', 'cancelled', 'canceled', 'rejected', 'closed'], true)) return null; $h = $o['at'] ? (int) floor((time() - $o['at']) / 3600) : 0;
-        $d['title'] = 'طلب ' . $o['no'] . ' لسه من غير فني'; $d['body'] = implode(' · ', array_filter([$o['name'], $o['service'], $h >= 48 ? 'من ' . intdiv($h, 24) . ' يوم' : ($h ? 'من ' . $h . ' ساعة' : '')])); return $d;
     }
     static function sum() { $r = MWC_Calls::report([]); $m = MWC_Money::report([]); $t = $m['tot']['SAR'] ?? ['in' => 0, 'open' => 0]; return ['calls' => $r['calls']['in'], 'work' => $r['n']['work'], 'back' => $r['n']['back'], 'ask' => $r['n']['ask'], 'wa' => $r['n']['wa'], 'money' => $t['in'], 'open' => $t['open'], 'receipts' => count($m['receipts'])]; }
     static function hub_done($b) { global $wpdb; self::owner(); self::install(); $wpdb->update(self::t(), ['done' => time()], ['id' => (int) ($b['id'] ?? 0)]); return ['ok' => true]; }
