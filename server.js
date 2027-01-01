@@ -9,8 +9,10 @@ import {decode, mp3, mu, unmu, Wide} from './audio.js';
 import {writeLine, Ami} from './pbx.js';
 import {openLive} from './live.js';
 import {phrases} from './menu.js';
+import {split as cutAll, status} from './brain.js';
+import {lines, answers} from './bot.js';
 
-const API = process.env.SITE_API || 'https://oxygen11.com/wp-json/mwc/v1', DATA = process.env.DATA_DIR || '/data', PBX = process.env.PBX_DIR || '/pbx', PORT = +(process.env.PORT || 8790), APORT = +(process.env.AUDIO_PORT || 9092), HPORT = +(process.env.PBX_HTTP || 9093), MAX = 3;
+const API = process.env.SITE_API || 'https://oxygen11.com/wp-json/mwc/v1', DATA = process.env.DATA_DIR || '/data', PBX = process.env.PBX_DIR || '/pbx', PORT = +(process.env.PORT || 8790), APORT = +(process.env.AUDIO_PORT || 9092), HPORT = +(process.env.PBX_HTTP || 9093), MAX = 6;
 fs.mkdirSync(DATA + '/calls', {recursive: true}); fs.mkdirSync(PBX, {recursive: true});
 const KF = DATA + '/key'; if (!fs.existsSync(KF)) fs.writeFileSync(KF, randomBytes(32).toString('hex'), {mode: 0o600}); const KEY = fs.readFileSync(KF, 'utf8').trim(), CODE = createHash('sha256').update('code|' + KEY).digest('hex').slice(0, 6).toUpperCase();
 const log = (...a) => console.log(new Date().toISOString().slice(0, 19), ...a);
@@ -20,7 +22,7 @@ async function site(path, body, tries = 1) {
   for (let i = 1; ; i++) { try { const r = await fetch(API + path, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CC-Key': KEY, 'User-Agent': 'OxygenCallCenter/1.0'}, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(60000)}); const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.message || 'site ' + r.status); e.code = r.status; throw e; } return j; } catch (e) { if (i >= tries || (e.code && e.code < 500)) throw e; await new Promise(r => setTimeout(r, 4000 * i)); } }
 }
 async function refresh() {
-  try { cfg = await site('/cc/cfg', {active: active.size, calls: [...active].filter(c => !c.done).map(c => ({uid: c.uid, from: c.from, kind: c.kind, test: c.test, at: Math.floor(c.at / 1000), why: c.human, held: !!c.held})), line: ami ? ami.state : '', clips: have(), station: station ? 1 : 0}); await line(); warm(); }
+  try { cfg = await site('/cc/cfg', {active: active.size, calls: [...active].filter(c => !c.done).map(c => ({uid: c.uid, from: c.from, kind: c.kind, test: c.test, at: Math.floor(c.at / 1000), why: c.human, held: !!c.held})), line: ami ? ami.state : '', clips: have(), brain: cfg ? status(cfg) : null, station: station ? 1 : 0}); await line(); warm(); }
   catch (e) { if (e.code === 401) { cfg = null; try { await site('/cc/hello', {key: KEY}); } catch (x) { log('hello', x.message); } log('مستني الموافقة من صفحة السنترال. الكود:', CODE); } else log('cfg', e.message); }
 }
 async function line() {
@@ -36,11 +38,13 @@ async function speak(t, v = cfg.voice) {
   L = await openLive({url: cfg.liveUrl, key: cfg.key, models: cfg.models, voice: v, tools: false, prompt: 'أنت قارئ نصوص. كل رسالة بتوصلك هي نص عربي. اقراه بصوتك بالحرف وبهدوء، من أوله لآخره، من غير ما ترد عليه ولا تزود ولا تنقص كلمة.', on: {audio: b => A.push(b), interrupted: () => {}, said: (w, x) => { if (w === 'bot') said += x; }, turn: () => end(), closed: () => end(), tool: () => ({})}});
   over.catch(() => {}); try { L.text('اقرا النص ده بالحرف: ' + t); await over; await new Promise(r => setTimeout(r, 900)); } finally { L.close(); } const b = Buffer.concat(A), x = norm(t).split(' '), y = new Set(norm(said).split(' ')), hit = x.filter(w => y.has(w)).length / x.length; if (b.length < 24000) throw new Error('مفيش صوت'); if (hit < 0.6) throw new Error('قال كلام مختلف: ' + said.slice(0, 80)); fs.writeFileSync(f, b); log('صوت جاهز', Math.round(hit * 100) + '%', t.slice(0, 30)); return b;
 }
-let warming = false, coolUntil = 0; async function warm() { if (warming || !cfg || Date.now() < coolUntil) return; warming = true; let bad = 0; for (const k of Object.keys(cfg.texts || {})) for (let i = 0; i < 2 && (!cache.has(k) || cache.get(k).u !== src(k)); i++) try { await clip(k); } catch (e) { bad++; log('صوت', k, e.message); } for (const t of phrases(1, 1)) if (!said.has(t)) try { await tts(t); } catch (e) { bad++; log('قايمة', e.message); if (bad > 3) break; } if (said.size && !warm.ok) { warm.ok = 1; log('جمل القايمة جاهزة', said.size); } if (bad > 3) coolUntil = Date.now() + 10 * 60000; warming = false; }
+let warming = false, coolUntil = 0; async function warm() { if (warming || !cfg || Date.now() < coolUntil) return; warming = true; let bad = 0; for (const k of Object.keys(cfg.texts || {})) for (let i = 0; i < 2 && (!cache.has(k) || cache.get(k).u !== src(k)); i++) try { await clip(k); } catch (e) { bad++; log('صوت', k, e.message); } for (const t of FIX) if (!said.has(t)) try { await tts(t); } catch (e) { bad++; log('قايمة', e.message); if (bad > 3) break; } if (said.size && !warm.ok) { warm.ok = 1; log('جمل القايمة جاهزة', said.size); } let n = 0; for (const t of answers.flatMap(x => cutAll(x))) { if (n >= 3 || active.size || bad > 3) break; if (!fs.existsSync(DATA + '/menu-' + createHash('md5').update(t).digest('hex') + '.pcm')) { n++; try { await tts(t); } catch (e) { bad++; log('رد', e.message); } } }
+  if (bad > 3) coolUntil = Date.now() + 10 * 60000; warming = false; }
 /** جمل القايمة والتقييم: من استوديو الصوت على السيستم، ولو مش متاح بصوت الموظف الآلي. الجملة بتتعمل مرة واحدة */
-const said = new Map(); async function tts(t) {
+const said = new Map(), FIX = new Set([...phrases(1, 1), ...lines]); const making = new Map(); function tts(t) { t = String(t).trim(); if (!making.has(t)) making.set(t, tts1(t).finally(() => making.delete(t))); return making.get(t); }
+async function tts1(t) {
   if (said.has(t)) return said.get(t); const f = DATA + '/menu-' + createHash('md5').update(t).digest('hex') + '.pcm'; let b = null; if (fs.existsSync(f)) b = fs.readFileSync(f);
-  else { try { const r = await site('/cc/say', {t}); if (r.url) { const x = await fetch(r.url, {signal: AbortSignal.timeout(20000)}); if (x.ok) b = await decode(Buffer.from(await x.arrayBuffer())); } } catch (e) { log('say', e.message); } if (!b || b.length < 9600) b = await speak(t); if (b) fs.writeFileSync(f, b); } if (b) said.set(t, b); return b;
+  else { try { const r = await site('/cc/say', {t}); if (r.url) { const x = await fetch(r.url, {signal: AbortSignal.timeout(20000)}); if (x.ok) b = await decode(Buffer.from(await x.arrayBuffer())); } } catch (e) { log('say', e.message); } if (!b || b.length < 9600) b = await speak(t); if (b) fs.writeFileSync(f, b); } if (b && FIX.has(t)) said.set(t, b); return b;
 }
 /** كلام العميل مكتوب */
 async function stt(b8) { const f = DATA + '/stt-' + randomBytes(6).toString('hex'); fs.writeFileSync(f, b8); try { return (await site('/cc/hear', {b: (await mp3(f)).toString('base64')})).text || ''; } finally { fs.rmSync(f, {force: true}); } }
@@ -62,7 +66,8 @@ function begin(o) {
   c.after = async (r, f) => { active.delete(c); hush(c); refresh(); log('خلصت', r.uid.slice(0, 6), r.kind, r.mode, r.dur + 'ث', r.err); fs.writeFileSync(f + '.json', JSON.stringify(r)); try { await upload((p, b) => site(p, b, 3), r, f); fs.unlinkSync(f + '.json'); } catch (e) { log('upload', e.message); } }; log('مكالمة', c.uid.slice(0, 6), c.kind, c.mode); return c;
 }
 /** اللي ما اترفعش وقتها بيترفع بعدين */
-async function retry() { if (!cfg) return; for (const j of fs.readdirSync(DATA + '/calls').filter(x => x.endsWith('.json'))) { const f = DATA + '/calls/' + j; if (Date.now() - fs.statSync(f).mtimeMs < 60000) continue; const raw = f.slice(0, -5); try { if (fs.existsSync(raw)) await upload(site, JSON.parse(fs.readFileSync(f)), raw); fs.unlinkSync(f); } catch (e) { if (Date.now() - fs.statSync(f).mtimeMs > 3 * 864e5) { fs.rmSync(raw, {force: true}); fs.unlinkSync(f); } } } }
+async function retry() { if (!cfg) return; const keep = new Set([...FIX, ...answers.flatMap(x => cutAll(x))].map(t => 'menu-' + createHash('md5').update(t).digest('hex') + '.pcm')); for (const f of fs.readdirSync(DATA)) if (/^(menu-|stt-)/.test(f) && !keep.has(f) && Date.now() - fs.statSync(DATA + '/' + f).mtimeMs > 2 * 864e5) fs.rmSync(DATA + '/' + f, {force: true});   // جمل اتقالت مرة في مكالمة
+  for (const j of fs.readdirSync(DATA + '/calls').filter(x => x.endsWith('.json'))) { const f = DATA + '/calls/' + j; if (Date.now() - fs.statSync(f).mtimeMs < 60000) continue; const raw = f.slice(0, -5); try { if (fs.existsSync(raw)) await upload(site, JSON.parse(fs.readFileSync(f)), raw); fs.unlinkSync(f); } catch (e) { if (Date.now() - fs.statSync(f).mtimeMs > 3 * 864e5) { fs.rmSync(raw, {force: true}); fs.unlinkSync(f); } } } }
 
 /* ---------- تصريح من السيستم: base64url(json).hmac ---------- */
 const used = new Map();
@@ -125,7 +130,7 @@ function web(w) {
       const l = c.link = {w, k: randomBytes(24).toString('hex'), q: []}, put = b => { if (l.w.readyState === 1) l.w.send(b); }; c.io.play = put; c.io.clear = () => put('{"ev":"clear"}'); c.io.hangup = () => setTimeout(() => l.w.close(), 300);
       c.io.event = o => { if (o.ev === 'end') { gone.add(l.k); setTimeout(() => gone.delete(l.k), 60000); } const b = JSON.stringify(o); if (l.w.readyState === 1) l.w.send(b); else if (o.ev !== 'end' && l.q.length < 60) l.q.push(b); }; l.iv = setInterval(() => { if (c.done) return clearInterval(l.iv); put('{"ev":"tk"}'); }, 2000); ev({ev: 'link', k: l.k});
     }
-    if (t.sim) sim = simulate(c, t.sim); c.run();
+    c.brain = ['talk', 'bot'].includes(t.brain) ? t.brain : ''; if (t.sim) sim = simulate(c, t.sim); c.run();
   });
   w.on('close', () => { clearTimeout(T); if (wt) { clearInterval(w.iv); watchers.delete(w); return; } if (jn) { clearInterval(w.iv); jn.ears.delete(ear); jn.dropMate(mine, false); return; } if (st) { clearInterval(st.iv); if (st.c && !st.c.done) st.c.finish('وحدة الاستقبال اتقفلت'); if (station === st) { station = null; log('وحدة الاستقبال قفلت'); refresh(); } return; } if (sim) clearInterval(sim); if (c && c.link) { if (c.link.w === w && !c.done) { clearTimeout(c.lost); c.lost = setTimeout(() => c.finish(c.kind === 'site' ? 'نت العميل قطع' : 'نت التليفون قطع'), +(process.env.NET_MS || 25000)); } return; } if (c) c.finish('العميل قفل'); }); w.on('error', () => {});
 }
