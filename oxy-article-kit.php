@@ -30,6 +30,7 @@ if (!defined('ABSPATH')) { exit; }
 final class Oxy_Article_Kit {
 
     const P = '/home/u283616892/domains/oxygen11.com/public_html/wp-content/plugins/oxygen-ac-automation-new';
+    public static $force = [];
     const MOB = '.top .navcall,.top.tn-light .nav a.navcall{color:#fff!important;background:var(--c)!important}.b.app{background:#f59e0b!important;color:#1f1300!important}@media(max-width:760px){.hero,.hv-photo .ahero,.hv-box .ahero{padding-top:14px!important;padding-bottom:26px!important}.bx,.hcard{padding:18px 16px}.top .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.top .btns .b{justify-content:center;padding:13px 8px;font-size:15px;text-align:center}.top .btns .b.app{grid-column:1/-1;order:-1;font-size:18px;padding:15px}.atext{padding:16px 15px}.toc:not(.abox){flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:10px;align-items:center}.toc:not(.abox) b{display:none}.toc:not(.abox) a{flex:none;background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px}.abody{margin-top:16px}.chips4{margin-top:-14px}#oxc-fab{width:48px!important;height:48px!important;font-size:22px!important;bottom:70px!important}}';
     const SKINS = ['engaz', 'hboob', 'app', 'siantak', 'frost', 'guide', 'pack', 'areas'];
     const CITIES = ['makkah' => 'مكة المكرمة', 'jeddah' => 'جدة'];
@@ -537,6 +538,7 @@ final class Oxy_Article_Kit {
         $hook = class_exists('Oxygen_Network_SEO') && defined('Oxygen_Network_SEO::HOOKS') && isset(Oxygen_Network_SEO::HOOKS[$id]) ? Oxygen_Network_SEO::HOOKS[$id] : 'فنيون مختصون وسعر واضح قبل العمل';
         // the article's number from today's table (equal shares, fixed for the Makkah day), with the article code
         $ln = class_exists('Mutqan_Lines') && method_exists('Mutqan_Lines', 'article_line') ? Mutqan_Lines::article_line($id, $post) : null;
+        if (self::$force) { $color = self::$force[1]; }   // قالب من العشر مواقع بلونه
         $c = $ln && ($ln['wa'] ?? '') !== '' ? ['wa' => $ln['wa'], 'phone' => $ln['phone']] : self::contact($id, 'article|' . $post->ID);
         if ($c['phone'] === '' && $c['wa'] === '') { $c = ['wa' => '966536554731', 'phone' => '0536554731']; }
         $refCode = (string) ($ln['ref'] ?? '');
@@ -583,7 +585,7 @@ final class Oxy_Article_Kit {
         if ($skin === 'hboob') { $o .= '<div class="tbar"><div class="w">' . ($tel ? '<a href="' . $e($tel) . '">📞 ' . $e($c['phone']) . '</a>' : '') . '<span>' . $e($hook) . '</span></div></div>'; }
 
         // header: the skin's own colours, in one of four hero shapes
-        $v = self::article_variant($post);
+        $v = self::article_variant($post); if (self::$force) { $v['tone'] = 'brand'; }
         if ($skin === 'alfa') { $v['tone'] = 'light'; }
         $kick = self::$job ? self::$job[2] : ['engaz' => 'دليل ' . $brand, 'hboob' => 'حلول التكييف', 'app' => 'اقرأ واطلب من التطبيق', 'siantak' => 'وصول سريع', 'frost' => 'خبرة التبريد', 'guide' => 'دليل عملي', 'pack' => 'صيانة دورية', 'areas' => $place, 'alfa' => 'مشاريع وصيانة التكييف'][$skin];
         $kickH = $skin === 'frost' || $skin === 'areas' || $skin === 'siantak' ? '<span class="pill">' . $e($kick) . '</span>' : $e($kick);

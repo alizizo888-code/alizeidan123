@@ -1,33 +1,45 @@
 <?php
 /**
  * قوالب علي للمقالات على كل المواقع من ملف واحد (أكسجين + متقن + الفرعيين) — 2027-01-01.
- * - الـ40 قالب بتوع 12 ديسمبر (8 تصميمات × 5 أشكال: الكلاسيكي، الأسود الذهبي، الأبيض الثلجي، الزمردي، الصناعي) = wp-content/oxy-tpl/oxygen-article-template-v4.php على أكسجين. 8 من كل 10 مقالات.
- * - قوالب 26 ديسمبر التسعة = oxy-article-kit.php. 2 من كل 10، ومقالات الخزانات والتنظيف والكور كلها.
+ * كل قوالب علي شغالة بالدور (59):
+ *   1..40  = قوالب 12 ديسمبر (8 تصميمات × 5 أشكال) = wp-content/oxy-tpl/oxygen-article-template-v4.php على أكسجين. 5 من كل 10.
+ *   41..49 = القوالب التسعة (oxy-article-kit.php) بلون الموقع، والرأس والمتن والخلفية بيتبدلوا. 3 من كل 10.
+ *   50..59 = قوالب العشر مواقع الكاملة (إتقان، أمانة، السريع…) بألوانها. 2 من كل 10.
+ *   مقالات الخزانات والتنظيف والكور: من 41..59 بس.
  * - المقال من 2026-12-26 وطالع. الأقدم زي ما هو. عرض بس: المخزّن والروابط ما بيتغيروش. القالب الأبيض ما يتستخدمش للجديد.
- * معاينة: ?oxyv=1..40 (من غير فهرسة). الإيقاف لموقع: update_option('oxy_skin_articles','0').
+ * معاينة: ?oxyv=1..59 (من غير فهرسة). الإيقاف لموقع: update_option('oxy_skin_articles','0').
  */
 if (!defined('ABSPATH')) { exit; }
 if (!class_exists('Oxy_Article_Skin')) {
 final class Oxy_Article_Skin {
     const TPL = '/home/u283616892/domains/oxygen11.com/public_html/wp-content/oxy-tpl/oxygen-article-template-v4.php';
     const APP = 'https://oxygen11.com/wp-content/plugins/oxygen-ac-automation-new/app/index.html';
+    const NINE = ['engaz', 'hboob', 'app', 'siantak', 'frost', 'guide', 'pack', 'areas', 'alfa'];
+    const TEN = [['engaz', '#a02f16'], ['hboob', '#a07f16'], ['app', '#71a016'], ['siantak', '#21a016'], ['frost', '#16a05c'], ['guide', '#1694a0'], ['pack', '#1644a0'], ['areas', '#3916a0'], ['engaz', '#8a16a0'], ['hboob', '#a01667']];   // إتقان، أمانة، السريع، الحجاز، بروج، النخيل، روابي، الفجر، المرسى، ثقة
     static function boot() { add_action('template_redirect', [__CLASS__, 'route'], 0); }
     static function kit() { if (!class_exists('Oxy_Article_Kit')) { $f = __DIR__ . '/oxy-article-kit.php'; if (!is_readable($f)) { return false; } require_once $f; } return class_exists('Oxygen_Network'); }
     static function route() {
         if (!is_singular('post') || is_admin() || is_feed() || is_preview() || isset($_GET['oxyskin']) || isset($_GET['oxyt']) || isset($_GET['oxytpl']) || get_option('oxy_skin_articles', '1') === '0') { return; }
-        $prev = isset($_GET['oxyv']) ? (int) $_GET['oxyv'] : 0; if ($prev < 1 || $prev > 40) { $prev = 0; } $h = '';
+        $prev = isset($_GET['oxyv']) ? (int) $_GET['oxyv'] : 0; if ($prev < 1 || $prev > 59) { $prev = 0; } $h = '';
         try {
             if (!self::kit()) { return; } $p = get_queried_object(); if (post_password_required($p) || (!$prev && !Oxy_Article_Kit::article_wanted($p))) { return; }
-            $h = Oxy_Article_Kit::article_page($p, Oxy_Article_Kit::article_plan($p)['skin'], $prev > 0); $t = $prev ?: self::pick($p);
-            if ($t) { try { $x = self::tpl($p, $t, $h); if ($x !== '') { $h = $x; } } catch (Throwable $e) { error_log('oxy-article-skin 40: ' . $e->getMessage()); } }
+            $t = $prev ?: self::pick($p); $k = $t > 40 && $t < 50 ? self::NINE[$t - 41] : ''; if ($t >= 50) { list($k, $c) = self::TEN[$t - 50]; Oxy_Article_Kit::$force = [$k, $c]; }
+            $h = Oxy_Article_Kit::article_page($p, $k ?: Oxy_Article_Kit::article_plan($p)['skin'], $prev > 0);
+            if ($t <= 40) { try { $x = self::tpl($p, $t, $h); if ($x !== '') { $h = $x; } } catch (Throwable $e) { error_log('oxy-article-skin 40: ' . $e->getMessage()); } }
         } catch (Throwable $e) { error_log('oxy-article-skin: ' . $e->getMessage()); rewind_posts(); return; }   // أي عطل: القالب العادي يشتغل
         status_header(200); header('Content-Type: text/html; charset=utf-8'); echo $h; exit;
     }
-    /** رقم القالب 1..40، أو 0 = واحد من التسعة. مقالات نفس اليوم ورا بعض ما بتاخدش نفس التصميم ولا نفس الشكل. */
+    /** رقم القالب 1..59. المقالات ورا بعض بتتبدل بين المجموعات (40 ← تسعة ← 40 ← عشرة…)، ومفيش قالب بيتكرر في نفس اليوم، وكل يوم بيكمّل الدور من مكان تاني. */
     static function pick($p) {
-        $m = (array) get_post_meta($p->ID, '_oxyd', true); if (($m['type'] ?? '') === 'field') { return 0; }
-        $s = (int) sprintf('%u', crc32('t40|' . home_url('/') . substr((string) $p->post_date, 0, 10))); $n = Oxy_Article_Kit::article_ordinal($p); $l = ($s + $n * 3) % 10;
-        return $l > 7 ? 0 : ((intdiv($s, 10) + $n) % 5) * 8 + $l + 1;
+        $m = (array) get_post_meta($p->ID, '_oxyd', true); $f = ($m['type'] ?? '') === 'field';
+        $d = intdiv((int) strtotime(substr((string) $p->post_date, 0, 10) . ' 00:00:00 UTC'), 86400); return self::slot($d, (int) sprintf('%u', crc32('t59|' . home_url('/'))), Oxy_Article_Kit::article_ordinal($p), $f);
+    }
+    static function slot($d, $s, $n, $f = false) {
+        $o = ($s + $d * 3) % 10; $c = ['T' => 0, 'K' => 0, 'S' => 0]; $w = 'T';
+        for ($i = 0; $i <= $n; $i++) { $w = 'TKTSTKTSTK'[($o + $i) % 10]; $c[$w]++; }
+        if ($w === 'T' && !$f) { $t = $s % 40 + $d * 15 + $c['T']; return ($t * 11) % 40 + 1; }   // 11: تصميم غير وشكل غير كل مرة، وبيلف على الأربعين كلهم
+        if ($w === 'T') { return 41 + ($s + $d * 4 + 4 + $n) % 9; }
+        return $w === 'K' ? 41 + ($s + $d * 4 + $c['K']) % 9 : 50 + ($s + $d * 3 + $c['S'] * 3) % 10;
     }
     static function body($c) {   // متن المقال للقالب: من غير مسار الصفحة، والأسئلة بالشكل اللي القالب بيحوّله أكورديون
         $c = preg_replace('#<nav class="oxyd-crumbs">.*?</nav>#su', '', do_shortcode((string) $c)); $q = '';
