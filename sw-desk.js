@@ -29,6 +29,7 @@ self.addEventListener('push', (e) => {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close()
   const url = e.notification.data && e.notification.data.url ? String(e.notification.data.url).replace(/^#/, '') : ''
+  if (/^https:\/\//.test(url)) { e.waitUntil(clients.openWindow(url)); return } // mq-abs
   // Open the alert inside THIS app only (its scope is its own page: desk.html / desk-ops.html / desk-tech.html / desk-wa.html).
   const page = self.registration.scope
   e.waitUntil((async () => {

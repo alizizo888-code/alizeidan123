@@ -26,6 +26,8 @@ RewriteRule ^api/(.*)$ api/index.php?r=$1 [QSA,L]
 RewriteRule ^(m|idara|edara)/?$ desk.html [L]
 RewriteRule ^(ops|amaliyat)/?$ desk-ops.html [L]
 RewriteRule ^(sites|mawaqi)/?$ sites.html [L]
+# «الأسعار الآلية» (owner, 2026-12-22)
+RewriteRule ^(prices|asaar|price)/?$ prices.html [L]
 # «واتساب الإدارة»: its own address (wa.oxygen11.com) and a short path on this one.
 RewriteRule ^(wa|whatsapp|watsap)/?$ desk-wa.html [L]
 RewriteCond %{HTTP_HOST} ^wa\. [NC]
@@ -46,6 +48,11 @@ Header set Cache-Control "no-cache"
 # The panel's own script and style keep one name across releases, so a browser left to guess
 # keeps the old ones — an update reached the server and never reached the owner's screen.
 <FilesMatch "^(app\.js|app\.css|sw\.js|sw-desk\.js)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+# Built chunks get patched in place on the server (same file name), so they are revalidated every time
+# (a quick 304 when unchanged) instead of a browser/CDN keeping a stale copy (2026-12-22).
+<FilesMatch "\.(js|css)$">
 Header set Cache-Control "no-cache"
 </FilesMatch>
 </IfModule>
@@ -77,7 +84,7 @@ Header set Content-Security-Policy "default-src 'self'; img-src 'self' data:; st
 <IfModule mod_headers.c>
 # Map tiles (2026-11-21): OSM + CARTO (street fallback) + Esri (satellite). Each tile <img> carries its own
 # referrerpolicy, because OSM refuses tiles requested with no Referer (the page itself stays no-referrer).
-<FilesMatch "^(desk|desk-ops|desk-tech|index)\.html$">
+<FilesMatch "^(desk|desk-ops|desk-tech|index|prices)\.html$">
 # These pages answer hotline calls (and use voice input), so the microphone is allowed for this origin only.
 # With microphone=() the browser refused the mic the moment operations pressed "answer": the call rang, then failed.
 Header set Permissions-Policy "camera=(), microphone=(self), geolocation=(self)"

@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>خدمات وأسعار المكيفات — أكسجين</title>
+<style>
+:root{--bg:#070b14;--card:#0f172a;--line:#1e293b;--tx:#e2e8f0;--mut:#94a3b8;--acc:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--bad:#f43f5e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1220ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1}a.back{color:var(--acc);text-decoration:none;font-size:14px}
+main{max-width:1050px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.card h2 .sp{flex:1}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+input,textarea,select{background:#020617;border:1px solid #334155;color:var(--tx);border-radius:10px;padding:8px 10px;font:inherit}
+input[type=number]{width:120px}textarea{width:100%;min-height:120px;direction:rtl}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px;text-align:center}th{color:var(--mut);font-weight:600}
+.btn{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}.btn.sm{padding:6px 10px;font-size:13px}
+.b1{background:var(--acc);color:#04121f}.b2{background:var(--ok);color:#03200f}.b3{background:#334155;color:var(--tx)}.b4{background:var(--warn);color:#1f1300}.b5{background:#1e3a8a;color:#dbeafe}
+.bar{display:flex;gap:10px;flex-wrap:wrap;position:sticky;bottom:0;background:#070b14ee;padding:10px 0}
+.msg{padding:10px;border-radius:10px;margin:8px 0;display:none;position:sticky;top:56px;z-index:4}.msg.ok{display:block;background:#052e16;border:1px solid #166534}.msg.err{display:block;background:#4c0519;border:1px solid #9f1239}
+.hint{color:var(--mut);font-size:13px;margin:4px 0}.grid{overflow-x:auto}
+td input{width:90px}td.lb{text-align:right}td.lb input{width:100%}
+.thumb{width:120px;height:80px;object-fit:cover;border-radius:10px;border:1px solid #334155;background:#020617}
+.pick{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:flex;align-items:center;justify-content:center}
+.pick>div{background:#0f172a;border:1px solid #334155;border-radius:16px;width:min(900px,95vw);max-height:88vh;overflow:auto;padding:14px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}.pg img{width:100%;height:100px;object-fit:cover;border-radius:10px;cursor:pointer;border:2px solid transparent}.pg img:hover{border-color:var(--acc)}
+.tag{font-size:11px;background:#1f1300;color:#fbbf24;border-radius:999px;padding:1px 8px}
+</style>
+</head>
+<body>
+<header><h1>❄️ خدمات وأسعار المكيفات <small style="font-size:12px;color:#94a3b8">— مكان واحد لكل الأسعار والعروض</small></h1><a class="back" href="./desk.html#/staff">↩ رجوع للديسك</a></header>
+<main>
+<div id="login" class="card" style="display:none"><h2>لازم تسجّل دخول الديسك الأول</h2><p class="hint">افتح الديسك وادخل بحساب المالك، وبعدين ارجع للصفحة دي.</p><a class="btn b1" href="./desk.html">فتح الديسك</a></div>
+<div id="msg" class="msg"></div>
+
+<div class="card">
+  <h2>📥 إدخال الأسعار كداتا</h2>
+  <p class="hint">اكتب كل خدمة في سطر: الاسم، سعر أول مكيف، ونسبة الزيادة لكل مكيف زيادة. دوس «طبّق الداتا» والأعداد كلها بتتحسب لوحدها. مثال:</p>
+  <textarea id="bulk" style="min-height:110px" placeholder="غسيل 100 40%
+شباك 60 65%
+تركيب 200 75%
+نقل 20%
+فك 80
+خصم 12.5
+ضريبة 15"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn b4" id="parse">⚡ طبّق الداتا</button><span class="hint">بيتفهم: غسيل، شباك، تركيب، نقل (٪ على التركيب)، فك (سعر المكيف)، خصم (أقصى خصم ٪)، ضريبة، كاسيت/مخفي.</span></div>
+</div>
+
+<div class="card">
+  <h2>⚙️ القواعد <span class="sp"></span><button class="btn b1 sm" data-save="prices">💾 حفظ الأسعار والجدول</button></h2>
+  <div class="row">
+    <label>🧼 غسيل سبليت: أول مكيف<input type="number" id="wash_base" min="0"></label>
+    <label>كل مكيف زيادة ٪<input type="number" id="wash_pct" min="0" step="0.5"></label>
+    <label>🪟 شباك: أول مكيف<input type="number" id="win_base" min="0"></label>
+    <label>كل زيادة ٪<input type="number" id="win_pct" min="0" step="0.5"></label>
+    <label>🔧 تركيب: أول مكيف<input type="number" id="inst_base" min="0"></label>
+    <label>كل زيادة ٪<input type="number" id="inst_pct" min="0" step="0.5"></label>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <label>🚚 فك ونقل وتركيب: زيادة ٪<input type="number" id="movePct" min="0"></label>
+    <label>🔩 فك فقط: سعر المكيف<input type="number" id="removeUnit" min="0"></label>
+    <label>🧊 باقي الأنواع (لو النوع مالوش سعر)<input type="number" id="other1" min="0"></label>
+    <label>🤝 أقصى خصم للبوت ٪<input type="number" id="maxDiscountPct" min="0" step="0.5"></label>
+    <label>🧾 الضريبة ٪<input type="number" id="vatPct" min="0"></label>
+  </div>
+  <p class="hint">السعر بيتقرّب لأقرب 5 ريال. مثال: تركيب 200 وزيادة 75٪ = 200 / 350 / 500 / 650، وكل مكيف بعد كده +150.</p>
+</div>
+
+<div class="card grid">
+  <h2>👀 معاينة الأسعار لحد 10 مكيفات <span class="sp"></span><button class="btn b1 sm" data-save="prices">💾 حفظ الأسعار والجدول</button></h2>
+  <p class="hint">أي رقم في الغسيل أو التركيب (والشباك لحد 3) تقدر تغيّره بإيدك. الرقم اللي تظبطه بيبقى برتقالي وبيثبت للعدد ده بس، وباقي الأعداد ماشية مع القاعدة. ↺ يرجّعه للقاعدة. ⚠️ لو رقم أقل من العدد اللي قبله.</p>
+  <table><thead><tr><th>العدد</th><th>غسيل سبليت</th><th>شباك</th><th>تركيب</th><th>فك ونقل وتركيب</th><th>فك فقط</th><th>تركيب شامل الضريبة</th></tr></thead><tbody id="prev"></tbody></table>
+</div>
+
+<div class="card grid">
+  <h2>🧊 غسيل باقي الأنواع (كونسيلد، داكت، مركزي…) <span class="sp"></span><button class="btn b4 sm" id="genTypes">⚡ اقتراح أسعار</button><button class="btn b1 sm" data-save="types">💾 حفظ الأنواع</button></h2>
+  <p class="hint">زي جدول السبليت بالظبط: اكتب سعر <b>مكيف واحد</b> لكل نوع، والأعداد اللي بعده بتتحسب لوحدها (العدد × السعر). عايز سعر مختلف لعدد كبير؟ اكتبه في خانته بإيدك وهيبقى برتقالي. السبليت والشباك جدولهم فوق.</p>
+  <div class="row" style="margin:6px 0"><input id="newType" placeholder="اسم نوع جديد" style="width:180px"><button class="btn b3 sm" id="addType">➕ إضافة نوع</button></div>
+  <table><thead><tr><th>النوع</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody id="types"></tbody></table>
+</div>
+
+<div class="card">
+  <h2>➕ إعدادات إضافية <span class="sp"></span><button class="btn b1 sm" data-save="extras">💾 حفظ الإعدادات</button></h2>
+  <div class="row">
+    <label>🚗 كشفية الزيارة<input type="number" id="visitFee" min="0"></label>
+    <label>🔩 تأسيس مواسير نحاس (0 = بعد المعاينة)<input type="number" id="pipe" min="0"></label>
+    <label>خصم غسيل داخلي فقط ×1<input type="number" id="innerOff1" min="0"></label>
+    <label>×2<input type="number" id="innerOff2" min="0"></label>
+    <label>×3<input type="number" id="innerOff3" min="0"></label>
+    <label>🛡️ ضمان شهر (للوحدة)<input type="number" id="w1" min="0"></label>
+    <label>ضمان شهرين<input type="number" id="w2" min="0"></label>
+    <label>ضمان 3 شهور<input type="number" id="w3" min="0"></label>
+  </div>
+</div>
+
+<div class="card grid">
+  <h2>🏷️ العروض <span class="sp"></span><button class="btn b5 sm" id="autoImg">🎨 صور تلقائية مختلفة لكل العروض</button><button class="btn b1 sm" data-save="offers">💾 حفظ العروض</button></h2>
+  <p class="hint">العميل لما يضغط على العرض بيتحول على الواتساب على طول برسالة فيها تفاصيل العرض وموقعه، والطلب بيتسجل عندك. «👁️ معاينة» بتوريك الرسالة دي. الصورة بتظهر في البانر وكارت العرض. «🎨 صور تلقائية» بيختار لكل عرض صورة مختلفة من مكتبة الصور حسب فكرته (حتى العروض المتكررة).</p>
+  <div id="offers"></div><datalist id="acTypes"></datalist>
+  <script>window.__mqPreviewOnly=1;window.__MUTQAN__={api:'https://oxygen11.com/wp-json/mutqan/v1',brand:{id:'oxygen'}}</script><script src="./mq-offers.js?v=20261223f" defer></script>
+  <div class="row" style="margin-top:8px"><button class="btn b3" id="addOffer">➕ عرض جديد</button></div>
+</div>
+
+<div class="card grid">
+  <h2>🛠️ الأعطال والصيانة <span class="sp"></span><button class="btn b4 sm" id="genFaults">⚡ توليد أعطال آلي</button><button class="btn b1 sm" data-save="faults">💾 حفظ الأعطال</button></h2>
+  <div class="row" style="margin:6px 0;align-items:center"><label style="flex-direction:row;align-items:center;gap:8px;font-size:15px;color:#e2e8f0">أسعار الأعطال لمكيف: <select id="faultType"></select></label><span class="hint" id="ftHint"></span></div>
+  <p class="hint">«من – إلى» = سعر حل العطل للعميل (القطعة والتركيب والضمان). اختار النوع من فوق واكتب أسعاره؛ أي خانة فاضية في نوع غير السبليت = نفس سعر السبليت. «⚡ توليد أعطال آلي» بيضيف الأعطال المشهورة اللي مش موجودة عندك من غير أسعار (بعد الكشف) — راجعها واكتب أسعارك واحذف اللي مش عايزه.</p>
+  <table><thead><tr><th>العطل</th><th>من</th><th>إلى</th><th>بعد الكشف</th><th></th></tr></thead><tbody id="faults"></tbody></table>
+  <div class="row" style="margin-top:8px"><button class="btn b3" id="addFault">➕ عطل جديد</button></div>
+</div>
+
+<div class="bar">
+  <button class="btn b1" id="saveAll">💾 حفظ الكل</button>
+  <button class="btn b2" id="pub">🔄 حفظ الكل + تحديث وتعميم على كل المواقع</button>
+  <button class="btn b3" id="reload">↻ تحميل من السيرفر</button>
+</div>
+<p class="hint" id="pubAt"></p>
+<p class="hint">التعميم: الموقع والتطبيق ومتقن والـ 22 موقع والديسك والمساعد الذكي وبوت الواتساب كلهم بيقروا الأسعار من مكان واحد في المركز. الزرار الأخضر بيحفظ وبيمسح الكاش في المركز، وبيبعت أمر مسح الكاش لكل مواقع الشبكة.</p>
+</main>
+<script>
+(function(){
+var API='https://oxygen11.com/wp-json/mutqan/v1/prices',MEDIA='https://oxygen11.com/wp-json/wp/v2/media';
+var $=function(id){return document.getElementById(id)};
+function tok(){var k=['desk_sess_oxygen','desk_sess_mutqan'];for(var i=0;i<k.length;i++){try{var s=JSON.parse(localStorage.getItem(k[i])||'null');if(s&&s.token)return s.token}catch(e){}}
+ try{return localStorage.getItem('oxygen:mutqan_token')||localStorage.getItem('mutqan:mutqan_token')||''}catch(e){return''}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function num(id){var v=$(id).value;return v===''?null:Number(v)}
+function r5(x){return Math.round(x/5)*5}
+function at(b,p,q){return r5(b*(1+(q-1)*p/100))}
+function show(t,ok){var m=$('msg');m.textContent=t;m.className='msg '+(ok?'ok':'err')}
+function call(body){var t=tok();if(!t){$('login').style.display='block';return Promise.reject(new Error('سجّل دخول الديسك الأول'))}
+ return fetch(API,{method:'POST',headers:{'Content-Type':'application/json','X-Mutqan-Token':t},body:JSON.stringify(body),credentials:'omit',cache:'no-store'}).then(function(r){return r.json().then(function(j){if(!r.ok||j.error){if(r.status===401||r.status===403)$('login').style.display='block';throw new Error(j.error&&j.error.message||('HTTP '+r.status))}return j.data})})}
+
+var DATA={},dirty={},OV={wash:{},inst:{},win:{}},faults=[],delFaults=[],offers=[],typeWash={},typeFix={},typeOv={},typeFaults={},EXTRA=[],tfDirty=0,touched={};
+var F=['wash_base','wash_pct','win_base','win_pct','inst_base','inst_pct','movePct','removeUnit','other1','maxDiscountPct','vatPct'];
+var X=['visitFee','pipe','innerOff1','innerOff2','innerOff3','w1','w2','w3'];
+var TYPES=['شباك','كونسيلد','داكت','باكيدج','مركزي','دولابي','كاسيت','غرفة تبريد وتجميد'];
+var MODES={wash:'غسيل',install:'تركيب',maintenance:'صيانة'};
+
+/* ---------- preview with hand-set prices ---------- */
+var PK={wash:'wash',win:'win',inst:'install'},EDIT={wash:10,win:3,inst:10};
+function ruleVal(s,q){var b=num(s+'_base'),p=num(s+'_pct');return b?at(b,p||0,q):0}
+function baseVal(s,q){var srv=((DATA.preview||[])[q-1]||{})[PK[s]],was=((DATA.overrides||{})[s]||{})[q];if(dirty[s]||was!=null||!srv)return ruleVal(s,q)||srv||0;return Math.round(srv)}
+function val(s,q){var o=OV[s][q];return o!=null&&o!==''?+o:baseVal(s,q)}
+function cell(s,q){var v=val(s,q),own=OV[s][q]!=null,pv=q>1?val(s,q-1):0,warn=v&&pv&&v<pv;
+ if(q>EDIT[s])return '<td>'+(v||'—')+'</td>';
+ return '<td style="white-space:nowrap"><input type="number" class="pv" data-s="'+s+'" data-q="'+q+'" value="'+(v||'')+'" style="width:78px;'+(own?'border-color:#f59e0b;background:#1f1300':'')+'" title="'+(own?'سعر متظبط بإيدك':'بيمشي مع القاعدة — غيّره لو عايز')+'">'+(own?' <button class="rs" data-s="'+s+'" data-q="'+q+'" title="رجّعه للقاعدة" style="background:none;border:0;color:#f59e0b;cursor:pointer">↺</button>':'')+(warn?'<div style="color:#f43f5e;font-size:11px">⚠️ أقل من سعر '+(q-1)+'</div>':'')+'</td>'}
+function preview(){var h='',vat=num('vatPct')||0,mv=num('movePct')||0,rm=num('removeUnit');
+ for(var q=1;q<=10;q++){var i=val('inst',q);h+='<tr><td>'+q+'</td>'+cell('wash',q)+cell('win',q)+cell('inst',q)+'<td>'+(i?Math.round(i*(1+mv/100)):'—')+'</td><td>'+(rm?rm*q:'—')+'</td><td>'+(i?Math.round(i*(1+vat/100)):'—')+'</td></tr>'}
+ $('prev').innerHTML=h;drawTypes()}
+$('prev').addEventListener('change',function(e){var t=e.target;if(!t.classList.contains('pv'))return;var s=t.dataset.s,q=+t.dataset.q,v=t.value===''?null:Math.max(0,Math.round(+t.value));
+ if(v==null||v===baseVal(s,q))delete OV[s][q];else OV[s][q]=v;touched.prices=1;preview();if(OV[s][q]!=null)show('✏️ اتظبط سعر '+q+' مكيفات بإيدك — باقي الأعداد ماشية مع القاعدة. دوس «حفظ الأسعار والجدول».',true)});
+$('prev').addEventListener('click',function(e){var t=e.target;if(!t.classList.contains('rs'))return;delete OV[t.dataset.s][t.dataset.q];touched.prices=1;preview()});
+['wash','win','inst'].forEach(function(s){[s+'_base',s+'_pct'].forEach(function(id){$(id).addEventListener('input',function(){dirty[s]=1;touched.prices=1})})});
+F.forEach(function(id){$(id).addEventListener('input',function(){touched.prices=1;preview()})});
+X.forEach(function(id){$(id).addEventListener('input',function(){touched.extras=1})});
+
+/* ---------- per AC type: a table like the split one (price of one unit, counts worked out, any cell hand-set) ---------- */
+function allTypes(){var l=TYPES.filter(function(t){return t!=='شباك'});[typeWash,typeOv,typeFaults].forEach(function(m){Object.keys(m).forEach(function(t){if(l.indexOf(t)===-1&&t!=='سبليت'&&t!=='شباك')l.push(t)})});EXTRA.forEach(function(t){if(l.indexOf(t)===-1)l.push(t)});return l}
+function tVal(t,q){var o=(typeOv[t]||{})[q];if(o>0)return +o;var u=+typeWash[t]||num('other1')||0;return u?u*q:0}
+function drawTypes(){var o1=num('other1');
+ $('types').innerHTML=allTypes().map(function(t){var h='<tr><td class="lb">'+esc(t)+'</td>';
+  for(var q=1;q<=10;q++){var own=q>1&&(typeOv[t]||{})[q]>0,v=q===1?(typeWash[t]||''):tVal(t,q);
+   h+='<td><input type="number" data-t="'+esc(t)+'" data-q="'+q+'" value="'+(v||'')+'" placeholder="'+(q===1?(o1||''):'')+'" style="width:66px;'+(own?'border-color:#f59e0b;background:#1f1300':'')+'"></td>'}
+  return h+'</tr>'}).join('')}
+$('types').addEventListener('change',function(e){var t=e.target,ty=t.dataset.t,q=+t.dataset.q;if(!ty)return;var v=t.value===''?null:Math.max(0,Math.round(+t.value));
+ if(q===1){if(v)typeWash[ty]=v;else delete typeWash[ty]}
+ else{typeOv[ty]=typeOv[ty]||{};var auto=(+typeWash[ty]||num('other1')||0)*q;if(!v||v===auto)delete typeOv[ty][q];else typeOv[ty][q]=v;if(!Object.keys(typeOv[ty]).length)delete typeOv[ty]}
+ touched.types=1;drawTypes()});
+$('addType').onclick=function(){var n=$('newType').value.trim();if(!n)return;if(allTypes().indexOf(n)===-1&&n!=='سبليت'&&n!=='شباك')EXTRA.push(n);$('newType').value='';drawTypes();drawTypeSel();show('➕ اتضاف «'+n+'» — اكتب سعر مكيف واحد ودوس «حفظ الأنواع».',true)};
+// suggestion only, in riyals: bigger / hidden units take more work than a split — the owner reviews before saving
+var SUG={'كونسيلد':1.6,'داكت':1.6,'باكيدج':2,'مركزي':2.5,'دولابي':1.4,'كاسيت':1.3};
+$('genTypes').onclick=function(){var b=num('wash_base')||(DATA.row&&+DATA.row.split1)||0;if(!b){show('اكتب سعر غسيل السبليت الأول.',false);return}
+ Object.keys(SUG).forEach(function(t){if(!(typeWash[t]>0))typeWash[t]=r5(b*SUG[t])});touched.types=1;drawTypes();
+ show('⚡ اتكتبت أسعار مقترحة للأنواع الفاضية بس — عدّل أي رقم، وبعدين «حفظ الأنواع». مفيش حاجة اتحفظت لسه.',true)};
+
+/* ---------- faults ---------- */
+var FT='سبليت';
+function drawTypeSel(){var l=['سبليت','شباك'].concat(allTypes());$('faultType').innerHTML=l.map(function(t){return '<option'+(t===FT?' selected':'')+'>'+esc(t)+'</option>'}).join('')}
+$('faultType').addEventListener('change',function(){FT=this.value;drawFaults()});
+function drawFaults(){var sp=FT==='سبليت',m=typeFaults[FT]||{};$('ftHint').textContent=sp?'':'الخانات الرمادي = سعر السبليت (اكتب فوقها لو سعر '+FT+' مختلف)';
+ $('faults').innerHTML=faults.map(function(f,i){if(f.del)return '';var a=f.noPrice?'':(f.from||''),b=f.noPrice?'':(f.to||''),own=!sp&&f.id&&m[f.id],va=sp?a:(own?m[f.id][0]:''),vb=sp?b:(own?m[f.id][1]:'');
+  return '<tr><td class="lb">'+(f.id||!sp?esc(f.label):'<input data-i="'+i+'" data-k="label" value="'+esc(f.label)+'" placeholder="اسم العطل">')+(f.gen?' <span class="tag">جديد — راجعه</span>':'')+'</td><td><input type="number" data-i="'+i+'" data-k="from" value="'+va+'" placeholder="'+(sp?'':(a||'بعد الكشف'))+'"></td><td><input type="number" data-i="'+i+'" data-k="to" value="'+vb+'" placeholder="'+(sp?'':b)+'"></td><td>'+(sp?'<input type="checkbox" data-i="'+i+'" data-k="noPrice"'+(f.noPrice?' checked':'')+'>':'')+'</td><td>'+(sp?'<button class="btn b3 sm" data-fdel="'+i+'">🗑</button>':'')+'</td></tr>'}).join('')}
+$('faults').addEventListener('input',function(e){var t=e.target,i=+t.dataset.i,k=t.dataset.k,f=faults[i];if(!f||!k)return;
+ if(FT!=='سبليت'){if(!f.id||(k!=='from'&&k!=='to'))return;var m=typeFaults[FT]=typeFaults[FT]||{},c=m[f.id]||[0,0];c[k==='from'?0:1]=+t.value||0;if(!c[0]&&!c[1])delete m[f.id];else m[f.id]=c;touched.faults=1;tfDirty=1;return}
+ if(k==='noPrice'){f.noPrice=t.checked;if(t.checked){f.from='';f.to='';drawFaults()}}
+ else{f[k]=t.value;if((k==='from'||k==='to')&&t.value){f.noPrice=false;var cb=t.closest('tr').querySelector('[data-k=noPrice]');if(cb)cb.checked=false}}
+ f._d=1;touched.faults=1});
+$('faults').addEventListener('click',function(e){var i=e.target.dataset.fdel;if(i==null)return;var f=faults[i];if(f.id){if(!confirm('حذف «'+f.label+'» من قايمة الأعطال؟ (بيتحذف لما تدوس حفظ)'))return;delFaults.push(f.id)}f.del=1;touched.faults=1;drawFaults()});
+$('addFault').onclick=function(){if(FT!=='سبليت'){FT='سبليت';drawTypeSel()}faults.push({label:'',from:'',to:'',noPrice:true,_d:1});touched.faults=1;drawFaults()};
+var GEN=[
+['تنظيف وتسليك خط الصرف (المكيف بينقّط مية)',['بينقط','تسليك صرف','خط الصرف']],['تغيير مضخة تصريف المياه',['مضخة الصرف','مضخة تصريف']],
+['لحام تسريب فريون + شحن',['تسريب فريون','لحام','تهريب فريون']],['تغيير بلف / صمام التمدد',['صمام','بلف']],['تغيير فلتر دراير',['فلتر دراير','درير']],
+['تنظيف كويل المكثف (الخارجي)',['كويل','المكثف الخارجي']],['تغيير موتور المروحة الخارجية',['مروحة الخارجي','موتور خارجي']],['تغيير موتور الريش الداخلي (البلاور)',['بلاور','مروحة داخلي']],
+['تغيير موتور الريشة المتحركة (السوينج)',['سوينج','الريشة المتحركة']],['تغيير ريموت المكيف',['ريموت']],['تغيير حساس الحرارة',['حساس','سينسور']],
+['تغيير كارت / بوردة التحكم',['بوردة','كارت','لوحة التحكم']],['تغيير قاطع / فيوز المكيف',['قاطع','فيوز']],['تمديد / تغيير كيبل الكهرباء',['كيبل','سلك','تمديد كهرباء']],
+['تغيير الكمبروسر الروتاري (سبليت)',['كمبروسر','ضاغط']],['تغيير مكثف الكمبروسر',['مكثف الكمبروسر','كباستور كمبروسر']],['معالجة الصوت والاهتزاز (تثبيت قواعد)',['اهتزاز','صوت','قواعد']],
+['تغيير كاوتش وعوازل المواسير',['عوازل','كاوتش','عزل']],['تمديد مواسير نحاس إضافية (للمتر)',['مواسير زيادة','تمديد مواسير','متر نحاس']],['تركيب حامل / قاعدة الوحدة الخارجية',['حامل','قاعدة','ستاند']],
+['فحص وتشخيص شامل',['فحص','تشخيص','كشف']],['المكيف بيفصل لوحده',['بيفصل','يفصل لوحده']],['المكيف مش بيبرد كويس',['مش بيبرد','ما يبرد','تبريده ضعيف']],
+['ريحة وحشة من المكيف (تعقيم)',['ريحة','رائحة','تعقيم']],['تغيير فلاتر الهواء',['فلتر هواء','فلاتر']],['صيانة غرفة تبريد / تجميد',['غرفة تبريد','ثلاجة','فريزر','تجميد']]];
+$('genFaults').onclick=function(){var have=faults.map(function(f){return String(f.label||'')}).join(' | '),n=0;
+ GEN.forEach(function(g){if(have.indexOf(g[0])!==-1)return;faults.push({label:g[0],words:g[1],from:'',to:'',noPrice:true,_d:1,gen:1});n++});
+ touched.faults=1;drawFaults();show(n?('⚡ اتضاف '+n+' عطل جديد «بعد الكشف» — اكتب أسعارك واحذف اللي مش عايزه، وبعدين «حفظ الأعطال». مفيش حاجة اتحفظت لسه.'):'كل الأعطال الجاهزة موجودة عندك بالفعل.',true)};
+
+/* ---------- offers ---------- */
+function cdEnd(o){var d=+o.days,s=Date.parse(o.startAt||'');if(!(d>0)||!s)return 0;var p=d*864e5,end=s+p,now=Date.now();if(now>end&&o.renew)end=s+Math.ceil((now-s)/p)*p;return end}
+function cdText(o){var end=cdEnd(o);if(!end)return 'مافيش عد تنازلي';return end<=Date.now()?'⛔ العرض خلص (مخفي عن العملاء)':'بينتهي: '+new Date(end).toLocaleString('ar-EG')}
+var OPEN={};
+function fillTypes(){var l=['سبليت','شباك','سبليت أو شباك'].concat(allTypes());offers.forEach(function(o){if(o.acType&&l.indexOf(o.acType)===-1)l.push(o.acType)});$('acTypes').innerHTML=l.map(function(t){return '<option value="'+esc(t)+'">'}).join('')}
+function drawOffers(){fillTypes();var f=function(i,k,lb,v,t,w){return '<label>'+lb+'<input'+(t?' type="'+t+'"':'')+' data-o="'+i+'" data-k="'+k+'" value="'+esc(v)+'" style="width:'+(w||110)+'px"></label>'};
+ $('offers').innerHTML=offers.map(function(o,i){if(o.delete)return '';var sel='<label>الخدمة<select data-o="'+i+'" data-k="acMode">'+Object.keys(MODES).map(function(m){return '<option value="'+m+'"'+(o.acMode===m?' selected':'')+'>'+MODES[m]+'</option>'}).join('')+'</select></label>';
+  var op=OPEN[i]||!o.id,np=+o.oldPrice||normalPrice(o);
+  var head='<div class="row" style="align-items:center;cursor:pointer" data-tog="'+i+'">'+(o.image?'<img src="'+esc(o.image)+'" style="width:54px;height:36px;object-fit:cover;border-radius:8px">':'')+'<b style="flex:1">'+esc(o.title||'عرض')+'</b><span>'+(+o.price||0)+' ر.س'+(np>+o.price?' <s style="color:#94a3b8">'+np+'</s>':'')+'</span><button class="btn b5 sm" data-prev="'+i+'">👁️ معاينة</button><span class="hint">'+(o.active?'مفعّل':'موقوف')+'</span><span>'+(op?'▲':'✏️ تعديل ▼')+'</span></div>';
+  if(!op)return '<div class="card" style="background:#0b1324;padding:10px">'+head+'</div>';
+  return '<div class="card" style="background:#0b1324">'+head+'<div class="row" style="align-items:center;margin-top:8px"><div>'+(o.image?'<img class="thumb" src="'+esc(o.image)+'" alt="">':'<div class="thumb" style="display:flex;align-items:center;justify-content:center;color:#64748b">بدون صورة</div>')+'</div>'
+   +'<div style="display:flex;flex-direction:column;gap:6px"><button class="btn b5 sm" data-img="'+i+'">🖼️ اختيار من مكتبة الصور</button><button class="btn b3 sm" data-imgauto="'+i+'">🎨 صورة تلقائية للفكرة</button>'+(o.image?'<button class="btn b3 sm" data-imgx="'+i+'">✕ شيل الصورة</button>':'')+'</div></div>'
+   +'<div class="row" style="margin-top:8px">'+f(i,'title','اسم العرض',o.title,'',220)+sel+'<label>النوع<input list="acTypes" data-o="'+i+'" data-k="acType" value="'+esc(o.acType)+'" style="width:130px" title="اختار من القايمة أو اكتب نوع جديد"></label>'+f(i,'qty','العدد',o.qty,'number',70)+f(i,'price','سعر العرض',o.price,'number',90)+f(i,'oldPrice','السعر الحقيقي (قبل العرض)',o.oldPrice||normalPrice(o)||'','number',110)+f(i,'badge','الشارة',o.badge,'',140)+f(i,'warranty','الضمان',o.warranty,'',90)+'</div>'+giftUI(o,i)
+   +'<div class="row" style="margin-top:8px">'+f(i,'days','⏳ مدة العرض (أيام)',o.days||'','number',90)
+   +'<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-o="'+i+'" data-k="renew"'+(o.renew?' checked':'')+'> 🔁 تجديد تلقائي بعد ما يخلص</label>'
+   +'<button class="btn b4 sm" data-start="'+i+'">▶️ ابدأ العد من دلوقتي</button><span class="hint">'+cdText(o)+'</span>'
+   +'<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-o="'+i+'" data-k="active"'+(o.active?' checked':'')+'> مفعّل</label>'
+   +'<button class="btn b3 sm" data-del="'+i+'">🗑 حذف</button></div>'
+   +'<label style="margin-top:8px">📋 مزايا وشروط العرض (سطر لكل شرط)<textarea data-o="'+i+'" data-k="terms" style="min-height:100px">'+esc(o.terms)+'</textarea></label>'
+   +'<button class="btn b4 sm" data-gen="'+i+'" style="margin-top:6px">⚡ توليف آلي للشروط</button></div>'}).join('')}
+function setO(i,k,v){offers[i][k]=v;offers[i]._d=1;touched.offers=1}
+$('offers').addEventListener('input',function(e){var t=e.target,i=t.dataset.o;if(i==null||!offers[i]||t.dataset.k==='x'||t.dataset.k==='extrasMore')return;setO(i,t.dataset.k,t.type==='checkbox'?t.checked:t.value)});
+$('offers').addEventListener('change',function(e){var t=e.target,i=t.dataset.o,k=t.dataset.k;if(i==null||!offers[i])return;var o=offers[i];
+ if(k==='x'){var l=(o.extras||[]).filter(function(x){return x!==t.dataset.x});if(t.checked)l.push(t.dataset.x);setO(i,'extras',l);return}
+ if(k==='extrasMore'){var c=(o.extras||[]).filter(function(x){return GIFTS.indexOf(x)!==-1});t.value.split(/[،,\n]+/).forEach(function(x){x=x.trim();if(x&&c.indexOf(x)===-1)c.push(x)});setO(i,'extras',c);return}
+ setO(i,k,t.type==='checkbox'?t.checked:t.value);if(['kind','buyQty','giftQty','giftMode','giftValue','acMode','acType'].indexOf(k)!==-1){applyGift(o);drawOffers()}});
+// gift offers: buy N + M more; the extra units are charged free / half / % / a fixed amount of their normal price (owner, 2026-12-23)
+var GIFTS=['فحص الفريون مجانًا','غسيل الفلاتر','تعقيم وتعطير المكيف','غسيل الوحدة الخارجية','فحص كهرباء المكيف','كشف تسريب المياه'];
+function giftCalc(o){var b=+o.buyQty||0,g=+o.giftQty||0;if(!b||!g)return null;var nb=normalQ(o,b),nt=normalQ(o,b+g);if(!nb)return null;var unit=nt>nb?(nt-nb)/g:nb/b,m=o.giftMode||'free',v=+o.giftValue||0;
+ var c=m==='free'?0:m==='half'?unit/2:m==='pct'?unit*v/100:v;c=m==='fixed'?Math.round(c):Math.floor(c/5)*5;c=Math.min(c,Math.round(unit));return {b:b,g:g,nb:Math.round(nb),nt:Math.round(nt),unit:Math.round(unit),charge:c,total:Math.round(nb+c*g)}}
+function applyGift(o){if(o.kind!=='gift')return;if(!(+o.buyQty))o.buyQty=Math.max(1,(+o.qty||3)-1);if(!(+o.giftQty))o.giftQty=1;var c=giftCalc(o);if(!c)return;
+ o.qty=c.b+c.g;o.price=c.total;o.oldPrice=c.nt;o.giftUnit=c.charge;o.giftNormal=c.unit;var m=MODES[o.acMode]||'خدمة',nth=['','التاني','التالت','الرابع','الخامس','السادس'][c.b]||'الزيادة';
+ var auto=c.charge?(o.giftMode==='half'?(m+' '+c.b+' و'+(c.g===1?'المكيف '+nth:c.g+' زيادة')+' بنص السعر'):(m+' '+c.b+' و'+(c.g===1?'المكيف '+nth:c.g+' زيادة')+' بـ '+c.charge+' ر.س بس')):(m+' '+c.b+' و'+(c.g===1?'المكيف '+nth:c.g+' زيادة')+' هدية 🎁');
+ if(!o.badge||o.badge===o._autoBadge){o.badge=auto;o._autoBadge=auto}}
+function giftUI(o,i){var on=o.kind==='gift',h='<div class="row" style="margin-top:8px;align-items:end"><label>نوع العرض<select data-o="'+i+'" data-k="kind"><option value="price"'+(on?'':' selected')+'>💲 سعر خاص</option><option value="gift"'+(on?' selected':'')+'>🎁 هدية (اشتري واحصل)</option></select></label>';
+ if(!on)return h+'</div>';
+ var c=giftCalc(o),md=o.giftMode||'free',M={free:'مجانًا تمامًا',half:'بنص السعر الطبيعي',pct:'نسبة من السعر الطبيعي',fixed:'مبلغ ثابت للمكيف'},inp=function(k,lb,v,w){return '<label>'+lb+'<input type="number" min="0" data-o="'+i+'" data-k="'+k+'" value="'+esc(v)+'" style="width:'+w+'px"></label>'};
+ h+=inp('buyQty','اشتري (العدد)',o.buyQty||'',90)+inp('giftQty','+ هدية (العدد)',o.giftQty||'',90)+'<label>المكيف الهدية بيتحسب<select data-o="'+i+'" data-k="giftMode">'+Object.keys(M).map(function(k){return '<option value="'+k+'"'+(md===k?' selected':'')+'>'+M[k]+'</option>'}).join('')+'</select></label>'
+  +(md==='pct'?inp('giftValue','النسبة %',o.giftValue||'',80):md==='fixed'?inp('giftValue','المبلغ للمكيف (ر.س)',o.giftValue||'',110):'')+'</div>';
+ h+=c?'<div class="hint" style="font-size:14px;color:#e2e8f0;background:#052e16;border-radius:10px;padding:8px;margin-top:6px">🧮 '+c.b+' مكيف بالسعر العادي = '+c.nb+' ر.س · المكيف الزيادة سعره الطبيعي '+c.unit+' ر.س ← العميل بيدفعه '+(c.charge?c.charge+' ر.س':'مجانًا')+' · الإجمالي <b>'+c.total+' ر.س</b> بدل '+c.nt+' ر.س (العميل بيوفر '+(c.nt-c.total)+' ر.س)</div>':'<div class="hint">اكتب العدد اللي بيشتريه وعدد الهدية — والسعر بيتحسب لوحده من جدولك.</div>';
+ var ex=o.extras||[],more=ex.filter(function(x){return GIFTS.indexOf(x)===-1}).join('، ');
+ h+='<div class="hint" style="margin-top:6px">🎁 هدايا مجانية زيادة مع العرض (اختياري):</div><div class="row">'+GIFTS.map(function(g){return '<label style="flex-direction:row;align-items:center;gap:4px"><input type="checkbox" data-o="'+i+'" data-k="x" data-x="'+esc(g)+'"'+(ex.indexOf(g)!==-1?' checked':'')+'>'+esc(g)+'</label>'}).join('')+'</div>'
+  +'<label style="margin-top:4px">هدية تانية من عندك (افصل بينهم بـ ،)<input data-o="'+i+'" data-k="extrasMore" value="'+esc(more)+'" placeholder="مثال: تغيير فلتر مجانًا، فحص الضغط" style="width:100%"></label>';
+ return h}
+function previewOffer(i){if(!window.mqPreview){show('المعاينة لسه بتحمّل، جرّب تاني بعد ثانية.',false);return}var o={};for(var k in offers[i])o[k]=offers[i][k];window.mqPreview(o)}
+function normalPrice(o){return normalQ(o,+o.qty||1)}
+function normalQ(o,q){q=Math.max(1,q||1);var t=String(o.acType||'');if(o.acMode==='wash'&&allTypes().indexOf(t)!==-1)return tVal(t,q);var p=(DATA.preview||[])[Math.min(q,10)-1]||{},r=DATA.row||{};if(o.acMode==='install')return p.install||0;if(o.acMode==='wash'&&/شباك/.test(o.acType||'')&&!/سبليت/.test(o.acType||''))return p.win||0;if(o.acMode==='wash')return p.wash||(q<=3?+r['split'+q]:0)||0;return 0}
+function giftTerms(o){var c=giftCalc(o),r=DATA.row||{},vat=+r.vatPct||15,m=MODES[o.acMode]||'خدمة',L=[];if(!c)return '';
+ L.push('🎁 '+m+' '+c.b+' مكيف '+(o.acType||'')+' بـ '+c.nb+' ر.س، و'+(c.g===1?'مكيف زيادة':c.g+' مكيفات زيادة')+' '+(c.charge?'بـ '+c.charge+' ر.س بس للمكيف بدل '+c.unit+' ر.س':'هدية مجانًا'));
+ L.push('💰 الإجمالي '+c.total+' ر.س بدل '+c.nt+' ر.س — بتوفر '+(c.nt-c.total)+' ر.س');
+ (o.extras||[]).forEach(function(x){L.push('🎁 هدية مجانية معاه: '+x)});
+ if(o.acMode==='wash')L.push('🧼 الغسيل شامل الوحدة الداخلية والخارجية');
+ L.push('➖ لو العدد أقل من '+(c.b+c.g)+' بيتحسب بالسعر العادي');
+ if(o.warranty)L.push('🛡️ ضمان '+o.warranty+' على الشغل');if(+o.days>0)L.push('⏳ العرض ساري '+o.days+' يوم — العد التنازلي ظاهر على العرض');
+ L.push('🔍 الفني بيأكد السعر قبل أي شغل، ومافيش أي مبلغ إضافي من غير موافقتك');L.push('🧾 الأسعار غير شاملة الضريبة '+vat+'% — بتتضاف لو طلبت فاتورة ضريبية');L.push('🚫 العرض ما يتجمعش مع خصم تاني');
+ return L.join('\n')}
+function genTerms(o){if(o.kind==='gift'&&+o.giftQty>0)return giftTerms(o);var r=DATA.row||{},q=+o.qty||1,pr=+o.price||0,vat=+r.vatPct||15,np=normalPrice(o),ex=Math.round(pr/q/5)*5,L=[];var m=MODES[o.acMode]||'خدمة';
+ L.push('✅ '+m+' '+q+' '+(q>2?'مكيفات':q===2?'مكيفين':'مكيف')+' '+(o.acType||'')+' بـ '+pr+' ر.س'+(np>pr?' بدل '+np+' ر.س (توفير '+(np-pr)+' ر.س)':(+o.oldPrice>pr?' بدل '+o.oldPrice+' ر.س':'')));
+ if(o.acMode==='wash'){L.push('🧼 الغسيل شامل الوحدة الداخلية والخارجية');var off=+r['innerOff'+Math.min(q,3)];if(off>0)L.push('🏠 لو الغسيل للوحدات الداخلية بس بيتخصم '+off+' ر.س')}
+ if(o.acMode==='install')L.push('🔧 التركيب للمكيف السبليت بالمواسير الموجودة، والمواسير الزيادة بتتحسب بعد المعاينة');
+ L.push('➕ لو العدد أكتر من '+q+': كل مكيف زيادة بـ '+ex+' ر.س بنفس سعر العرض');L.push('➖ لو العدد أقل من '+q+' بيتحسب بالسعر العادي');
+ if(o.warranty)L.push('🛡️ ضمان '+o.warranty+' على الشغل');if(+o.days>0)L.push('⏳ العرض ساري '+o.days+' يوم — العد التنازلي ظاهر على العرض');
+ L.push('🔍 الفني بيأكد السعر قبل أي شغل، ومافيش أي مبلغ إضافي من غير موافقتك');L.push('🧾 الأسعار غير شاملة الضريبة '+vat+'% — بتتضاف لو طلبت فاتورة ضريبية');L.push('🚫 العرض ما يتجمعش مع خصم تاني');
+ return L.join('\n')}
+$('offers').addEventListener('click',function(e){var t=e.target,d=t.dataset,tg=t.closest('[data-tog]');if(d.prev!=null){previewOffer(+d.prev);return}if(tg&&!t.closest('button,input,select,textarea,label')){var k=+tg.dataset.tog;OPEN[k]=!OPEN[k];drawOffers();return}
+ if(d.start!=null){var o=offers[d.start];if(!(+o.days>0)){alert('اكتب مدة العرض بالأيام الأول');return}setO(d.start,'startAt',new Date().toISOString());drawOffers();show('▶️ العد ابتدى — دوس «حفظ العروض» عشان يظهر للعملاء',true);return}
+ if(d.gen!=null){if(offers[d.gen].terms&&!confirm('استبدل الشروط المكتوبة بشروط جديدة؟'))return;setO(d.gen,'terms',genTerms(offers[d.gen]));drawOffers();return}
+ if(d.img!=null){picker(function(url){setO(d.img,'image',url);drawOffers()});return}
+ if(d.imgauto!=null){autoImages([+d.imgauto]);return}
+ if(d.imgx!=null){setO(d.imgx,'image','');drawOffers();return}
+ if(d.del!=null){if(!confirm('حذف العرض ده؟ (بيتحذف لما تدوس حفظ)'))return;offers[d.del].delete=1;touched.offers=1;drawOffers()}});
+$('addOffer').onclick=function(){for(var k=0;k<offers.length;k++)if(!offers[k].id&&!offers[k].delete){show('في عرض جديد مفتوح لسه ماتحفظش — كمّله واحفظه الأول.',false);return}offers.push({title:'عرض جديد',acMode:'wash',acType:'سبليت',qty:3,price:0,badge:'',warranty:'15 يوم',active:true,days:7,renew:true,terms:'',image:'',_d:1});touched.offers=1;drawOffers()};
+
+/* ---------- media library ---------- */
+var MEDIA_CACHE=null;
+function mediaPage(p,q){return fetch(MEDIA+'?media_type=image&per_page=100&page='+p+(q?'&search='+encodeURIComponent(q):'')+'&_fields=id,source_url,title,alt_text,media_details',{credentials:'omit'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]})}
+function thumbOf(m){var s=(m.media_details&&m.media_details.sizes)||{};return (s.medium||s.thumbnail||{}).source_url||m.source_url}
+function allMedia(){if(MEDIA_CACHE)return Promise.resolve(MEDIA_CACHE);var out=[];
+ function go(p){return mediaPage(p).then(function(l){out=out.concat(l||[]);return (l&&l.length===100&&p<5)?go(p+1):out})}
+ return go(1).then(function(l){MEDIA_CACHE=l.filter(function(m){return m&&m.source_url&&/^https:/.test(m.source_url)});return MEDIA_CACHE})}
+function picker(cb){var ov=document.createElement('div');ov.className='pick';
+ ov.innerHTML='<div><div class="row" style="align-items:center"><b style="flex:1">🖼️ مكتبة الصور</b><input id="pq" placeholder="ابحث: غسيل، تركيب، شتاء…" style="width:220px"><button class="btn b3 sm" id="px">إغلاق</button></div><div class="hint" id="pn">بنحمّل الصور…</div><div class="pg" id="pg"></div></div>';
+ document.body.appendChild(ov);var close=function(){ov.remove()};ov.querySelector('#px').onclick=close;ov.addEventListener('click',function(e){if(e.target===ov)close()});
+ function draw(list){ov.querySelector('#pn').textContent=list.length?(list.length+' صورة — اضغط على الصورة لاختيارها'):'مفيش صور مطابقة';
+  ov.querySelector('#pg').innerHTML=list.slice(0,300).map(function(m){return '<img loading="lazy" src="'+esc(thumbOf(m))+'" data-u="'+esc(m.source_url)+'" title="'+esc((m.title&&m.title.rendered)||'')+'">'}).join('')}
+ allMedia().then(draw);var tm;ov.querySelector('#pq').addEventListener('input',function(){var q=this.value.trim();clearTimeout(tm);tm=setTimeout(function(){if(!q){allMedia().then(draw);return}mediaPage(1,q).then(draw)},350)});
+ ov.querySelector('#pg').addEventListener('click',function(e){var u=e.target.dataset&&e.target.dataset.u;if(!u)return;cb(u);close();show('🖼️ اتختارت الصورة — دوس «حفظ العروض»',true)})}
+// the idea of an offer → words to look for in the image title/alt; every offer gets a picture no other offer uses
+function ideaWords(o){var t=(o.title||'')+' '+(o.acType||'')+' '+(o.badge||''),w=[];
+ if(/شتاء|شتوي/.test(t))w.push('شتاء','winter');if(/صيف/.test(t))w.push('صيف','summer');if(/رمضان/.test(t))w.push('رمضان');
+ if(o.acMode==='wash')w.push('غسيل','تنظيف','wash','clean');if(o.acMode==='install')w.push('تركيب','install');if(o.acMode==='maintenance')w.push('صيانة','فني','repair','maintenance');
+ if(/شباك/.test(t))w.push('شباك','window');if(/سبليت|اسبليت/.test(t))w.push('سبليت','split');if(/تبريد|فريزر|ثلاج/.test(t))w.push('تبريد','غرفة');
+ w.push('مكيف','تكييف','ac');return w}
+function score(m,words){var s=(((m.title&&m.title.rendered)||'')+' '+(m.alt_text||'')+' '+m.source_url).toLowerCase(),n=0;words.forEach(function(w,i){if(s.indexOf(w.toLowerCase())!==-1)n+=words.length-i});return n}
+function autoImages(idx){show('🎨 بندوّر في مكتبة الصور…',true);allMedia().then(function(list){if(!list.length){show('مكتبة الصور فاضية أو مش متاحة.',false);return}
+ var used={};offers.forEach(function(o,i){if(o.image&&idx.indexOf(i)===-1)used[o.image]=1});var n=0;
+ idx.forEach(function(i){var o=offers[i];if(!o||o.delete)return;var words=ideaWords(o);
+  var c=list.filter(function(m){return !used[m.source_url]}).map(function(m){return {m:m,s:score(m,words)}}).sort(function(a,b){return b.s-a.s});
+  if(!c.length)return;var top=c.filter(function(x){return x.s===c[0].s}).slice(0,12),pick=top[Math.floor(Math.random()*top.length)].m;
+  used[pick.source_url]=1;setO(i,'image',pick.source_url);n++});
+ drawOffers();show(n?('🎨 اتختار '+n+' صورة مختلفة حسب فكرة كل عرض — بص عليهم وغيّر أي واحدة بـ «اختيار من المكتبة»، وبعدين «حفظ العروض».'):'مالقيتش صور كفاية مختلفة.',!!n)})}
+$('autoImg').onclick=function(){autoImages(offers.map(function(o,i){return i}))};
+
+/* ---------- load / save ---------- */
+function guessRule(a,b){if(!(a>0))return[null,null];if(!(b>0))return[a,null];return[a,Math.round((b-a)/a*1000)/10]}
+function apply(d){DATA=d;dirty={};touched={};delFaults=[];OV={wash:{},inst:{},win:{}};var so=d.overrides||{};['wash','inst','win'].forEach(function(s){var m=so[s]||{};for(var k in m)OV[s][k]=+m[k]});
+ var r=d.row||{},R=d.rules||{};function put(id,v){$(id).value=(v!=null&&v!==''&&!isNaN(v))?v:''}
+ var g=R.wash||{},w=guessRule(+r.split1,+r.split2);put('wash_base',g.base!=null?g.base:w[0]);put('wash_pct',g.pct!=null?g.pct:w[1]);
+ g=R.win||{};w=guessRule(+r.win1,+r.win2);put('win_base',g.base!=null?g.base:w[0]);put('win_pct',g.pct!=null?g.pct:w[1]);
+ g=R.inst||{};w=guessRule(+r.inst1,+r.inst2);put('inst_base',g.base!=null?g.base:w[0]);put('inst_pct',g.pct!=null?g.pct:w[1]);
+ ['movePct','removeUnit','other1','maxDiscountPct','vatPct'].forEach(function(k){put(k,r[k])});if($('vatPct').value==='')$('vatPct').value=15;
+ X.forEach(function(k){put(k,k==='pipe'?((r.installPrices||{})['تأسيس مواسير نحاس']):r[k])});
+ typeWash=Object.assign({},r.typeWash||{});typeFix=Object.assign({},r.typeFix||{});typeOv=JSON.parse(JSON.stringify(r.typeOv||{}));typeFaults=JSON.parse(JSON.stringify(r.typeFaults||{}));tfDirty=0;drawTypeSel();
+ offers=d.offers||[];faults=d.faults||[];drawOffers();drawFaults();preview();
+ $('pubAt').textContent=d.publishedAt?('آخر تعميم: '+new Date(d.publishedAt).toLocaleString('ar-EG')):''}
+function load(){return call({op:'get'}).then(apply).catch(function(e){show('❌ '+e.message,false)})}
+function rules(){function rl(s){var B=num(s+'_base'),P=num(s+'_pct');return dirty[s]&&B?{base:B,pct:P||0}:undefined}
+ var o={wash:rl('wash'),win:rl('win'),inst:rl('inst')};['movePct','removeUnit','other1','maxDiscountPct','vatPct'].forEach(function(k){var v=num(k);if(v!=null)o[k]=v});return o}
+function extras(){var o={};X.forEach(function(k){var v=num(k);if(v!=null)o[k]=v});return o}
+// one section or several; only what belongs to that list is sent, so saving one list never touches another
+function body(parts,pub){var b={op:'apply',rules:{},publish:!!pub};
+ if(parts.prices){b.rules=rules();b.overrides=OV}
+ if(parts.extras){var e=extras();for(var k in e)b.rules[k]=e[k]}
+ if(parts.types){b.typeWash=typeWash;b.typeOv=typeOv}
+ if(parts.offers)b.offers=offers.map(function(o,i){var c={};for(var k in o)c[k]=o[k];c.sort=i+1;return c}).filter(function(o){return o.id?(o._d||o.delete):!o.delete});
+ if(parts.faults&&tfDirty)b.typeFaults=typeFaults;
+ if(parts.faults){b.faults=faults.filter(function(f){return f._d&&!f.del&&(f.id||String(f.label||'').trim())});b.delFaults=delFaults}
+ return b}
+var NAMES={prices:'الأسعار والجدول',types:'الأنواع',extras:'الإعدادات',offers:'العروض',faults:'الأعطال'};
+function save(parts,pub,btn){var old=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='⏳ جاري…'}
+ return call(body(parts,pub)).then(function(d){var keep=0;for(var k in touched)if(!parts[k])keep=1;
+  if(keep){ // other lists still have unsaved edits: refresh only what was saved
+   DATA=d;if(parts.offers){offers=d.offers||offers;drawOffers()}if(parts.faults){faults=d.faults||faults;delFaults=[];tfDirty=0;drawFaults()}
+   if(parts.prices){dirty={};OV={wash:{},inst:{},win:{}};var so=d.overrides||{};['wash','inst','win'].forEach(function(s){var m=so[s]||{};for(var q in m)OV[s][q]=+m[q]});preview()}
+   for(var p in parts)delete touched[p]}else apply(d);
+  show('✅ اتحفظ: '+Object.keys(parts).map(function(p){return NAMES[p]}).join('، ')+(d.msg&&pub?' — '+d.msg:''),true)})
+ .catch(function(e){show('❌ '+e.message,false)}).then(function(){if(btn){btn.disabled=false;btn.textContent=old}})}
+document.addEventListener('click',function(e){var s=e.target.dataset&&e.target.dataset.save;if(!s)return;var p={};p[s]=1;save(p,false,e.target)});
+var ALL={prices:1,types:1,extras:1,offers:1,faults:1};
+$('saveAll').onclick=function(){save(ALL,false,this)};$('pub').onclick=function(){save(ALL,true,this)};
+$('reload').onclick=function(){if(Object.keys(touched).length&&!confirm('في تعديلات ما اتحفظتش — تحمّل من السيرفر وتلغيها؟'))return;load()};
+addEventListener('beforeunload',function(e){if(Object.keys(touched).length){e.preventDefault();e.returnValue=''}});
+
+/* ---------- data box ---------- */
+var A={'نقل':'movePct','غسيل':'wash','سبليت':'wash','شباك':'win','تركيب':'inst','فك':'removeUnit','خصم':'maxDiscountPct','فصال':'maxDiscountPct','ضريبه':'vatPct','ضريبة':'vatPct','كاسيت':'other1','مخفي':'other1','دولابي':'other1'};
+$('parse').onclick=function(){var lines=$('bulk').value.split(/\n+/),n=0,bad=[];
+ lines.forEach(function(l){l=l.replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/٫/g,'.').trim();if(!l)return;
+  var key=null;for(var w in A){if(l.indexOf(w)!==-1&&!(w==='فك'&&l.indexOf('نقل')!==-1)){key=A[w];break}}
+  var nums=(l.match(/\d+(\.\d+)?/g)||[]).map(Number);if(!key||!nums.length){bad.push(l);return}
+  if(key==='wash'||key==='win'||key==='inst'){$(key+'_base').value=nums[0];if(nums.length>1)$(key+'_pct').value=nums[1];dirty[key]=1}else $(key).value=nums[0];n++});
+ touched.prices=1;preview();show(n?('✅ اتطبق '+n+' سطر — راجع المعاينة ودوس «حفظ الأسعار والجدول»'+(bad.length?(' · ما اتفهمش: '+bad.join(' | ')):'')):'ما اتفهمش ولا سطر',!!n)};
+
+if(!tok())$('login').style.display='block';preview();load();
+})();
+</script>
+</body>
+</html>
