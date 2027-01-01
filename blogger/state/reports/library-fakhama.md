@@ -1,8 +1,7 @@
 # مكتبة fakhama
 
-المنشور: 117 · المعاد تدويره: 0
+المنشور: 118 · المعاد تدويره: 0
 
-- 103. [عقود صيانة المكيفات السنوية: الريموت والحساسات ومشاكل التحكم في المكاتب والشركات | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_588.html) — 1920 كلمة — claude-code — compare — 2026-12-29
 - 104. [عقود صيانة المكيفات السنوية: اختيار قدرة المكيف المناسبة للمساحة في المكاتب والشركات | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_41.html) — 1601 كلمة — claude-code — story — 2026-12-29
 - 105. [عقود صيانة المكيفات السنوية: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في المكاتب والشركات | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_4170.html) — 1715 كلمة — claude-code — compare — 2026-12-29
 - 106. [عقود صيانة المكيفات السنوية: صوت اهتزاز من الوحدة الخارجية في المكاتب والشركات | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_255.html) — 1867 كلمة — claude-code — qa — 2026-12-29
@@ -17,6 +16,7 @@
 - 115. [الفريون أم الكمبروسر؟ كيف تعرف المتهم الحقيقي | عقود صيانة المكيفات السنوية في المحلات التجارية | جدة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_477.html) — 1545 كلمة — claude-code — qa — 2026-12-31
 - 116. [لا تنتظر أول يوم حر: ما الذي تفحصه قبل الصيف؟ | عقود صيانة المكيفات السنوية في المحلات التجارية | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_37.html) — 1792 كلمة — claude-code — compare — 2026-12-31
 - 117. [ما الذي يرفع تكلفة صيانة المكيف؟ أسئلة قبل أن تدفع | عقود صيانة المكيفات السنوية في المحلات التجارية | مكة المكرمة](https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_31.html) — 1619 كلمة — claude-code — story — 2027-01-01
+- cold-10. [أفضل فني تركيب غرف تبريد بمكة في حي الشوقية — مستودعات اللحوم](https://alfakhama-ac-care.blogspot.com/2027/01/blog-post.html) — 1549 كلمة — claude-code — compare — 2027-01-01
 
 ## آخر الأحداث
 - 2026-12-29 08:27 published 106: https://alfakhama-ac-care.blogspot.com/2026/12/blog-post_255.html
