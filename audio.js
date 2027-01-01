@@ -36,3 +36,17 @@ export const mp3 = file => ff(['-f', 's16le', '-ar', '8000', '-ac', '1', '-i', f
 
 /** 16k → 24k */
 export function up24(b) { const n = b.length >> 1, m = Math.floor(n * 3 / 2), o = Buffer.alloc(m * 2); for (let i = 0; i < m; i++) { const x = i * 2 / 3, k = Math.floor(x), a = b.readInt16LE(k * 2), c = k + 1 < n ? b.readInt16LE(k * 2 + 2) : a; o.writeInt16LE(Math.round(a + (c - a) * (x - k)), i * 2); } return o; }
+
+/** ضغطات الأرقام من صوت المكالمة نفسه (8k): نغمتين واضحتين لقطعتين ورا بعض = ضغطة واحدة */
+const LO = [697, 770, 852, 941], HI = [1209, 1336, 1477], PAD = ['123', '456', '789', '*0#'];
+export class Tones {
+  constructor() { this.b = Buffer.alloc(0); this.last = ''; this.n = 0; this.on = ''; }
+  run(b) {
+    this.b = Buffer.concat([this.b, b]); const o = [], N = 205; while (this.b.length >= N * 2) {
+      const f = this.b.subarray(0, N * 2); this.b = this.b.subarray(N * 2); let e = 0; for (let i = 0; i < N; i++) { const v = f.readInt16LE(i * 2); e += v * v; }
+      const P = hz => { const k = 2 * Math.cos(2 * Math.PI * hz / 8000); let a = 0, c = 0; for (let i = 0; i < N; i++) { const x = f.readInt16LE(i * 2) + k * a - c; c = a; a = x; } return (a * a + c * c - k * a * c) * 2 / N; }, l = LO.map(P), h = HI.map(P), i = l.indexOf(Math.max(...l)), j = h.indexOf(Math.max(...h));
+      const good = e / N > 4e4 && l[i] + h[j] > e * 0.75 && l[i] < h[j] * 8 && h[j] < l[i] * 8 && l.every((x, k) => k === i || x < l[i] / 5) && h.every((x, k) => k === j || x < h[j] / 5), d = good ? PAD[i][j] : '';
+      if (d && d === this.last) { if (++this.n >= 2 && this.on !== d) { this.on = d; o.push(d); } } else { this.n = d ? 1 : 0; if (!d && !this.last) this.on = ''; } this.last = d;
+    } return o;
+  }
+}

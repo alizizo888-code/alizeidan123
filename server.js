@@ -5,9 +5,10 @@ import net from 'node:net';
 import {createHash, createHmac, randomBytes, randomUUID, timingSafeEqual} from 'node:crypto';
 import {WebSocketServer} from 'ws';
 import {Call, upload} from './call.js';
-import {decode, mu, unmu, Wide} from './audio.js';
+import {decode, mp3, mu, unmu, Wide} from './audio.js';
 import {writeLine, Ami} from './pbx.js';
 import {openLive} from './live.js';
+import {phrases} from './menu.js';
 
 const API = process.env.SITE_API || 'https://oxygen11.com/wp-json/mwc/v1', DATA = process.env.DATA_DIR || '/data', PBX = process.env.PBX_DIR || '/pbx', PORT = +(process.env.PORT || 8790), APORT = +(process.env.AUDIO_PORT || 9092), HPORT = +(process.env.PBX_HTTP || 9093), MAX = 3;
 fs.mkdirSync(DATA + '/calls', {recursive: true}); fs.mkdirSync(PBX, {recursive: true});
@@ -35,7 +36,14 @@ async function speak(t, v = cfg.voice) {
   L = await openLive({url: cfg.liveUrl, key: cfg.key, models: cfg.models, voice: v, tools: false, prompt: 'أنت قارئ نصوص. كل رسالة بتوصلك هي نص عربي. اقراه بصوتك بالحرف وبهدوء، من أوله لآخره، من غير ما ترد عليه ولا تزود ولا تنقص كلمة.', on: {audio: b => A.push(b), interrupted: () => {}, said: (w, x) => { if (w === 'bot') said += x; }, turn: () => end(), closed: () => end(), tool: () => ({})}});
   over.catch(() => {}); try { L.text('اقرا النص ده بالحرف: ' + t); await over; await new Promise(r => setTimeout(r, 900)); } finally { L.close(); } const b = Buffer.concat(A), x = norm(t).split(' '), y = new Set(norm(said).split(' ')), hit = x.filter(w => y.has(w)).length / x.length; if (b.length < 24000) throw new Error('مفيش صوت'); if (hit < 0.6) throw new Error('قال كلام مختلف: ' + said.slice(0, 80)); fs.writeFileSync(f, b); log('صوت جاهز', Math.round(hit * 100) + '%', t.slice(0, 30)); return b;
 }
-let warming = false, coolUntil = 0; async function warm() { if (warming || !cfg || Date.now() < coolUntil) return; warming = true; let bad = 0; for (const k of Object.keys(cfg.texts || {})) for (let i = 0; i < 2 && (!cache.has(k) || cache.get(k).u !== src(k)); i++) try { await clip(k); } catch (e) { bad++; log('صوت', k, e.message); } if (bad > 3) coolUntil = Date.now() + 10 * 60000; warming = false; }
+let warming = false, coolUntil = 0; async function warm() { if (warming || !cfg || Date.now() < coolUntil) return; warming = true; let bad = 0; for (const k of Object.keys(cfg.texts || {})) for (let i = 0; i < 2 && (!cache.has(k) || cache.get(k).u !== src(k)); i++) try { await clip(k); } catch (e) { bad++; log('صوت', k, e.message); } for (const t of phrases(1, 1)) if (!said.has(t)) try { await tts(t); } catch (e) { bad++; log('قايمة', e.message); if (bad > 3) break; } if (said.size && !warm.ok) { warm.ok = 1; log('جمل القايمة جاهزة', said.size); } if (bad > 3) coolUntil = Date.now() + 10 * 60000; warming = false; }
+/** جمل القايمة والتقييم: من استوديو الصوت على السيستم، ولو مش متاح بصوت الموظف الآلي. الجملة بتتعمل مرة واحدة */
+const said = new Map(); async function tts(t) {
+  if (said.has(t)) return said.get(t); const f = DATA + '/menu-' + createHash('md5').update(t).digest('hex') + '.pcm'; let b = null; if (fs.existsSync(f)) b = fs.readFileSync(f);
+  else { try { const r = await site('/cc/say', {t}); if (r.url) { const x = await fetch(r.url, {signal: AbortSignal.timeout(20000)}); if (x.ok) b = await decode(Buffer.from(await x.arrayBuffer())); } } catch (e) { log('say', e.message); } if (!b || b.length < 9600) b = await speak(t); if (b) fs.writeFileSync(f, b); } if (b) said.set(t, b); return b;
+}
+/** كلام العميل مكتوب */
+async function stt(b8) { const f = DATA + '/stt-' + randomBytes(6).toString('hex'); fs.writeFileSync(f, b8); try { return (await site('/cc/hear', {b: (await mp3(f)).toString('base64')})).text || ''; } finally { fs.rmSync(f, {force: true}); } }
 const src = k => cfg?.clips?.[k] || 'say:' + (cfg?.texts?.[k] || '');
 async function clip(k) { const u = src(k); if (u === 'say:') return null; if (cache.get(k)?.u === u) return cache.get(k).b; if (u.startsWith('say:')) { const b = await speak(u.slice(4)); if (b) cache.set(k, {u, b}); return b; } if (cache.get(k)?.u === u) return cache.get(k).b; const f = DATA + '/clip-' + createHash('md5').update(u).digest('hex') + '.pcm'; let b; if (fs.existsSync(f)) b = fs.readFileSync(f); else { const r = await fetch(u, {signal: AbortSignal.timeout(20000)}); if (!r.ok) throw new Error('clip ' + r.status); b = await decode(Buffer.from(await r.arrayBuffer())); fs.writeFileSync(f, b); } cache.set(k, {u, b}); return b; }
 
@@ -46,11 +54,11 @@ const hush = c => { clearInterval(c.rt); c.rt = null; cast({ev: 'stop', uid: c.u
 function ringNew(c) { cast(card(c)); site('/cc/ring', {uid: c.uid, kind: c.kind, vid: c.vid || '', test: c.test, from: c.from, st: 'new'}).catch(e => log('ring', e.message)); }
 function ringNeed(c) {
   if (!(c.kind === 'site' || c.pure) || c.rt || c.joiner || c.done) return; let n = 0; c.io.event({ev: 'ringing'});
-  const go = () => { if (c.done || c.joiner) return hush(c); if (n >= (c.pure && cfg.help ? 2 : 4)) { hush(c); c.io.event({ev: 'noans'}); c.tried = true; if (c.pure) site('/cc/sim', {sid: c.sid, st: 'transfer', why: c.human}, 2).catch(e => log('sim', e.message)); if (c.live && !c.held) c.live.text(c.pure && cfg.help ? '[محد من الفريق رد من السيستم، والتليفون بيتصل بالمهندس الآن ويدمجه معكم. قل للعميل جملة واحدة: لحظة أوصلك، خلّك معي. وبعدها اسكت.]' : '[المسؤول ما رد على الرنة. اعتذر للعميل بجملة، وقل إنه يتصل به، وخذ اسمه ورقم جواله لو ما وصلوا، وكمّل طلبه.]'); return; }
+  const go = () => { if (c.done || c.joiner) return hush(c); if (n >= 4) { hush(c); c.io.event({ev: 'noans'}); c.tried = true; if (c.pure) site('/cc/sim', {sid: c.sid, st: 'transfer', why: c.human}, 2).catch(e => log('sim', e.message)); if (c.live && !c.held) c.live.text('[المسؤول ما رد على الرنة. اعتذر للعميل بجملة، وقل إنه يتصل به، وخذ اسمه ورقم جواله لو ما وصلوا، وكمّل طلبه.]'); return; }
     n++; cast(card(c)); site('/cc/ring', {uid: c.uid, kind: c.kind, vid: c.vid || '', test: c.test, from: c.from, st: 'need', n, why: c.human}).catch(e => log('ring', e.message)); }; c.rt = setInterval(go, +(process.env.RING_MS || 12000)); go();
 }
 function begin(o) {
-  const c = new Call({move: why => { refresh(); if (c.pure && c.tried && cfg.help) return site('/cc/sim', {sid: c.sid, st: 'transfer', why}, 2); ringNeed(c); return site('/cc/need', {uid: c.uid, kind: c.kind, from: c.from, test: c.test, sid: c.sid || '', inner: c.pure ? 1 : 0, why}, 2); }, cfg, site, clips: clip, data: DATA + '/calls', ...o}); active.add(c); setTimeout(refresh, 50);
+  const c = new Call({move: why => { refresh(); if (c.pure && cfg.help) cast(card(c)); else ringNeed(c); return site('/cc/need', {uid: c.uid, kind: c.kind, from: c.from, test: c.test, sid: c.sid || '', inner: c.pure && !cfg.help ? 1 : 0, why}, 2); }, cfg, site, clips: clip, tts, stt, data: DATA + '/calls', ...o}); active.add(c); setTimeout(refresh, 50);
   c.after = async (r, f) => { active.delete(c); hush(c); refresh(); log('خلصت', r.uid.slice(0, 6), r.kind, r.mode, r.dur + 'ث', r.err); fs.writeFileSync(f + '.json', JSON.stringify(r)); try { await upload((p, b) => site(p, b, 3), r, f); fs.unlinkSync(f + '.json'); } catch (e) { log('upload', e.message); } }; log('مكالمة', c.uid.slice(0, 6), c.kind, c.mode); return c;
 }
 /** اللي ما اترفعش وقتها بيترفع بعدين */
@@ -68,7 +76,7 @@ const srv = http.createServer(async (q, r) => {
   end(404, {});
 });
 /* ---------- وحدة الاستقبال المجانية: تليفون فيه الشريحة بيفتح، وجهاز جنبه (الصفحة) بيسمع ويتكلم ---------- */
-const greetKey = () => cfg.open ? 'hello' : 'closed_sim';
+const greetKey = () => cfg.sys === 2 ? 'menu' : cfg.open ? 'hello' : 'closed_sim';
 function simOp(t, end) {
   const c = [...active].find(x => x.sid === t.sid) || (station && station.c), mine = c && !c.done && c.sid === t.sid;
   if (t.op === 'ready' && t.solo) { if (!cfg || !cfg.on) return end(409, {message: 'الرد الآلي مقفول'}); if (active.size >= MAX) return end(409, {message: 'كل الخطوط مشغولة'}); if (!cache.has(greetKey())) return end(409, {message: 'مش جاهز'}); return end(200, {ok: true}); }
@@ -83,13 +91,13 @@ function web(w) {
   let c = null, sim = null, st = null, jn = null, wt = null, mine = null, ear = null, guest = false, who = '', alive = true; const T = setTimeout(() => { if (!c) w.close(); }, 8000), ev = o => { if (w.readyState === 1) w.send(JSON.stringify(o)); };
   w.on('message', async (d, bin) => {
     if (wt) return;
-    if (jn) { if (bin) { if (!jn.done && d.length % 2 === 0) jn.fromMate(mine, Buffer.from(d)); return; } let j; try { j = JSON.parse(d.toString()); } catch { return; }
-      const inn = jn.mates.has(mine); if (j.leave) { jn.dropMate(mine, true); return w.close(); }
+    if (jn) { if (bin) { if (!jn.done && w.mu) jn.fromMate(mine, unmu(Buffer.from(d))); else if (!jn.done && d.length % 2 === 0) jn.fromMate(mine, Buffer.from(d)); return; } let j; try { j = JSON.parse(d.toString()); } catch { return; }
+      const inn = jn.mates.has(mine); if (j.leave || (w.mu && j.bye)) { jn.dropMate(mine, true); return w.close(); }
       if (j.take && !jn.done && !inn) { if (jn.mates.size >= 5) return ev({ev: 'no', m: 'المكالمة فيها 5 بالفعل'}); if (jn.solo && jn.held && !jn.mates.size && !jn.lostT) return ev({ev: 'no', m: 'صاحب التليفون ماسك المكالمة دلوقتي'}); jn.ears.delete(ear); jn.by = who; ev({ev: 'join', rate: jn.io.rate}); jn.addMate(mine); hush(jn); refresh(); log('دخل المكالمة', jn.uid.slice(0, 6), guest ? 'ضيف' : 'الفريق', jn.mates.size); return; }
       if (guest) return; if (j.bye) jn.finish('الفريق قفل المكالمة'); else if (j.back && inn) { jn.dropMate(mine, true); jn.ears.add(ear); ev({ev: 'listen', rate: 8000}); refresh(); } else if (typeof j.tell === 'string' && j.tell.trim()) ev({ev: 'told', ok: jn.tell(j.tell.trim())}); return; }
     if (st) { if (bin) { if (st.c && !st.c.done && d.length % 2 === 0) st.c.audio(Buffer.from(d)); } else { let j; try { j = JSON.parse(d.toString()); } catch { return; } if (j.take && st.c && !st.c.done) st.c.hold(); if (j.bye && st.c && !st.c.done) st.c.finish('اتقفلت من وحدة الاستقبال'); } return; }
     if (bin) { if (c && c.mu) { if (c.link.w === w) c.audio(unmu(Buffer.from(d))); } else if (c && !sim && d.length % 2 === 0) c.audio(Buffer.from(d)); return; } let j; try { j = JSON.parse(d.toString()); } catch { return; }
-    if (c && c.solo) { if (j.take) { for (const m of [...c.mates.keys()]) { m.ev({ev: 'out', m: 'صاحب التليفون أخد المكالمة'}); c.mates.delete(m); } clearTimeout(c.lostT); c.lostT = null; hush(c); c.hold(); } else if (j.back) c.give(['none', 'left'].includes(j.why) ? j.why : ''); else if (j.bye) c.finish('اتقفلت من التليفون'); return; }
+    if (c && c.solo) { if (j.take) { for (const m of [...c.mates.keys()]) { m.ev({ev: 'out', m: 'صاحب التليفون أخد المكالمة'}); c.mates.delete(m); } clearTimeout(c.lostT); c.lostT = null; hush(c); c.hold(); } else if (j.back) c.tried = j.why === 'none', c.give(['none', 'left'].includes(j.why) ? j.why : ''); else if (j.bye) c.finish('اتقفلت من التليفون'); return; }
     if (c) { if (typeof j.key === 'string' && /^[0-9*#]$/.test(j.key)) c.key(j.key); if (typeof j.say === 'string' && c.kind === 'site') c.typed(j.say); if (j.phoned && c.kind === 'site' && !c.phonedAt) { c.phonedAt = 1; c.phoned(String(j.phoned).replace(/\D/g, '').slice(0, 10)); } if (j.bye) c.finish('العميل قفل'); if (c.kind === 'site' && j.human && !c.joiner && !c.done && Date.now() - (c.hAt || 0) > 5000) { c.hAt = Date.now(); const again = !!c.human; c.human = c.human || 'العميل ضغط زر «حوّلني للمسؤول»'; if (again) ringNeed(c); else c.move(c.human).catch(e => log('need', e.message)); if (c.live && !c.held) c.live.text('[العميل ضغط زر التحويل للمسؤول. قل له بجملة إنك ترن على المسؤول الآن ويبقى معك على الخط، واسأله عن اسمه ومشكلته لو ما قالهم.]'); }
       if (c.kind === 'site' && j.info && typeof j.info === 'object' && (c.infos = (c.infos || 0) + 1) < 20) { const nm = String(j.info.name || '').replace(/[^\p{L}\p{N} ]/gu, '').trim().slice(0, 40), g = []; if (nm) { c.cname = nm; g.push('اسمه ' + nm); } if (j.info.phone) { c.hasPhone = true; g.push('رقم جواله اتسجل'); } if (j.info.loc) { c.hasLoc = true; g.push('موقعه على الخريطة اتسجل'); } if (g.length && c.live && !c.held) c.live.text('[وصل من شاشة العميل: ' + g.join('، ') + '. اشكره بكلمة، وما تطلبش اللي وصل مرة ثانية.]'); } return; }
     if (typeof j.resume === 'string') {   // نت التليفون وقع ورجع: نفس المكالمة تكمل، واللي ما وصلش يتبعت
@@ -101,9 +109,13 @@ function web(w) {
       clearTimeout(T); const L = [...active].filter(x => !x.done), k = t.uid ? L.find(x => x.uid === t.uid) : L.find(x => x.human && !x.joiner) || L[0]; if (!k) { ev({ev: 'no', m: 'المكالمة خلصت'}); return w.close(); } jn = k; who = t.who; guest = !!t.guest; mine = {who, guest, ev, send: b => { if (w.readyState === 1) w.send(b); }};
       let q = [], n = 0; ear = b => { q.push(b); n += b.length; if (n >= 960) { mine.send(Buffer.concat(q)); q = []; n = 0; } }; const e0 = k.io.event; k.io.event = o => { e0(o); if (w.readyState !== 1) return; if (o.ev === 'end' || (!guest && ['text', 'tool', 'price', 'held', 'back', 'mate', 'mateback'].includes(o.ev))) ev(o); };
       w.iv = setInterval(() => ev({ev: 'tk'}), 2500); if (!guest) k.ears.add(ear); ev({ev: 'listen', rate: 8000, from: guest ? '' : k.from, why: k.human, turns: guest ? [] : k.turns.slice(-20).map(({w, t}) => ({w, t}))}); return; }
+    if (t && t.t === 'solo' && t.bridge) {   // عميل الموقع طلب حد: التليفون اتصل بخط من خطوطنا، وده صوته. بيدخل المكالمة زي أي حد من الفريق
+      clearTimeout(T); const k = [...active].find(x => x.uid === t.bridge && !x.done); if (!k || k.joiner) { ev({ev: 'end'}); return w.close(); } jn = k; who = t.who || 'الدعم الفني'; guest = true; w.mu = true; mine = {who, guest, ev: o => { if (o.ev === 'end') ev(o); }, send: b => { if (w.readyState === 1) w.send(mu(b)); }}; ear = () => {};
+      const e0 = k.io.event; k.io.event = o => { e0(o); if (o.ev === 'end') ev(o); }; w.iv = setInterval(() => { if (w.readyState === 1) w.ping(); }, 1500); k.by = who; k.addMate(mine); hush(k); refresh(); ev({ev: 'start'}); log('دخل المكالمة', k.uid.slice(0, 6), 'من خط تاني'); return;
+    }
     if (t && t.t === 'solo' && /^[a-f0-9]{16,40}$/.test(t.sid || '')) {   // تليفون واحد بيعمل كل حاجة: سماعته ومايكه
       clearTimeout(T); if (!cfg || active.size >= MAX) { ev({ev: 'no', m: 'مش جاهز'}); return w.close(); } const tell = () => site('/cc/sim', {sid: t.sid, st: 'end'}, 3).catch(e => log('sim', e.message));
-      c = begin({io: {rate: 16000, out: 24000, play: b => { if (w.readyState === 1) w.send(b); }, clear: () => ev({ev: 'clear'}), hangup: () => { tell(); setTimeout(() => w.close(), 600); }, event: ev}, from: t.from || '', kind: 'sim', test: !!t.test}); c.sid = t.sid; c.solo = true; c.pure = !!t.line;
+      c = begin({io: {rate: 16000, out: 24000, play: b => { if (w.readyState === 1) w.send(b); }, clear: () => ev({ev: 'clear'}), hangup: () => { tell(); setTimeout(() => w.close(), 600); }, event: ev}, from: t.from || '', kind: 'sim', test: !!t.test, mode: t.mode || '', dir: t.mode === 'rate' ? 'out' : 'in', about: t.about || ''}); c.sid = t.sid; c.solo = true; c.pure = !!t.line;
       if (c.pure && j.c === 'u16') { const l = c.link = {w, k: randomBytes(24).toString('hex'), q: []}, f = new Wide(), put = (b, keep) => { if (l.w.readyState === 1) l.w.send(b); else if (keep && l.q.length < 400) l.q.push(b); }; c.mu = true; c.io.play = b => put(mu(f.run(b)), true); c.io.clear = () => { l.q = []; put(JSON.stringify({ev: 'clear'})); }; c.io.event = o => { if (o.ev === 'end') { gone.add(l.k); setTimeout(() => gone.delete(l.k), 60000); } put(JSON.stringify(o), ['start', 'held', 'back', 'end'].includes(o.ev)); }; c.io.hangup = () => { tell(); setTimeout(() => l.w.close(), 600); }; l.iv = setInterval(() => { if (c.done) return clearInterval(l.iv); if (l.w.readyState === 1) l.w.ping(); }, 1500); ev({ev: 'link', k: l.k, c: 'u16'}); }
       c.run(); return;
     }

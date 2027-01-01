@@ -1,8 +1,9 @@
 // مكالمة واحدة: الترحيب، خارج الدوام، الصفارة، الموظف الصوتي، والتسجيل. مش بتفرق جاية من التليفون ولا من المتصفح.
 import fs from 'node:fs';
 import {randomBytes} from 'node:crypto';
-import {beep, down2, mix, mp3, Phone, rms, up24} from './audio.js';
+import {beep, down2, mix, mp3, Phone, rms, Tones, up24} from './audio.js';
 import {openLive} from './live.js';
+import {menu, rate} from './menu.js';
 
 const STEP = 480 * 2;   // 20 مللي على 24k
 const LOUD = 350;
@@ -12,8 +13,9 @@ export const money = t => [...digits(t).replace(/(\d)[,٬](?=\d{3})/g, '$1').mat
 
 export class Call {
   /** io: {rate: 8000|16000, out: 8000|24000, play(buf), clear(), hangup(), event(o)} */
-  constructor({cfg, site, clips, io, from = '', kind = 'web', dir = 'in', test = false, mode = '', about = '', who = '', move = null, data = '/tmp'}) {
-    Object.assign(this, {cfg, site, clips, io, from, kind, dir, test, about, who, move}); this.tel = new Phone(); this.sim = kind === 'sim'; this.uid = randomBytes(16).toString('hex'); this.at = Date.now(); this.mode = mode || (cfg.open ? 'ai' : 'closed');
+  constructor({cfg, site, clips, io, from = '', kind = 'web', dir = 'in', test = false, mode = '', about = '', who = '', move = null, data = '/tmp', tts = null, stt = null}) {
+    this.tts = tts; this.stt = stt; this.sink = null; this.tones = kind === 'sim' ? new Tones() : null;
+    Object.assign(this, {cfg, site, clips, io, from, kind, dir, test, about, who, move}); this.tel = new Phone(); this.sim = kind === 'sim'; this.uid = randomBytes(16).toString('hex'); this.at = Date.now(); this.mode = mode || (cfg.sys === 2 ? 'menu' : cfg.open ? 'ai' : 'closed');
     this.out = []; this.outLen = 0; this.inq = Buffer.alloc(0); this.turns = []; this.file = `${data}/${this.uid}.raw`; this.rec = fs.createWriteStream(this.file); this.keys = []; this.lastVoice = Date.now(); this.done = false; this.wa = false; this.order = null; this.known = new Set(); this.ears = new Set(); this.mates = new Map(); this.cq = {b: Buffer.alloc(0), on: false}; this.custAt = 0; this.owner = new Set(nums(String(cfg.prompt || '').split('معلومات').slice(1).join(' ') + ' ' + (String(cfg.prompt || '').split('أسعار الخدمات التانية')[1] || '')).filter(x => x >= 10)); this.human = ''; this.heard = 0; this.t0 = Date.now(); this.ticks = 0;
     this.timer = setInterval(() => this.tick(), 20); this.max = setTimeout(() => this.finish('الوقت خلص'), this.top() * 60000); this.warn();
   }
@@ -44,11 +46,11 @@ export class Call {
   drained() { return new Promise(r => { if (!this.outLen || this.done) r(); else this.idle = r; }); }
   /** جاي من موقع باسم تاني في الشبكة */
   net() { return !!(this.brand && this.brand !== 'أكسجين' && this.cfg.texts?.hello_net); }
-  async say(k) { let b = null; try { b = await Promise.race([this.clips(k), new Promise(r => setTimeout(() => r(null), 6000))]); } catch (e) { console.log('[clip]', k, e.message); } if (!b) return false; if (['hello', 'hello_net', 'closed', 'closed_sim', 'hello_out'].includes(k)) this.told = true; const t = this.cfg.texts?.[k]; if (t) this.said('bot', t, true); this.push(b); await this.drained(); return true; }
+  async say(k) { let b = null; try { b = await Promise.race([this.clips(k), new Promise(r => setTimeout(() => r(null), 6000))]); } catch (e) { console.log('[clip]', k, e.message); } if (!b) return false; if (['hello', 'hello_net', 'menu', 'closed', 'closed_sim', 'hello_out'].includes(k)) this.told = true; const t = this.cfg.texts?.[k]; if (t) this.said('bot', t, true); this.push(b); await this.drained(); return true; }
 
   audio(b) {
     if (this.done) return; const b8 = this.io.rate === 16000 ? down2(b) : b; this.inq = Buffer.concat([this.inq, b8]); if (this.inq.length > 8000) this.inq = this.inq.subarray(this.inq.length - 3200);
-    if (rms(b8) > LOUD) { this.lastVoice = Date.now(); this.heard += b8.length / 16; } if (this.joiner) this.fromCust(b); if (this.outLen) this.spokeAt = Date.now(); if (this.live && this.listen) this.live.audio(this.sim && !this.pure && Date.now() - (this.spokeAt || 0) < 350 ? Buffer.alloc(b.length) : b, this.io.rate);   // وحدة الاستقبال: المايك بيسمع السماعة، فالموظف ما يسمعش نفسه
+    if (rms(b8) > LOUD) { this.lastVoice = Date.now(); this.heard += b8.length / 16; } if (this.tones && (this.mode === 'menu' || this.mode === 'rate')) for (const d of this.tones.run(b8)) this.key(d); if (this.sink) this.sink(b8); if (this.joiner) this.fromCust(b); if (this.outLen) this.spokeAt = Date.now(); if (this.live && this.listen) this.live.audio(this.sim && !this.pure && Date.now() - (this.spokeAt || 0) < 350 ? Buffer.alloc(b.length) : b, this.io.rate);   // وحدة الاستقبال: المايك بيسمع السماعة، فالموظف ما يسمعش نفسه
    
   }
   key(d) { this.keys.push(d); this.io.event({ev: 'key', d}); if (this.onkey) this.onkey(d); }
@@ -57,8 +59,12 @@ export class Call {
 
   async run() {
     this.io.event({ev: 'start', mode: this.mode, uid: this.uid});
-    try { if (this.mode === 'closed') await this.closed(); else await this.ai(); } catch (e) { console.log('[call]', this.uid.slice(0, 6), e.message); this.err = String(e.message).slice(0, 200); } await this.finish('');
+    try {
+      if (this.mode === 'menu') try { await menu(this); } catch (e) { console.log('[menu]', this.uid.slice(0, 6), e.message); if (!this.done) { if (this.held) await this.person(); await this.ai('back'); } }   // صوت القايمة وقف: الموظف الآلي يكمل بدل ما العميل يقف
+      else if (this.mode === 'rate') await rate(this); else if (this.mode === 'wait') await this.hang(); else if (this.mode === 'closed') await this.closed(); else await this.ai(); } catch (e) { console.log('[call]', this.uid.slice(0, 6), e.message); this.err = String(e.message).slice(0, 200); } await this.finish('');
   }
+  /** المالك رن على متصفح العميل والعميل رد: استنى المالك يدخل، ولو ما دخلش الموظف الآلي يكمل */
+  async hang() { this.human = 'إنت رنيت على متصفحه، وهو رد'; this.streaming = true; for (let i = 0; i < 400 && !this.held && !this.done; i++) await new Promise(r => setTimeout(r, 100)); if (this.done) return; if (this.held && !await this.person()) return; if (!this.backWhy) this.backWhy = this.moved ? 'mate' : 'none'; await this.ai('back'); }
   /** خارج الدوام: الرسالة، وبعدها 1 = طلب، 2 = واتساب، أو استنى الصفارة */
   async closed() {
     if (this.sim) { if (!await this.say('closed_sim')) return; if (this.done) return; if (this.cfg.after === 'ai' && this.cfg.ai && await this.ai('after')) return; if (!this.done && !this.held) await this.leave(); return; }   // التليفون ما بيوصّلش ضغطة الأزرار
@@ -82,7 +88,7 @@ export class Call {
         this.io.event({ev: 'tool', n}); if (n === 'end_call') { bye = true; return {ok: true}; } if (n === 'send_whatsapp') return (await this.whatsapp()) ? {ok: true} : {error: 'الرسالة ما اتبعتتش، قوله الفريق هيتواصل معاه'};
         if (n === 'price') { const r = await this.site('/cc/price', {uid: this.uid, kind: this.kind, from: this.from, test: this.test, ...a}); if (r.price) { this.known.add(r.price); this.lastSay = r.say || r.price + ' ريال'; for (const x of nums(r.offer || '')) this.known.add(x); } this.io.event({ev: 'price', price: r.price || 0}); return r; }
         if (n === 'came_from') { await this.site('/cc/from', {uid: this.uid, kind: this.kind, from: this.from, test: this.test, vid: this.vid || '', place: String(a.place || '').slice(0, 60)}); return {ok: true}; }
-        if (n === 'need_human') { const again = !!this.human; this.human = String(a.why || 'عايز موظف').slice(0, 300); const line = this.pure && this.cfg.help && this.tried; if (this.move && !this.rt) this.move(this.human).catch(e => console.log('[need]', e.message)); if (line) return {ok: true, note: 'التليفون هيتصل به حالًا ويدمجه معكم. قل للعميل جملة واحدة قصيرة: لحظة أوصلك، خلّك معي على الخط. وبعدها اسكت ولا تسأله شي.'}; return {ok: true, note: 'المسؤول اتبلّغ ومعاه لينك يدخل المكالمة. قل للعميل إنك بلّغته، وكمّل معه وخد طلبه لحد ما يدخل. لو ما دخلش قل إنه هيتصل به.'}; }
+        if (n === 'need_human') { const again = !!this.human; this.human = String(a.why || 'عايز موظف').slice(0, 300); const line = this.pure && this.cfg.help; if (this.move && !this.rt) this.move(this.human).catch(e => console.log('[need]', e.message)); if (line) return {ok: true, note: 'التليفون هيتصل به حالًا ويدمجه معكم. قل للعميل جملة واحدة قصيرة: لحظة أوصلك، خلّك معي على الخط. وبعدها اسكت ولا تسأله شي.'}; return {ok: true, note: 'المسؤول اتبلّغ ومعاه لينك يدخل المكالمة. قل للعميل إنك بلّغته، وكمّل معه وخد طلبه لحد ما يدخل. لو ما دخلش قل إنه هيتصل به.'}; }
         if (n === 'save_order') { if (this.order && (this.order.number || !a.phone)) return {ok: true, number: this.order.number || '', note: this.order.number ? 'مسجل قبل كده' : 'الطلب جاهز ومستني رقم الجوال: من الخانة اللي على الشاشة، أو يقوله كامل وتبعته في phone'}; const r = await this.site('/cc/order', {uid: this.uid, kind: this.kind, from: this.from, test: this.test, ...a}); this.order = {...a, ...r}; if (r.phone) { this.io.event({ev: 'phone'}); return {ok: true, note: 'اتجهّز الطلب. قل للعميل إن خانة ظهرت له على الشاشة يكتب فيها رقم جواله، والتفاصيل توصله واتساب. لو ما حبش، قل له يراسلنا واتساب في أي وقت.'}; } return {ok: true, number: r.number}; }
         return {error: 'unknown'};
       },
@@ -123,7 +129,7 @@ export class Call {
   async finish(why) {
     if (this.done) return; this.done = true; clearInterval(this.timer); clearTimeout(this.max); clearTimeout(this.soon); clearTimeout(this.lostT); if (this.stopWait) this.stopWait(); if (this.idle) { const g = this.idle; this.idle = null; g(); } if (this.live) { this.live.close(); this.live = null; }
     this.io.event({ev: 'end'}); this.io.hangup(); await new Promise(r => this.rec.end(r)); const dur = Math.round((Date.now() - this.at) / 1000);
-    const o = {uid: this.uid, kind: this.kind, dir: this.dir, from: this.from, test: this.test, who: this.who, mode: this.mode, model: this.model || '', at: Math.floor(this.at / 1000), dur, turns: this.turns.filter(t => t.t.trim()).map(({w, t, s}) => ({w, t: t.trim(), s})), left: !!(this.left && this.heard > 600), leave: [this.leaveAt || 0, this.leaveEnd || Date.now() - this.at], human: this.human, moved: !!this.moved, wa: this.wa, about: this.about, err: this.err || why || '', vid: this.vid || '', told: !!this.told}; this.result = o;
+    const o = {uid: this.uid, kind: this.kind, dir: this.dir, from: this.from, test: this.test, who: this.who, sys: this.mode === 'menu' ? 2 : this.mode === 'rate' ? 3 : 1, mode: this.mode === 'closed' ? 'closed' : 'ai', model: this.model || '', at: Math.floor(this.at / 1000), dur, turns: this.turns.filter(t => t.t.trim()).map(({w, t, s}) => ({w, t: t.trim(), s})), left: !!(this.left && this.heard > 600), leave: [this.leaveAt || 0, this.leaveEnd || Date.now() - this.at], human: this.human, moved: !!this.moved, wa: this.wa, about: this.about, err: this.err || why || '', vid: this.vid || '', told: !!this.told}; this.result = o;
     if (this.after) await this.after(o, this.file); return o;
   }
 }
