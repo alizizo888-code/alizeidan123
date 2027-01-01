@@ -28,7 +28,7 @@ final class Oxygen_Article_Boost {
         if (!$pid && function_exists('is_singular') && is_singular('post')) { $pid = (int) get_the_ID(); }
         if ($pid && class_exists('Mutqan_Lines')) {
             $site = class_exists('Oxygen_Network') ? Oxygen_Network::current_id() : '';
-            $r = Mutqan_Lines::public_for($site, $pid, 'articles');
+            $r = method_exists('Mutqan_Lines', 'article_line') ? Mutqan_Lines::article_line($site, $pid) : Mutqan_Lines::public_for($site, $pid, 'articles');
             if ($r['wa'] !== '') { return ['wa' => $r['wa'], 'phone' => $r['phone']]; }
         }
         static $c = null; if ($c !== null) { return $c; }

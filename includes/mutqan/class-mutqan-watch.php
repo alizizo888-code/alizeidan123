@@ -68,7 +68,8 @@ final class Mutqan_Watch {
             $out['unconfirmed'] = 'العميل ما أكدش على واتساب من ' . (int) $age . ' دقيقة';
         }
         if ($st === 'assigned' && !empty($o['technicianId']) && ($o['dispatch'] ?? '') !== 'site' && empty($o['inhouse'])) {
-            $wait = ($now - (self::ts($o['assignedAt'] ?? '') ?: self::last_move($o))) / 60;
+            // given out by hand before its day: his minutes start when the day opens, not the night before
+            $wait = ($now - max(self::ts($o['assignedAt'] ?? '') ?: self::last_move($o), self::ts($o['scheduled']['released'] ?? ''))) / 60;
             if ($wait >= $cfg['accept']) { $out['not_accepted'] = ($o['technicianName'] ?? 'الفني') . ' ما قبلش الطلب من ' . (int) $wait . ' دقيقة'; }
         }
         $still = ($now - self::last_move($o)) / 60;

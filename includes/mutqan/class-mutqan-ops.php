@@ -242,6 +242,7 @@ final class Mutqan_Ops {
         $add = function ($level, $kind, $text, $ref = '') use (&$a) { $a[] = ['level' => $level, 'kind' => $kind, 'text' => $text, 'ref' => $ref]; };
         $open = Mutqan_Store::select('orders', ['status' => ['in' => self::OPEN]], ['order' => '-createdAt', 'limit' => 500], $sys);
         foreach ($open as $o) {
+            if (class_exists('Mutqan_Schedule') && Mutqan_Schedule::held($o)) { continue; }   // filed for its day: nothing is late yet
             $s = (string) ($o['status'] ?? ''); $id = (string) ($o['id'] ?? ''); $n = '#' . ((string) ($o['number'] ?? '') ?: substr($id, -6));
             $who = trim(($o['clientName'] ?? '') . ' ' . ($o['serviceLabel'] ?? ''));
             $age = self::mins($o['createdAt'] ?? '');
