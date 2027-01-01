@@ -22,6 +22,7 @@ async function tick(deps = {}) {
   const now = deps.now || Date.now(), ry = new Date(now + 3 * 3600e3), date = ry.toISOString().slice(0, 10), h = ry.getUTCHours(), hk = ry.toISOString().slice(0, 13)
   const NET = require('../network.json'), D = Object.assign({ date: '', hour: '', seq: 0, series: {}, tried: 0, written: 0, dropped: 0, pool: [], log: [] }, read(FILE(), {}))
   if (D.hour === hk) return D
+  if (D.v !== 2) Object.assign(D, { v: 2, pool: [], written: 0, tried: 0, dropped: 0 })   // drafts written for the old question titles are not used
   D.hour = hk; fs.mkdirSync(DATA, { recursive: true })
   const { networkSim, usedTitles } = require('./build'), sim = deps.sim || networkSim, write = deps.write || require('../api/ai').rewrite, insert = deps.insert || R.insertAsOwner
   const save = () => fs.writeFileSync(FILE(), JSON.stringify(D)), note = (t) => { D.log.push(`${hk.slice(5).replace('T', ' ')}h ${t}`); D.log = D.log.slice(-80); console.log('day30: ' + t) }
@@ -48,7 +49,7 @@ async function tick(deps = {}) {
     if (kind === 'ac') { const b = cs.find((x) => NET.find((y) => y.id === x.id).angle === 'ac'); if (!b) { D.seq++; continue } const s = St[b.id]; while (seen.has(F.titleKey(planAt(b.id, s.next).title))) s.next++; cand = { blog: b.id, n: s.next++ }; fs.writeFileSync(R.stateFile(b.id), JSON.stringify(s)) }
     else { const b = cs[0]; let k = D.series[kind] || 0; while (k < total(kind) && seen.has(F.titleKey(seriesPlan(kind, k, NET.find((y) => y.id === b.id)).title))) k++; D.series[kind] = k + 1; if (k >= total(kind)) { D.seq++; wrote++; note(`مواضيع ${kind} خلصت، محتاجة مواضيع جديدة`); continue } cand = { blog: b.id, series: kind, k } }
     D.seq++; D.tried++; wrote++
-    const p = planOf(cand, NET), errors = [], a = await write({ title: p.title, kind: p.kind, spec: p.spec, where: p.where || p.city, brand: p.brand, outline: p.outline, styleHint: p.styleHint, errors })
+    const p = planOf(cand, NET), errors = [], a = await write({ title: p.title, kind: p.kind, spec: p.spec, where: p.where || p.city, brand: p.brand, outline: p.outline, styleHint: p.styleHint, angle: p.hook && `صفحة لعميل يريد طلب الخدمة الآن، وقسم واحد فقط يجيب عن: ${p.hook}`, errors })
     if (!a) { note(`${p.title.slice(0, 40)}: ما اتكتبش (${errors.slice(-1)[0] || 'رد مرفوض'})`); if (cand.series) D.series[kind]--; save(); if (errors.length) break; continue }
     Object.assign(cand, { html: a.html, ai: a.provider, title: p.title })
     const r = await recheck(cand, seen); cand.words = r.words

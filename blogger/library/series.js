@@ -1,8 +1,7 @@
 // New specialties (Ali 2027-01-01): water-tank cleaning, home cleaning and concrete coring — Makkah only — plus cold rooms for every blog.
 // One counter per series for the WHOLE network, so two blogs never get the same title. k = 0, 1, 2 …
-const { STRUCT, STYLES } = require('./plan')
+const { STRUCT, STYLES, lead, area } = require('./plan')
 const HINT = { guide: 'دليل عملي متدرج', qa: 'سؤال وجواب مباشر', checklist: 'قوائم تحقق وخطوات', story: 'سرد حالة افتراضية ثم دروسها', compare: 'مقارنة بين خيارين وقرار', mistakes: 'أخطاء شائعة وتصحيحها' }
-const MK = ['العزيزية', 'الشوقية', 'الشرائع', 'النسيم', 'العوالي', 'الزاهر', 'الرصيفة', 'الكعكية', 'بطحاء قريش', 'النوارية', 'الهجرة', 'الخالدية', 'المعابدة', 'العتيبية', 'الزايدي', 'التنعيم', 'المسفلة', 'الششة', 'جرول', 'الحسينية']
 const S = {
   tank: { spec: 'تنظيف وتعقيم خزانات المياه الأرضية والعلوية', head: 'تنظيف خزانات مكة', labels: ['تنظيف خزانات', 'مكة المكرمة'], cta: 'اطلب تنظيف خزان',
     ctx: ['في الفلل', 'في العمائر السكنية', 'في الفنادق والشقق المفروشة', 'في المساجد والمدارس', 'في المطاعم'],
@@ -33,11 +32,13 @@ function unsafe(key, html) {
 }
 const MIX = ['ac', 'cold', 'tank', 'ac', 'clean', 'cold', 'ac', 'core', 'ac', 'cold']   // 40% مكيفات، 30% غرف تبريد، 30% المجالات الجديدة
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0 } return h >>> 0 }
+const SVC = { tank: ['تنظيف خزانات', 'غسيل خزانات', 'تعقيم خزانات'], clean: ['تنظيف منازل', 'تنظيف شقق', 'تنظيف فلل'], core: ['تخريم خرسانة بالكور', 'قص خرسانة', 'كور تخريم خرسانة'], cold: ['صيانة غرف تبريد', 'تركيب غرف تبريد', 'صيانة غرف تجميد'] }
+function title(x, key, q, i, ctx, city, d) { const f = lead(SVC[key][i % 3], city, i, false); return f ? `${f} في حي ${d} ${ctx.replace(/^في /, '— ').replace(/^لل/, '— ال').replace(/^ل/, '— ')}` : `${x.q[q]} | ${x.head} ${ctx}` + (x.both ? ` ${city}` : '') }
 function seriesPlan(key, k, b) {
   const x = S[key], q = k % x.q.length, r = Math.floor(k / x.q.length), ctx = x.ctx[(q + r) % x.ctx.length]
-  const city = x.both && k % 2 ? 'جدة' : 'مكة المكرمة', d = MK[(k * 7 + r) % MK.length], style = STYLES[(q + r) % STYLES.length]
-  return { n: `${key}-${k}`, series: key, k, blog: b.id, kind: x.both ? 'fridge' : key, spec: x.spec + (SAFE[key] ? `. ${SAFE[key]}` : ''), city, where: x.both ? city : `مكة المكرمة، مع مثال واحد من حي ${d}`, brand: b.name, style, styleHint: HINT[style],
-    title: `${x.q[q]} | ${x.head} ${ctx}` + (x.both ? ` ${city}` : ''), labels: x.labels, cta: x.cta, outline: STRUCT[style].map((v, i) => v[(k + i) % 3]), variant: hash(key + k) % 4 }
+  const city = x.both && k % 2 ? 'جدة' : 'مكة المكرمة', d = area(city, k * 7 + r), style = STYLES[(q + r) % STYLES.length]
+  return { n: `${key}-${k}`, series: key, k, blog: b.id, kind: x.both ? 'fridge' : key, spec: x.spec + (SAFE[key] ? `. ${SAFE[key]}` : ''), city, where: `حي ${d} في ${city}`, brand: b.name, style, styleHint: HINT[style],
+    title: title(x, key, q, k + r, ctx, city, d), hook: x.q[q], labels: x.labels, cta: x.cta, outline: STRUCT[style].map((v, i) => v[(k + i) % 3]), variant: hash(key + k) % 4 }
 }
 const total = (key) => S[key].q.length * S[key].ctx.length * (S[key].both ? 2 : 1)
 module.exports = { unsafe, seriesPlan, MIX, S, total }

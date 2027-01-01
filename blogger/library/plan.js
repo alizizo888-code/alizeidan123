@@ -126,6 +126,16 @@ const COLD_CITY = ['مكة المكرمة', 'جدة']
 const LABELS_COLD = [['غرف تبريد', 'أعطال'], ['غرف تجميد', 'صيانة وقائية'], ['تبريد المطاعم', 'إرشادات'], ['تبريد المحلات', 'قرارات الشراء']]
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0 } return h >>> 0 }
 
+// Ali 2027-01-01: buyers' search words lead the title (wash, maintenance, replacement, best company / technician / engineer + city);
+// a plain question leads only one title in six. The topic order is unchanged.
+const AC_S = ['تنظيف مكيفات', 'كشف تسريب مكيفات', 'تعبئة فريون مكيفات', 'صيانة مكيفات', 'صيانة مكيفات', 'تنظيف مكيفات', 'صيانة مكيفات', 'صيانة مكيفات', 'صيانة مكيفات', 'صيانة مكيفات', 'إصلاح مكيفات', 'إصلاح مكيفات', 'إصلاح مكيفات', 'غسيل مكيفات', 'إصلاح مكيفات', 'تركيب مكيفات', 'تركيب مكيفات', 'إصلاح مكيفات', 'غسيل مكيفات', 'تغيير مكيفات', 'صيانة مكيفات', 'تغيير لوحات مكيفات', 'عقود صيانة مكيفات', 'إصلاح مكيفات']
+const LEAD = ['أفضل شركة {s} {c}', '{s} {c}', 'أفضل فني {s} {c}', 'شركة {s} {c}', 'أفضل مهندس {s} {c}', null]
+const MK = ['العزيزية', 'الشوقية', 'الشرائع', 'النسيم', 'العوالي', 'الزاهر', 'الرصيفة', 'الكعكية', 'بطحاء قريش', 'النوارية', 'الهجرة', 'الخالدية', 'المعابدة', 'العتيبية', 'الزايدي', 'التنعيم', 'المسفلة', 'الششة', 'جرول', 'الحسينية', 'التيسير', 'الحجون', 'الرحاب']
+const JD = ['الروضة', 'السلامة', 'الصفا', 'المرجان', 'النزهة', 'الحمراء', 'الشاطئ', 'الزهراء', 'البوادي', 'الربوة', 'الفيحاء', 'الأندلس', 'النعيم', 'الحمدانية', 'أبحر الشمالية', 'الشرفية', 'المحمدية', 'الفيصلية', 'الخالدية']
+const area = (city, i) => city === 'جدة' ? JD[i % JD.length] : MK[i % MK.length]
+const IN = (city) => city === 'جدة' ? 'بجدة' : 'بمكة'
+function lead(s, city, i, engineer = true) { let p = LEAD[i % LEAD.length]; if (p && !engineer) p = p.replace('مهندس', 'فني'); return p && p.replace('{s}', s).replace('{c}', IN(city)) }
+
 // the n-th article of a blog (n = 1, 2, 3, ... with no end). The same (blog, n) always gives the same plan; no two n of one blog share a title.
 function planAt(blogId, n) {
   const b = NET.find((x) => x.id === blogId)
@@ -137,11 +147,12 @@ function planAt(blogId, n) {
   const city = CITIES[(i + (off >>> 5)) % CITIES.length]
   const round = Math.floor(i / (Q.length * CTX.length)) % SEASON.length, season = round ? ' ' + SEASON[round] : ''
   const topic = (ac ? Q[q](b.angle_label, CTX[c]) : Q[q](CTX[c])) + season
+  const hook = topic.split(' | ')[0], first = lead(ac ? AC_S[q] : 'صيانة غرف تبريد', city, i + Math.floor(i / Q.length)), d = area(city, i * 5 + off % 23)
   const style = STYLES[hash(blogId + '|' + n) % STYLES.length]
   const secs = STRUCT[style], labs = ac ? LABELS_AC : LABELS_COLD
   return {
     n, blog: b.id, kind: b.angle, city, brand: b.name, style, styleHint: STYLE_HINT[style],
-    title: `${topic} | ${city}`,
+    title: first ? `${first} في حي ${d} ${CTX[c].replace(/^في /, '— ')}${season}` : `${topic} | ${city}`, hook, where: `حي ${d} في ${city}`,
     labels: labs[i % labs.length],
     outline: secs.map((v, s) => v[(i + s) % 3]),
     variant: hash(blogId + '#' + n) % 6,   // layout look (colours / block order) of the shop front
@@ -149,5 +160,5 @@ function planAt(blogId, n) {
 }
 function plans(blogId = cfg.testBlog, n = cfg.perGmail) { return Array.from({ length: n }, (_, i) => planAt(blogId, i + 1)) }
 const SECTIONS = STRUCT.guide
-module.exports = { plans, planAt, SECTIONS, STRUCT, STYLES }
+module.exports = { lead, area, plans, planAt, SECTIONS, STRUCT, STYLES }
 if (require.main === module) for (const p of plans(process.argv[2] || cfg.testBlog)) console.log(`${p.n}. ${p.title}  [${p.labels.join('، ')}]`)

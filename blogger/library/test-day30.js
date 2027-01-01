@@ -9,6 +9,6 @@ const deps = { gap: 0, ledger: process.env.LEDGER, owners: async () => ({ linked
   for (let i = 0; i < 72; i++) { if (i % 24 === 0) per.push(posts.length); await D.tick({ ...deps, now: day + i * 3600e3 }) }
   per.push(posts.length); const n = per.slice(1).map((x, i) => x - per[i]); console.log('per day', n, 'written', w)
   assert.deepStrictEqual(n, [30, 30, 30]); assert.strictEqual(new Set(posts.map((p) => p[0])).size, 90)
-  const c = (r) => posts.filter((p) => r.test(p[0])).length; console.log('tank', c(/خزانات مكة/), 'clean', c(/شقق وفلل مكة/), 'core', c(/كور تخريم/), 'cold', c(/غرف تبريد /)); assert.ok(!posts.some((p) => /خزانات مكة|كور تخريم/.test(p[0]) && /جدة/.test(p[0])))
+  const c = (r) => posts.filter((p) => r.test(p[0])).length; console.log('tank', c(/خزانات (بمكة|مكة)/), 'clean', c(/تنظيف (منازل|شقق|فلل)/), 'core', c(/خرسانة/), 'cold', c(/غرف (تبريد|تجميد)/)); assert.ok(!posts.some((p) => /خزانات (بمكة|مكة)|خرسانة/.test(p[0]) && /جدة/.test(p[0])))
   console.log(fs.readFileSync(path.join(process.env.DATA, 'reports/library.md'), 'utf8').split('\n').slice(0, 6).join('\n')); console.log(posts.filter((p) => /كور/.test(p[0]))[0][0])
 })().catch((e) => { console.error(e); process.exit(1) })
