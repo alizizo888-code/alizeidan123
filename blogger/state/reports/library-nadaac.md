@@ -1,8 +1,7 @@
 # مكتبة nadaac
 
-المنشور: 116 · المعاد تدويره: 0
+المنشور: 117 · المعاد تدويره: 0
 
-- 103. [مكيفات الشقق والعمائر: جدول صيانة دورية على مدار السنة في المطاعم والمقاهي | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_951.html) — 1539 كلمة — claude-code — qa — 2026-12-29
 - 104. [مكيفات الشقق والعمائر: المكيف يعمل ولا يبرد كما ينبغي في المطاعم والمقاهي | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_620.html) — 1506 كلمة — claude-code — checklist — 2026-12-29
 - 105. [مكيفات الشقق والعمائر: تجمد ملف التبريد وخروج الثلج في المطاعم والمقاهي | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_543.html) — 1957 كلمة — claude-code — qa — 2026-12-29
 - 106. [مكيفات الشقق والعمائر: المكيف يفصل ويشتغل كل بضع دقائق في المطاعم والمقاهي | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_679.html) — 1742 كلمة — claude-code — guide — 2026-12-29
@@ -17,6 +16,7 @@
 - 115. [اللوحة الإلكترونية أم سلك بسيط؟ أعطال كهرباء المكيف | مكيفات الشقق والعمائر في المطاعم والمقاهي | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_619.html) — 1457 كلمة — claude-code — checklist — 2026-12-31
 - 116. [عقد صيانة سنوي: ماذا يشمل وكيف لا تُخدع فيه؟ | مكيفات الشقق والعمائر في المطاعم والمقاهي | جدة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_896.html) — 1574 كلمة — claude-code — story — 2026-12-31
 - 117. [تعطل المكيف في عز الظهر؟ تصرف هكذا حتى يصل الفني | مكيفات الشقق والعمائر في المطاعم والمقاهي | مكة المكرمة](https://alnada-ac-care.blogspot.com/2026/12/blog-post_31.html) — 1537 كلمة — claude-code — compare — 2027-01-01
+- cold-11. [مواسير الصرف داخل الغرفة تتجمد: الحل العملي | غرف تبريد لمحلات الخضار جدة](https://alnada-ac-care.blogspot.com/2027/01/blog-post.html) — 1502 كلمة — claude-code — mistakes — 2027-01-01
 
 ## آخر الأحداث
 - 2026-12-29 09:25 published 106: https://alnada-ac-care.blogspot.com/2026/12/blog-post_679.html
