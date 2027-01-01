@@ -10,6 +10,16 @@ export class Phone {
     for (let i = 0; i < o.length / 2; i++) { let s = 0; for (let k = 0; k < TAPS; k++) s += x[i * 3 + k] * FIR[k]; o.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(s))), i * 2); } this.old = x.slice(n); return o;
   }
 }
+/** 24k → 16k بفلتر */
+const F16 = (() => { const h = [], N = 96, m = (N - 1) / 2; for (let i = 0; i < N; i++) { const x = i - m, s = Math.sin(2 * Math.PI * 7000 / 48000 * x) / (Math.PI * x); h.push(s * (0.42 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)) + 0.08 * Math.cos(4 * Math.PI * i / (N - 1)))); } const k = h.reduce((a, b) => a + b, 0) / 2; return h.map(x => x / k); })();
+export class Wide {   // ×2 وبعدها ÷3، مع ذاكرة بين القطع
+  constructor() { this.x = []; this.p = 0; for (let i = 0; i < 48; i++) this.x.push(0); }
+  run(b) { for (let i = 0; i + 1 < b.length; i += 2) this.x.push(b.readInt16LE(i)); const o = []; let p = this.p; for (;; p += 3) { const j = p >> 1, r = p & 1; if (j + 47 >= this.x.length) break; let s = 0; for (let k = 0; k < 48; k++) s += this.x[j + 47 - k] * F16[k * 2 + r]; o.push(Math.max(-32768, Math.min(32767, Math.round(s)))); } const d = p >> 1; this.x.splice(0, d); this.p = p - d * 2; const z = Buffer.alloc(o.length * 2); o.forEach((v, i) => z.writeInt16LE(v, i * 2)); return z; }
+}
+const enc = v => { const s = v < 0 ? 128 : 0; v = Math.min(32635, Math.abs(v)) + 132; let e = 7; for (let m = 0x4000; e > 0 && !(v & m); m >>= 1) e--; return ~(s | e << 4 | v >> e + 3 & 15) & 255; }, DEC = Array.from({length: 256}, (_, b) => { const u = ~b & 255, v = ((u & 15) << 3) + 132 << (u >> 4 & 7); return u & 128 ? 132 - v : v - 132; });
+/** بايت واحد للعينة: ربع حجم الصوت القديم تقريبًا على نت التليفون */
+export function mu(b) { const o = Buffer.alloc(b.length >> 1); for (let i = 0; i < o.length; i++) o[i] = enc(b.readInt16LE(i * 2)); return o; }
+export function unmu(b) { const o = Buffer.alloc(b.length * 2); for (let i = 0; i < b.length; i++) o.writeInt16LE(DEC[b[i]], i * 2); return o; }
 /** 16k → 8k */
 export function down2(b) { const n = Math.floor(b.length / 4), o = Buffer.alloc(n * 2); for (let i = 0; i < n; i++) o.writeInt16LE((b.readInt16LE(i * 4) + b.readInt16LE(i * 4 + 2)) >> 1, i * 2); return o; }
 export function mix(a, b) { const n = Math.max(a.length, b.length) >> 1, o = Buffer.alloc(n * 2); for (let i = 0; i < n; i++) { const s = (i * 2 + 1 < a.length ? a.readInt16LE(i * 2) : 0) + (i * 2 + 1 < b.length ? b.readInt16LE(i * 2) : 0); o.writeInt16LE(Math.max(-32768, Math.min(32767, s)), i * 2); } return o; }

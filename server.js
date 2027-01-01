@@ -5,7 +5,7 @@ import net from 'node:net';
 import {createHash, createHmac, randomBytes, randomUUID, timingSafeEqual} from 'node:crypto';
 import {WebSocketServer} from 'ws';
 import {Call, upload} from './call.js';
-import {decode, up24} from './audio.js';
+import {decode, mu, unmu, up24, Wide} from './audio.js';
 import {writeLine, Ami} from './pbx.js';
 import {openLive} from './live.js';
 
@@ -67,7 +67,7 @@ function simOp(t, end) {
   if (!mine) return end(200, {ok: true, gone: true});
   if (t.op === 'down') c.finish('العميل قفل'); else if (t.op === 'take') c.hold(); else if (t.op === 'back') c.give(); end(200, {ok: true});
 }
-const dials = new Map(), wss = new WebSocketServer({noServer: true, maxPayload: 64 * 1024});
+const dials = new Map(), gone = new Set(), wss = new WebSocketServer({noServer: true, maxPayload: 64 * 1024});
 srv.on('upgrade', (q, s, h) => { if (q.url !== '/ws') return s.destroy(); wss.handleUpgrade(q, s, h, w => web(w)); });
 function web(w) {
   let c = null, sim = null, st = null, jn = null, mine = null, ear = null, who = '', alive = true; const T = setTimeout(() => { if (!c) w.close(); }, 8000), ev = o => { if (w.readyState === 1) w.send(JSON.stringify(o)); };
@@ -75,20 +75,25 @@ function web(w) {
     if (jn) { if (bin) { if (jn.joiner === mine && !jn.done && d.length % 2 === 0) jn.push(up24(Buffer.from(d))); return; } let j; try { j = JSON.parse(d.toString()); } catch { return; }
       if (j.bye) jn.finish('الفريق قفل المكالمة'); else if (j.take && !jn.done && !jn.joiner) { jn.ears.delete(ear); jn.hold(); jn.streaming = true; jn.joiner = mine; jn.by = who; ev({ev: 'join', rate: jn.io.rate}); refresh(); } else if (j.back && jn.joiner === mine) { jn.joiner = null; jn.give(); jn.ears.add(ear); ev({ev: 'listen', rate: 8000}); refresh(); } else if (typeof j.tell === 'string' && j.tell.trim()) ev({ev: 'told', ok: jn.tell(j.tell.trim())}); return; }
     if (st) { if (bin) { if (st.c && !st.c.done && d.length % 2 === 0) st.c.audio(Buffer.from(d)); } else { let j; try { j = JSON.parse(d.toString()); } catch { return; } if (j.take && st.c && !st.c.done) st.c.hold(); if (j.bye && st.c && !st.c.done) st.c.finish('اتقفلت من وحدة الاستقبال'); } return; }
-    if (bin) { if (c && !sim && d.length % 2 === 0) c.audio(Buffer.from(d)); return; } let j; try { j = JSON.parse(d.toString()); } catch { return; }
+    if (bin) { if (c && c.mu) { if (c.link.w === w) c.audio(unmu(Buffer.from(d))); } else if (c && !sim && d.length % 2 === 0) c.audio(Buffer.from(d)); return; } let j; try { j = JSON.parse(d.toString()); } catch { return; }
     if (c && c.solo) { if (j.take) c.hold(); else if (j.back) c.give(); else if (j.bye) c.finish('اتقفلت من التليفون'); return; }
     if (c) { if (typeof j.key === 'string' && /^[0-9*#]$/.test(j.key)) c.key(j.key); if (typeof j.say === 'string' && c.kind === 'site') c.typed(j.say); if (j.phoned && c.kind === 'site' && !c.phonedAt) { c.phonedAt = 1; c.phoned(String(j.phoned).replace(/\D/g, '').slice(0, 10)); } if (j.bye) c.finish('العميل قفل'); return; }
+    if (typeof j.resume === 'string') {   // نت التليفون وقع ورجع: نفس المكالمة تكمل، واللي ما وصلش يتبعت
+      clearTimeout(T); const x = [...active].find(x => x.link && x.link.k === j.resume && !x.done); if (!x) { ev(gone.has(j.resume) ? {ev: 'end'} : {ev: 'no', m: 'المكالمة خلصت'}); return w.close(); } clearTimeout(x.lost); const o = x.link.w; x.link.w = w; c = x; if (o !== w) o.terminate(); ev({ev: 'link', k: x.link.k, c: 'u16', again: 1}); for (const b of x.link.q.splice(0)) w.send(b); log('التليفون رجع', x.uid.slice(0, 6)); return;
+    }
     const t = ticket(j.ticket); if (t && t.t === 'station') { clearTimeout(T); if (station) { const o = station; station = null; o.ev({ev: 'gone'}); if (o.c && !o.c.done) o.c.finish('وحدة استقبال تانية اتفتحت'); o.w.close(); } st = station = {w, ev, c: null, who: t.who}; log('وحدة الاستقبال فتحت'); w.on('pong', () => { alive = true; }); st.iv = setInterval(() => { if (!alive) return w.terminate(); alive = false; w.ping(); }, 15000); ev({ev: 'station'}); refresh(); return; }
     if (t && t.t === 'join') { clearTimeout(T); const L = [...active].filter(x => !x.done && !x.joiner), k = t.uid ? L.find(x => x.uid === t.uid) : L.find(x => x.human) || L[0]; if (!k) { ev({ev: 'no', m: t.uid && [...active].some(x => x.uid === t.uid && !x.done) ? 'فيه حد تاني من الفريق على المكالمة دي' : 'المكالمة خلصت'}); return w.close(); } jn = k; who = t.who; mine = b => { if (w.readyState === 1) w.send(b); }; let q = [], n = 0; ear = b => { q.push(b); n += b.length; if (n >= 960) { mine(Buffer.concat(q)); q = []; n = 0; } }; const e0 = k.io.event; k.io.event = o => { e0(o); if (['end', 'text', 'tool', 'price', 'held', 'back'].includes(o.ev)) ev(o); }; k.ears.add(ear); ev({ev: 'listen', rate: 8000, from: k.from, why: k.human, turns: k.turns.slice(-20).map(({w, t}) => ({w, t}))}); return; }
     if (t && t.t === 'solo' && /^[a-f0-9]{16,40}$/.test(t.sid || '')) {   // تليفون واحد بيعمل كل حاجة: سماعته ومايكه
       clearTimeout(T); if (!cfg || active.size >= MAX) { ev({ev: 'no', m: 'مش جاهز'}); return w.close(); } const tell = () => site('/cc/sim', {sid: t.sid, st: 'end'}, 3).catch(e => log('sim', e.message));
-      c = begin({io: {rate: 16000, out: 24000, play: b => { if (w.readyState === 1) w.send(b); }, clear: () => ev({ev: 'clear'}), hangup: () => { tell(); setTimeout(() => w.close(), 600); }, event: ev}, from: t.from || '', kind: 'sim', test: !!t.test}); c.sid = t.sid; c.solo = true; c.pure = !!t.line; c.run(); return;
+      c = begin({io: {rate: 16000, out: 24000, play: b => { if (w.readyState === 1) w.send(b); }, clear: () => ev({ev: 'clear'}), hangup: () => { tell(); setTimeout(() => w.close(), 600); }, event: ev}, from: t.from || '', kind: 'sim', test: !!t.test}); c.sid = t.sid; c.solo = true; c.pure = !!t.line;
+      if (c.pure && j.c === 'u16') { const l = c.link = {w, k: randomBytes(24).toString('hex'), q: []}, f = new Wide(), put = (b, keep) => { if (l.w.readyState === 1) l.w.send(b); else if (keep && l.q.length < 400) l.q.push(b); }; c.mu = true; c.io.play = b => put(mu(f.run(b)), true); c.io.clear = () => { l.q = []; put(JSON.stringify({ev: 'clear'})); }; c.io.event = o => { if (o.ev === 'end') { gone.add(l.k); setTimeout(() => gone.delete(l.k), 60000); } put(JSON.stringify(o), ['start', 'held', 'back', 'end'].includes(o.ev)); }; c.io.hangup = () => { tell(); setTimeout(() => l.w.close(), 600); }; l.iv = setInterval(() => { if (c.done) return clearInterval(l.iv); if (l.w.readyState === 1) l.w.ping(); }, 1500); ev({ev: 'link', k: l.k, c: 'u16'}); }
+      c.run(); return;
     }
     if (!t || t.t !== 'web') { ev({ev: 'no', m: 'التصريح انتهى، افتح المكالمة تاني'}); return w.close(); } if (!cfg) { ev({ev: 'no', m: 'السيرفر لسه ما اتربطش'}); return w.close(); } if (active.size >= MAX) { ev({ev: 'no', m: 'كل الخطوط مشغولة'}); return w.close(); } clearTimeout(T);
     c = begin({io: {rate: 16000, out: 24000, play: b => { if (w.readyState === 1) w.send(b); }, clear: () => ev({ev: 'clear'}), hangup: () => setTimeout(() => w.close(), 300), event: ev}, from: t.from || '', kind: t.site ? 'site' : 'web', test: t.test !== false, mode: t.mode || '', who: t.who || ''}); c.vid = t.vid || '';
     if (t.sim) sim = simulate(c, t.sim); c.run();
   });
-  w.on('close', () => { clearTimeout(T); if (jn) { jn.ears.delete(ear); if (jn.joiner === mine) { jn.joiner = null; if (!jn.done) jn.give(); } return; } if (st) { clearInterval(st.iv); if (st.c && !st.c.done) st.c.finish('وحدة الاستقبال اتقفلت'); if (station === st) { station = null; log('وحدة الاستقبال قفلت'); refresh(); } return; } if (sim) clearInterval(sim); if (c) c.finish('العميل قفل'); }); w.on('error', () => {});
+  w.on('close', () => { clearTimeout(T); if (jn) { jn.ears.delete(ear); if (jn.joiner === mine) { jn.joiner = null; if (!jn.done) jn.give(); } return; } if (st) { clearInterval(st.iv); if (st.c && !st.c.done) st.c.finish('وحدة الاستقبال اتقفلت'); if (station === st) { station = null; log('وحدة الاستقبال قفلت'); refresh(); } return; } if (sim) clearInterval(sim); if (c && c.link) { if (c.link.w === w && !c.done) { clearTimeout(c.lost); c.lost = setTimeout(() => c.finish('نت التليفون قطع'), 25000); } return; } if (c) c.finish('العميل قفل'); }); w.on('error', () => {});
 }
 /** عميل تجريبي: جمل صوتية جاهزة بتتقال لما الموظف يسكت، بنفس طريق صوت العميل */
 function simulate(c, urls) {
