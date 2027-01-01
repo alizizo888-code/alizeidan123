@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) exit;
 if (is_file(__DIR__ . '/class-mwc-money.php')) require_once __DIR__ . '/class-mwc-money.php';   // 💵 التحويلات من إشعارات البنك
 if (is_file(__DIR__ . '/class-mwc-pay.php')) require_once __DIR__ . '/class-mwc-pay.php';   // 🧾 الإيصال + البنك + الطلب
 if (is_file(__DIR__ . '/class-mwc-photos.php')) require_once __DIR__ . '/class-mwc-photos.php';   // 🖼️ صور التليفون
-if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mwc-phone.php'; if (is_file(__DIR__ . '/class-mwc-cc.php')) require_once __DIR__ . '/class-mwc-cc.php'; if (is_file(__DIR__ . '/class-mwc-ring.php')) require_once __DIR__ . '/class-mwc-ring.php';   // 🔔 الرن من زرار الموقع
+if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mwc-phone.php'; if (is_file(__DIR__ . '/class-mwc-cc.php')) { require_once __DIR__ . '/class-mwc-cc.php'; require_once __DIR__ . '/class-mwc-sys.php'; } if (is_file(__DIR__ . '/class-mwc-ring.php')) require_once __DIR__ . '/class-mwc-ring.php';   // 🔔 الرن من زرار الموقع
 // 📱 الوسيط والمساعد والتسجيلات
 /**
  * 📞 سجل المكالمات (علي 2026-12-29): مكالمات الخطوط بتوصل من تطبيق «مكالمات أكسجين» (calls-app/) اللي على تليفونات الشغل،
@@ -16,7 +16,7 @@ if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mw
  *  - «شخصي»: مكالمات الرقم بتتمسح وما بتتسجلش تاني.
  */
 class MWC_Calls {
-    const APP = '3.5';   // نسخة التطبيق اللي على اللينك (Sync.VER)
+    const APP = '3.6';   // نسخة التطبيق اللي على اللينك (Sync.VER)
     const DB = '1', BEFORE = 90, AFTER = 15;
     const KINDS = ['work' => 'شغل', 'other' => 'مش شغل', 'staff' => 'من الفريق', 'private' => 'شخصي'];
     const SRCS = ['إعلان ممول', 'خرائط جوجل', 'مقالات وبحث جوجل', 'تيك توك', 'سناب شات', 'فيسبوك وإنستجرام', 'حراج', 'ترشيح من عميل', 'عميل قديم', 'ترويج واتساب'];

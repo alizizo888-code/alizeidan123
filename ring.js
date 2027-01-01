@@ -24,6 +24,6 @@
   }
   document.addEventListener('visibilitychange', async () => { if (!document.hidden && lock) try { lock = await navigator.wakeLock.request('screen'); } catch (e) {} });
   // فتح من الإشعار: شاشة الرد على طول
-  addEventListener('load', () => { const q = new URLSearchParams(location.search), u = q.get('join'); go(); if (q.get('ans') && /^[a-f0-9]{32}$/.test(u || '')) { history.replaceState(null, '', '/calls/#cc'); const t = setInterval(() => { if (!ls('mwc_token') || !window.MWCCC || !window.MWCCC.join) return; clearInterval(t); ring({uid: u, need: 1, why: 'اضغط «رد» عشان تدخل معاه'}); clearTimeout(stopT); stopT = setTimeout(quiet, 60000); }, 400); } });
+  addEventListener('load', () => { const q = new URLSearchParams(location.search), u = q.get('join'); go(); if (q.get('ans') && /^[a-f0-9]{32}$/.test(u || '')) { history.replaceState(null, '', '/calls/#cc'); const t = setInterval(() => { if (!ls('mwc_token') || !window.MWCCC || !window.MWCCC.join) return; clearInterval(t); M().api('/calls/cc_one', {uid: u}).then(r => { if (r.dur > 0) { quiet(); window.MWCCC.one(u); } }).catch(() => {}); ring({uid: u, need: 1, why: 'اضغط «رد» عشان تدخل معاه'}); clearTimeout(stopT); stopT = setTimeout(quiet, 60000); }, 400); } });
   window.MWCRing = {ring, quiet};
 })();

@@ -18,10 +18,11 @@ class MWC_Ring {
     static function srv($b) {
         $r = MWC_CC::touch($b); if ($r['test']) return ['ok' => true]; global $wpdb; $need = ($b['st'] ?? '') === 'need'; $n = max(1, (int) ($b['n'] ?? 1)); $a = self::ask($r);
         if (empty($a['src']) && $r['vid'] !== '' && is_array($s = get_transient('mwc_cc_src_' . $r['vid']))) { $a += $s; $r['ask'] = wp_json_encode($a, JSON_UNESCAPED_UNICODE); $wpdb->update(MWC_CC::t(), ['ask' => wp_json_encode($a, JSON_UNESCAPED_UNICODE)], ['id' => $r['id']]); }
+        if (!$need && MWC_Sys::caught($r)) return ['ok' => true];
         if (!$need && self::mode() !== 'all') return ['ok' => true]; if ($need && $n === 1) return ['ok' => true];   // أول رنة بتطلع من need نفسها
         self::push($need ? '📞 العميل مستنيك على الخط' : '📞 عميل بيتصل من الموقع', implode(' · ', array_filter([$a['name'] ?? '', $r['tail'] !== '' ? MWC_Calls::local($r['tail']) : '', $need ? MWC_Calls::s($b['why'] ?? '', 200) : 'الموظف الآلي معاه. افتح لو عايز ترد إنت', '🧭 ' . self::via($r)])), $r['uid']); return ['ok' => true];
     }
-    static function push($t, $s, $uid) { if (!class_exists('Mutqan_Store')) return; try { Mutqan_Store::insert('_push', ['target' => ['role' => 'owner'], 'title' => $t, 'body' => mb_substr($s, 0, 300), 'url' => self::url($uid), 'sound' => 'call', 'priority' => 'high', 'event' => 'call_ring', 'from' => 'system'], null, ['expiresAt' => gmdate('c', time() + 90)], ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user']); } catch (\Throwable $e) { error_log('[mwc-ring] ' . $e->getMessage()); } }
+    static function push($t, $s, $uid) { if (!class_exists('Mutqan_Store')) return; try { Mutqan_Store::insert('_push', ['target' => ['role' => 'owner'], 'title' => $t, 'body' => mb_substr($s, 0, 300), 'url' => self::url($uid), 'sound' => 'call', 'priority' => 'high', 'event' => 'call_ring', 'rt' => time(), 'from' => 'system'], null, ['expiresAt' => gmdate('c', time() + 90)], ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user']); } catch (\Throwable $e) { error_log('[mwc-ring] ' . $e->getMessage()); } }
     static function url($uid) { return home_url('/calls/?join=' . $uid . '&ans=1#cc'); }
     static function ask($r) { $a = json_decode((string) $r['ask'], true); return is_array($a) ? $a : []; }
 
@@ -70,7 +71,7 @@ class MWC_Ring {
 
     /* ---------------- 🩺 تليفون الرد الآلي واقف؟ تنبيه واحد لما يقف، وواحد لما يرجع ---------------- */
     static function health() {
-        if (!MWC_CC::cfg()['on'] || (int) get_transient('mwc_ring_hl')) return; set_transient('mwc_ring_hl', 1, 110); $bad = '';
+        if (!MWC_Sys::active() || (int) get_transient('mwc_ring_hl')) return; set_transient('mwc_ring_hl', 1, 110); $bad = '';
         foreach ((array) get_option('mwc_dev_st', []) as $d) { $at = (int) ($d['at'] ?? 0); $st = (string) ($d['st'] ?? ''); if ($at < time() - 2 * DAY_IN_SECONDS || strpos($st, 'auto=1') === false) continue; $v = function ($k) use ($st) { return preg_match('/\b' . $k . '=(-?\d+)/', $st, $m) ? (int) $m[1] : 1; };
             if ($at < time() - 900) $bad = 'التليفون مش بيكلّم السيستم من ' . MWC_Store::riyadh('H:i', $at) . '. افتح تطبيق أكسجين عليه، واتأكد إن النت شغال.'; elseif (!$v('line')) $bad = 'خط الصوت واقف. افتح Shizuku على التليفون ودوس Start، وبعدها افتح تطبيق أكسجين.'; elseif (!$v('way')) $bad = 'لسه ما أكدتش إن العميل بيسمع الموظف. افتح تطبيق أكسجين واعمل «تجربة المكالمة» وأكد إن الصوت واضح.'; elseif (!$v('acc') || !$v('mic')) $bad = 'إذن من أذونات التطبيق اتقفل. افتح تطبيق أكسجين وكمّل الخطوة الظاهرة.'; }
         $o = get_option('mwc_ring_bad', []); $o = is_array($o) ? $o : []; $was = (string) ($o['m'] ?? ''); $n = $bad !== '' ? (int) ($o['n'] ?? 0) + 1 : 0; $told = !empty($o['told']);
@@ -98,7 +99,9 @@ class MWC_Ring {
         $nm = trim(preg_replace('/[^\p{L}\p{N} ]/u', '', MWC_Calls::s($b['name'] ?? '', 40))); if ($nm !== '') $a['name'] = $nm;
         if (trim((string) ($b['phone'] ?? '')) !== '') { $t = MWC_Calls::intl($b['phone']); if (!preg_match('/^9665\d{8}$/', $t)) throw new Exception('اكتب رقم جوال سعودي صحيح، مثل 05xxxxxxxx'); $t = MWC_Calls::key($t); if (MWC_Calls::people([$t])[$t]['ban']) throw new Exception('تعذّر التسجيل. راسلنا واتساب'); if ($r['ord'] === '') { $f['tail'] = $r['tail'] = $t; } $o['phone'] = 1; }
         if (($l = self::geo($b)) !== '') { $a['loc'] = $l; $o['loc'] = 1; }
-        $f['ask'] = wp_json_encode($a, JSON_UNESCAPED_UNICODE); $wpdb->update(MWC_CC::t(), $f, ['id' => $r['id']]); if (preg_match('/^\d+$/', $r['ord'])) self::to_order($r['ord'], $a); return $o;
+        $f['ask'] = wp_json_encode($a, JSON_UNESCAPED_UNICODE); $wpdb->update(MWC_CC::t(), $f, ['id' => $r['id']]); if (preg_match('/^\d+$/', $r['ord'])) self::to_order($r['ord'], $a);
+        if (!empty($o['phone']) && (int) $r['dur'] > 0 && !$r['test'] && !get_transient($k = 'mwc_cc_lp_' . $r['id'])) { set_transient($k, 1, DAY_IN_SECONDS); $u = home_url('/calls/?cc=' . $r['id'] . '#cc'); $s = implode(' · ', array_filter([$a['name'] ?? '', MWC_Calls::local($r['tail']), $a['service'] ?? ''])); MWC_CC::ring('العميل ساب رقمه وعايز اتصال', $r['tail'], $s, $u); $me = $GLOBALS['mwc_user_obj'] ?? null; MWC_CC::room("📲 عميل الموقع ساب رقمه بعد المكالمة وعايز اتصال\n" . $s . "\n🧭 جاي من: " . self::via($r) . "\n\n" . $u); $GLOBALS['mwc_user_obj'] = $me; }
+        return $o;
     }
     static function loc($a) { return preg_match('/^(-?[\d.]+),(-?[\d.]+)$/', (string) ($a['loc'] ?? ''), $m) ? ['lat' => (float) $m[1], 'lng' => (float) $m[2]] : []; }
     /** الطلب نزل قبل ما يبعت موقعه: الموقع بيتحط عليه. لو الطلب عليه موقع أصلًا ما بيتغيرش */
@@ -126,11 +129,3 @@ class MWC_Ring {
     }
 }
 add_action('rest_api_init', ['MWC_Ring', 'routes']); add_action('mwc_tick', ['MWC_Ring', 'check'], 90); add_action('mwc_tick', ['MWC_Ring', 'health'], 91);
-
-add_action('mwc_tick', function () {
-    if (get_option('mwc_dg') === 'd1') return; update_option('mwc_dg', 'd1', false); global $wpdb; $T = Mutqan_Store::table('docs'); $h = function ($s) { return preg_replace('/\d{7,}/', '#', mb_substr((string) $s, 0, 90)); }; $o = [];
-    foreach ($wpdb->get_results("SELECT pk,data FROM $T WHERE coll='_push' ORDER BY pk DESC LIMIT 45", ARRAY_A) ?: [] as $r) { $d = json_decode($r['data'], true); $o[] = $r['pk'] . ' ' . ($d['createdAt'] ?? '') . ' ' . ($d['event'] ?? '') . ' ' . json_encode($d['target'] ?? '') . ' ' . $h($d['title'] ?? '') . ' / ' . $h($d['body'] ?? '') . ' / ' . $h($d['url'] ?? ''); } foreach (array_chunk($o, 9) as $c) error_log('[dg] ' . implode(' || ', $c));
-    $o = []; foreach (MWC_Calls::orders()['n'] as $x) if (!in_array($x['status'], ['done', 'completed', 'cancelled', 'canceled', 'rejected', 'closed'], true)) $o[] = $x['no'] . ' ' . $x['status'] . ' ' . gmdate('m-d H:i', (int) $x['at']) . ' ' . $h($x['service']); foreach (array_chunk($o, 15) as $c) error_log('[dg] open ' . implode(' || ', $c));
-    $c = MWC_CC::cfg(); error_log('[dg] cfg mode=' . $c['mode'] . ' rec_wa=' . $c['rec_wa'] . ' ai=' . $c['ai'] . ' order=' . $c['order'] . ' help=' . substr($c['help'], -4) . ' hours=' . json_encode($c['hours']) . ' lines=' . json_encode(array_map(function ($l) { return [$l['id'] ?? '', preg_replace('/\D/', '', (string) ($l['label'] ?? ''))]; }, MWC_Calls::line_list())) . ' beat=' . json_encode(get_option('mwc_dev_st')) . ' sender=' . json_encode(MWC_Line::sender()['id'] ?? 0));
-    $o = []; foreach ($wpdb->get_results('SELECT * FROM ' . MWC_CC::t() . ' ORDER BY id DESC LIMIT 12', ARRAY_A) as $r) $o[] = $r['id'] . ' ' . $r['kind'] . ' ' . gmdate('H:i', $r['ts']) . ' ' . $r['dur'] . 's test=' . $r['test'] . ' tail=' . (int) ($r['tail'] !== '') . ' ord=' . $r['ord'] . ' st=' . $r['st'] . ' ask=' . $h(json_encode(array_intersect_key(json_decode((string) $r['ask'], true) ?: [], ['service' => 1, 'src' => 1]), 256)); error_log('[dg] calls ' . implode(' || ', $o));
-}, 95);
