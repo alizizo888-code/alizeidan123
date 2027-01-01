@@ -34,10 +34,13 @@ class MWC_Sys {
     /** عميل الموقع طلب حد: التليفون يتصل بالخط التاني ويدخله عليه */
     static function bridge($r, $why) { $H = self::helpers(); if (!$H || !self::phone_ok()) return false; return self::add(['key' => 'b' . $r['uid'], 'kind' => 'bridge', 'to' => $H, 'uid' => $r['uid'], 'label' => 'عميل الموقع: ' . mb_substr($why, 0, 60), 'exp' => time() + 100]); }
     static function dev_job($b, $dev) {
+        if (!empty($b['done']) && $b['done'][0] === 'd' && strlen((string) $b['done']) === 17) return MWC_Deal::done($b['done'], (string) ($b['r'] ?? ''));
         $L = self::jobs(); if (!empty($b['done'])) { foreach ($L as $i => $j) if ($j['id'] === $b['done']) { unset($L[$i]); update_option(self::JOBS, array_values($L), false); self::result($j, (string) ($b['r'] ?? '')); } return ['ok' => true]; }
+        $ds = ((array) get_option('mwc_dev_st', []))[$dev['id']] ?? null; if ($ds && !preg_match('/auto=1\b.*\bline=1\b.*\bway=[1-9]/', (string) ($ds['st'] ?? ''))) $L = [];   // تليفون للمكالمات الطالعة بس، أو خط الصوت واقف
         foreach ($L as $i => $j) { if ($j['st'] !== 'new') continue; if ($j['kind'] === 'rate' && (!self::cfg()['on3'] || !self::hour())) continue; $L[$i]['st'] = 'sent'; $L[$i]['exp'] = time() + 900; update_option(self::JOBS, $L, false); $sid = bin2hex(random_bytes(12));
             $t = ['t' => 'solo', 'line' => 1, 'sid' => $sid, 'exp' => time() + 300] + ($j['kind'] === 'bridge' ? ['bridge' => $j['uid'], 'who' => 'الدعم الفني'] : ['from' => $j['to'][0][0], 'mode' => 'rate', 'about' => $j['no']]);
             return ['id' => $j['id'], 'kind' => $j['kind'], 'label' => $j['label'], 'to' => $j['to'], 'url' => 'wss' . substr(MWC_CC::URL, 5) . '/ws', 'ticket' => MWC_CC::ticket($t)]; }
+        if ($j = MWC_Deal::next($b, $dev)) return $j;
         return ['ok' => true] + (MWC_Calls::up_due((int) $dev['id'], $b['ver'] ?? '') ? ['up' => 1] : []);
     }
     static function result($j, $r) {

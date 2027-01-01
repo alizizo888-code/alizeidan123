@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) exit;
 if (is_file(__DIR__ . '/class-mwc-money.php')) require_once __DIR__ . '/class-mwc-money.php';   // 💵 التحويلات من إشعارات البنك
 if (is_file(__DIR__ . '/class-mwc-pay.php')) require_once __DIR__ . '/class-mwc-pay.php';   // 🧾 الإيصال + البنك + الطلب
 if (is_file(__DIR__ . '/class-mwc-photos.php')) require_once __DIR__ . '/class-mwc-photos.php';   // 🖼️ صور التليفون
-if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mwc-phone.php'; if (is_file(__DIR__ . '/class-mwc-cc.php')) { require_once __DIR__ . '/class-mwc-cc.php'; require_once __DIR__ . '/class-mwc-sys.php'; } if (is_file(__DIR__ . '/class-mwc-ring.php')) require_once __DIR__ . '/class-mwc-ring.php';   // 🔔 الرن من زرار الموقع
+if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mwc-phone.php'; if (is_file(__DIR__ . '/class-mwc-cc.php')) { require_once __DIR__ . '/class-mwc-cc.php'; require_once __DIR__ . '/class-mwc-sys.php'; require_once __DIR__ . '/class-mwc-deal.php'; } if (is_file(__DIR__ . '/class-mwc-ring.php')) require_once __DIR__ . '/class-mwc-ring.php';   // 🔔 الرن من زرار الموقع
 // 📱 الوسيط والمساعد والتسجيلات
 /**
  * 📞 سجل المكالمات (علي 2026-12-29): مكالمات الخطوط بتوصل من تطبيق «مكالمات أكسجين» (calls-app/) اللي على تليفونات الشغل،
@@ -16,7 +16,7 @@ if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mw
  *  - «شخصي»: مكالمات الرقم بتتمسح وما بتتسجلش تاني.
  */
 class MWC_Calls {
-    const APP = '3.7';   // نسخة التطبيق اللي على اللينك (Sync.VER)
+    const APP = '3.8';   // نسخة التطبيق اللي على اللينك (Sync.VER)
     const DB = '1', BEFORE = 90, AFTER = 15;
     const KINDS = ['work' => 'شغل', 'other' => 'مش شغل', 'staff' => 'من الفريق', 'private' => 'شخصي'];
     const SRCS = ['إعلان ممول', 'خرائط جوجل', 'مقالات وبحث جوجل', 'تيك توك', 'سناب شات', 'فيسبوك وإنستجرام', 'حراج', 'ترشيح من عميل', 'عميل قديم', 'ترويج واتساب'];
@@ -284,6 +284,7 @@ class MWC_Calls {
     static function tool($t, $in) {
         if ($t === 'money_report') return MWC_Money::tool($in);
         if ($t === 'phone_call') return MWC_Phone::tool($in);
+        if ($t === 'deal_call') return MWC_Deal::tool($in);
         if ($t === 'call_tag') { self::$who = 'علي (المساعد)'; $f = array_intersect_key($in, array_flip(['kind', 'topic', 'name', 'same_as', 'order'])); $f = array_filter($f, function ($v) { return is_scalar($v) && trim((string) $v) !== ''; }); if (($f['kind'] ?? '') === 'private') throw new Exception('«شخصي» بيمسح المكالمات، من صفحة سجل المكالمات بس'); if (!$f) throw new Exception('قولي أسجل إيه عن الرقم'); $k = self::find($in['phone'] ?? ''); self::tag($k, $f); $p = self::people([$k])[$k]; return ['saved' => $p['label'], 'kind' => self::KINDS[$p['kind']] ?? 'محتاج تصنيف', 'topic' => $p['topic']]; }
         $r = self::rest_list(['from' => $in['from'] ?? '', 'to' => $in['to'] ?? '', 'f' => $in['kind'] ?? '', 'q' => $in['phone'] ?? '']); $c = ['sure' => 'مؤكد', 'likely' => 'على الأغلب', 'maybe' => 'احتمال', '' => ''];
         return ['from' => $r['from'], 'to' => $r['to'], 'incoming_calls' => $r['calls']['in'], 'missed' => $r['calls']['miss'], 'callers' => $r['n']['people'], 'work_callers' => $r['n']['work'], 'need_tagging' => $r['n']['ask'], 'missed_not_called_back' => $r['n']['back'], 'orders_after_call' => $r['n']['ordered'], 'wrote_on_whatsapp' => $r['n']['wa'], 'whatsapp_and_called' => $r['n']['both'], 'work_sources' => $r['src'], 'link' => home_url('/calls/'), 'note' => 'need_tagging = لسه مش معروف شغل ولا لأ، ما تحسبهمش شغل',
@@ -305,6 +306,7 @@ class MWC_Calls {
         foreach (['money', 'money_link'] as $p) register_rest_route(MWC_NS, '/calls/' . $p, ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $wrap(function ($q) use ($p) { return call_user_func(['MWC_Money', 'rest_' . $p], $q->get_json_params() ?: []); })]);
         register_rest_route(MWC_NS, '/calls/dev_money', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $wrap(function ($q) { $d = self::dev($q); if (!$d) throw new Exception('التليفون ده مش مربوط، أو اتفصل من السيستم', 401); return MWC_Money::push($q->get_json_params() ?: [], $d); })]);
         if (class_exists('MWC_CC')) foreach (['dev_ring', 'dev_sim', 'dev_log', 'dev_beat', 'dev_diag'] as $p) register_rest_route(MWC_NS, '/calls/' . $p, ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $wrap(function ($q) use ($p) { $d = self::dev($q); if (!$d) throw new Exception('التليفون ده مش مربوط، أو اتفصل من السيستم', 401); return call_user_func(['MWC_CC', $p], $q->get_json_params() ?: [], $d); })]);
+        if (class_exists('MWC_Deal')) register_rest_route(MWC_NS, '/calls/deals', ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $wrap(function ($q) { return MWC_Deal::rest($q->get_json_params() ?: []); })]);
         register_rest_route(MWC_NS, '/calls/app_ver', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $wrap(function () { return self::app_ver(); })]);
         foreach (['push', 'dev_tag', 'dev_who'] as $p) register_rest_route(MWC_NS, '/calls/' . $p, ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $wrap(function ($q) use ($p) { $d = self::dev($q); if (!$d) throw new Exception('التليفون ده مش مربوط، أو اتفصل من السيستم', 401); return call_user_func([__CLASS__, $p], $q->get_json_params() ?: [], $d); })]);
     }

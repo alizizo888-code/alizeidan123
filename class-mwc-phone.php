@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) exit;
  */
 class MWC_Phone {
     const DB = '1';
-    const TOOLS = ['phone_call' => 'يجهّز مكالمة على تليفون علي: بيظهرله اسم العميل وزرار «اتصل». استعملها لما يقول «اتصل بـ / كلّم فلان بالتليفون». لو قال اسم مش رقم، هات الرقم الأول بـ customer_find. {"phone":""}'];
+    const TOOLS = ['phone_call' => 'يجهّز مكالمة على تليفون علي: بيظهرله اسم العميل وزرار «اتصل». استعملها لما يقول «اتصل بـ / كلّم فلان بالتليفون». لو قال اسم مش رقم، هات الرقم الأول بـ customer_find. {"phone":""}', 'deal_call' => MWC_Deal::TOOL];
     static function t() { return MWC_Store::t('phone_do'); }
     static function install() {
         if (get_option('mwc_phone_db') === self::DB) return; global $wpdb;

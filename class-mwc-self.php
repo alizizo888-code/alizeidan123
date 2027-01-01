@@ -22,7 +22,7 @@ class MWC_Self {
     const MARK = '🤖 ', MEM = 'mwc_self_mem', PEND = 'mwc_self_pend', STEPS = 10;
     /** أدوات بترجع كلام ناس بره */
     const TAINT = ['chat_read', 'customer_find', 'customers_today', 'chances', 'calls_report', 'money_report', 'wa_inbox', 'wa_recent', 'wa_chats', 'web_search', 'blogger_posts', 'wp_get'];
-    const ASK = ['wa_send', 'wa_pdf_link', 'customer_notify', 'invoice_create', 'expense_add', 'orders_delete', 'prices_adjust', 'prices_revert', 'tech_create', 'tech_update', 'tech_role', 'dns_set', 'settings_set', 'ai_engine_set', 'sales_brain_set'];
+    const ASK = ['deal_call', 'wa_send', 'wa_pdf_link', 'customer_notify', 'invoice_create', 'expense_add', 'orders_delete', 'prices_adjust', 'prices_revert', 'tech_create', 'tech_update', 'tech_role', 'dns_set', 'settings_set', 'ai_engine_set', 'sales_brain_set'];
     /** شغل داخلي بيغيّر وبيرجع */
     const WRITE = ['order_create', 'order_update', 'order_assign', 'order_hold', 'order_edit', 'tech_notify', 'tech_account', 'price_band_set', 'intake_set', 'quote_create', 'quote_delete', 'sales_teach', 'kit_video', 'kit_part', 'kit_strategy', 'trainer_lesson', 'wp_draft', 'wp_update', 'bot_all', 'bot_one', 'later_add', 'later_cancel', 'note_add', 'note_del', 'customer_take_stop', 'cache_clear', 'dev_task'];
     static function lines() { $l = get_option('mwc_self_lines', ['536554731']); return array_values(array_filter(array_map(function ($x) { return substr(preg_replace('/\D/', '', (string) $x), -9); }, (array) $l))); }
@@ -192,6 +192,7 @@ class MWC_Self {
         return false;
     }
     static function summary($t, $in) {
+        if ($t === 'deal_call') { $L = []; foreach (is_array($in['items'] ?? null) ? $in['items'] : [] as $x) if (is_array($x)) $L[] = '• ' . ($x['name'] ?? '') . (($x['qty'] ?? 1) > 1 ? ' × ' . $x['qty'] : '') . ': ' . ($x['price'] ?? '؟') . ' ريال' . (!empty($x['floor']) && $x['floor'] != ($x['price'] ?? 0) ? '، وينزل لحد ' . $x['floor'] : ''); return '📲 مكالمة للعميل ' . ($in['phone'] ?? '') . ' باسم «' . (($in['brand'] ?? '') ?: 'أكسجين') . '»' . (!empty($in['at']) ? ' الساعة ' . $in['at'] : ' دلوقتي') . "\n🎯 " . ($in['about'] ?? '') . ($L ? "\n" . implode("\n", $L) : ''); }
         if (MWC_Do::has($t)) return MWC_Do::summary($t, $in);
         if ($t === 'invoice_create') { $w = self::twin($in); { $n = 0; foreach ((array) ($in['items'] ?? []) as $x) $n += (float) ($x['price'] ?? 0) * (float) ($x['qty'] ?? 1); return 'فاتورة ' . (($in['type'] ?? '') === 'tax' ? 'ضريبية' : 'عادية') . ' لـ «' . ($in['client']['name'] ?? '') . '» بـ ' . $n . ' ر.س' . $w; } }
         try { $r = Mutqan_GPT::run(['tool' => $t, 'input' => $in]); if (!empty($r['needs_confirmation'])) { delete_transient('mq_gpt_c_' . $r['confirm_token']); return (string) $r['summary'] !== $t ? self::pretty($t, (string) $r['summary'], $in) : $t; } } catch (Throwable $e) {}
