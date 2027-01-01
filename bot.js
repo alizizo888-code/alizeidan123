@@ -26,6 +26,25 @@ const WORK = [['غسيل', /غسيل|غسل|اغسل|تغسيل|تنظيف|ان�
 const TYPE = [['شباك', /شباك/], ['كاسيت', /كاسيت|كست/], ['دولابي', /دولاب/], ['مخفي', /مخفي|كونسيلد|دكت/], ['مركزي', /مركزي/], ['سبليت', /سبل|سبيل|جداري/]];
 /** سؤال البيع اللي في آخر الرد المكتوب: البوت عنده سؤاله هو */
 const cut = t => t.replace(/[^.؟!]+[؟?]\s*$/, '').trim() || t;
+/** «اتصل واتفق» لما كل الذكاء يقف: يعرض الشغل والسعر، يفاصل، ويسجل */
+export class DealBot {
+  constructor(d) { this.d = d; this.ask = 'free'; this.price = d.sum ? {price: d.sum, sum: d.sum} : null; this.saved = false; this.miss = 0; this.i = 0; this.time = this.dist = ''; }
+  pitch() { this.ask = 'deal'; return {say: `${this.d.pitch.replace(/[.،\s]+$/, '')}. ${this.d.say ? 'السعر: ' + this.d.say + (this.d.items.length > 1 ? '، والإجمالي ' + this.d.sum + ' ريال' : '') + '. ' : ''}يناسبك نعتمده؟`}; }
+  next(pre = '') { const q = (k, t) => { this.ask = k; return {say: (pre + ' ' + t).trim()}; }; if (this.saved) return q('more', 'تحتاج أي خدمة ثانية؟'); if (!this.agreed) return this.pitch(); if (!this.dist) return q('dist', 'في أي حي موقعك؟'); if (!this.time) return q('time', 'متى يناسبك يجيك الفني؟'); return {say: 'ثواني أسجله لك.', act: 'save_order', args: {service: this.d.items.join(' + ') || this.d.pitch.slice(0, 150), district: this.dist, time: this.time}}; }
+  tool(n, r) { if (n === 'price') { if (!r || !r.price) return {say: 'السعر يأكده لك الفريق. يناسبك نسجل الطلب؟'}; const w = this.price, p = r.sum || r.price, low = w && p < (w.sum || w.price); this.price = r; this.ask = 'deal'; return {say: (low ? 'عشانك، ' : 'هذا آخر سعر عندنا، ') + (r.say || p + ' ريال') + '. نعتمده؟'}; } if (n === 'save_order') { if (r && r.error) return {say: 'عذرًا، ما قدرت أسجل الآن، والفريق بيتواصل معك. شكرًا لك، ومع السلامة.', act: 'end_call', args: {}}; this.saved = true; this.ask = 'more'; return {say: 'تم، سجلنا اتفاقنا والتفاصيل توصلك واتساب. تحتاج أي خدمة ثانية؟'}; } return {say: ''}; }
+  note(t) { if (/ابدأ المكالمة/.test(t)) return {say: this.d.hello}; if (/ساكت/.test(t)) return {say: 'أنا معك وأسمعك، تفضل.'}; if (/انقطع|رجعت|المسؤول/.test(t)) return this.next('أنا معك.'); return {say: ''}; }
+  bye(t) { return {say: t, act: 'end_call', args: {}}; }
+  turn(text) {
+    const s = fold(text), a = this.ask; if (!s) return {say: 'ما سمعتك زين، عيدها لو سمحت.'};
+    if (/(لا|ما|بلا) ?(عاد )?(تتصل|تتصلون|تتصلوا|تدق|تدقون|تكلموني)|وقف.{0,6}اتصال/.test(s)) return this.bye('أعتذر منك، وما راح نتصل بك مرة ثانية. مع السلامة.'); if (/موظف|مهندس|المسوول|ادمي|انسان|احد يكلمني|شكوي|زعلان/.test(s)) return {say: 'أبشر، أبلّغ المسؤول الآن ويتصل بك.', act: 'need_human', args: {why: text.slice(0, 200)}};
+    if (/(انت|هذا|معي) (روبوت|الي|ذكاء|مسجل)|رد الي/.test(s)) return this.next(`نعم، أنا المساعد الآلي في ${this.d.brand}.`); if (/مين|من انت|وش الشركه|اي شركه/.test(s)) return this.next(`معك ${this.d.brand} للصيانة.`); if (/مشغول|بعدين|مو فاضي|مش فاضي|وقت ثاني|اتصل بعد|كلمني بعد/.test(s)) return this.bye('ولا يهمك، نتواصل معك وقت يناسبك. مع السلامة.'); if (/رقم غلط|غلطان|الرقم خطا|مو انا/.test(s)) return this.bye('أعتذر منك على الإزعاج. مع السلامة.');
+    if (a === 'more') return NO.test(s) || /شكرا|سلامتك|يعطيك|مع السلامه/.test(s) ? this.bye('شكرًا لك، ومع السلامة.') : {say: 'أبشر، أبلّغ الفريق ويتواصل معك.', act: 'need_human', args: {why: text.slice(0, 200)}};
+    if (a === 'free') return NO.test(s) && !YES.test(s) ? this.bye('ولا يهمك، نتواصل معك وقت يناسبك. مع السلامة.') : this.pitch();
+    if (a === 'deal') { const b = bid(s), now = this.price ? this.price.sum || this.price.price : 0; if (now && (/غالي|كثير|خصم|نزل|ارخص|اقل|اخر|تخفيض|راعي/.test(s) || (b && b < now))) { const item = this.d.items[this.i]; if (this.price.final && this.i < this.d.items.length - 1) this.i++; return {say: '', act: 'price', args: {item, ...(b && b < now && this.d.items.length === 1 ? {bid: b} : {lower: true})}}; } if (YES.test(s)) { this.agreed = true; return this.next('ممتاز.'); } if (NO.test(s) || /ما ابي|ما ابغي|مو محتاج|مش عايز/.test(s)) return this.no ? this.bye('شكرًا لوقتك، ولو احتجتنا نحن بالخدمة. مع السلامة.') : (this.no = 1, now && !this.price.final ? {say: '', act: 'price', args: {item: this.d.items[0], lower: true}} : this.bye('شكرًا لوقتك، ولو احتجتنا نحن بالخدمة. مع السلامة.')); }
+    if (a === 'dist') { this.dist = text.replace(/^(في |بحي |حي |انا في |أنا في )/, '').trim().slice(0, 60); return this.next('تمام.'); } if (a === 'time') { this.time = YES.test(s) || /اقرب|الحين|الان/.test(s) ? 'أقرب وقت' : text.slice(0, 60); return this.next('تمام.'); }
+    const k = lookup(text); if (k) return this.next(cut(k.a)); return ++this.miss >= 3 ? {say: 'أبلّغ الفريق ويتواصل معك يوضح لك أكثر. شكرًا لك، ومع السلامة.', act: 'end_call', args: {}} : this.next('عذرًا، ما وضح لي.');
+  }
+}
 /** بوت لمكالمة واحدة. turn(text) و tool(name, result) و note(text) بيرجعوا {say, act, args} */
 export class Bot {
   constructor({phone = '', site = false} = {}) { this.o = {}; this.ask = ''; this.n = {}; this.misses = 0; this.hasPhone = !!phone; this.site = site; this.price = null; this.saved = false; }

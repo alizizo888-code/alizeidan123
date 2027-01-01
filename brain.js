@@ -3,8 +3,8 @@
 //  لو الصوت نفسه وقف: قايمة الأرقام المسجلة (menu.js)، وبعدها الصفارة.
 import {createHash} from 'node:crypto';
 import {down2, rms} from './audio.js';
-import {Bot} from './bot.js';
-import {openLive} from './live.js';
+import {Bot, DealBot} from './bot.js';
+import {dealTools, openLive} from './live.js';
 const wait = ms => new Promise(r => setTimeout(r, ms)), cool = new Map(), kid = k => createHash('sha256').update(String(k)).digest('hex').slice(0, 8), hot = id => (cool.get(id) || 0) > Date.now();
 const rest = (id, e) => { const m = /429|quota|RESOURCE|exhaust|limit/i.test(e) ? 12 : /API.?key|1008|401|403|PERMISSION|UNAUTH/i.test(e) ? 360 : 1; cool.set(id, Date.now() + m * 60000 * +(process.env.COOL || 1)); };
 const keysOf = c => [...new Set([c.key, ...(c.keys || [])].filter(Boolean))];
@@ -15,7 +15,7 @@ export const used = why => { if (why) console.log('[brain]', why); };
 /** جلسة جاهزة من أعلى درجة شغالة. from: '' السلّم كله، 'talk' من غير Gemini Live، 'bot' الشات بوت بس */
 export async function openBrain({cfg, from = '', prompt, on, site, stt, tts, call}) {
   if (from === '') {
-    const K = keysOf(cfg); for (const key of K.filter(k => !hot(kid(k)))) { const t0 = Date.now(); try { const L = await openLive({url: cfg.liveUrl, key, models: cfg.models, voice: cfg.voice, prompt, on: {...on, closed: r => { rest(kid(key), r || ''); on.closed(r); }}}); L.step = 'gemini'; return L; } catch (e) { rest(kid(key), e.message); console.log('[brain] gemini', K.indexOf(key) + 1 + '/' + K.length, String(e.message).slice(0, 120), Date.now() - t0 + 'ms'); } }
+    const K = keysOf(cfg); for (const key of K.filter(k => !hot(kid(k)))) { const t0 = Date.now(); try { const L = await openLive({url: cfg.liveUrl, key, models: cfg.models, voice: cfg.voice, prompt, tools: call?.dl ? dealTools(call.dl.items) : true, on: {...on, closed: r => { rest(kid(key), r || ''); on.closed(r); }}}); L.step = 'gemini'; return L; } catch (e) { rest(kid(key), e.message); console.log('[brain] gemini', K.indexOf(key) + 1 + '/' + K.length, String(e.message).slice(0, 120), Date.now() - t0 + 'ms'); } }
   }
   return new Talk({from, prompt, on, site, stt, tts, call});
 }
@@ -28,7 +28,7 @@ const ACTS = ['price', 'save_order', 'send_whatsapp', 'need_human', 'came_from',
 /** بيشتغل زي جلسة Live بالظبط (audio / text / close)، بس السمع والتفكير والنطق كل واحد لوحده */
 class Talk {
   constructor({from, prompt, on, site, stt, tts, call}) {
-    Object.assign(this, {prompt, on, site, stt, tts, call}); this.step = from === 'bot' ? 'bot' : 'talk'; this.only = from === 'bot'; this.model = from === 'bot' ? 'الشات بوت' : 'API'; if (!call.bot) { call.bot = new Bot({phone: call.from, site: call.kind === 'site'}); for (const x of call.turns) if (x.w === 'cust') try { call.bot.turn(x.t); } catch { /* كلام قديم */ } } this.bot = call.bot; if (call.lastPrice && !this.bot.price) this.bot.price = call.lastPrice; if (call.order) this.bot.saved = true; this.run = 0; this.dead = false; this.buf = []; this.pre = []; this.loud = this.hush = 0; this.fill = 0; this.mute = 0; this.slow = 0; this.q = Promise.resolve(); this.log = [];
+    Object.assign(this, {prompt, on, site, stt, tts, call}); this.step = from === 'bot' ? 'bot' : 'talk'; this.only = from === 'bot'; this.model = from === 'bot' ? 'الشات بوت' : 'API'; if (!call.bot) { call.bot = call.dl ? new DealBot(call.dl) : new Bot({phone: call.from, site: call.kind === 'site'}); for (const x of call.turns) if (x.w === 'cust') try { call.bot.turn(x.t); } catch { /* كلام قديم */ } } this.bot = call.bot; if (call.lastPrice && !this.bot.price) this.bot.price = call.lastPrice; if (call.order) this.bot.saved = true; this.run = 0; this.dead = false; this.buf = []; this.pre = []; this.loud = this.hush = 0; this.fill = 0; this.mute = 0; this.slow = 0; this.q = Promise.resolve(); this.log = [];
   }
   close() { this.dead = true; this.run++; }
   audio(b, rate) {
@@ -56,7 +56,7 @@ class Talk {
   }
   async think() {
     const past = this.call.turns.slice(0, -1).slice(-22).map(x => (x.w === 'bot' ? 'أنت: ' : 'العميل: ') + x.t.trim()).join('\n'), now = this.log.slice(-6).map(x => x.w === 'sys' ? x.t : 'العميل: ' + x.t).join('\n');
-    const j = await this.site('/cc/think', {prompt: this.prompt + JSONR + '\n\nالمكالمة لحد دلوقتي:\n' + past + '\n\nآخر حاجة:\n' + now + '\n\nردك الآن JSON:'}); if (!j || !j.o || typeof j.o !== 'object' || (!j.o.say && !j.o.act)) throw new Error(j?.error || 'مفيش رد'); this.model = String(j.by || 'API'); return j.o;
+    const j = await this.site('/cc/think', {prompt: this.prompt + JSONR + (this.call.dl?.items.length ? '\nفي المكالمة دي price بالـargs دي بس: item (واحد من: ' + this.call.dl.items.join('، ') + ')، qty، lower، bid. وسعر البداية تقوله من غيرها.' : '') + '\n\nالمكالمة لحد دلوقتي:\n' + past + '\n\nآخر حاجة:\n' + now + '\n\nردك الآن JSON:'}); if (!j || !j.o || typeof j.o !== 'object' || (!j.o.say && !j.o.act)) throw new Error(j?.error || 'مفيش رد'); this.model = String(j.by || 'API'); return j.o;
   }
   /** true = العميل قاطع أو المكالمة راحت */
   async speak(L, r) {

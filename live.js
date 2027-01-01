@@ -10,6 +10,9 @@ const TOOLS = [
   {name: 'end_call', description: 'اقفل المكالمة بعد ما تودّع العميل.', parameters: {type: 'OBJECT', properties: {}}},
 ];
 
+/** «اتصل واتفق»: السعر من البنود اللي علي كتبها للمكالمة دي، مش من الجدول */
+export const dealTools = items => items.length ? [{name: 'price', description: 'المفاصلة على بند من بنود المكالمة: السعر الجديد المسموح. نادها بس لما العميل يطلب تخفيض أو يعرض رقم أو يغيّر العدد.', parameters: {type: 'OBJECT', properties: {item: {type: 'STRING', enum: items, description: 'اسم البند زي ما هو'}, qty: {type: 'INTEGER', description: 'العدد، لو العميل غيّره'}, lower: {type: 'BOOLEAN', description: 'العميل طلب تخفيض من غير رقم'}, bid: {type: 'INTEGER', description: 'الرقم اللي عرضه العميل للعدد كله'}}, required: ['item']}}, ...TOOLS.filter(t => !['price', 'came_from'].includes(t.name))] : TOOLS;
+
 /** بيجرب الموديلات بالترتيب. بيرجع جلسة جاهزة، أو بيرمي خطأ لو ولا واحد اشتغل */
 export async function openLive({url, key, models, voice, prompt, on, tools = true}) {
   let last = 'مفيش موديل';
@@ -26,7 +29,7 @@ function sess({url, key, m, voice, prompt, on, tools}, long) {
       const w = new WebSocket((url || 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent') + '?key=' + encodeURIComponent(key), {handshakeTimeout: 8000}); let ready = false; const t = setTimeout(() => { if (!ready) { bad(new Error('timeout')); w.terminate(); } }, 9000);
       w.on('open', () => {
         const g = {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName: voice}}}}; if (/live/.test(m) && !/2\.5/.test(m)) g.thinkingConfig = {thinkingLevel: 'MINIMAL'};
-        const s = {model: 'models/' + m, generationConfig: g, systemInstruction: {parts: [{text: prompt}]}, inputAudioTranscription: {}, outputAudioTranscription: {}}; if (tools) s.tools = [{functionDeclarations: TOOLS}]; if (long && tools) { s.contextWindowCompression = {slidingWindow: {}}; s.sessionResumption = h ? {handle: h} : {}; } w.send(JSON.stringify({setup: s}));
+        const s = {model: 'models/' + m, generationConfig: g, systemInstruction: {parts: [{text: prompt}]}, inputAudioTranscription: {}, outputAudioTranscription: {}}; if (tools) s.tools = [{functionDeclarations: Array.isArray(tools) ? tools : TOOLS}]; if (long && tools) { s.contextWindowCompression = {slidingWindow: {}}; s.sessionResumption = h ? {handle: h} : {}; } w.send(JSON.stringify({setup: s}));
       });
       w.on('message', d => {
         let j; try { j = JSON.parse(d.toString()); } catch { return; }
