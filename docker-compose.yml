@@ -13,6 +13,7 @@ services:
     volumes: ["data:/data"]
     mem_limit: 1500m
     cpus: 0.85
+    cpu_shares: 128   # المكالمات والواتساب ليهم الأولوية على المعالج
     working_dir: /data
     entrypoint: ["bash", "-c"]
     command:
