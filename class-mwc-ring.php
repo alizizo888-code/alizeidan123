@@ -20,7 +20,7 @@ class MWC_Ring {
         if (!$need && self::mode() !== 'all') return ['ok' => true]; if ($need && $n === 1) return ['ok' => true];   // أول رنة بتطلع من need نفسها
         self::push($need ? '📞 العميل مستنيك على الخط' : '📞 عميل بيتصل من الموقع', implode(' · ', array_filter([$a['name'] ?? '', $r['tail'] !== '' ? MWC_Calls::local($r['tail']) : '', $need ? MWC_Calls::s($b['why'] ?? '', 200) : 'الموظف الآلي معاه. افتح لو عايز ترد إنت', isset($a['src']) ? 'من: ' . $a['src'] : ''])), $r['uid']); return ['ok' => true];
     }
-    static function push($t, $s, $uid) { if (!class_exists('Mutqan_Store')) return; try { Mutqan_Store::insert('_push', ['target' => ['role' => 'owner'], 'title' => $t, 'body' => mb_substr($s, 0, 300), 'url' => self::url($uid), 'sound' => 'call', 'priority' => 'high', 'event' => 'call_ring', 'from' => 'system']); } catch (\Throwable $e) { error_log('[mwc-ring] ' . $e->getMessage()); } }
+    static function push($t, $s, $uid) { if (!class_exists('Mutqan_Store')) return; try { Mutqan_Store::insert('_push', ['target' => ['role' => 'owner'], 'title' => $t, 'body' => mb_substr($s, 0, 300), 'url' => self::url($uid), 'sound' => 'call', 'priority' => 'high', 'event' => 'call_ring', 'from' => 'system'], null, ['expiresAt' => gmdate('c', time() + 90)], ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user']); } catch (\Throwable $e) { error_log('[mwc-ring] ' . $e->getMessage()); } }
     static function url($uid) { return home_url('/calls/?join=' . $uid . '&ans=1#cc'); }
     static function ask($r) { $a = json_decode((string) $r['ask'], true); return is_array($a) ? $a : []; }
 
@@ -40,6 +40,12 @@ class MWC_Ring {
         if (!is_numeric($x['lat'] ?? null)) $p += self::loc($a); if (trim((string) ($x['clientName'] ?? '')) === '' && !empty($a['name'])) $p['clientName'] = $a['name']; if (!$p) return;
         try { Mutqan_Store::update('orders', $d['doc_id'], $p, ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user']); } catch (\Throwable $e) { error_log('[mwc-ring] ' . $e->getMessage()); }
     }
+    /** بعد كل نشر مرة واحدة: الزرار نازل في الصفحات فعلًا؟ النتيجة في سجل الأخطاء بتاع أكسجين */
+    static function check() {
+        if (get_option('mwc_ring_chk') === MWCA_VER) return; update_option('mwc_ring_chk', MWCA_VER, false); $o = [];
+        foreach (['https://oxygen11.com/?p=12440', 'https://mutqan.oxygen11.com/?p=9791', 'https://khabeer-maintenance-general-contracting.oxygen11.com/?p=4290', 'https://itqan.oxygen11.com/', 'https://oxygen11.com/', 'https://oxygen11.com/wp-json/mwc/v1/cc/site_on'] as $u) { $r = wp_remote_get(add_query_arg('chk', time(), $u), ['timeout' => 15, 'sslverify' => false]); $h = is_wp_error($r) ? '' : (string) wp_remote_retrieve_body($r); $o[] = $u . ' ' . (is_wp_error($r) ? 'ERR' : wp_remote_retrieve_response_code($r)) . ' tags=' . substr_count($h, 'voice-site.js') . ' ' . (preg_match('/OXVOICE=\{[^}]*"brand":"([^"]*)"/', $h, $m) ? json_decode('"' . $m[1] . '"') : mb_substr($h, 0, 40)); }
+        $n = is_callable(['Mutqan_WebPush', 'targets']) ? count((array) Mutqan_WebPush::targets(['role' => 'owner'])) : -1; error_log('[mwc-ring] check ' . MWCA_VER . ' | owner push devices=' . $n . ' | ' . implode(' | ', $o));
+    }
     static function js() { return '<script src="' . esc_url(plugins_url('ring.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/ring.js')) . '"></script>'; }
     static function routes() {
         $w = function ($f) { return function ($q) use ($f) { nocache_headers(); header('X-LiteSpeed-Cache-Control: no-cache'); try { return $f($q); } catch (\Throwable $e) { $c = (int) $e->getCode(); return new WP_Error('cc', $e->getMessage(), ['status' => $c >= 400 && $c < 500 ? $c : 400]); } }; };
@@ -48,4 +54,4 @@ class MWC_Ring {
         register_rest_route(MWC_NS, '/calls/cc_watch', ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $w(function ($q) { return self::rest_watch($q->get_json_params() ?: []); })]);
     }
 }
-add_action('rest_api_init', ['MWC_Ring', 'routes']);
+add_action('rest_api_init', ['MWC_Ring', 'routes']); add_action('mwc_tick', ['MWC_Ring', 'check'], 90);
