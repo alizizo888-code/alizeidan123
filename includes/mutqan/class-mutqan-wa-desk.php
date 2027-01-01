@@ -301,6 +301,8 @@ final class Mutqan_WA_Desk {
         if (!empty($order['clientName'])) { $l[] = '👤 العميل: ' . $order['clientName']; }
         if (!empty($order['clientPhone'])) { $l[] = '📱 الجوال: ' . $order['clientPhone']; if (class_exists('Mutqan_Customers')) { $l[] = '🧾 ' . Mutqan_Customers::brief($order['clientPhone']); } }
         $l[] = '🔧 المطلوب: ' . self::what($order);
+        if (!empty($order['description'])) { $l[] = '🗣 العميل قال: ' . mb_substr((string) $order['description'], 0, 200); }
+        if (class_exists('Mutqan_Service')) { $l[] = Mutqan_Service::price_line($order); }
         if (!empty($order['address'])) { $l[] = '🏠 العنوان: ' . $order['address']; }
         if (isset($order['lat'], $order['lng']) && is_numeric($order['lat']) && is_numeric($order['lng'])) {
             $l[] = '📍 الموقع: https://maps.google.com/?q=' . $order['lat'] . ',' . $order['lng'];

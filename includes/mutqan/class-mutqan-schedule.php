@@ -58,6 +58,39 @@ final class Mutqan_Schedule {
 
     public static function held($o) { return !empty($o['scheduled']) && empty($o['scheduled']['released']); }
 
+    /** «by» values an automatic distribution writes (screen or server); a person's assignment has another one. */
+    const AUTO_BY = ['auto', 'backup', 'site-fallback'];
+
+    /** Was the last move of this order made by the automatic distribution, not by a person? */
+    public static function auto_moved($o) {
+        $h = (array) ($o['statusHistory'] ?? []);
+        $last = $h ? end($h) : null;
+        return is_array($last) && in_array((string) ($last['status'] ?? ''), ['assigned', 'forced'], true) && in_array((string) ($last['by'] ?? ''), self::AUTO_BY, true);
+    }
+
+    /**
+     * An open screen (or an installed app with old code) must not hand out an order that is filed for a later day, nor
+     * raise «الفني ما قبلش» on it (owner, 2026-12-22, order #1027). A person assigning by hand still can.
+     */
+    public static function guard($old, $patch) {
+        if (!self::held($old) || !is_array($patch)) { return $patch; }
+        // refused, not dropped: the screen then stops before it tells anyone «تم الإسناد»
+        if (self::auto_moved($patch)) { throw new Mutqan_Error('scheduled', 'الطلب محجوز ليوم ' . self::day_label((string) $old['scheduled']['day']) . ' وهيتوزع لوحده في يومه.', 409); }
+        if (($patch['escalation']['by'] ?? '') === 'followup_engine') { unset($patch['escalation'], $patch['followUpFlags']); }
+        return $patch;
+    }
+
+    /** A filed order the automatic distribution handed out before its day: taken back, its false alarm removed. */
+    private static function take_back($o) {
+        if (!in_array((string) ($o['status'] ?? ''), ['assigned', 'forced'], true) || !self::auto_moved($o)) { return $o; }
+        $patch = ['technicianId' => null, 'technicianName' => null, 'assignedAt' => null, 'forced' => false, 'dispatch' => null, 'status' => 'new', 'handler' => 'operations',
+            'statusHistory' => array_merge((array) $o['statusHistory'], [['status' => 'new', 'at' => gmdate('c'), 'by' => 'schedule', 'note' => 'محجوز ليوم ' . self::day_label((string) $o['scheduled']['day'])]])];
+        if (($o['escalation']['by'] ?? '') === 'followup_engine') { $patch['escalation'] = null; $patch['followUpFlags'] = null; }
+        Mutqan_Store::update('orders', (string) $o['id'], $patch, self::sys());
+        self::log('↩️ #' . Mutqan_Store::num($o) . ' رجع لجدول يوم ' . self::day_label((string) $o['scheduled']['day']) . ' (كان اتسند آلي قبل يومه)');
+        return array_merge($o, $patch);
+    }
+
     public static function log($text) {
         $L = get_option(self::LOG, []); $L = is_array($L) ? $L : [];
         array_unshift($L, ['at' => gmdate('c'), 'text' => mb_substr((string) $text, 0, 300)]);
@@ -98,6 +131,7 @@ final class Mutqan_Schedule {
         try { $rows = Mutqan_Store::select('orders', [], ['limit' => 300, 'order' => '-createdAt'], self::sys()); }
         catch (Throwable $e) { return $out; }
         $held = array_values(array_filter($rows, function ($o) { return self::held($o) && !in_array((string) ($o['status'] ?? ''), ['cancelled', 'completed', 'closed'], true); }));
+        foreach ($held as $i => $o) { try { $held[$i] = self::take_back($o); } catch (Throwable $e) { error_log('[mutqan] schedule take back ' . $e->getMessage()); } }
         // the evening before: tomorrow's list, to operations and the owner, once a day
         if ($h >= self::EVE_HOUR && get_option('mutqan_sched_eve') !== $today) {
             $tm = array_values(array_filter($held, function ($o) use ($tomorrow) { return ($o['scheduled']['day'] ?? '') === $tomorrow; }));

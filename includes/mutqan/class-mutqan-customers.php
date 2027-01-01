@@ -103,6 +103,7 @@ final class Mutqan_Customers {
     public static function brief($phone) {
         $p = self::profile($phone);
         if (!$p || $p['kind'] === 'new') { return '🆕 عميل جديد — أول تعامل'; }
+        if ($p['kind'] === 'lead' && $p['orders'] === 1) { return '🆕 عميل جديد — أول طلب ليه'; }   // his only order is this one
         $L = self::kind_label($p['kind']) . ' — ' . $p['done'] . ' طلب منفّذ';
         if ($p['lastService'] !== '' && $p['lastAt']) { $L .= '، آخرها «' . mb_substr($p['lastService'], 0, 40) . '» من ' . max(1, (int) floor((time() - $p['lastAt']) / 86400)) . ' يوم'; }
         if (!empty($p['warranty']['active'])) { $L .= ' · 🛡 ضمان ساري ' . $p['warranty']['left'] . ' يوم'; }

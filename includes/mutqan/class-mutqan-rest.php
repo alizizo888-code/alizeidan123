@@ -235,6 +235,11 @@ final class Mutqan_Rest {
         return mb_substr(trim($parts[0]), 0, 60);
     }
     private static function units_text($d) {
+        // one reading for every message (علي 2026-12-28: the customer got «2 مكيف», the alert «× 1»)
+        if (($d['specialtyId'] ?? '') === 'ac' && class_exists('Mutqan_Service')) {
+            $aq = (array) ($d['acQuote'] ?? []); $t = Mutqan_Service::read($d)['unitsText'];
+            if ($t !== '') { return $t . (($aq['mode'] ?? '') === 'wash' && array_key_exists('full', $aq) ? (!empty($aq['full']) ? ' (داخلي وخارجي)' : ' (داخلي فقط)') : ''); }
+        }
         $aq = $d['acQuote'] ?? [];
         $qty = (int) ($aq['qty'] ?? ($d['qty'] ?? 0));
         $type = (string) ($aq['type'] ?? '');
@@ -318,11 +323,11 @@ final class Mutqan_Rest {
     }
 
     /** The full order card (as the customer gets it on WhatsApp), with its verification link — for the hub. */
-    public static function order_card($d) {
+    public static function order_card($d, $ops = false) {
         $price = (isset($d['price']) && is_numeric($d['price']) && $d['price'] > 0) ? $d['price'] : (Mutqan_Policy::quoted_total($d) ?: null);
         $seal = '';
         try { $seal = class_exists('Mutqan_Shop') ? Mutqan_Shop::seal_for_order($d, $price) : ''; } catch (Throwable $e) { $seal = ''; }
-        return self::order_wa_text($d, $price, $seal);
+        return self::order_wa_text($d, $price, $seal, $ops);
     }
 
     /** Where the order came from: the face (site) and its address, and the door (site button, assistant, WhatsApp). */
@@ -331,6 +336,15 @@ final class Mutqan_Rest {
         $host = ($b !== '' && class_exists('Oxygen_Network') && Oxygen_Network::valid($b)) ? (string) Oxygen_Network::host_of($b) : (string) wp_parse_url(home_url('/'), PHP_URL_HOST);
         $door = ['mutqan_ai' => 'المساعد الذكي', 'whatsapp' => 'واتساب', 'whatsapp_manual' => 'واتساب (يدوي)', 'site' => 'زر الطلب في الموقع'][(string) ($d['source'] ?? '')] ?? 'الموقع / التطبيق';
         return self::order_brand_name($d) . ($host !== '' ? ' (' . $host . ')' : '') . ' — عن طريق ' . $door . ' — ' . self::source_kind_text($d);
+    }
+
+    /** For the team, once and plainly: the real source, and the site he was on. */
+    private static function came_from($d) {
+        $h = strtolower((string) ($d['origin']['host'] ?? '')); $site = strpos($h, 'mutqan.') === 0 ? 'موقع أكسجين' : ($h !== '' && $h !== 'oxygen11.com' ? $h : 'أكسجين');
+        if ($h === '') { $site = self::order_brand_name($d); }
+        $c = trim((string) ($d['origin']['utm']['campaign'] ?? ''));
+        $k = trim(preg_replace('/^(\S+\s+)?جاي من\s+/u', '', self::source_kind_text($d)));
+        return $k . ($c !== '' && !ctype_digit($c) ? ' — ' . $c : '') . ' — ' . $site . (($d['source'] ?? '') === 'whatsapp' && $k !== 'واتساب' ? ' (كلّمنا واتساب)' : '');
     }
 
     /** «جاي عن طريق مين»: one plain answer (same rules as sourceKind in the app's lib/origin.js). */
@@ -367,32 +381,34 @@ final class Mutqan_Rest {
         return ($add === 0 ? 'اليوم ' : '') . $days[(int) $now->format('w')] . ' ' . $now->format('j') . ' ' . $months[(int) $now->format('n') - 1] . ' ' . $now->format('Y');
     }
 
-    private static function order_wa_text($d, $price, $seal) {
+    private static function order_wa_text($d, $price, $seal, $ops = false) {
         $units = self::units_text($d);
-        if ($units === '' && ($d['specialtyId'] ?? '') !== '') { $units = '× ' . max(1, (int) ($d['qty'] ?? 1)); }
+        $isAc = ($d['specialtyId'] ?? '') === 'ac' && class_exists('Mutqan_Service');
+        if ($units === '' && !$isAc && ($d['specialtyId'] ?? '') !== '') { $units = '× ' . max(1, (int) ($d['qty'] ?? 1)); }
+        $svcm = $isAc ? implode(' + ', array_map(function ($m) { return Mutqan_Service::MODES[$m] . ' مكيفات'; }, Mutqan_Service::read($d)['modes'])) : '';
         $when = self::when_text($d);
         $date = empty($d['appointmentAt']) ? self::day_of_text(($d['preferredTime'] ?? '') ?: 'اليوم') : '';
         $code = preg_match('~/v/([A-Z0-9]{8})~', (string) $seal, $m) ? $m[1] : '';
         $lines = array_filter([
             '🔔 *طلب جديد — ' . self::order_brand_name($d) . '*',
             'رقم الطلب: #' . Mutqan_Store::num($d),
-            '🌐 جاي من: ' . self::origin_text($d),
+            '🌐 جاي من: ' . ($ops ? self::came_from($d) : self::origin_text($d)),
             !empty($d['clientName']) ? '👤 الاسم: ' . $d['clientName'] : '',
             !empty($d['clientPhone']) ? '📱 الجوال: ' . $d['clientPhone'] : '',
-            !empty($d['specialtyId']) ? '🛠️ الخدمة: ' . self::spec_label($d['specialtyId']) : '',
-            self::kind_label($d) ? '🧰 نوع الطلب: ' . self::kind_label($d) : '',
+            !empty($d['specialtyId']) ? '🛠️ الخدمة: ' . ($isAc ? ($svcm ?: self::spec_label('ac')) : self::spec_label($d['specialtyId'])) : '',
+            !($isAc && $svcm) && self::kind_label($d) ? '🧰 نوع الطلب: ' . self::kind_label($d) : '',
             $units ? ((($d['specialtyId'] ?? '') === 'ac' ? '❄️ المكيفات: ' : '🔢 العدد: ') . $units) : '',
             self::note_text($d) ? '📝 التفاصيل: ' . self::note_text($d) : '',
             '⏰ الوقت المطلوب: ' . $when,
             $date !== '' ? '📅 التاريخ: ' . $date : '',
-            $price ? '💰 السعر المتفق: ' . $price . ' ر.س' : '',
+            $ops ? Mutqan_Service::price_line($d, $price) : ($price ? '💰 السعر المتفق: ' . $price . ' ر.س' : ''),
             !empty($d['address']) ? '🏠 العنوان: ' . mb_substr((string) $d['address'], 0, 160) : '',
             (isset($d['lat'], $d['lng']) && is_numeric($d['lat']) && is_numeric($d['lng'])) ? '📍 الموقع: https://maps.google.com/?q=' . $d['lat'] . ',' . $d['lng'] : '',
             !empty($d['taxInvoice']) ? '🧾 مطلوب فاتورة ضريبية' . (!empty($d['invoiceVat']) ? ' — الرقم الضريبي: ' . preg_replace('/\D/', '', (string) $d['invoiceVat']) : '') : '',
             $code !== '' ? '🔐 كود التوثيق: ' . $code : '',
             $seal ? '✅ للتحقق من صحة الطلب (توثيق): ' . $seal : '',
         ]);
-        return implode("\n", $lines) . "\n\nسيصلك إشعار فور إسناد طلبك لفني، وتتابعه من التطبيق.";
+        return implode("\n", $lines) . ($ops ? '' : "\n\nسيصلك إشعار فور إسناد طلبك لفني، وتتابعه من التطبيق.");
     }
 
 
@@ -461,12 +477,13 @@ final class Mutqan_Rest {
         $lines = array_filter([
             'الطلب: #' . substr((string) $doc['id'], -5) . ' · المصدر: ' . $src,
             'الخدمة: ' . Mutqan_Service::label($doc),
-            $price ? 'السعر: ' . $price . ' ر.س' : '',
+            Mutqan_Service::price_line($doc, $price),
             Mutqan_Service::read($doc)['warn'],
             self::note_text($doc) ? 'التفاصيل: ' . self::note_text($doc) : '',
             'الموعد: ' . self::when_text($doc),
             'وقت إرسال الطلب: ' . self::full_when(gmdate('c')),
             !empty($doc['taxInvoice']) ? 'مطلوب فاتورة ضريبية' . (!empty($doc['invoiceVat']) ? ' — الرقم الضريبي: ' . preg_replace('/\D/', '', (string) $doc['invoiceVat']) : '') : '',
+            class_exists('MWC_Num') && !empty($doc['clientPhone']) ? MWC_Num::phone_label($doc['clientPhone']) : '',   // «عميل 12 · الاسم»
             !empty($doc['clientName']) ? 'الاسم: ' . $doc['clientName'] : '',
             !empty($doc['clientPhone']) ? 'الجوال: ' . $doc['clientPhone'] : '',
             !empty($doc['address']) ? 'العنوان: ' . mb_substr((string) $doc['address'], 0, 120) : '',
@@ -523,8 +540,31 @@ final class Mutqan_Rest {
             $bits = array_filter([!empty($doc['name']) ? 'الاسم: ' . $doc['name'] : '', !empty($doc['phone']) ? 'الجوال: ' . $doc['phone'] : '', $cb ? 'لم يكن أحد متصلًا — يطلب أن نعاود الاتصال به' : '']);
             // who is calling, by name (owner, 2026-11-22): «من الفني فلان» / «من العميل فلان» (called before) / «من عميل جديد»
             $who = class_exists('Mutqan_Voice') ? Mutqan_Voice::caller((string) ($doc['phone'] ?? ''), (string) ($doc['name'] ?? '')) : '';
-            self::admin_alert(($cb ? '📞 طلب معاودة اتصال' : '📞 مكالمة على الخط الساخن') . ($who !== '' ? ' ' . $who : ''), implode("\n", $bits) ?: 'عميل يتصل بالخط الساخن', '#/staff/operations?tab=calls', 'hotline_call', 'high');
+            // Source of the call (owner, 2026-12-22): which site / page the caller rang from.
+            $src = (string) ($doc['site'] ?? ($doc['source'] ?? ''));
+            if ($src === '') { $ref = (string) ($_SERVER['HTTP_REFERER'] ?? ($_SERVER['HTTP_ORIGIN'] ?? '')); $src = $ref !== '' ? (string) wp_parse_url($ref, PHP_URL_HOST) : ''; }
+            if ($src !== '') { $bits[] = 'المصدر: ' . $src; }
+            self::admin_alert(($cb ? '📞 [الخط الساخن] طلب معاودة اتصال' : '📞 [الخط الساخن] مكالمة واردة') . ($who !== '' ? ' ' . $who : ''), implode("\n", $bits) ?: 'عميل يتصل بالخط الساخن', '#/staff/operations?tab=calls', 'hotline_call', 'high');
+            // Strategy 2 (owner, 2026-12-22): a WhatsApp message to the owner's report numbers, so a hotline call rings the phone even when the app is closed.
+            try { self::hotline_wa($cb, $who, $bits, (string) ($doc['phone'] ?? '')); } catch (Throwable $e) { error_log('[mutqan] hotline wa ' . $e->getMessage()); }
         }
+    }
+
+    /** WhatsApp copy of a hotline call to the owner's report numbers (or the manager line). Once per caller per 5 minutes. */
+    private static function hotline_wa($cb, $who, $bits, $phone) {
+        if (!class_exists('Mutqan_WA') || !method_exists('Mutqan_WA', 'auto_send')) { return; }
+        $key = 'mq_hlwa_' . md5(preg_replace('/\D/', '', (string) $phone) . ($cb ? 'c' : 'r'));
+        if (get_transient($key)) { return; }
+        set_transient($key, 1, 5 * MINUTE_IN_SECONDS);
+        $to = [];
+        if (class_exists('Mutqan_WA_Fleet') && method_exists('Mutqan_WA_Fleet', 'settings')) { $s = Mutqan_WA_Fleet::settings(); $to = array_values(array_filter((array) ($s['reportTo'] ?? []))); }
+        if (!$to && class_exists('Mutqan_Lines')) { $m = Mutqan_Lines::manager(); if ($m && !empty($m['phone'])) { $to = [$m['phone']]; } }
+        if (!$to) { return; }
+        $txt = ($cb ? '📞 [الخط الساخن] طلب معاودة اتصال' : '📞 [الخط الساخن] مكالمة واردة دلوقتي') . ($who !== '' ? ' ' . $who : '') . "\n" . implode("\n", (array) $bits)
+            . "\nافتح المكالمات: " . home_url('/app/#/staff/operations?tab=calls');
+        $d = preg_replace('/\D/', '', (string) $phone);
+        if ($d !== '') { $intl = strpos($d, '0') === 0 ? '966' . substr($d, 1) : $d; $txt .= "\nواتساب العميل: https://wa.me/" . $intl . "\nاتصال: tel:" . $d; }
+        foreach (array_slice($to, 0, 3) as $ph) { Mutqan_WA::auto_send($ph, $txt, 'report'); }
     }
 
     private static function alert_tech_application($doc) {
@@ -1143,6 +1183,8 @@ final class Mutqan_Rest {
         $assets = preg_replace('#assets/$#', '', trailingslashit($assets_path));
         $inject = '<script>window.__MQ_ASSETS__=' . wp_json_encode($assets, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES)
             . ';window.__MUTQAN__=' . $cfg . ';</script>';
+        // Temporary: hide the dhikr ticker until 2026-12-23 17:20 Riyadh (48h), then it shows again automatically.
+        if (time() < 1798035600) { $inject .= '<style>button[aria-label="أذكار"]{display:none!important}</style>'; }
         if ($is_root) { $inject .= '<link rel="canonical" href="' . esc_url(home_url('/')) . '">'; }
         if ($is_root && class_exists('Oxygen_SEO_Engine')) { $inject .= Oxygen_SEO_Engine::gsc_meta_html(); }
         // The build's own files are served straight from the plugin folder, so the app travels with

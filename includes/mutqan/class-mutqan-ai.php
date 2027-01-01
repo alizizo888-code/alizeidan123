@@ -21,6 +21,16 @@ final class Mutqan_AI {
             $c = Mutqan_Policy::ac_table(); $f = function ($v) { return (string) (int) round((float) $v); };
             $L[] = '- غسيل مكيف سبليت (داخلي وخارجي): 1 = ' . $f($c['split1']) . '، 2 = ' . $f($c['split2']) . '، 3 = ' . $f($c['split3']) . ' ر.س، وما زاد بثلث سعر الثلاثة لكل وحدة. داخلي فقط أرخص بـ ' . $f($c['innerOff1']) . '/' . $f($c['innerOff2']) . '/' . $f($c['innerOff3']) . '.';
             $L[] = '- غسيل مكيف شباك: 1 = ' . $f($c['win1']) . '، 2 = ' . $f($c['win2']) . '، 3 = ' . $f($c['win3']) . ' ر.س (+' . $f($c['winExtra']) . ' لكل وحدة بعدها). باقي الأنواع (مخفي، كاسيت، دولابي، مركزي): ' . $f($c['other1']) . ' للوحدة.';
+            // owner's per-type prices (prices page, 2026-12-23): wash per unit + repair multiplier per AC type
+            $acRow = class_exists('Mutqan_Store') ? (Mutqan_Store::get_raw('pricing', 'ac_calc') ?: []) : [];
+            $tw = array_filter((array) ($acRow['typeWash'] ?? []), function ($v) { return is_numeric($v) && $v > 0; });
+            if ($tw) { $L[] = '- غسيل حسب النوع (للوحدة): ' . implode('، ', array_map(function ($k, $v) use ($f) { return $k . ' ' . $f($v); }, array_keys($tw), $tw)) . ' ر.س.'; }
+            $tf = array_filter((array) ($acRow['typeFix'] ?? []), function ($v) { return is_numeric($v) && (float) $v != 0; });
+            if ($tf) { $L[] = '- أسعار الأعطال في الجدول للسبليت، وباقي الأنواع: ' . implode('، ', array_map(function ($k, $v) { return $k . ' ' . ((float) $v > 0 ? '+' : '') . (float) $v . '%'; }, array_keys($tf), $tf)) . ' على سعر السبليت.'; }
+            foreach ((array) ($acRow['typeOv'] ?? []) as $tn => $qs) { $qs = array_filter((array) $qs, 'is_numeric'); if ($qs) { ksort($qs); $L[] = '- غسيل ' . $tn . ' حسب العدد: ' . implode('، ', array_map(function ($q, $v) use ($f) { return $q . ' = ' . $f($v); }, array_keys($qs), $qs)) . ' ر.س.'; } }
+            $tfa = (array) ($acRow['typeFaults'] ?? []);
+            if ($tfa && class_exists('Mutqan_Kit')) { $lb = []; foreach ((array) Mutqan_Kit::get()['parts'] as $pp) { $lb[$pp['id'] ?? ''] = $pp['label'] ?? ''; }
+                foreach ($tfa as $tn => $fs) { $it = []; foreach ((array) $fs as $fid => $v) { if (!empty($lb[$fid])) { $v = array_values((array) $v); $it[] = $lb[$fid] . ' ' . $f($v[0]) . ((int) ($v[1] ?? 0) > (int) $v[0] ? '–' . $f($v[1]) : ''); } } if ($it) { $L[] = '- أعطال ' . $tn . ' (بدل أسعار السبليت): ' . implode('، ', $it) . ' ر.س.'; } } }
             $L[] = '- ضمان 15 يوم مجاني. ضريبة القيمة المضافة ' . $f($c['vatPct']) . '% لو طلب فاتورة ضريبية. أقصى خصم مسموح ' . $f($c['maxDiscountPct']) . '%.';
             $labels = class_exists('Mutqan_Rest') ? Mutqan_Rest::SPEC_LABELS : [];
             $other = [];
@@ -31,7 +41,10 @@ final class Mutqan_AI {
                 $other[] = ($labels[$id] ?? $id) . ' من ' . $base;
             }
             $L[] = '- باقي الخدمات (زيارة/أول وحدة، والنهائي بعد المعاينة): ' . implode('، ', $other) . ' ر.س.';
-            $L[] = '- التركيب والإصلاح: يتسعّر بعد الفحص؛ الكشف مجاني لحد مكيفين.';
+            if (class_exists('Mutqan_PriceCenter') && Mutqan_PriceCenter::install_total('install', 1) > 0) {
+                $it = function ($q, $m = 'install') { return (string) (int) Mutqan_PriceCenter::install_total($m, $q); };
+                $L[] = '- تركيب مكيف سبليت: 1 = ' . $it(1) . '، 2 = ' . $it(2) . '، 3 = ' . $it(3) . '، 4 = ' . $it(4) . ' ر.س. فك ونقل وتركيب: 1 = ' . $it(1, 'move') . '، 2 = ' . $it(2, 'move') . ' ر.س. الإصلاح من جدول الأعطال، والكشف مجاني لحد مكيفين.';
+            } else { $L[] = '- التركيب والإصلاح: يتسعّر بعد الفحص؛ الكشف مجاني لحد مكيفين.'; }
             // the big units' rough range + inspection fee, when the owner set them (owner, 2026-11-23)
             foreach (['concealed' => 'كونسيلد', 'duct' => 'داكت', 'package' => 'باكيدج', 'central' => 'مركزي'] as $k => $nm) {
                 $bt = Mutqan_Policy::big_price_text($k, 1);
@@ -616,7 +629,7 @@ final class Mutqan_AI {
 
     /** The owner's Claude subscription through the VPS relay: signed, fresh, its own cooldown on a usage limit. */
     private static function call_claude_sub($c, $prompt, $json, $temp, $model) {
-        $raw = wp_json_encode(['ts' => time(), 'prompt' => (string) $prompt, 'json' => (bool) $json, 'model' => $model, 'max' => max(10, self::$cap ?: 45)], JSON_UNESCAPED_UNICODE);
+        $raw = wp_json_encode(['ts' => time(), 'prompt' => (string) $prompt, 'json' => (bool) $json, 'model' => $model, 'max' => max(10, self::$cap ?: 45)]);   // ASCII on the wire: a split Arabic letter broke the relay's signature check
         $timeout = self::$cap > 0 ? self::$cap + 5 : 50;
         $res = wp_remote_post(rtrim((string) $c['url'], '/') . '/ask', ['timeout' => $timeout, 'headers' => ['Content-Type' => 'application/json', 'x-mq-sig' => hash_hmac('sha256', $raw, (string) $c['key'])], 'body' => $raw]);
         if (is_wp_error($res)) { return ['ok' => false, 'error' => 'claude_sub: ' . $res->get_error_message(), 'cooldown' => 60]; }

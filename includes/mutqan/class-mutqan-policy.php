@@ -353,6 +353,7 @@ final class Mutqan_Policy {
     public static function sanitize_update($coll, $old, $patch, $p, $row) {
         $me = $p['id'];
         $patch = self::clean_pay_fields($coll, $patch);
+        if ($coll === 'orders' && !self::is_system($p) && class_exists('Mutqan_Schedule')) { $patch = Mutqan_Schedule::guard($old, $patch); }
         if ($coll === 'ai_settings' && ($p['role'] ?? null) !== 'owner') {
             foreach (self::OWNER_ONLY_AI_KEYS as $k) {
                 if (array_key_exists($k, $old)) { $patch[$k] = $old[$k]; } else { unset($patch[$k]); }
@@ -548,7 +549,13 @@ final class Mutqan_Policy {
         $type = (string) ($q['type'] ?? 'سبليت');
         $qty = max(1, min(50, (int) ($q['qty'] ?? 1)));
         $full = !isset($q['full']) || $q['full'];
-        if ($mode !== 'wash') {
+        // owner's price page (2026-12-22): install / move / remove ladders for split units
+        // the app sends mode=install with type = تركيب مكيف / فك ونقل وتركيب / فك مكيف
+        $pcMode = $mode === 'install' ? ([ 'سبليت' => 'install', 'تركيب مكيف' => 'install', 'فك ونقل وتركيب' => 'move', 'فك مكيف' => 'remove' ][$type] ?? '') : ((in_array($mode, ['move', 'remove'], true) && in_array($type, ['سبليت', 'تركيب مكيف'], true)) ? $mode : '');
+        $pc = ($pcMode !== '' && class_exists('Mutqan_PriceCenter')) ? Mutqan_PriceCenter::install_total($pcMode, $qty, $row) : 0;
+        if ($pc > 0) {
+            $base = $pc; $w = 0;
+        } elseif ($mode !== 'wash') {
             $inst = $row['installPrices'][$type] ?? 0;
             $u = is_numeric($inst) ? (float) $inst : 0;
             if ($mode !== 'install' || $u <= 0) { return 0; }
@@ -565,12 +572,17 @@ final class Mutqan_Policy {
                 if ($type === 'سبليت') {
                     $off = $full ? [0, 0, 0] : [$c['innerOff1'], $c['innerOff2'], $c['innerOff3']];
                     $p = [$c['split1'] - $off[0], $c['split2'] - $off[1], $c['split3'] - $off[2]];
-                    $base = $qty <= 3 ? $p[$qty - 1] : $p[2] + ($qty - 3) * ($p[2] / 3);
+                    $ws = class_exists('Mutqan_PriceCenter') ? Mutqan_PriceCenter::wash_split($qty, $full, $row) : null;
+                    $base = $ws !== null ? $ws : ($qty <= 3 ? $p[$qty - 1] : $p[2] + ($qty - 3) * ($p[2] / 3));
                 } elseif ($type === 'شباك') {
                     $base = $qty === 1 ? $c['win1'] : ($qty === 2 ? $c['win2'] : $c['win3'] + ($qty - 3) * $c['winExtra']);
                     if ($qty === 3) { $base = $c['win3']; }
                 } else {
-                    $base = $qty * $c['other1'];
+                    // owner's per-type wash price (prices page, 2026-12-23); falls back to the shared «other types» price
+                    $tw = (array) ($row['typeWash'] ?? []);
+                    $base = $qty * ((isset($tw[$type]) && is_numeric($tw[$type]) && $tw[$type] > 0) ? (float) $tw[$type] : $c['other1']);
+                    $tov = (array) (((array) ($row['typeOv'] ?? []))[$type] ?? []);   // owner's hand-set total for this count
+                    if (isset($tov[$qty]) && is_numeric($tov[$qty]) && $tov[$qty] > 0) { $base = (float) $tov[$qty]; }
                 }
             }
             $wmap = ['شهر' => $c['w1'], 'شهرين' => $c['w2'], '3 شهور' => $c['w3']];

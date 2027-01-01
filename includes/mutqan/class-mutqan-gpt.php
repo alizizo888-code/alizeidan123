@@ -121,8 +121,8 @@ final class Mutqan_GPT {
         if ($tool === '') { throw new Mutqan_Error('bad_input', 'اكتب اسم الأداة (tool). هات القايمة من listTools.', 400); }
         if (!in_array($tool, array_column(self::catalog(), 'name'), true)) { throw new Mutqan_Error('forbidden', 'الأداة «' . $tool . '» مش متاحة لـ ChatGPT في الوضع ده (' . (self::mode() === 'owner' ? 'المالك' : 'العمليات') . ').', 403); }
         if (self::needs_confirm($tool, $in)) {
-            $tok = (string) ($b['confirm_token'] ?? '');
-            $want = get_transient('mq_gpt_c_' . preg_replace('/[^a-z0-9]/', '', $tok));
+            $tok = preg_replace('/[^A-Za-z0-9]/', '', (string) ($b['confirm_token'] ?? ''));
+            $want = get_transient('mq_gpt_c_' . $tok);   // the token has capitals too: dropping them made every confirmed action ask again
             if ($tok === '' || $want !== self::sig($tool, $in)) {
                 $tok = wp_generate_password(16, false, false);
                 set_transient('mq_gpt_c_' . $tok, self::sig($tool, $in), 1800);

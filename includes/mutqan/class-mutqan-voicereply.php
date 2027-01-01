@@ -18,6 +18,61 @@ if (!defined('ABSPATH')) { exit; }
 final class Mutqan_VoiceReply {
     const OPT = 'mutqan_voice_reply';
     const DEF = ['mode' => 'mirror', 'dialect' => 'saudi', 'english' => 1];
+    // «الردود الجاهزة بصوت جاهز» (علي 2027-01-01): «ليه الرسايل الجاهزة بتعتمد كل مرة على الـAPI؟». نص اللهجة اتكتب مرة واحدة
+    // واتحفظ هنا (SAID)، فنفس الرد = نفس الكلام = نفس ملف الصوت المحفوظ، ومفيش نداء AI ولا توليد تاني.
+    // warm() كل ساعة بيجهّز صوت الردود اللي البوت بيبعتها أكتر حاجة (من سجل مركز الواتساب) + SEED، قبل ما عميل يطلبها.
+    const SAID = 'mutqan_vr_said', SAID_MAX = 5000, CRON = 'mutqan_vr_warm', SEED = 'mutqan_vr_seed', WARM_N = 8;
+
+    public static function boot() {
+        add_action(self::CRON, [__CLASS__, 'warm']);
+        add_action('init', function () { if (function_exists('wp_next_scheduled') && !wp_next_scheduled(self::CRON)) { wp_schedule_event(time() + 600, 'hourly', self::CRON); } }, 5);
+    }
+
+    /** الكلام اللي بيتقال لنص الرد ده، لو اتكتب قبل كده (من غير AI). */
+    public static function said($text, $dialect) {
+        $m = get_option(self::SAID, []);
+        $k = md5($dialect . '|' . trim((string) $text));
+        return is_array($m) && isset($m[$k]) && is_string($m[$k]) ? $m[$k] : null;
+    }
+    private static function keep_said($text, $dialect, $say) {
+        $m = get_option(self::SAID, []); if (!is_array($m)) { $m = []; }
+        $m[md5($dialect . '|' . trim((string) $text))] = (string) $say;
+        if (count($m) > self::SAID_MAX) { $m = array_slice($m, -self::SAID_MAX, null, true); }
+        update_option(self::SAID, $m, false);
+    }
+
+    /**
+     * كل ساعة: صوت الردود الجاهزة يتجهز قبل ما يتطلب. المصدر: ردود «المساعد الذكي» اللي اتكررت في آخر 30 يوم (مركز الواتساب
+     * على نفس الموقع) + أي نص في option mutqan_vr_seed. بالكتير WARM_N رد جديد في المرة. الرد اللي فيه لينك أو أطول من 700 برّه.
+     * @return int عدد الردود اللي اتجهزت المرة دي
+     */
+    public static function warm($limit = null) {
+        $c = self::cfg(); if ($c['mode'] === 'off' || !class_exists('Mutqan_AI')) { return 0; }
+        $texts = [];
+        foreach ((array) get_option(self::SEED, []) as $x) { if (is_string($x) && trim($x) !== '') { $texts[] = trim($x); } }
+        if (class_exists('MWC_Store') && method_exists('MWC_Store', 't')) {
+            global $wpdb;
+            $rows = $wpdb->get_col($wpdb->prepare('SELECT body FROM ' . MWC_Store::t('messages') . " WHERE direction='out' AND type='text' AND sender=%s AND ts>%d AND CHAR_LENGTH(body) BETWEEN 28 AND 700 GROUP BY body HAVING COUNT(*)>=2 ORDER BY COUNT(*) DESC LIMIT 300", 'المساعد الذكي', time() - 30 * 86400));
+            foreach ((array) $rows as $b) { $texts[] = trim((string) $b); }
+        }
+        $done = 0; $max = $limit === null ? self::WARM_N : (int) $limit;
+        foreach (array_unique($texts) as $t) {
+            if ($done >= $max) { break; }
+            if (preg_match('#https?://|www\.#i', $t) || preg_match('/^\x{1F4F2}/u', $t)) { continue; }
+            $have = self::said($t, $c['dialect']);
+            if ($have !== null && self::ready($have, $c['dialect'])) { continue; }
+            $r = self::prep($t, 'ar', true);
+            if (!empty($r['url'])) { $done++; } else { break; }   // الصوت مش متاح دلوقتي: نكمّل الساعة الجاية
+        }
+        return $done;
+    }
+    /** ملف الصوت بتاع الكلام ده محفوظ؟ */
+    public static function ready($say, $dialect) {
+        if (!function_exists('wp_upload_dir')) { return false; }
+        $say = trim(mb_substr(preg_replace('/[*_#`]/u', '', self::speakable((string) $say)), 0, 700));
+        $u = wp_upload_dir(); $f = rtrim((string) ($u['basedir'] ?? ''), '/') . '/mutqan-tts/' . md5(Mutqan_AI::VOICE . '|' . $say . '|' . self::style($dialect, 'ar')) . '.wav';
+        return is_readable($f);
+    }
 
     public static function cfg() {
         $c = get_option(self::OPT, []);
@@ -80,9 +135,11 @@ final class Mutqan_VoiceReply {
     }
 
     public static function to_dialect($text, $dialect) {
+        if (($k = self::said($text, $dialect)) !== null) { return $k; }   // اتكتب قبل كده: من غير AI
         $d = $dialect === 'egyptian' ? 'مصرية قاهرية' : 'سعودية حجازية';
         $out = self::ai("أعد كتابة رد خدمة العملاء ده بلهجة {$d} طبيعية للكلام بصوت (رسالة صوتية واتساب)، بنفس المعنى بالظبط، من غير إيموجي، ومن غير ما تغيّر أي رقم أو سعر أو اسم أو معلومة، ومن غير ما تزود حاجة. اكتب الرد بس.\n\n" . $text);
-        return ($out !== '' && mb_strlen($out) < 3 * mb_strlen((string) $text) + 40) ? $out : (string) $text;
+        if ($out !== '' && mb_strlen($out) < 3 * mb_strlen((string) $text) + 40) { self::keep_said($text, $dialect, $out); return $out; }
+        return (string) $text;   // الـAI مش متاح: الكلام زي ما هو (ما بيتحفظش، عشان يتكتب صح المرة الجاية)
     }
 
     /**

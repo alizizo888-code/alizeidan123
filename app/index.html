@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl" translate="no">
   <head>
     <script>try{if(localStorage.getItem('mutqan_theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+    <script>/* one price button (owner, 2026-12-23): every price screen opens the single prices page */(function(){function g(){if(/^#\/staff\/(ac|prices|pricing)(\/|\?|$)/.test(location.hash)){location.replace('https://desk.oxygen11.com/prices')}}g();addEventListener('hashchange',g)})()</script>
+    <script src="https://oxygen11.com/mq-offers.js?v=20261223f" defer></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <!-- Block Google Translate: it rewrites React-owned DOM text nodes, which
@@ -73,7 +75,19 @@
       @keyframes bootFill{to{width:100%}}
       @keyframes bootSpin{to{transform:rotate(360deg)}}
     </style>
-    <script type="module" crossorigin src="/wp-content/plugins/oxygen-ac-automation/app/assets/index-CE6L6DbV.js"></script>
+    <!-- mutqan.oxygen11.com only: Google Ads tag (AW-16973431302) + call/WhatsApp conversion. The other sites on this build never load it. -->
+    <script>
+      if(location.hostname==='mutqan.oxygen11.com'){
+      var gs=document.createElement('script');gs.async=true;gs.src='https://www.googletagmanager.com/gtag/js?id=AW-16973431302';document.head.appendChild(gs);
+      window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
+      gtag('js',new Date());gtag('config','AW-16973431302');
+      (function(){var last=0;function fire(){var n=Date.now();if(n-last<3000)return;last=n;try{gtag('event','conversion',{'send_to':'AW-16973431302/EBLKCM71o9IdEIaEyJ0_','transport_type':'beacon'})}catch(e){}}
+      function isLead(u){u=String(u||'').toLowerCase();return u.indexOf('tel:')===0||u.indexOf('whatsapp')>-1||u.indexOf('wa.me')>-1}
+      document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(a&&isLead(a.getAttribute('href'))){fire();return}var b=e.target&&e.target.closest&&e.target.closest('button');if(b&&/(اتصال|اتصل|واتساب)/.test(b.textContent||'')&&!/(المساعد|AI)/.test(b.textContent||''))fire()},true);
+      var wo=window.open;window.open=function(u){if(isLead(u))fire();return wo.apply(window,arguments)};})();
+      }
+    </script>
+    <script type="module" crossorigin src="/wp-content/plugins/oxygen-ac-automation/app/assets/index-DXyLIF1r.js"></script>
     <link rel="stylesheet" crossorigin href="/wp-content/plugins/oxygen-ac-automation/app/assets/index-tZzBkL_J.css">
   </head>
   <body>

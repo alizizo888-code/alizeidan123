@@ -84,7 +84,7 @@ final class Mutqan_Hub {
     }
 
     // The full card goes with it: the room reads the same order message the customer gets (site, service, time, map, seal).
-    public static function order_created($doc) { $card = ''; try { $card = class_exists('Mutqan_Rest') ? Mutqan_Rest::order_card($doc) : ''; } catch (Throwable $e) { $card = ''; } return self::event('order.created', $doc, $card !== '' ? ['card' => $card] : []); }
+    public static function order_created($doc) { $card = ''; try { $card = class_exists('Mutqan_Rest') ? Mutqan_Rest::order_card($doc, true) : ''; } catch (Throwable $e) { $card = ''; } return self::event('order.created', $doc, $card !== '' ? ['card' => $card] : []); }
     public static function order_assigned($doc) { return self::event('order.assigned', $doc); }
     public static function order_status($doc, $old, $p = null) {
         $st = (string) ($doc['status'] ?? ''); $was = (string) ($old['status'] ?? '');
@@ -353,7 +353,10 @@ final class Mutqan_Hub {
             // and a tap opens «مركز الواتساب» — the new Evolution-based Center (owner, 2026-11-22), not the old raw
             // wa-hub panel at vps.oxygen11.com: that's a bare unstyled admin tool, not what the owner/staff should land on.
             case 'chat_alert': {
-                if (class_exists('Mutqan_Rest')) { Mutqan_Rest::admin_alert(mb_substr((string) ($in['title'] ?? '💬 عميل على الواتساب'), 0, 80), mb_substr((string) ($in['body'] ?? ''), 0, 400), 'https://oxygen11.com/wa-center/', 'wa_chat', 'high'); }
+                // the alert opens this customer's own chat with the bot's three buttons (علي 2026-12-27: the page had been lost — the link was dropped here)
+                $title = (string) ($in['title'] ?? '💬 عميل على الواتساب'); $url = 'https://oxygen11.com/wa-center/';
+                if (class_exists('MWC_Num') && preg_match('/^mute-(\d{8,15})$/', (string) ($in['tag'] ?? ''), $mt)) { $x = MWC_Num::by_tail($mt[1]); if ($x) { $url = MWC_Num::url($x['chat'], false); $title .= ' (عميل ' . $x['no'] . ')'; } }
+                if (class_exists('Mutqan_Rest')) { Mutqan_Rest::admin_alert(mb_substr($title, 0, 100), mb_substr((string) ($in['body'] ?? ''), 0, 400), $url, 'wa_chat', 'high'); }
                 return ['ok' => true];
             }
             case 'info': {
@@ -617,6 +620,8 @@ final class Mutqan_Hub {
             'acType' => isset(Mutqan_Service::TYPES[$in['acType'] ?? '']) ? (string) $in['acType'] : null,
             'description' => mb_substr(trim((string) ($in['desc'] ?? '')), 0, 300) ?: null,
         ], static function ($v) { return $v !== null && $v !== ''; });
+        // where he really came from (his visit to our sites, oxy-visits.php) instead of a bare «واتساب» — owner, 2026-12-28
+        if (class_exists('Oxy_Visits') && method_exists('Oxy_Visits', 'origin')) { $order['origin'] = Oxy_Visits::origin($phone, (array) ($order['origin'] ?? [])); }
         // The hub writes as the system, which the store's price guard trusts — so the floor is checked here: a price
         // under what the owner allows never reaches the order (it becomes a note for operations; the order is kept).
         if (isset($order['agreedPrice']) && !empty($order['specialtyId'])) {

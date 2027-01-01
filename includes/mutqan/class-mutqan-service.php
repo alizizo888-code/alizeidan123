@@ -49,7 +49,7 @@ final class Mutqan_Service {
             'standing' => '(دولابي|دولابى|فريستاند|فري\s?ستاند|عمودي)',
             'cassette' => '(كاسيت|كاسيتات|سقفي|سقفى|cassette)',
             'window' => '(شباك|شبّاك|شبابيك|window)',
-            'split' => '(سبليت|اسبليت|سبلت|اسبلت|سبيلت|اسبيلت|split)',
+            'split' => '(سبليت|اسبليت|سبلت|اسبلت|سبيلت|اسبيلت|سبيليت|اسبيليت|سبلايت|اسبلايت|split)',
         ];
     }
     private static function mode_rx() {
@@ -148,8 +148,15 @@ final class Mutqan_Service {
         elseif ($qMode && !in_array($qMode, $modes, true) && !empty($aq['total'])) {
             $warn = '⚠️ السعر اتحسب على «' . self::MODES[$qMode] . '» والعميل طالب «' . self::MODES[$modes[0]] . '» — راجع السعر.';
         }
-        // units: the words first, then the quote's type/qty
-        $units = self::units($text);
+        // a wash agreed on WhatsApp stays a wash: the fault he described («ينقطو مويه») is in the details, not a second service
+        if ($menu === 'wash' && $qMode === 'wash') { $modes = array_values(array_diff($modes, ['repair'])); }
+        // units: the words first, then the quote's type/qty. A WhatsApp order repeats his words in service + description: they are
+        // read once (علي 2026-12-28: «مرة مكيف ومرة مكيفين»), and what was priced with him wins over the words.
+        if ($menu !== '') {
+            $units = [];
+            foreach (!empty($aq['items']) && is_array($aq['items']) ? $aq['items'] : (!empty($aq['type']) ? [$aq] : []) as $it) { $u = self::units((string) ($it['type'] ?? '')); if (!$u) { $units = []; break; } $k = array_key_first($u); $units[$k] = ($units[$k] ?? 0) + max(1, (int) ($it['qty'] ?? 1)); }
+            foreach (['description', 'problem', 'service'] as $k) { if (!$units && !empty($o[$k])) { $units = self::units((string) $o[$k]); } }
+        } else { $units = self::units($text); }
         $qt = self::units((string) ($aq['type'] ?? ''));
         if (!$units && !empty($aq['items']) && is_array($aq['items'])) {
             foreach ($aq['items'] as $it) { $u = self::units((string) ($it['type'] ?? '')); $k = $u ? array_key_first($u) : 'any'; $units[$k] = ($units[$k] ?? 0) + max(1, (int) ($it['qty'] ?? 1)); }
@@ -202,10 +209,23 @@ final class Mutqan_Service {
         return $o;
     }
 
+    /** Price for the team: what was agreed, or plainly that nothing was said yet — with the table's wash price next to it. */
+    public static function price_line($o, $price = null) {
+        $p = $price ?: Mutqan_Policy::quoted_total($o);
+        if ((float) $p > 0) { return '💰 السعر المتفق عليه مع العميل: ' . rtrim(rtrim(number_format((float) $p, 2, '.', ''), '0'), '.') . ' ر.س'; }
+        $r = self::read($o); if (!$r['ac']) { return '💰 السعر: ⚠️ لسه ما اتقالش للعميل'; }
+        $ref = ''; $u = (array) $r['units'];
+        if ($r['mode'] !== 'install' && $r['mode'] !== 'move' && $r['mode'] !== 'remove' && $u && !array_diff(array_keys($u), ['split', 'window']) && class_exists('Mutqan_Hub')) {
+            try { $a = Mutqan_Hub::ac_price($u); if (!empty($a['total'])) { $ref = ' (للمرجع: ' . $a['label'] . ' في الجدول ' . $a['total'] . ' ر.س)'; } } catch (Throwable $e) {}
+        }
+        return '💰 السعر: ⚠️ لسه ما اتقالش للعميل، بيتحدد بعد الكشف' . $ref;
+    }
+
     /** The full order, line by line — the confirmation to the customer, the room post and the technician's card. */
     public static function lines($o, $forCustomer = false) {
         $r = self::read($o);
-        $L = ['🛠 الخدمة: ' . self::label($o)];
+        $lb = self::label($o); if ($forCustomer) { $lb = trim(str_replace([' (النوع لسه مش محدد)', ' — النوع لسه مش محدد', ' (الخدمة لسه مش محددة)'], '', $lb)); }
+        $L = ['🛠 الخدمة: ' . $lb];
         $desc = trim((string) ($o['description'] ?? '') ?: (string) ($o['problem'] ?? ''));
         $svc = trim((string) ($o['service'] ?? ''));
         // the customer's own words about the problem, when they say more than the label
@@ -217,6 +237,7 @@ final class Mutqan_Service {
         elseif (!empty($o['preferredTime'])) { $L[] = '📅 الموعد: ' . mb_substr((string) $o['preferredTime'], 0, 80); }
         $price = $o['agreedPrice'] ?? ($o['plan']['agreedPrice'] ?? ($o['acQuote']['total'] ?? null));
         if (is_numeric($price) && $price > 0) { $L[] = '💰 السعر: ' . $price . ' ر.س'; }
+        elseif (!$forCustomer) { $L[] = self::price_line($o); }
         elseif ($r['ac'] && in_array($r['mode'], ['repair', 'check', 'install', 'move', 'remove'], true)) { $L[] = '💰 السعر: بيتحدد بعد الكشف وقبل أي شغل'; }
         if (!$forCustomer && $r['warn'] !== '') { $L[] = $r['warn']; }
         return $L;

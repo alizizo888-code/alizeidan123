@@ -10,6 +10,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close()
   const url = e.notification.data && e.notification.data.url ? String(e.notification.data.url).replace(/^#/, '') : ''
+  if (/^https:\/\//.test(url)) { e.waitUntil(clients.openWindow(url)); return } // mq-abs
   e.waitUntil((async () => {
     const all = await clients.matchAll({ type: 'window', includeUncontrolled: true })
     const w = all[0]

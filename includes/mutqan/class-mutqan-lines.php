@@ -126,10 +126,95 @@ final class Mutqan_Lines {
         }
         if (is_array($o) && isset($o['rotate']) && !$o['rotate']) { $t = 0; }
         $week = (int) floor((($t === null ? time() : (int) $t)) / (self::ROTATE_HOURS * 3600));
+        // Owner rule (Dec 2026): on articles, 0549423050 and 0536554731 take most of the traffic (3 shares each), the other sales lines 1 share each.
+        if ($channel === 'articles') {
+            $mainNums = ['966549423050', '966536554731']; $w = [];
+            foreach (self::pool('sales') as $r) { if (in_array(preg_replace('/\D+/', '', (string) $r['phone']), $mainNums, true)) { $w[] = $r; $w[] = $r; $w[] = $r; } }
+            foreach ($pool as $r) { if (!in_array(preg_replace('/\D+/', '', (string) $r['phone']), $mainNums, true)) { $w[] = $r; } }
+            if ($w) { $pool = $w; }
+        }
         $n = count($pool);
         $i = (int) ((sprintf('%u', crc32((string) $site . '|' . (int) $post)) + $week) % $n);
         $a = $pool[$i]; $b = $n > 1 ? $pool[($i + 1) % $n] : null;
         return ['wa' => $a['phone'], 'phone' => $a['local'], 'wa2' => $b ? $b['phone'] : '', 'label' => $a['label']];
+    }
+
+    /* ------------------------------------------------------------------ articles: the daily table (owner 2026-12-26) */
+    //
+    // «توزيع الأرقام على المقالات بالتساوي — نظام يومي ثابت كجدول» (owner 2026-12-26, option 3 chosen by Claude):
+    //  - equal shares: every sales number carrying «articles» gets the same count of articles (±1), no weights;
+    //  - fixed for the whole Makkah day: an article keeps its number from 00:00 to 24:00 Makkah, then all move one step,
+    //    so each article passes through every number and each number passes over every article;
+    //  - a table: day_table() lists today's article → number, and every WhatsApp text carries a short article code,
+    //    so the owner sees which article and which number brought the customer.
+    // Off switch: option mutqan_lines['artmode'] = 'weighted' (the previous 3:3:1:1 per-12h spread). A pinned number still wins.
+    const DAY_SHIFT = 10800;                 // Makkah = UTC+3
+    const DAILY_HOOK = 'mutqan_lines_daily';
+
+    public static function day_index($t = null) { return (int) floor((($t === null ? time() : (int) $t) + self::DAY_SHIFT) / 86400); }
+
+    /** The article's place among the site's articles published the same day (0 = first of that day). */
+    public static function post_ordinal($post) {
+        static $memo = [];
+        if (isset($memo[$post->ID])) { return $memo[$post->ID]; }
+        global $wpdb;
+        $pd = (string) $post->post_date; $day = substr($pd, 0, 10);
+        $n = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type='post' AND post_status='publish' AND post_date >= %s AND (post_date < %s OR (post_date = %s AND ID < %d))", $day . ' 00:00:00', $pd, $pd, (int) $post->ID));
+        return $memo[$post->ID] = $n;
+    }
+
+    /** The two lines that take the priority on the articles (owner 2026-12-26: «خلي الأولوية للرقمين وبعد كدا الباقيين»). */
+    const ART_MAIN = ['966549423050', '966536554731'];
+    const ART_MAIN_SHARE = 3;   // each main line = 3 shares, every other line = 1 share
+
+    /**
+     * The slots of the daily table, in a stable order: the two main lines three times each, the other lines once each,
+     * interleaved (A B C · A B D · A B E …) so consecutive articles never bunch on one number. With 5 lines today:
+     * 9 slots → each main line ≈ 33% of the articles, each other line ≈ 11%.
+     */
+    public static function article_pool() {
+        $pool = array_values(array_filter(self::pool('sales'), function ($r) { return in_array('articles', (array) $r['channels'], true); }));
+        if (!$pool) { $pool = self::pool('sales'); }
+        $main = []; $rest = [];
+        foreach ($pool as $r) { if (in_array(preg_replace('/\D+/', '', (string) $r['phone']), self::ART_MAIN, true)) { $main[] = $r; } else { $rest[] = $r; } }
+        if (!$main || !$rest) { return $pool; }
+        $k = self::ART_MAIN_SHARE; $slots = [];
+        for ($round = 0; $round < $k; $round++) {
+            foreach ($main as $r) { $slots[] = $r; }
+            foreach ($rest as $i => $r) { if ($i % $k === $round) { $slots[] = $r; } }
+        }
+        return $slots;
+    }
+
+    /** The number an article shows today. Same shape as public_for(), plus 'ref' (the article code). */
+    public static function article_line($site, $post, $t = null) {
+        $post = is_object($post) ? $post : (function_exists('get_post') ? get_post((int) $post) : null);
+        $o = get_option(self::OPT, []); $o = is_array($o) ? $o : [];
+        $pid = $post ? (int) $post->ID : 0;
+        $ref = strtoupper(substr(preg_replace('/[^a-z]/', '', (string) $site) ?: 'x', 0, 2)) . $pid;
+        if (!$post || ($o['artmode'] ?? 'daily') === 'weighted' || self::norm($o['pin'] ?? '') !== '') { return self::public_for($site, $pid, 'articles', $t) + ['ref' => $ref]; }
+        $pool = self::article_pool();
+        if (!$pool) { return ['wa' => '', 'phone' => '', 'wa2' => '', 'ref' => $ref]; }
+        $n = count($pool);
+        $day = (isset($o['rotate']) && !$o['rotate']) ? 0 : self::day_index($t);
+        $slot = (int) (sprintf('%u', crc32('site|' . $site)) % $n);
+        $i = (self::post_ordinal($post) + $day + $slot) % $n;
+        $a = $pool[$i]; $b = $n > 1 ? $pool[($i + 1) % $n] : null;
+        return ['wa' => $a['phone'], 'phone' => $a['local'], 'wa2' => $b ? $b['phone'] : '', 'label' => $a['label'], 'ref' => $ref];
+    }
+
+    /** Today's table for this site: the latest articles with the number each one shows, and the count per number. */
+    public static function day_table($site, $limit = 60, $t = null) {
+        $rows = []; $count = [];
+        foreach (self::article_pool() as $r) { $count[$r['local']] = 0; }
+        $ps = function_exists('get_posts') ? get_posts(['numberposts' => max(1, min(300, (int) $limit)), 'post_status' => 'publish', 'post_type' => 'post']) : [];
+        foreach ($ps as $p) {
+            $l = self::article_line($site, $p, $t);
+            $rows[] = ['id' => (int) $p->ID, 'code' => $l['ref'], 'title' => get_the_title($p), 'date' => (string) $p->post_date, 'number' => $l['phone'], 'label' => $l['label'] ?? ''];
+            if ($l['phone'] !== '') { $count[$l['phone']] = ($count[$l['phone']] ?? 0) + 1; }
+        }
+        $d = gmdate('Y-m-d', (($t === null ? time() : (int) $t) + self::DAY_SHIFT));
+        return ['day' => $d, 'site' => $site, 'mode' => ((array) get_option(self::OPT, []))['artmode'] ?? 'daily', 'perNumber' => $count, 'articles' => $rows];
     }
 
     /**
@@ -237,7 +322,15 @@ final class Mutqan_Lines {
         add_filter('cron_schedules', function ($x) { $x['mutqan_12h'] = ['interval' => self::ROTATE_HOURS * 3600, 'display' => 'every 12 hours']; return $x; });
         add_action('init', function () { if (!wp_next_scheduled(self::REFRESH_HOOK)) { $p = self::ROTATE_HOURS * 3600; wp_schedule_event((int) (floor(time() / $p) + 1) * $p + 60, 'mutqan_12h', self::REFRESH_HOOK); } }, 5);
         add_action(self::REFRESH_HOOK, [__CLASS__, 'refresh']);
+        // the articles' daily table turns at 00:00 Makkah (21:00 UTC): clear the caches one minute after
+        add_action('init', function () { if (!wp_next_scheduled(self::DAILY_HOOK)) { $n = (int) (floor((time() + self::DAY_SHIFT) / 86400) + 1) * 86400 - self::DAY_SHIFT + 60; wp_schedule_event($n, 'daily', self::DAILY_HOOK); } }, 5);
+        add_action(self::DAILY_HOOK, [__CLASS__, 'refresh']);
         add_action('rest_api_init', function () {
+            // Staff: today's table — article → number, and how many articles each number carries.
+            register_rest_route('mutqan/v1', '/lines/table', ['methods' => 'GET', 'permission_callback' => function () { return current_user_can('edit_posts'); }, 'callback' => function ($req) {
+                $site = class_exists('Oxygen_Network') ? Oxygen_Network::current_id() : '';
+                return rest_ensure_response(self::day_table($site, (int) ($req->get_param('limit') ?: 60)));
+            }]);
             // Public: the number a page or a Blogger post should show (sales numbers only — the same ones printed on the sites).
             register_rest_route('mutqan/v1', '/lines/public', ['methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => function ($req) {
                 $site = preg_replace('/[^a-z0-9-]/', '', strtolower((string) $req->get_param('site')));

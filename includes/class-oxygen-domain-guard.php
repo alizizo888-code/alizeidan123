@@ -49,7 +49,7 @@ class Oxygen_Domain_Guard {
             $content = preg_replace('#(https?:)?//' . preg_quote($old, '#') . '#i', '$1//' . $new, $p->post_content);
             $content = str_ireplace($old, $new, $content);
             $base = preg_replace('/-d\d+$/', '', $p->post_name);
-            $slug = wp_unique_post_slug($base . '-d' . $epoch, $p->ID, $p->post_status, $p->post_type, $p->post_parent);
+            $slug = $p->post_name;   // 2027-01-01: الرابط ما بيتغيرش أبدًا (تغيير 2912 رابط يوم 10 ديسمبر سبق وقعة الظهور في جوجل)
             wp_update_post(['ID' => $p->ID, 'post_content' => $content, 'post_name' => $slug]);
             $n++;
         }
