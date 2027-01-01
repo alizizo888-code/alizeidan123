@@ -10,13 +10,13 @@ class MWC_Sys {
     const WHEN = ['always' => 'دايمًا', 'work' => 'في أوقات الدوام', 'off' => 'خارج أوقات الدوام'], JOBS = 'mwc_out_jobs', MENU = 'أهلًا بك في أكسجين للصيانة، والمكالمة مسجلة لجودة الخدمة. اضغط الرقم المطلوب، أو قله بصوتك.';
     static function cfg() {
         $c = get_option(MWC_CC::CFG, []); $s = is_array($c['sys'] ?? null) ? $c['sys'] : []; $w = function ($k, $d) use ($s) { return isset(self::WHEN[$s[$k] ?? '']) ? $s[$k] : $d; };
-        return ['w1' => $w('w1', 'always'), 'on2' => (int) !empty($s['on2']), 'w2' => $w('w2', 'always'), 'on3' => (int) !empty($s['on3']), 'w3' => $w('w3', 'work'), 'delay' => max(5, min(1440, (int) ($s['delay'] ?? 60))), 'since' => (int) ($s['since'] ?? 0), 'lines' => array_values(array_filter((array) ($s['lines'] ?? []), 'is_string'))];
+        return ['w1' => $w('w1', 'always'), 'on2' => (int) !empty($s['on2']), 'w2' => $w('w2', 'always'), 'on3' => (int) !empty($s['on3']), 'redial' => (int) ($s['redial'] ?? 1), 'w3' => $w('w3', 'work'), 'delay' => max(5, min(1440, (int) ($s['delay'] ?? 60))), 'since' => (int) ($s['since'] ?? 0), 'lines' => array_values(array_filter((array) ($s['lines'] ?? []), 'is_string'))];
     }
     static function live($w, $c = null) { if ($w === 'always') return true; $o = MWC_CC::open(['mode' => 'auto'] + ($c ?: MWC_CC::cfg())); return $w === 'work' ? $o : !$o; }
     /** أنهي سيستم بيرد دلوقتي: 0 مفيش، والمكالمة بترن عادي */
     static function active($c = null) { $c = $c ?: MWC_CC::cfg(); $s = self::cfg(); if ($s['on2'] && self::live($s['w2'], $c)) return 2; return $c['on'] && self::live($s['w1'], $c) ? 1 : 0; }
     static function save($b) {
-        $s = self::cfg(); $o = $s; foreach (['w1', 'w2', 'w3'] as $k) if (isset($b[$k]) && isset(self::WHEN[$b[$k]])) $s[$k] = $b[$k]; foreach (['on2', 'on3'] as $k) if (isset($b[$k])) { if (!empty($b[$k]) && !get_option(MWC_CC::KEY)) throw new Exception('السيرفر لسه ما اتربطش'); $s[$k] = (int) !empty($b[$k]); } if (isset($b['delay'])) $s['delay'] = max(5, min(1440, (int) $b['delay']));
+        $s = self::cfg(); $o = $s; foreach (['w1', 'w2', 'w3'] as $k) if (isset($b[$k]) && isset(self::WHEN[$b[$k]])) $s[$k] = $b[$k]; foreach (['on2', 'on3'] as $k) if (isset($b[$k])) { if (!empty($b[$k]) && !get_option(MWC_CC::KEY)) throw new Exception('السيرفر لسه ما اتربطش'); $s[$k] = (int) !empty($b[$k]); } if (isset($b['redial'])) $s['redial'] = (int) !empty($b['redial']); if (isset($b['delay'])) $s['delay'] = max(5, min(1440, (int) $b['delay']));
         if (isset($b['lines'])) { $L = []; foreach (preg_split('/[\s,،]+/u', (string) $b['lines'], -1, PREG_SPLIT_NO_EMPTY) as $x) { $t = MWC_Calls::intl($x); if (!preg_match('/^966\d{9}$/', $t)) throw new Exception('رقم التحويل ' . $x . ' مش مظبوط'); $L[] = MWC_Calls::local($t); } $s['lines'] = array_slice(array_values(array_unique($L)), 0, 6); }
         if ($s['on3'] && !$o['on3']) $s['since'] = time();   // اللي خلص قبل التشغيل ما بيترنش عليه
         MWC_CC::save(['sys' => $s]); MWC_Store::log('cc', 'أنظمة الرد: ' . wp_json_encode(array_diff_assoc(array_map('wp_json_encode', $s), array_map('wp_json_encode', $o)))); return $s;

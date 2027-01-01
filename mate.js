@@ -21,7 +21,7 @@
     return {
       /** لازم من ضغطة */
       async take() { if (outC) outC.resume(); if (!strm) { try { strm = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}}); } catch (e) { throw new Error('المتصفح محتاج إذن الميكروفون'); } inC = new AudioContext({sampleRate: 16000}); const u = URL.createObjectURL(new Blob([MIC], {type: 'text/javascript'})); await inC.audioWorklet.addModule(u); URL.revokeObjectURL(u); const n = new AudioWorkletNode(inC, 'm'); inC.createMediaStreamSource(strm).connect(n); n.port.onmessage = e => { if (inn && !mute && w && w.readyState === 1) w.send(e.data); }; } want = true; try { lock = await navigator.wakeLock.request('screen'); } catch (e) {} send({take: 1}); },
-      back() { want = false; send({back: 1}); }, leave() { want = false; send({leave: 1}); setTimeout(close, 300); }, bye() { send({bye: 1}); }, tell(t) { send({tell: t}); }, mute() { mute = !mute; return mute; }, wake() { if (outC) outC.resume(); }, quiet: () => !!outC && outC.state !== 'running', close, get on() { return !!w && !over; }, get inn() { return inn; }, get over() { return over; }
+      back() { want = false; send({back: 1}); }, leave() { want = false; send({leave: 1}); setTimeout(close, 300); }, bye() { send({bye: 1}); }, xfer() { send({xfer: 1}); }, tell(t) { send({tell: t}); }, mute() { mute = !mute; return mute; }, wake() { if (outC) outC.resume(); }, quiet: () => !!outC && outC.state !== 'running', close, get on() { return !!w && !over; }, get inn() { return inn; }, get over() { return over; }
     };
   };
 })();
