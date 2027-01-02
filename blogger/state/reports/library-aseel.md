@@ -1,8 +1,7 @@
 # مكتبة aseel
 
-المنشور: 117 · المعاد تدويره: 0
+المنشور: 118 · المعاد تدويره: 0
 
-- 104. [تركيب ونقل المكيفات: تركيب مكيف جديد وأخطاء مكان الوحدة الخارجية في المكاتب والشركات | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_945.html) — 1590 كلمة — claude-code — checklist — 2026-12-29
 - 105. [تركيب ونقل المكيفات: صوت اهتزاز من الوحدة الخارجية في المكاتب والشركات | جدة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_571.html) — 1510 كلمة — claude-code — qa — 2026-12-29
 - 106. [تركيب ونقل المكيفات: تأثير الغبار والرطوبة على أداء المكيف في المكاتب والشركات | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_94.html) — 1756 كلمة — claude-code — compare — 2026-12-29
 - 107. [تصلحه أم تستبدله؟ متى يكون المكيف الجديد أوفر | تركيب ونقل المكيفات في المكاتب والشركات | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_29.html) — 1553 كلمة — claude-code — story — 2026-12-30
@@ -17,6 +16,7 @@
 - 116. [ما الذي يرفع تكلفة صيانة المكيف؟ أسئلة قبل أن تدفع | تركيب ونقل المكيفات في المحلات التجارية | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_374.html) — 1859 كلمة — claude-code — story — 2026-12-31
 - 117. [رائحة كريهة أو صوت غريب من المكيف؟ لا تتجاهلها | تركيب ونقل المكيفات في المحلات التجارية | جدة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_31.html) — 1696 كلمة — claude-code — compare — 2027-01-01
 - 118. [أخطاء يومية تقتل المكيف قبل أوانه | تركيب ونقل المكيفات في المحلات التجارية | مكة المكرمة](https://alaseel-ac-care.blogspot.com/2026/12/blog-post_134.html) — 1656 كلمة — claude-code — mistakes — 2027-01-01
+- clean-5. [ترسبات الحمام البيضاء: سببها وطريقة إزالتها | تنظيف شقق وفلل مكة للشقق](https://alaseel-ac-care.blogspot.com/2027/01/blog-post.html) — 1446 كلمة — claude-code — mistakes — 2027-01-02
 
 ## آخر الأحداث
 - 2026-12-30 00:33 published 107: https://alaseel-ac-care.blogspot.com/2026/12/blog-post_29.html
