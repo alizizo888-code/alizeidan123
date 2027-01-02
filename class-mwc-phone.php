@@ -28,7 +28,7 @@ class MWC_Phone {
             $R = $wpdb->get_results($wpdb->prepare("SELECT * FROM $tb WHERE $w AND $id>%d ORDER BY $id LIMIT 40", (int) $c[$k]), ARRAY_A) ?: []; $n[$k] = $R ? (int) end($R)[$id] : (int) $c[$k];
             $P = in_array($k, ['call'], true) && $R ? MWC_Calls::people(array_column($R, 'tail')) : [];
             foreach ($R as $r) {
-                if ($k === 'call') { $p = $P[$r['tail']]; if (in_array($p['kind'], ['staff', 'other'], true) || $now - (int) $r['ts'] > 7200) continue; $o[] = ['k' => 'call', 'id' => 'c' . $r['id'], 'ts' => (int) $r['ts'], 'title' => 'مكالمة فايتة: ' . $p['label'], 'body' => implode(' · ', array_filter([$p['basis'], $p['topic']])), 'tel' => $p['phone'], 'url' => home_url('/calls/')]; }
+                if ($k === 'call') { $p = $P[$r['tail']]; if (in_array($p['kind'], ['staff', 'other'], true) || $p['ban'] || $now - (int) $r['ts'] > 7200) continue; $o[] = ['k' => 'call', 'id' => 'c' . $r['id'], 'ts' => (int) $r['ts'], 'title' => 'مكالمة فايتة: ' . $p['label'], 'body' => implode(' · ', array_filter([$p['basis'], $p['topic']])), 'tel' => $p['phone'], 'url' => home_url('/calls/')]; }
                 elseif ($now - (int) $r['at'] < 900) $o[] = ['k' => 'do', 'id' => 'd' . $r['id'], 'ts' => (int) $r['at'], 'title' => 'اتصل: ' . $r['label'], 'body' => 'المكالمة جاهزة، اضغط اتصل', 'tel' => MWC_Calls::local($r['tail']), 'do' => (int) $r['id']];
             }
         }

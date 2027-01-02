@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) exit;
 if (is_file(__DIR__ . '/class-mwc-money.php')) require_once __DIR__ . '/class-mwc-money.php';   // 💵 التحويلات من إشعارات البنك
 if (is_file(__DIR__ . '/class-mwc-pay.php')) require_once __DIR__ . '/class-mwc-pay.php';   // 🧾 الإيصال + البنك + الطلب
 if (is_file(__DIR__ . '/class-mwc-photos.php')) require_once __DIR__ . '/class-mwc-photos.php';   // 🖼️ صور التليفون
-require_once __DIR__ . '/class-mwc-notif.php'; require_once __DIR__ . '/class-mwc-hot.php'; if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mwc-phone.php'; if (is_file(__DIR__ . '/class-mwc-cc.php')) { require_once __DIR__ . '/class-mwc-cc.php'; require_once __DIR__ . '/class-mwc-sys.php'; require_once __DIR__ . '/class-mwc-deal.php'; require_once __DIR__ . '/class-mwc-after.php'; require_once __DIR__ . '/class-mwc-hand.php'; require_once __DIR__ . '/class-mwc-cont.php'; } if (is_file(__DIR__ . '/class-mwc-ring.php')) require_once __DIR__ . '/class-mwc-ring.php';   // 🔔 الرن من زرار الموقع
+require_once __DIR__ . '/class-mwc-notif.php'; require_once __DIR__ . '/class-mwc-hot.php'; if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mwc-phone.php'; if (is_file(__DIR__ . '/class-mwc-cc.php')) { require_once __DIR__ . '/class-mwc-cc.php'; require_once __DIR__ . '/class-mwc-sys.php'; require_once __DIR__ . '/class-mwc-deal.php'; require_once __DIR__ . '/class-mwc-after.php'; require_once __DIR__ . '/class-mwc-hand.php'; require_once __DIR__ . '/class-mwc-block.php'; require_once __DIR__ . '/class-mwc-cont.php'; } if (is_file(__DIR__ . '/class-mwc-ring.php')) require_once __DIR__ . '/class-mwc-ring.php';   // 🔔 الرن من زرار الموقع
 // 📱 الوسيط والمساعد والتسجيلات
 /**
  * 📞 سجل المكالمات (علي 2026-12-29): مكالمات الخطوط بتوصل من تطبيق «مكالمات أكسجين» (calls-app/) اللي على تليفونات الشغل،
@@ -16,7 +16,7 @@ require_once __DIR__ . '/class-mwc-notif.php'; require_once __DIR__ . '/class-mw
  *  - «شخصي»: مكالمات الرقم بتتمسح وما بتتسجلش تاني.
  */
 class MWC_Calls {
-    const APP = '4.2';   // نسخة التطبيق اللي على اللينك (Sync.VER)
+    const APP = '4.3';   // نسخة التطبيق اللي على اللينك (Sync.VER)
     const DB = '1', BEFORE = 90, AFTER = 15;
     const KINDS = ['work' => 'شغل', 'other' => 'مش شغل', 'staff' => 'من الفريق', 'private' => 'شخصي'];
     const SRCS = ['إعلان ممول', 'خرائط جوجل', 'مقالات وبحث جوجل', 'تيك توك', 'سناب شات', 'فيسبوك وإنستجرام', 'حراج', 'ترشيح من عميل', 'عميل قديم', 'ترويج واتساب'];
@@ -104,7 +104,7 @@ class MWC_Calls {
         if ($miss && class_exists('MWC_CC')) foreach ($miss as $t => $x) try { MWC_CC::missed((string) $t, $x[0], $x[1], $x[2]); } catch (\Throwable $e) { error_log('[calls] ' . $e->getMessage()); }
         $wpdb->update(self::t('call_devs'), ['seen' => $now, 'ver' => self::s($b['ver'] ?? '', 12), 'sims' => self::s($b['sims'] ?? '', 500)], ['id' => $dev['id']]); if (!empty($b['odd']) && $b['odd'] !== '[]') update_option('mwc_call_odd', self::s($b['odd'], 300), false);
         self::old_app($b['ver'] ?? '', $dev); $cards = []; if ($new) { uasort($new, function ($x, $y) { return $y['ts'] <=> $x['ts']; }); $new = array_slice($new, 0, 3, true); $P = self::people(array_map('strval', array_keys($new)));
-            foreach ($new as $t => $x) { $p = $P[$t]; if (in_array($p['kind'], ['staff', 'other'], true)) continue;
+            foreach ($new as $t => $x) { $p = $P[$t]; if (in_array($p['kind'], ['staff', 'other'], true) || $p['ban']) continue;
                 $cards[] = ['n' => self::local($t), 'title' => ($x['dir'] === 'miss' ? 'مكالمة فايتة: ' : 'مكالمة: ') . $p['label'], 'text' => implode(' · ', array_filter([$p['basis'], $p['src'] !== '' ? 'جاي من ' . $p['src'] : '', $p['topic']])) ?: 'رقم جديد. المكالمة كانت عن إيه؟', 'ask' => $p['kind'] === '']; } }
         return ['ok' => true, 'app' => self::APP, 'saved' => $n, 'got' => count($C), 'lines' => self::line_list(), 'rec' => class_exists('MWC_Rec') ? MWC_Rec::cfg() : null, 'folders' => class_exists('MWC_Photos') ? MWC_Photos::folders() : [], 'cards' => $cards];
     }
@@ -181,7 +181,7 @@ class MWC_Calls {
             if ($kind === '') { if (isset($ours[$m]) || isset($ours[$t])) { $kind = 'staff'; $basis = 'رقم من أرقامنا'; } elseif ($ord) { $kind = 'work'; $basis = 'ليه طلب ' . $ord[0]['no']; } elseif ($wrote) { $kind = 'work'; $basis = 'كلّمنا واتساب'; } }
             $nm = $g('name'); if ($nm === '' && $k) $nm = trim((string) ($k['name'] ?: $k['push_name'])); if ($nm === '' && $ord) $nm = $ord[0]['name']; $d = $D[$m] ?? ($D[$t] ?? null); if ($d && trim($d['name']) !== '') { if ($nm === '') $nm = trim($d['name']); if ($basis === '') $basis = 'من دليل الخرائط' . (($x = implode('، ', array_filter([trim($d['category']), trim($d['city'])]))) !== '' ? ': ' . $x : ''); } $no = $k ? (int) $k['no'] : 0;
             $src = $g('src'); $conf = $src !== '' ? 'sure' : ''; if ($src === '') foreach (array_reverse($ord) as $x) if ($x['src'] !== '') { $src = $x['src']; $conf = 'sure'; break; } if ($src === '' && $k && ($src = self::wa_src($k['source'])) !== '') $conf = 'sure'; if ($src === '' && ($c = $clicks[$t] ?? ($clicks[$m] ?? null))) { $src = $c['src']; $conf = $c['conf']; }
-            $ph = self::local($m); $o[$t] = ['id' => $m, 'phone' => $ph, 'no' => $no, 'name' => $nm, 'label' => ($no ? 'عميل ' . $no . ($nm !== '' ? ' · ' . $nm : '') : ($nm !== '' ? $nm : ($ph !== '' ? $ph : 'رقم مخفي'))), 'kind' => $kind, 'basis' => $basis, 'manual' => $g('kind') !== '', 'topic' => $g('topic'), 'src' => $src, 'conf' => $conf, 'ban' => $k && strpos((string) $k['flags'], 'ban') !== false, 'orders' => array_slice($ord, 0, 5), 'wa' => $k && (int) $k['lin'] > 0];
+            $ph = self::local($m); $o[$t] = ['id' => $m, 'phone' => $ph, 'no' => $no, 'name' => $nm, 'label' => ($no ? 'عميل ' . $no . ($nm !== '' ? ' · ' . $nm : '') : ($nm !== '' ? $nm : ($ph !== '' ? $ph : 'رقم مخفي'))), 'kind' => $kind, 'basis' => $basis, 'manual' => $g('kind') !== '', 'topic' => $g('topic'), 'src' => $src, 'conf' => $conf, 'ban' => ($k && strpos((string) $k['flags'], 'ban') !== false) || (class_exists('MWC_Block') && MWC_Block::full($t, $m)), 'orders' => array_slice($ord, 0, 5), 'wa' => $k && (int) $k['lin'] > 0];
         }
         return $o;
     }
