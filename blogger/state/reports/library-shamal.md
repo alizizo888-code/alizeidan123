@@ -1,8 +1,7 @@
 # مكتبة shamal
 
-المنشور: 117 · المعاد تدويره: 0
+المنشور: 118 · المعاد تدويره: 0
 
-- 103. [مكيفات الشباك: متى يكون الاستبدال أوفر من الإصلاح؟ في المدارس والمعاهد | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_90.html) — 1773 كلمة — claude-code — story — 2026-12-29
 - 104. [مكيفات الشباك: ضعف التبريد في غرفة دون أخرى في المدارس والمعاهد | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_470.html) — 1818 كلمة — claude-code — compare — 2026-12-29
 - 105. [مكيفات الشباك: أعطال الكهرباء واللوحة الإلكترونية في المكيف في المدارس والمعاهد | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_837.html) — 1684 كلمة — claude-code — story — 2026-12-29
 - 106. [عقد صيانة سنوي: ماذا يشمل وكيف لا تُخدع فيه؟ | مكيفات الشباك في المدارس والمعاهد | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_29.html) — 1861 كلمة — claude-code — guide — 2026-12-30
@@ -17,6 +16,7 @@
 - 115. [قبل أن تفتح الباب للفني: أسئلة تكشف الشاطر من غيره | مكيفات الشباك في العيادات والمراكز الطبية | جدة](https://alshamal-albared.blogspot.com/2026/12/blog-post_480.html) — 1782 كلمة — claude-code — guide — 2026-12-31
 - 116. [فاتورة الكهرباء ارتفعت فجأة؟ ابدأ من المكيف | مكيفات الشباك في العيادات والمراكز الطبية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_31.html) — 1385 كلمة — claude-code — story — 2027-01-01
 - 117. [متى آخر مرة فحصت مكيفك؟ جدول صيانة لا تنساه | مكيفات الشباك في العيادات والمراكز الطبية | مكة المكرمة](https://alshamal-albared.blogspot.com/2026/12/blog-post_567.html) — 1572 كلمة — claude-code — compare — 2027-01-01
+- move-0. [أفضل شركة نقل عفش بمكة في حي العزيزية — الشقق](https://alshamal-albared.blogspot.com/2027/01/blog-post.html) — 1816 كلمة — gemini — guide — 2027-01-02
 
 ## آخر الأحداث
 - 2026-12-30 01:20 published 106: https://alshamal-albared.blogspot.com/2026/12/blog-post_29.html
