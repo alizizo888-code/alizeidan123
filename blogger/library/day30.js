@@ -82,7 +82,7 @@ async function tick(deps = {}) {
       save(); await sleep(deps.gap == null ? 40000 + Math.floor(Math.random() * 80000) : deps.gap)
     }
   }
-  save()
+  save(); if (!deps.insert) { try { require('../api/gsc-once')(DATA) } catch (e) { console.log('gsc-once: ' + e.message) } }
   fs.mkdirSync(path.join(DATA, 'reports'), { recursive: true })
   fs.writeFileSync(path.join(DATA, 'reports', 'library.md'), [`# مكتبة المقالات — ${date}`, '', `الجيميلات: ${own.linked} مفتاح · ${own.alive} صالح · ${own.accounts.length} حساب · ${blogs.length} مدونة`,
     `الهدف اليومي: ${cfg.day.publish} مقالة من أنضف ${cfg.day.write} (التشابه ≤ ${Math.round(cfg.maxSimilarity.blogger * 100)}%) · حسابات موقوفة: ${[...paused].join('، ') || 'لا يوجد'}`,
