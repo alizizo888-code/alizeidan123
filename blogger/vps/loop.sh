@@ -96,7 +96,7 @@ once() {
   # once a day too: the real index state of up to 60 published articles (URL Inspection API) → gsc-index.json, used by the 23:55 report
   if [ "$(date -u +%H)" = "04" ] || [ ! -f "$DATA/gsc-index.json" ]; then
     [ -f "$DATA/gsc-index.json" ] && cp "$DATA/gsc-index.json" blogger/state/gsc-index.json 2>/dev/null
-    node blogger/api/gsc.js inspect 60 > "$DATA/gsc-inspect.log" 2>&1 && cp blogger/state/gsc-index.json "$DATA/gsc-index.json" 2>/dev/null; log "index check: $(tail -c 300 "$DATA/gsc-inspect.log")"
+    node blogger/api/gsc.js inspect 120 > "$DATA/gsc-inspect.log" 2>&1 && cp blogger/state/gsc-index.json "$DATA/gsc-index.json" 2>/dev/null; log "index check: $(tail -c 300 "$DATA/gsc-inspect.log")"
   fi
   sync_github || true
   log "run done (exit $RC)"

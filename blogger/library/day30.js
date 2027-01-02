@@ -1,5 +1,5 @@
-// Ali 2027-01-01: Blogger = 30 articles a day for the whole network. 40 candidates are written and checked, the 30 cleanest go out,
-// the other 10 are checked again next day against everything published since, and dropped if they lose again.
+// Ali 2027-01-01: Blogger = 30 articles a day for the whole network. 50 candidates are written and checked (2027-01-02; was 40), the 30 cleanest go out,
+// the other 20 are checked again next day against everything published since, and dropped if they lose again.
 // Nothing already published is edited (no recycling here).
 const fs = require('fs'), path = require('path')
 const cfg = require('./config.json'), R = require('./run'), F = require('./filter'), { planAt } = require('./plan'), { seriesPlan, MIX, total, unsafe } = require('./series')
@@ -39,12 +39,12 @@ async function tick(deps = {}) {
     if (D.date) note(`يوم جديد: ${keep.length} من الاحتياطي عدّوا الفلتر التاني، و${gone} اترموا`)
     Object.assign(D, { date, tried: 0, written: keep.length, dropped: gone, pool: keep })
   }
-  // 1) write candidates until 40 clean ones exist (what went out today counts)
+  // 1) write candidates until cfg.day.write clean ones exist (what went out today counts)
   const seen = usedTitles(); let wrote = 0
   while (live.length && D.written < cfg.day.write && D.tried < cfg.day.maxTries && wrote < cfg.day.perHour) {
     const kind = MIX[D.seq % MIX.length], load = (id) => D.pool.filter((c) => c.blog === id).length + today(id)
     let cand = null
-    const cs = live.slice().sort((a, b) => load(a.id) - load(b.id) || a.id.localeCompare(b.id)).filter((b) => load(b.id) < 3)
+    const cs = live.slice().sort((a, b) => load(a.id) - load(b.id) || a.id.localeCompare(b.id)).filter((b) => load(b.id) < 4)
     if (!cs.length) break
     if (kind === 'ac') { const b = cs.find((x) => NET.find((y) => y.id === x.id).angle === 'ac'); if (!b) { D.seq++; continue } const s = St[b.id]; while (seen.has(F.titleKey(planAt(b.id, s.next).title))) s.next++; cand = { blog: b.id, n: s.next++ }; fs.writeFileSync(R.stateFile(b.id), JSON.stringify(s)) }
     else { const b = cs[0]; let k = D.series[kind] || 0; while (k < total(kind) && seen.has(F.titleKey(seriesPlan(kind, k, NET.find((y) => y.id === b.id)).title))) k++; D.series[kind] = k + 1; if (k >= total(kind)) { D.seq++; wrote++; note(`مواضيع ${kind} خلصت، محتاجة مواضيع جديدة`); continue } cand = { blog: b.id, series: kind, k } }

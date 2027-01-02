@@ -4,8 +4,8 @@
   "perGmail": 10,
   "minWords": 1200,
   "maxSimilarity": {
-    "blogger": 0.3,
-    "wordpress": 0.3
+    "blogger": 0.25,
+    "wordpress": 0.25
   },
   "blogs": [
     "qimma",
@@ -40,10 +40,10 @@
   "blockDays": 7,
   "mode": "day30",
   "day": {
-    "write": 40,
+    "write": 50,
     "publish": 30,
-    "perHour": 7,
-    "maxTries": 70,
+    "perHour": 8,
+    "maxTries": 90,
     "from": 9,
     "perBlog": 2
   }

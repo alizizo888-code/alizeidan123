@@ -15,10 +15,22 @@ async function token() {
   const j = await r.json(); if (!r.ok) throw new Error('token: ' + (j.error_description || j.error)); return j.access_token
 }
 
-/** Every sitemap the network should have: Blogger posts + pages, WordPress index. */
+/** blog-*.oxygen11.com hosts that do not answer (the blog lives on blogspot.com, outside this property): their sitemaps can never be read (2027-01-02). */
+const dead = new Set()
+async function probe() {
+  const hosts = NET.filter((b) => b.blog_id && b.host).map((b) => b.host)
+  for (let i = 0; i < hosts.length; i += 8) await Promise.all(hosts.slice(i, i + 8).map(async (h) => {
+    let bad = 0
+    for (let t = 0; t < 2; t++) { try { const r = await fetch(`https://${h}/sitemap.xml`, { signal: AbortSignal.timeout(15000) }); if (r.status === 404 || r.status === 410) bad++; else break } catch { bad++ } }
+    if (bad === 2) dead.add(h)
+  }))
+  if (dead.size > hosts.length / 2) { console.error(`probe: ${dead.size}/${hosts.length} hosts down — looks like our network, nothing skipped`); dead.clear() }
+}
+/** Every sitemap the network should have: Blogger posts + pages, WordPress index, and the small «new articles» map of the two core sites. */
+const NEW_MAPS = ['https://oxygen11.com/new-articles-sitemap.xml', 'https://mutqan.oxygen11.com/new-articles-sitemap.xml']
 function wanted() {
-  const out = []
-  for (const b of NET) if (b.blog_id && b.host) { out.push(`https://${b.host}/sitemap.xml`, `https://${b.host}/sitemap-pages.xml`) }
+  const out = [...NEW_MAPS]
+  for (const b of NET) if (b.blog_id && b.host && !dead.has(b.host)) { out.push(`https://${b.host}/sitemap.xml`, `https://${b.host}/sitemap-pages.xml`) }
   // the two core sites run Yoast (sitemap_index.xml); the faces use WordPress's own sitemap (wp-sitemap.xml)
   const sites = WP.length ? WP : [{ host: 'oxygen11.com', core: true }, { host: 'mutqan.oxygen11.com', core: true }]
   for (const w of sites) out.push(`https://${w.host}/${w.core ? 'sitemap_index.xml' : 'wp-sitemap.xml'}`)
@@ -27,6 +39,7 @@ function wanted() {
 
 async function main(mode) {
   const at = await token(), H = { authorization: 'Bearer ' + at }
+  if (mode !== 'status') await probe()
   const list = await (await fetch(API + '/sitemaps', { headers: H })).json()
   if (list.error) throw new Error('sitemaps.list: ' + list.error.message)
   const have = new Map((list.sitemap || []).map((s) => [s.path, s]))
@@ -68,10 +81,13 @@ async function inspect(n) {
   const st = JSON.parse(fs.readFileSync(path.join(ROOT, 'state', 'published.json'), 'utf8'))
   const file = path.join(ROOT, 'state', 'gsc-index.json')
   const memo = (() => { try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch { return { urls: {} } } })()
-  const urls = [...new Set((st.log || []).flatMap((e) => (Array.isArray(e.published) ? e.published : []).map((p) => String(p.url || '').replace(/^http:/, 'https:'))).filter((u) => /^https:\/\//.test(u)))]
+  // new WordPress articles first (Ali 2027-01-02), then the blogs; blogspot.com addresses are outside this property and only waste the run
+  const wp = []; for (const m of NEW_MAPS) { try { const x = await (await fetch(m, { signal: AbortSignal.timeout(20000) })).text(); wp.push(...[...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map((k) => k[1].replace(/&#0?38;|&amp;/g, '&'))) } catch (e) { console.error(m + ': ' + e.message) } }
+  const mine = (u) => /^https:\/\/([a-z0-9-]+\.)*oxygen11\.com\//i.test(u), W = new Set(wp)
+  const urls = [...new Set([...wp, ...(st.log || []).flatMap((e) => (Array.isArray(e.published) ? e.published : []).map((p) => String(p.url || '').replace(/^http:/, 'https:')))])].filter(mine)
   // first: never checked; then the ones last seen not indexed (oldest check first); indexed ones are rechecked after 14 days
   const age = (u) => { const m = memo.urls[u]; return m ? Date.parse(m.checkedAt) : 0 }
-  const due = urls.filter((u) => { const m = memo.urls[u]; return !m || (m.indexed ? Date.now() - age(u) > 14 * 864e5 : Date.now() - age(u) > 12 * 36e5) }).sort((a, b) => age(a) - age(b)).slice(0, n)
+  const due = urls.filter((u) => { const m = memo.urls[u]; return !m || (m.indexed ? Date.now() - age(u) > 14 * 864e5 : Date.now() - age(u) > 12 * 36e5) }).sort((a, b) => age(a) - age(b)); const half = due.filter((u) => W.has(u)).slice(0, Math.ceil(n * .7)); due.splice(0, due.length, ...half, ...due.filter((u) => !W.has(u)).slice(0, n - half.length))
   let ok = 0, fail = []
   for (const u of due) {
     try {
@@ -88,7 +104,8 @@ async function inspect(n) {
   const all = Object.values(memo.urls), idx = all.filter((m) => m.indexed).length
   const bad = Object.entries(memo.urls).filter(([, m]) => !m.indexed)
   const byState = bad.reduce((o, [, m]) => ((o[m.state || m.verdict || '?'] = (o[m.state || m.verdict || '?'] || 0) + 1), o), {})
-  memo.summary = { date: new Date().toISOString().slice(0, 10), published: urls.length, checked: all.length, indexed: idx, notIndexed: bad.length, byState, inspectedNow: ok, errors: fail.slice(0, 5) }
+  const wa = Object.entries(memo.urls).filter(([u]) => W.has(u)), wpSum = { urls: wp.length, checked: wa.length, indexed: wa.filter(([, m]) => m.indexed).length }
+  memo.summary = { wp: wpSum, date: new Date().toISOString().slice(0, 10), published: urls.length, checked: all.length, indexed: idx, notIndexed: bad.length, byState, inspectedNow: ok, errors: fail.slice(0, 5) }
   fs.writeFileSync(file, JSON.stringify(memo, null, 1))
   console.log(JSON.stringify(memo.summary))
 }
