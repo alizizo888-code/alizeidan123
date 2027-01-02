@@ -250,8 +250,43 @@ class MWC_Promo {
             global $wpdb; if ((string) $wpdb->get_var($wpdb->prepare('SELECT sender FROM ' . MWC_Store::t('messages') . " WHERE chat_id=%d AND direction='out' ORDER BY id DESC LIMIT 1", (int) $id)) !== 'ترويج: تفاصيل') continue;   // علي رد بنفسه: خلاص
             $GLOBALS['mwc_user_obj'] = MWC_Users::owner() + ['name' => 'النظام']; self::ops($acc, $chat, MWC_Leads::by_phone($chat['wa_id']), '✅ *عميل طلب خدمة*', "🛠️ عايز: *{$w['svc']}*\n📝 لسه ما كتبش العدد ولا التفاصيل، كلّمه"); }
     }
+    /* ---------------- محدش رد؟ (علي 2027-01-02): عميل طلب من الترويج والتنبيه وصل وسط الزحمة ومحدش كلمه. تذكير بعد نص ساعة وبعد 3 ساعات، 8 الصبح – 10 بالليل، وبيقف أول ما حد يكلم العميل من أي رقم ---------------- */
+    const DUE = 'mwc_promo_due'; static $again = false;
+    static function dues() { $d = get_option(self::DUE, []); return is_array($d) ? $d : []; }
+    /** حد من الفريق كلّم العميل بعد الوقت ده؟ من أي واتس، أو اتصل بيه */
+    static function handled($chat, $at) {
+        global $wpdb; $m = MWC_Store::t('messages'); $c = MWC_Store::t('chats'); $k = MWC_Store::t('contacts');
+        foreach ((array) $wpdb->get_col($wpdb->prepare("SELECT DISTINCT m.sender FROM $m m JOIN $c c ON c.id=m.chat_id JOIN $k k ON k.id=c.contact_id WHERE k.wa_id=%s AND m.direction='out' AND m.ts>=%d", $chat['wa_id'], $at)) as $s) if (!self::bot($s)) return true;
+        $t = MWC_Store::t('calls'); return class_exists('MWC_Calls') && $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $t)) === $t && (bool) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE tail=%s AND dir='out' AND ts>=%d", substr($chat['wa_id'], -9), $at));
+    }
+    static function bot($s) { return $s === 'المساعد الذكي' || (bool) preg_match('/^(حملة|ترويج|النظام|طلب أسعار)/u', (string) $s); }
+    static function remind() {
+        $D = self::dues(); if (!$D) return; $h = (int) MWC_Store::riyadh('G'); $was = $D;
+        foreach ($D as $id => $d) {
+            if (time() - (int) $d['at'] < [1800, 10800][(int) $d['n']]) continue;
+            $chat = MWC_Store::chat((int) $id); $acc = $chat ? MWC_Store::account((int) $chat['account_id']) : null;
+            if (!$acc || ($chat['bot'] ?? '') === 'block' || self::handled($chat, (int) $d['at'])) { unset($D[$id]); continue; }
+            if ($h < 8 || $h >= 22) continue;
+            $D[$id]['n'] = (int) $d['n'] + 1; if ($D[$id]['n'] >= 2) unset($D[$id]);
+            $GLOBALS['mwc_user_obj'] = MWC_Users::owner() + ['name' => 'النظام']; self::$again = true;
+            try { self::ops($acc, $chat, MWC_Leads::by_phone($chat['wa_id']), '💬 *عميل محتاج رد*', '⏰ *لسه محدش كلّمه* من ' . MWC_Store::riyadh('H:i', (int) $d['at']) . "\n" . $d['line']); } catch (\Throwable $e) {}
+            self::$again = false;
+        }
+        if ($D !== $was) update_option(self::DUE, $D, false);
+    }
+    /* ---------------- رقم لسه داخل الترويج: 10 في اليوم أول 3 أيام، 20 لحد الأسبوع، وبعدها زي الباقي (عشان ما يتحظرش) ---------------- */
+    const SEEN = 'mwc_promo_seen';
+    static function warm($days) { return $days < 3 ? 10 : ($days < 7 ? 20 : 999); }
+    static function slow($st) {
+        if (!is_array($st)) $st = []; $seen = get_option(self::SEEN, null); $ids = array_map('intval', array_column(self::lines(), 'id')); $new = is_array($seen) ? $seen : array_fill_keys($ids, 0);
+        foreach ($ids as $i) if (!isset($new[$i])) $new[$i] = time(); if ($new !== $seen) update_option(self::SEEN, $new, false);
+        $day = MWC_Store::riyadh('Y-m-d');
+        foreach ($new as $i => $at) if ($at && isset($st[$i]) && ($st[$i]['day'] ?? '') === $day && (int) $st[$i]['n'] >= self::warm((time() - (int) $at) / 86400)) $st[$i]['n'] = max(1000, (int) $st[$i]['n']);
+        return $st;
+    }
     static function ops($acc, $chat, $l, $title, $line) {
         if (class_exists('MWC_Line')) MWC_Line::wake($chat);
+        if (!self::$again) { $d = self::dues(); $d[(int) $chat['id']] = ['at' => time(), 'n' => 0, 'line' => mb_substr((string) $line, 0, 300)]; update_option(self::DUE, $d, false); }   // لو محدش رد: تذكير
         $rt = class_exists('MWC_Line') ? MWC_Line::sender() : null; $cid = MWC_Store::contact_upsert(self::OPS, ['_auto' => 1]); if (!$cid) return;   // ترويج الواتساب ← 31
         MWC_Rest::do_send(MWC_Store::chat_get_or_create($rt ? $rt['id'] : $acc['id'], $cid), ['type' => 'text', 'body' => "$title\n" . $line . "\n🏢 " . ($l['name'] ?? $chat['name'] ?? '') . (!empty($l['category']) ? ' — ' . $l['category'] : '') . "\n📱 +" . $chat['wa_id']], 'ترويج: تنبيه');
     }
@@ -261,6 +296,10 @@ class MWC_Promo {
         $last = $wpdb->get_row($wpdb->prepare("SELECT sender, ts FROM $mt WHERE chat_id=%d AND direction='out' ORDER BY id DESC LIMIT 1", $chat['id']), ARRAY_A);
         $by = (string) ($last['sender'] ?? ''); $age = time() - (int) ($last['ts'] ?? 0); $body = ($m['type'] ?? '') === 'text' ? (string) ($m['body'] ?? '') : '';
         $promo = strpos($by, 'حملة: ' . self::TAG) === 0; $stage = $by === 'ترويج: قسم' ? 'dept' : ($by === 'ترويج: خدمة ac' ? 'ac' : ($by === 'ترويج: خدمة cold' ? 'cold' : ''));
+        if ($by === 'ترويج: إيقاف' && $age < 7 * 86400 && $body !== '' && (self::answer($body) === 1 || (preg_match('/يهمن|مهتم|عفوا|بالغلط|غلط/u', $body) && !preg_match('/(ما|مو|مش|غير|لا)\s*(يهم|مهتم)/u', $body)))) {   // ضغط 2 بالغلط ورجع قال 1: يرجع عميل (علي 2027-01-02)
+            $wpdb->update(MWC_Store::t('contacts'), ['bot' => 'default'], ['wa_id' => $chat['wa_id']]); $wpdb->update(MWC_Store::t('leads'), ['status' => 'interested', 'updated' => time()], ['phone' => $chat['wa_id']]);
+            remove_all_actions('mwc_bot_incoming'); if (class_exists('MWC_Line')) MWC_Line::wake($chat); [$t, $who] = self::menu('dept'); self::say($chat, $t, $who); return;
+        }
         if (class_exists('MWC_Cold') && MWC_Cold::reply($m, $chat, $acc, $by, $age)) return;   // غرف التبريد: التفاصيل سؤال سؤال
         if ($by === 'ترويج: تفاصيل' && $age < 12 * 3600) {   // رد على سؤال العدد والنوع: السعر للعميل، ورسالة واحدة كاملة لعلي
             remove_all_actions('mwc_bot_incoming'); $w = self::wait()[(int) $chat['id']] ?? null; $svc = (string) ($w['svc'] ?? ''); self::wait((int) $chat['id']);
@@ -296,7 +335,10 @@ class MWC_Promo {
         if ($body !== '' && $a === 0 && !($p && $p[1]) && self::call_me($body)) {   // «كلموني على الرقم ده»: يتحول على طول
             remove_all_actions('mwc_bot_incoming'); self::say($chat, "وصلت رسالتكم ✅\nفريقنا يتواصل معكم 🌷", 'ترويج: تم'); self::ops($acc, $chat, $l, self::asks($body) ? '📞 *عميل عايز حد يكلمه*' : '↪️ *حوّلك على رقم المسؤول*', self::wrote($body)); return;
         }
-        if ($promo && $a !== 1 && !$p) return;   // سؤال عادي على الإعلان → الرد الآلي المعتاد
+        if ($promo && $a !== 1 && !$p) {   // سؤال عادي على الإعلان → الرد الآلي المعتاد، وعلي يعرف فورًا («بتنظفو دكات» ضاعت يوم 2 يناير)
+            if (class_exists('MWC_Line') && MWC_Line::real($m) && !isset(self::dues()[(int) $chat['id']])) self::ops($acc, $chat, $l, '💬 *عميل محتاج رد*', $body !== '' ? '📝 كتب: «' . mb_substr($body, 0, 250) . '»' : '📎 بعت ' . (['voice' => 'رسالة صوتية', 'audio' => 'رسالة صوتية', 'location' => 'اللوكيشن', 'image' => 'صورة'][$m['type'] ?? ''] ?? 'مرفق'));
+            return;
+        }
         remove_all_actions('mwc_bot_incoming');
         if ($promo) {
             if ($l) $wpdb->update($lt, ['tags' => implode(',', array_unique(array_filter(array_merge(explode(',', (string) $l['tags']), ['مهتم'])))), 'updated' => time()], ['id' => $l['id']]);
@@ -327,6 +369,8 @@ class MWC_Promo {
     }
 }
 add_action('mwc_tick', ['MWC_Promo', 'flush'], 8);
+add_action('mwc_tick', ['MWC_Promo', 'remind'], 8);
+add_filter('option_mwc_send_state', ['MWC_Promo', 'slow']);
 add_action('mwc_tick', ['MWC_Promo', 'tick'], 9);
 add_action('mwc_incoming', ['MWC_Promo', 'reply'], 3, 3);
 add_action('rest_api_init', function () {
