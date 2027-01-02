@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) exit;
 if (is_file(__DIR__ . '/class-mwc-money.php')) require_once __DIR__ . '/class-mwc-money.php';   // 💵 التحويلات من إشعارات البنك
 if (is_file(__DIR__ . '/class-mwc-pay.php')) require_once __DIR__ . '/class-mwc-pay.php';   // 🧾 الإيصال + البنك + الطلب
 if (is_file(__DIR__ . '/class-mwc-photos.php')) require_once __DIR__ . '/class-mwc-photos.php';   // 🖼️ صور التليفون
-require_once __DIR__ . '/class-mwc-notif.php'; require_once __DIR__ . '/class-mwc-hot.php'; if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mwc-phone.php'; if (is_file(__DIR__ . '/class-mwc-cc.php')) { require_once __DIR__ . '/class-mwc-cc.php'; require_once __DIR__ . '/class-mwc-sys.php'; require_once __DIR__ . '/class-mwc-deal.php'; require_once __DIR__ . '/class-mwc-cont.php'; } if (is_file(__DIR__ . '/class-mwc-ring.php')) require_once __DIR__ . '/class-mwc-ring.php';   // 🔔 الرن من زرار الموقع
+require_once __DIR__ . '/class-mwc-notif.php'; require_once __DIR__ . '/class-mwc-hot.php'; if (is_file(__DIR__ . '/class-mwc-phone.php')) require_once __DIR__ . '/class-mwc-phone.php'; if (is_file(__DIR__ . '/class-mwc-cc.php')) { require_once __DIR__ . '/class-mwc-cc.php'; require_once __DIR__ . '/class-mwc-sys.php'; require_once __DIR__ . '/class-mwc-deal.php'; require_once __DIR__ . '/class-mwc-after.php'; require_once __DIR__ . '/class-mwc-cont.php'; } if (is_file(__DIR__ . '/class-mwc-ring.php')) require_once __DIR__ . '/class-mwc-ring.php';   // 🔔 الرن من زرار الموقع
 // 📱 الوسيط والمساعد والتسجيلات
 /**
  * 📞 سجل المكالمات (علي 2026-12-29): مكالمات الخطوط بتوصل من تطبيق «مكالمات أكسجين» (calls-app/) اللي على تليفونات الشغل،
@@ -16,7 +16,7 @@ require_once __DIR__ . '/class-mwc-notif.php'; require_once __DIR__ . '/class-mw
  *  - «شخصي»: مكالمات الرقم بتتمسح وما بتتسجلش تاني.
  */
 class MWC_Calls {
-    const APP = '4.0';   // نسخة التطبيق اللي على اللينك (Sync.VER)
+    const APP = '4.1';   // نسخة التطبيق اللي على اللينك (Sync.VER)
     const DB = '1', BEFORE = 90, AFTER = 15;
     const KINDS = ['work' => 'شغل', 'other' => 'مش شغل', 'staff' => 'من الفريق', 'private' => 'شخصي'];
     const SRCS = ['إعلان ممول', 'خرائط جوجل', 'مقالات وبحث جوجل', 'تيك توك', 'سناب شات', 'فيسبوك وإنستجرام', 'حراج', 'ترشيح من عميل', 'عميل قديم', 'ترويج واتساب'];
@@ -99,9 +99,9 @@ class MWC_Calls {
             $d = self::DIR[(int) ($c['k'] ?? 0)] ?? ''; $ms = (int) ($c['t'] ?? 0); $a = (int) ($c['line'] ?? 0); $ts = intdiv($ms, 1000) + $skew; $tail = self::key($c['n'] ?? '');
             if ($d === '' || !isset($L[$a]) || $ts < $now - 400 * DAY_IN_SECONDS || $ts > $now + 300 || ($K[$tail]['kind'] ?? '') === 'private') continue; $dur = max(0, min(86400, (int) ($c['d'] ?? 0)));
             $r = $wpdb->query($wpdb->prepare('INSERT IGNORE INTO ' . self::t('calls') . ' (dev, account_id, tail, phone, dir, ts, ms, dur, name) VALUES (%d,%d,%s,%s,%s,%d,%s,%d,%s)', $dev['id'], $a, $tail, self::s($c['n'] ?? '', 32), $d, $ts, (string) $ms, $dur, self::s($c['nm'] ?? '', 120)));
-            if ($r) { $n++; if ($tail !== '' && $ts + $dur > $now - 900) $new[$tail] = ['ts' => $ts, 'dir' => $d]; if ($d === 'miss' && $tail !== '') $miss[$tail] = [$a, $ts]; }
+            if ($r) { $n++; if ($tail !== '' && $ts + $dur > $now - 900) $new[$tail] = ['ts' => $ts, 'dir' => $d]; if ($d === 'miss' && $tail !== '') $miss[$tail] = [$a, $ts, (int) ($c['k'] ?? 0) === 5]; }
         }
-        if ($miss && class_exists('MWC_CC')) foreach ($miss as $t => $x) try { MWC_CC::missed((string) $t, $x[0], $x[1]); } catch (\Throwable $e) { error_log('[calls] ' . $e->getMessage()); }
+        if ($miss && class_exists('MWC_CC')) foreach ($miss as $t => $x) try { MWC_CC::missed((string) $t, $x[0], $x[1], $x[2]); } catch (\Throwable $e) { error_log('[calls] ' . $e->getMessage()); }
         $wpdb->update(self::t('call_devs'), ['seen' => $now, 'ver' => self::s($b['ver'] ?? '', 12), 'sims' => self::s($b['sims'] ?? '', 500)], ['id' => $dev['id']]); if (!empty($b['odd']) && $b['odd'] !== '[]') update_option('mwc_call_odd', self::s($b['odd'], 300), false);
         self::old_app($b['ver'] ?? '', $dev); $cards = []; if ($new) { uasort($new, function ($x, $y) { return $y['ts'] <=> $x['ts']; }); $new = array_slice($new, 0, 3, true); $P = self::people(array_map('strval', array_keys($new)));
             foreach ($new as $t => $x) { $p = $P[$t]; if (in_array($p['kind'], ['staff', 'other'], true)) continue;
@@ -296,7 +296,7 @@ class MWC_Calls {
         foreach (['list', 'one', 'tag', 'devs', 'code', 'export'] as $p) register_rest_route(MWC_NS, '/calls/' . $p, ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $wrap(function ($q) use ($p) { return call_user_func([__CLASS__, 'rest_' . $p], $q->get_json_params() ?: []); })]);
         register_rest_route(MWC_NS, '/calls/pair', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $wrap(function ($q) { return self::pair($q->get_json_params() ?: []); })]);
         if (class_exists('MWC_Phone')) {
-            foreach (['hub_feed', 'hub_done', 'hub_ask', 'hub_ans'] as $p) register_rest_route(MWC_NS, '/calls/' . $p, ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $wrap(function ($q) use ($p) { if (!self::dev($q)) throw new Exception('التليفون ده مش مربوط، أو اتفصل من السيستم', 403); return call_user_func(['MWC_Phone', $p], $q->get_json_params() ?: []); })]);
+            foreach (['hub_feed', 'hub_done', 'hub_ask', 'hub_ans', 'hub_srv'] as $p) register_rest_route(MWC_NS, '/calls/' . $p, ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $wrap(function ($q) use ($p) { if (!self::dev($q)) throw new Exception('التليفون ده مش مربوط، أو اتفصل من السيستم', 403); return call_user_func(['MWC_Phone', $p], $q->get_json_params() ?: []); })]);
             foreach (['recs', 'rec_cfg', 'rec_get', 'rec_log', 'rec_save'] as $p) register_rest_route(MWC_NS, '/calls/' . $p, ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $wrap(function ($q) use ($p) { return call_user_func(['MWC_Rec', 'rest_' . $p], $q->get_json_params() ?: []); })]);
             register_rest_route(MWC_NS, '/calls/dev_rec', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $wrap(function ($q) { $d = self::dev($q); if (!$d) throw new Exception('التليفون ده مش مربوط، أو اتفصل من السيستم', 401); return MWC_Rec::dev_rec($q->get_json_params() ?: [], $d); })]);
         }

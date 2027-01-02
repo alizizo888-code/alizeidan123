@@ -1,25 +1,31 @@
 <?php
 if (!defined('ABSPATH')) exit;
 /**
- * 🎛️ أنظمة الرد التلاتة (علي 2027-01-01)، وكل واحد بتشغيل وإيقاف ووقت: دايمًا / في الدوام / خارج الدوام.
+ * 🎛️ السيرفرات (علي 2027-01-02): الرد على المكالمات = وضعية واحدة من WAYS. 1 = الموظف الآلي مباشر، 2 = بالأزرار، 3 = معاودة الاتصال (MWC_Deal)، 4 = بعد الخدمة (MWC_After). تحت: الأرقام القديمة لسيرفر الاتصالات (1 و2 للرد، 3 لمكالمة التقييم).
  *  1 = الموظف الآلي اللي بيتكلم (MWC_CC). 2 = خدمة العملاء بالأرقام: اضغط 1، اضغط 2 (call-center/menu.js). لو الاتنين شغالين في نفس الوقت، 2 اللي بيرد.
  *  3 = مكالمة تقييم بعد ما الطلب يخلص. التليفون اللي عليه التطبيق (3.6) هو اللي بيتصل، بمهمة من jobs().
  *  - كمان: خطوط التحويل بالترتيب، تحويل عميل الموقع لخط تاني (bridge)، والرن على متصفح العميل.
  */
 class MWC_Sys {
     const WHEN = ['always' => 'دايمًا', 'work' => 'في أوقات الدوام', 'off' => 'خارج أوقات الدوام'], JOBS = 'mwc_out_jobs', MENU = 'أهلًا بك في أكسجين للصيانة، والمكالمة مسجلة لجودة الخدمة. اضغط الرقم المطلوب، أو قله بصوتك.';
+    /** وضعيات الرد على المكالمات (علي 2027-01-02): وضعية واحدة شغالة، وبيتنقل بينهم بضغطة. time = وضعية للدوام ووضعية لغير الدوام */
+    const WAYS = ['ai' => 'الموظف الآلي مباشر', 'menu' => 'بالأزرار (اضغط 1، اضغط 2)', 'closed' => 'رسالة خارج الدوام', 'time' => 'حسب وقت الدوام', 'off' => 'مقفول، بيرن عليّ عادي'];
     static function cfg() {
-        $c = get_option(MWC_CC::CFG, []); $s = is_array($c['sys'] ?? null) ? $c['sys'] : []; $w = function ($k, $d) use ($s) { return isset(self::WHEN[$s[$k] ?? '']) ? $s[$k] : $d; };
-        return ['w1' => $w('w1', 'always'), 'on2' => (int) !empty($s['on2']), 'w2' => $w('w2', 'always'), 'on3' => (int) !empty($s['on3']), 'redial' => (int) ($s['redial'] ?? 1), 'w3' => $w('w3', 'work'), 'delay' => max(5, min(1440, (int) ($s['delay'] ?? 60))), 'since' => (int) ($s['since'] ?? 0), 'lines' => array_values(array_filter((array) ($s['lines'] ?? []), 'is_string'))];
+        $c = get_option(MWC_CC::CFG, []); $c = is_array($c) ? $c : []; $s = is_array($c['sys'] ?? null) ? $c['sys'] : []; $w = function ($k, $d) use ($s) { return isset(self::WHEN[$s[$k] ?? '']) ? $s[$k] : $d; }; $sub = function ($k, $d) use ($s) { return isset(self::WAYS[$s[$k] ?? '']) && $s[$k] !== 'time' ? $s[$k] : $d; };
+        $m = isset(self::WAYS[$s['m'] ?? '']) ? $s['m'] : (!empty($s['on2']) ? 'menu' : (empty($c['on']) ? 'off' : (['closed' => 'closed', 'auto' => 'time'][$c['mode'] ?? ''] ?? 'ai'))); $on4 = (int) ($s['on4'] ?? 1); $rby = ($s['rby'] ?? '') === 'call' ? 'call' : 'wa';
+        return ['m' => $m, 'win' => $sub('win', 'ai'), 'wout' => $sub('wout', 'closed'), 'web' => (int) ($s['web'] ?? 1), 'call' => (int) ($s['call'] ?? 1), 'on4' => $on4, 'rby' => $rby, 'on2' => (int) in_array('menu', $m === 'time' ? [$sub('win', 'ai'), $sub('wout', 'closed')] : [$m], true), 'on3' => (int) ($on4 && $rby === 'call'), 'redial' => (int) ($s['redial'] ?? 1), 'w3' => $w('w3', 'always'), 'delay' => max(5, min(1440, (int) ($s['delay'] ?? 60))), 'since' => (int) ($s['since'] ?? 0), 'lines' => array_values(array_filter((array) ($s['lines'] ?? []), 'is_string'))];
     }
+    /** الوضعية اللي شغالة في اللحظة دي: ai / menu / closed / off */
+    static function way($ts = 0) { $s = self::cfg(); if ($s['m'] !== 'time') return $s['m']; $h = get_option(MWC_CC::CFG, []); $h = is_array($h['hours'] ?? null) ? $h['hours'] : array_fill(0, 7, ['07:00', '22:00']); return MWC_CC::open(['mode' => 'auto', 'hours' => $h], $ts) ? $s['win'] : $s['wout']; }
     static function live($w, $c = null) { if ($w === 'always') return true; $o = MWC_CC::open(['mode' => 'auto'] + ($c ?: MWC_CC::cfg())); return $w === 'work' ? $o : !$o; }
     /** أنهي سيستم بيرد دلوقتي: 0 مفيش، والمكالمة بترن عادي */
-    static function active($c = null) { $c = $c ?: MWC_CC::cfg(); $s = self::cfg(); if ($s['on2'] && self::live($s['w2'], $c)) return 2; return $c['on'] && self::live($s['w1'], $c) ? 1 : 0; }
+    static function active($c = null) { return ['off' => 0, 'menu' => 2][self::way()] ?? 1; }
     static function save($b) {
-        $s = self::cfg(); $o = $s; foreach (['w1', 'w2', 'w3'] as $k) if (isset($b[$k]) && isset(self::WHEN[$b[$k]])) $s[$k] = $b[$k]; foreach (['on2', 'on3'] as $k) if (isset($b[$k])) { if (!empty($b[$k]) && !get_option(MWC_CC::KEY)) throw new Exception('السيرفر لسه ما اتربطش'); $s[$k] = (int) !empty($b[$k]); } if (isset($b['redial'])) $s['redial'] = (int) !empty($b['redial']); if (isset($b['delay'])) $s['delay'] = max(5, min(1440, (int) $b['delay']));
+        $s = self::cfg(); $o = $s; if (isset($b['w3'], self::WHEN[$b['w3']])) $s['w3'] = $b['w3']; foreach (['web', 'call', 'on4'] as $k) if (isset($b[$k])) $s[$k] = (int) !empty($b[$k]); if (isset($b['rby'])) $s['rby'] = $b['rby'] === 'call' ? 'call' : 'wa';
+        if (isset($b['m'])) { if (!isset(self::WAYS[$b['m']])) throw new Exception('وضعية غير معروفة'); if ($b['m'] !== 'off' && !get_option(MWC_CC::KEY)) throw new Exception('السيرفر لسه ما اتربطش'); $s['m'] = $b['m']; } foreach (['win', 'wout'] as $k) if (isset($b[$k])) { if (!isset(self::WAYS[$b[$k]]) || $b[$k] === 'time') throw new Exception('وضعية غير معروفة'); $s[$k] = $b[$k]; } if (isset($b['redial'])) $s['redial'] = (int) !empty($b['redial']); if (isset($b['delay'])) $s['delay'] = max(5, min(1440, (int) $b['delay']));
         if (isset($b['lines'])) { $L = []; foreach (preg_split('/[\s,،]+/u', (string) $b['lines'], -1, PREG_SPLIT_NO_EMPTY) as $x) { $t = MWC_Calls::intl($x); if (!preg_match('/^966\d{9}$/', $t)) throw new Exception('رقم التحويل ' . $x . ' مش مظبوط'); $L[] = MWC_Calls::local($t); } $s['lines'] = array_slice(array_values(array_unique($L)), 0, 6); }
-        if ($s['on3'] && !$o['on3']) $s['since'] = time();   // اللي خلص قبل التشغيل ما بيترنش عليه
-        MWC_CC::save(['sys' => $s]); MWC_Store::log('cc', 'أنظمة الرد: ' . wp_json_encode(array_diff_assoc(array_map('wp_json_encode', $s), array_map('wp_json_encode', $o)))); return $s;
+        if ($s['on4'] && !$o['on4']) { $s['since'] = time(); update_option('mwc_after_since', time(), false); }   // اللي خلص قبل التشغيل ما بيتبعتلوش
+        unset($s['on2'], $s['on3']); MWC_CC::save(['sys' => $s]); MWC_Store::log('cc', 'أنظمة الرد: ' . wp_json_encode(array_diff_assoc(array_map('wp_json_encode', $s), array_map('wp_json_encode', $o)))); return $s;
     }
     /** رقم التحويل الأساسي الأول، وبعده باقي الخطوط لو مشغول أو ما ردش */
     static function helpers($c = null) {
@@ -64,7 +70,7 @@ class MWC_Sys {
         $no = MWC_Calls::s($b['no'] ?? '', 20); $n = max(0, min(5, (int) ($b['stars'] ?? 0))); $T = (array) get_option('mwc_rate_try', []); if (!$n) return ['ok' => true]; $T[$no] = ['n' => 9, 'at' => time(), 'r' => 'ok']; update_option('mwc_rate_try', $T, false);
         $note = MWC_Calls::s($b['note'] ?? '', 600); $w = in_array($b['work'] ?? '', ['نعم', 'لا'], true) ? $b['work'] : ''; $o = MWC_Calls::orders()['n'][$no] ?? null; $bad = $n <= 2 || $w === 'لا';
         $R = (array) get_option('mwc_rates', []); $R[] = ['at' => time(), 'no' => $no, 'n' => $n, 'work' => $w, 'note' => $note, 'name' => $o['name'] ?? '']; update_option('mwc_rates', array_slice($R, -300), false);
-        if ($o) try { $d = json_decode((string) $GLOBALS['wpdb']->get_var($GLOBALS['wpdb']->prepare('SELECT data FROM ' . Mutqan_Store::table('docs') . " WHERE coll='orders' AND doc_id=%s", $o['id'])), true); if (is_array($d) && empty($d['rating'])) Mutqan_Store::update('orders', $o['id'], ['rating' => ['stars' => $n, 'note' => $note, 'at' => gmdate('c'), 'by' => 'phone']], ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user']); } catch (\Throwable $e) { error_log('[mwc-sys] تقييم: ' . $e->getMessage()); }
+        if ($o) try { $d = json_decode((string) $GLOBALS['wpdb']->get_var($GLOBALS['wpdb']->prepare('SELECT data FROM ' . Mutqan_Store::table('docs') . " WHERE coll='orders' AND doc_id=%s", $o['id'])), true); if (is_array($d) && empty($d['rating'])) Mutqan_Store::update('orders', $o['id'], ['rating' => ['stars' => $n, 'note' => $note, 'at' => gmdate('c'), 'by' => ($b['by'] ?? '') === 'whatsapp' ? 'whatsapp' : 'phone']], ['id' => 'system', 'role' => 'owner', 'powers' => ['read', 'write', 'manage'], 'kind' => 'user']); } catch (\Throwable $e) { error_log('[mwc-sys] تقييم: ' . $e->getMessage()); }
         $x = implode("\n", array_filter([($bad ? '🔴 تقييم سيئ أو شكوى' : '⭐ تقييم عميل') . ': ' . str_repeat('⭐', $n) . ' (' . $n . ' من 5)', '📋 طلب ' . $no, $o && $o['name'] !== '' ? '👤 ' . $o['name'] : '', $o && $o['tail'] !== '' ? '📱 ' . MWC_Calls::local($o['tail']) : '', $o ? '🔧 ' . $o['service'] : '', $w !== '' ? 'الشغل خلص زي ما هو عايز: ' . $w : '', $note !== '' ? '💬 ' . $note : '']));
         MWC_CC::room($x); if ($bad) MWC_Ring::note('🔴 عميل مش راضي: طلب ' . $no, $n . ' من 5' . ($note !== '' ? '. ' . $note : '')); return ['ok' => true];
     }
@@ -115,6 +121,7 @@ class MWC_Sys {
         $w = function ($f) { return function ($q) use ($f) { nocache_headers(); header('X-LiteSpeed-Cache-Control: no-cache'); try { return $f($q); } catch (\Throwable $e) { $c = (int) $e->getCode(); return new WP_Error('cc', $e->getMessage(), ['status' => $c >= 400 && $c < 500 ? $c : 400]); } }; };
         foreach (['say' => 'say', 'hear' => 'hear', 'think' => 'think', 'rate' => 'rated'] as $p => $m) register_rest_route(MWC_NS, '/cc/' . $p, ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $w(function ($q) use ($m) { MWC_CC::srv($q); return call_user_func([__CLASS__, $m], $q->get_json_params() ?: []); })]);
         register_rest_route(MWC_NS, '/cc/site_back', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $w(function ($q) { return self::back_poll($q); })]);
+        register_rest_route(MWC_NS, '/calls/servers', ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $w(function ($q) { return MWC_After::rest($q->get_json_params() ?: []); })]);
         register_rest_route(MWC_NS, '/calls/cc_back', ['methods' => 'POST', 'permission_callback' => ['MWC_Rest', 'auth'], 'callback' => $w(function ($q) { return self::rest_back($q->get_json_params() ?: []); })]);
         register_rest_route(MWC_NS, '/calls/dev_job', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $w(function ($q) { $d = MWC_Calls::dev($q); if (!$d) throw new Exception('التليفون ده مش مربوط، أو اتفصل من السيستم', 401); return self::dev_job($q->get_json_params() ?: [], $d); })]);
     }

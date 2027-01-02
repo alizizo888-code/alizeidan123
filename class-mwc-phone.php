@@ -38,6 +38,8 @@ class MWC_Phone {
     static function sum() { $r = MWC_Calls::report([]); $m = MWC_Money::report([]); $t = $m['tot']['SAR'] ?? ['in' => 0, 'open' => 0]; return ['calls' => $r['calls']['in'], 'work' => $r['n']['work'], 'back' => $r['n']['back'], 'ask' => $r['n']['ask'], 'wa' => $r['n']['wa'], 'money' => $t['in'], 'open' => $t['open'], 'receipts' => count($m['receipts'])]; }
     static function hub_done($b) { global $wpdb; self::owner(); self::install(); $wpdb->update(self::t(), ['done' => time()], ['id' => (int) ($b['id'] ?? 0)]); return ['ok' => true]; }
 
+    /** السيرفرات الأربعة من التطبيق */
+    static function hub_srv($b) { self::owner(); return MWC_After::rest(is_array($b['sys'] ?? null) ? ['sys' => array_intersect_key($b['sys'], array_flip(['m', 'win', 'wout', 'call', 'on4']))] : []); }
     static function hub_ask($b) {
         self::owner(); if (!class_exists('MWC_Self') || !class_exists('MWC_Do')) throw new Exception('المساعد مش شغال على الموقع ده'); $t = trim(mb_substr(sanitize_textarea_field((string) ($b['text'] ?? '')), 0, 2000)); if ($t === '') throw new Exception('اكتب أو قول الأمر'); if (get_transient('mwc_hub_busy')) throw new Exception('لسه شغال على الأمر اللي قبله، ثواني');
         global $wpdb; self::install(); $id = bin2hex(random_bytes(12)); set_transient('mwc_hub_busy', 1, 240); set_transient('mwc_hub_a_' . $id, ['st' => 'run'], 900); $from = (int) $wpdb->get_var('SELECT MAX(id) FROM ' . self::t()); $me = $GLOBALS['mwc_user_obj'] ?? null;
