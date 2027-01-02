@@ -91,5 +91,5 @@ class MWC_Teach {
         $ops = []; $L = []; $no = []; foreach (array_slice(array_filter((array) ($j['ops'] ?? []), 'is_array'), 0, 40) as $o) { try { $x = self::op($o); $ops[] = $x['o']; unset($x['o']); $L[] = $x; } catch (\Throwable $e) { $no[] = $e->getMessage(); } }
         $id = ''; if ($ops) { $id = bin2hex(random_bytes(8)); set_transient('mwc_cc_tp_' . $id, $ops, HOUR_IN_SECONDS); } return ['say' => self::s($j['say'] ?? '', 900) ?: 'تمام.', 'id' => $id, 'ops' => $L, 'no' => array_values(array_unique($no))];
     }
-    static function state() { $B = (array) get_option(self::BAK, []); $l = end($B); return ['table' => self::table(), 'disc' => MWC_CC::cfg()['disc'], 'svc' => self::svc(), 'know' => self::know(), 'undo' => $l ? $l['t'] : '', 'claude' => class_exists('MWC_Self')]; }
+    static function state() { $B = (array) get_option(self::BAK, []); $l = end($B); return ['auto' => class_exists('MWC_Hand') ? MWC_Hand::auto() : 0, 'table' => self::table(), 'disc' => MWC_CC::cfg()['disc'], 'svc' => self::svc(), 'know' => self::know(), 'undo' => $l ? $l['t'] : '', 'claude' => class_exists('MWC_Self')]; }
 }

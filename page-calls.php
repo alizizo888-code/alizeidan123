@@ -40,11 +40,14 @@ h2{font-size:15px;margin:20px 0 8px}.src{padding:6px 14px}.src button{display:gr
 [hidden]{display:none!important}.tabs{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(max-content,1fr);overflow-x:auto;font-size:14px;margin-bottom:12px}.tabs .on{background:var(--p3);color:var(--text);border-color:var(--text)}
 .log{border-top:1px solid var(--line);margin-top:14px}.log div{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.log span:nth-child(2){flex:1}.code{font-size:38px;font-weight:700;letter-spacing:4px;text-align:center;padding:12px 0}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#000e;padding:11px 18px;border-radius:10px;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw}#toast.show{opacity:1}
+.sw{touch-action:pan-y;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.swd{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#5a1f2a;color:#ffd5da;font-weight:700}.swb{position:relative;overflow:hidden}.swb>.row{background:var(--panel);transition:transform .18s}.swb.mv>.row{transition:none}.swb+.swb>.row{border-top:1px solid var(--line)}.swb>.row{border-bottom:0}.row.hold{background:var(--p2)}
+.row small.w{white-space:normal}#undo{position:fixed;inset-inline:12px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;background:var(--p3);border-radius:14px;padding:8px 8px 8px 8px;display:flex;align-items:center;gap:10px;max-width:520px;margin:auto}#undo span{flex:1;padding-inline-start:10px}.cmds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.cmds .btn{padding:0 10px;text-align:center}
+@media(prefers-reduced-motion:reduce){.swb>.row{transition:none}}
 #login{max-width:360px;margin:12vh auto}
 </style></head><body>
 <header><h1>المكالمات</h1><button id="devs" hidden>التليفونات</button><a href="<?php echo esc_url(home_url('/wa-center/')); ?>">الواتساب</a></header>
 <main id="main"></main><div id="toast" role="status"></div>
-<script>window.MWC_API = <?php echo wp_json_encode(rtrim(rest_url(MWC_NS), '/')); ?>;</script><script src="<?php echo esc_url(plugins_url('cc.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/cc.js')); ?>"></script><script src="<?php echo esc_url($js); ?>"></script><?php if (class_exists('MWC_Ring')) echo MWC_Ring::js(); ?>
+<script>window.MWC_API = <?php echo wp_json_encode(rtrim(rest_url(MWC_NS), '/')); ?>;</script><script src="<?php echo esc_url(plugins_url('cc.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/cc.js')); ?>"></script><script src="<?php echo esc_url(plugins_url('hand.js', __FILE__) . '?v=' . MWCA_VER . '-' . (int) @filemtime(__DIR__ . '/hand.js')); ?>"></script><script src="<?php echo esc_url($js); ?>"></script><?php if (class_exists('MWC_Ring')) echo MWC_Ring::js(); ?>
 </body></html><?php
     exit;
 }
