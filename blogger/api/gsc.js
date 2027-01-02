@@ -89,18 +89,21 @@ async function inspect(n) {
   const age = (u) => { const m = memo.urls[u]; return m ? Date.parse(m.checkedAt) : 0 }
   const due = urls.filter((u) => { const m = memo.urls[u]; return !m || (m.indexed ? Date.now() - age(u) > 14 * 864e5 : Date.now() - age(u) > 12 * 36e5) }).sort((a, b) => age(a) - age(b)); const half = due.filter((u) => W.has(u)).slice(0, Math.ceil(n * .7)); due.splice(0, due.length, ...half, ...due.filter((u) => !W.has(u)).slice(0, n - half.length))
   let ok = 0, fail = []
-  for (const u of due) {
+  const t0 = Date.now(); let stop = false
+  const one = async (u) => {
     try {
-      const r = await fetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', { method: 'POST', headers: H, body: JSON.stringify({ inspectionUrl: u, siteUrl: PROP, languageCode: 'ar' }) })
+      const r = await fetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', { method: 'POST', headers: H, signal: AbortSignal.timeout(40000), body: JSON.stringify({ inspectionUrl: u, siteUrl: PROP, languageCode: 'ar' }) })
       const j = await r.json()
-      if (r.status === 429) { fail.push('quota 429 — stopped'); break }
-      if (!r.ok) { fail.push(u + ' → ' + r.status + ' ' + ((j.error && j.error.message) || '').slice(0, 80)); continue }
+      if (r.status === 429) { fail.push('quota 429 — stopped'); stop = true; return }
+      if (!r.ok) { fail.push(u + ' → ' + r.status + ' ' + ((j.error && j.error.message) || '').slice(0, 80)); return }
       const x = (j.inspectionResult || {}).indexStatusResult || {}
       memo.urls[u] = { indexed: x.verdict === 'PASS', verdict: x.verdict || '', state: x.coverageState || '', lastCrawl: x.lastCrawlTime || '', robots: x.robotsTxtState || '', checkedAt: new Date().toISOString() }
       ok++
     } catch (e) { fail.push(u + ' → ' + e.message) }
     await new Promise((r) => setTimeout(r, 700))
   }
+  // four at a time, and what was checked is always saved: stops by itself after 6 minutes
+  const q = [...due]; await Promise.all([0, 1, 2, 3].map(async () => { while (q.length && !stop && Date.now() - t0 < 6 * 60e3) await one(q.shift()) }))
   const all = Object.values(memo.urls), idx = all.filter((m) => m.indexed).length
   const bad = Object.entries(memo.urls).filter(([, m]) => !m.indexed)
   const byState = bad.reduce((o, [, m]) => ((o[m.state || m.verdict || '?'] = (o[m.state || m.verdict || '?'] || 0) + 1), o), {})
